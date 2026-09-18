@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from contextlib import contextmanager
 import re
 import threading
 import unicodedata
@@ -43,6 +44,10 @@ MACHINE_DATA_UNAVAILABLE_MESSAGES = (
 
 class ScraperError(RuntimeError):
     pass
+
+
+class ScraperAccessError(ScraperError):
+    """データの未掲載と区別する、ページ取得自体の失敗。"""
 
 
 @dataclass
@@ -227,6 +232,30 @@ class MinRepoScraper:
         self._session_lock = threading.Lock()
         self.session = self._create_session()
         self._thread_local.session = self.session
+
+    @property
+    def browser_mode_active(self) -> bool:
+        return getattr(self._thread_local, "browser_loader", None) is not None
+
+    def release_browser(self) -> None:
+        """他の取得元へ切り替える前に閉じる。次のみんレポ取得で再起動する。"""
+        loader = getattr(self._thread_local, "browser_loader", None)
+        if loader is not None:
+            loader.close()
+
+    @contextmanager
+    def browser_session(self, *, visible: bool, check_cancelled: Callable[[], None], notify: Callable[[str], None]):
+        from minrepo_browser import MinRepoBrowserLoader
+
+        loader = MinRepoBrowserLoader(visible=visible, check_cancelled=check_cancelled, notify=notify)
+        self._thread_local.browser_loader = loader
+        try:
+            yield
+        finally:
+            try:
+                loader.close()
+            finally:
+                self._thread_local.browser_loader = None
 
     def _create_session(self) -> requests.Session:
         session = requests.Session()
@@ -492,6 +521,8 @@ class MinRepoScraper:
         datasets: List[MachineDataset] = []
         skipped_targets_for_day: List[tuple[str, str]] = []
         machine_worker_count = max(1, min(int(machine_parallel_workers), len(machine_entries) or 1))
+        if self.browser_mode_active:
+            machine_worker_count = 1
         if machine_worker_count > 1:
             datasets_by_index: list[MachineDataset | None] = [None] * len(machine_entries)
             completed_count = 0
@@ -612,6 +643,14 @@ class MinRepoScraper:
         )
 
     def fetch_html(self, url: str, referer: str | None = None) -> str:
+        browser_loader = getattr(self._thread_local, "browser_loader", None)
+        if browser_loader is not None:
+            from minrepo_browser import MinRepoBrowserError
+
+            try:
+                return browser_loader.fetch_html(url, referer=referer)
+            except MinRepoBrowserError as exc:
+                raise ScraperAccessError(str(exc)) from exc
         session = self._get_session()
         self._copy_base_session_cookies(session)
         request_headers = {"Referer": referer} if referer else None
@@ -763,6 +802,8 @@ class MinRepoScraper:
         while trimmed_date_pages:
             try:
                 self._load_machine_entries_from_date_page(trimmed_date_pages[-1])
+            except ScraperAccessError:
+                raise
             except ScraperError:
                 trimmed_date_pages.pop()
                 continue
@@ -800,6 +841,8 @@ class MinRepoScraper:
         for date_page in sorted(candidate_pages, key=lambda current_date_page: current_date_page.target_date, reverse=True):
             try:
                 date_soup, machine_entries = self._load_machine_entries_from_date_page(date_page)
+            except ScraperAccessError:
+                raise
             except ScraperError:
                 continue
             return date_page, date_soup, machine_entries

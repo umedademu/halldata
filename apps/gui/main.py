@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from concurrent.futures import Future, ThreadPoolExecutor, as_completed
+from contextlib import nullcontext
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime, timedelta, timezone
 import json
@@ -45,6 +46,7 @@ from minrepo_scraper import (
     MachineDataset,
     MachineHistoryResult,
     MinRepoScraper,
+    ScraperAccessError,
     ScraperError,
     StoreDatePage,
     StoreEventSettings,
@@ -82,10 +84,12 @@ FETCH_PROGRESS_BAR_ANIMATION_INTERVAL_MS = 100
 MINREPO_FETCH_MODE_NORMAL = "通常"
 MINREPO_FETCH_MODE_FAST = "高速"
 MINREPO_FETCH_MODE_STRONG = "強並列"
+MINREPO_FETCH_MODE_BROWSER = "ブラウザ（試験）"
 MINREPO_FETCH_MODE_OPTIONS = (
     MINREPO_FETCH_MODE_NORMAL,
     MINREPO_FETCH_MODE_FAST,
     MINREPO_FETCH_MODE_STRONG,
+    MINREPO_FETCH_MODE_BROWSER,
 )
 DEFAULT_MINREPO_FETCH_MODE = MINREPO_FETCH_MODE_STRONG
 WEB_PUBLISH_MODE_DAYS = "days"
@@ -182,6 +186,7 @@ MINREPO_FETCH_PARALLEL_OPTIONS = {
     MINREPO_FETCH_MODE_NORMAL: MinRepoFetchParallelOptions(date_workers=1, machine_workers=1),
     MINREPO_FETCH_MODE_FAST: MinRepoFetchParallelOptions(date_workers=1, machine_workers=4),
     MINREPO_FETCH_MODE_STRONG: MinRepoFetchParallelOptions(date_workers=3, machine_workers=6),
+    MINREPO_FETCH_MODE_BROWSER: MinRepoFetchParallelOptions(date_workers=1, machine_workers=1),
 }
 
 
@@ -1054,7 +1059,8 @@ class MinRepoApp:
         self.schedule_all_stores_interval_days_var = tk.StringVar(value=str(self.schedule_all_stores_interval_days))
         self.schedule_all_stores_status_var = tk.StringVar(value=self._schedule_all_stores_status_text())
         self.retry_delay_seconds_var = tk.StringVar(value=DEFAULT_RETRY_DELAY_SECONDS)
-        self.minrepo_fetch_mode_var = tk.StringVar(value=DEFAULT_MINREPO_FETCH_MODE)
+        self.minrepo_fetch_mode_var = tk.StringVar(value=self._load_saved_minrepo_fetch_mode())
+        self.minrepo_browser_visible_var = tk.BooleanVar(value=self._load_saved_minrepo_browser_visible())
         self.web_publish_mode_var = tk.StringVar(value=self.web_publish_mode)
         self.web_publish_interval_days_var = tk.StringVar(value=str(self.web_publish_interval_days))
         self.fetch_order_region_mode_var = tk.StringVar(value=self.fetch_order_region_mode)
@@ -1175,15 +1181,27 @@ class MinRepoApp:
         )
 
         ttk.Label(self.fetch_form, text="みんレポ取得モード").grid(row=2, column=0, sticky="w", padx=(0, 8), pady=4)
+        minrepo_mode_row = ttk.Frame(self.fetch_form)
+        minrepo_mode_row.grid(row=2, column=1, sticky="w", pady=4)
         self.minrepo_fetch_mode_selector = ttk.Combobox(
-            self.fetch_form,
+            minrepo_mode_row,
             textvariable=self.minrepo_fetch_mode_var,
             values=MINREPO_FETCH_MODE_OPTIONS,
             state="readonly",
-            width=8,
+            width=18,
         )
-        self.minrepo_fetch_mode_selector.grid(row=2, column=1, sticky="w", pady=4)
-        ttk.Label(self.fetch_form, text="通常 / 高速 / 強並列").grid(row=2, column=1, sticky="w", padx=(84, 0), pady=4)
+        self.minrepo_fetch_mode_selector.pack(side="left")
+        self.minrepo_fetch_mode_selector.bind("<<ComboboxSelected>>", self._on_minrepo_fetch_settings_changed)
+        self.minrepo_browser_visible_checkbutton = ttk.Checkbutton(
+            minrepo_mode_row,
+            text="ブラウザを表示",
+            variable=self.minrepo_browser_visible_var,
+            command=self._on_minrepo_fetch_settings_changed,
+        )
+        self.minrepo_browser_visible_checkbutton.pack(side="left", padx=(12, 0))
+        ttk.Label(minrepo_mode_row, text="ブラウザ取得は順番に実行（2〜4秒間隔）").pack(
+            side="left", padx=(12, 0),
+        )
 
         ttk.Label(self.fetch_form, text="店舗取得順").grid(row=3, column=0, sticky="w", padx=(0, 8), pady=4)
         self.fetch_order_region_selector = ttk.Combobox(
@@ -1750,6 +1768,24 @@ class MinRepoApp:
         except Exception:  # noqa: BLE001
             return True
         return normalize_schedule_enabled(payload.get("minrepo_schedule_enabled"), True)
+
+    def _load_saved_minrepo_fetch_mode(self) -> str:
+        mode = self._load_gui_settings().get("minrepo_fetch_mode")
+        return mode if mode in MINREPO_FETCH_MODE_OPTIONS else DEFAULT_MINREPO_FETCH_MODE
+
+    def _load_saved_minrepo_browser_visible(self) -> bool:
+        visible = self._load_gui_settings().get("minrepo_browser_visible", True)
+        return visible if isinstance(visible, bool) else True
+
+    def _on_minrepo_fetch_settings_changed(self, _event: object = None) -> None:
+        try:
+            self._save_gui_settings(
+                minrepo_fetch_mode=self.minrepo_fetch_mode_var.get(),
+                minrepo_browser_visible=bool(self.minrepo_browser_visible_var.get()),
+            )
+        except Exception as exc:  # noqa: BLE001
+            messagebox.showwarning("設定保存", f"みんレポ取得設定の保存に失敗しました。\n{exc}")
+        self._update_button_states()
 
     def _save_minrepo_schedule_enabled(self, enabled: bool) -> None:
         self._save_gui_settings(minrepo_schedule_enabled=bool(enabled))
@@ -2729,6 +2765,14 @@ class MinRepoApp:
         self._quit_application()
 
     def _quit_application(self) -> None:
+        self._quitting = True
+        browser_workers = getattr(self, "_minrepo_browser_workers", [])
+        if any(worker.is_alive() for worker in browser_workers):
+            self.minrepo_cancel_event.set()
+            self.site7_cancel_event.set()
+            self.status_var.set("取得を中止してブラウザを終了中...")
+            self.root.after(100, self._quit_application)
+            return
         if self.tray_icon is not None:
             self.tray_icon.stop()
             self.tray_icon = None
@@ -3270,6 +3314,7 @@ class MinRepoApp:
         for registered_store in target_stores:
             self._raise_if_fetch_cancelled()
             try:
+                self._release_minrepo_browser()
                 updated_at = self.site7_scraper.fetch_mobile_hall_updated_datetime(
                     target_store=registered_store.to_site7_target_store(),
                     browser_visible=browser_visible,
@@ -4620,6 +4665,7 @@ class MinRepoApp:
                 )
                 if graph_difference_machine_names is not None:
                     fetch_kwargs["graph_difference_machine_names"] = graph_difference_machine_names
+                self._release_minrepo_browser()
                 return self.site7_scraper.fetch_target_machine_history(**fetch_kwargs)
             except Site7FetchCancelled as exc:
                 raise FetchCancelled from exc
@@ -4811,11 +4857,18 @@ class MinRepoApp:
         with self.persistence_lock:
             return action()
 
+    def _release_minrepo_browser(self) -> None:
+        # 同じ作業スレッドで別の取得元のブラウザを起動できるようにする。
+        scraper = getattr(self, "scraper", None)
+        if getattr(scraper, "browser_mode_active", False) is True:
+            scraper.release_browser()
+
     def _run_with_daidata_online_lock(self, action: Callable[[], T]) -> T:
         self._ensure_operation_tracking()
         while not self.daidata_online_lock.acquire(timeout=0.1):
             self._raise_if_fetch_cancelled()
         try:
+            self._release_minrepo_browser()
             return action()
         finally:
             self.daidata_online_lock.release()
@@ -4954,7 +5007,13 @@ class MinRepoApp:
         self._update_button_states()
 
     def _start_worker(self, target: object, *args: object, operation_kind: str = "general") -> None:
+        if getattr(self, "_quitting", False):
+            return
         self._ensure_operation_tracking()
+        mode_var = getattr(self, "minrepo_fetch_mode_var", None)
+        use_browser = operation_kind in FETCH_OPERATION_KINDS and mode_var is not None and mode_var.get() == MINREPO_FETCH_MODE_BROWSER
+        visible_var = getattr(self, "minrepo_browser_visible_var", None)
+        browser_visible = bool(visible_var.get()) if visible_var is not None else True
         operation_id = self._next_operation_id
         self._next_operation_id += 1
         self.active_operations[operation_id] = operation_kind
@@ -4969,12 +5028,23 @@ class MinRepoApp:
             self._worker_context.operation_id = operation_id
             self._worker_context.operation_kind = operation_kind
             try:
-                target(*args)
+                browser_scope = self.scraper.browser_session(
+                    visible=browser_visible,
+                    check_cancelled=self._raise_if_fetch_cancelled,
+                    notify=lambda message: self.result_queue.put(("minrepo_browser_status", message)),
+                ) if use_browser else nullcontext()
+                with browser_scope:
+                    target(*args)
             finally:
                 self._worker_context.operation_id = None
                 self._worker_context.operation_kind = None
 
         worker = threading.Thread(target=run_worker, daemon=True)
+        self._minrepo_browser_workers = [
+            current_worker for current_worker in getattr(self, "_minrepo_browser_workers", []) if current_worker.is_alive()
+        ]
+        if use_browser:
+            self._minrepo_browser_workers.append(worker)
         worker.start()
         if not self.result_polling_active:
             self.result_polling_active = True
@@ -5391,6 +5461,8 @@ class MinRepoApp:
             )
         except FetchCancelled:
             raise
+        except ScraperAccessError:
+            raise
         except Exception:  # noqa: BLE001
             return False
 
@@ -5499,6 +5571,8 @@ class MinRepoApp:
         async_save_executor: ThreadPoolExecutor | None = None,
     ) -> StoreFetchResult:
         fetch_parallel_options = fetch_parallel_options or MINREPO_FETCH_PARALLEL_OPTIONS[MINREPO_FETCH_MODE_NORMAL]
+        if getattr(self.scraper, "browser_mode_active", False) is True:
+            fetch_parallel_options = MINREPO_FETCH_PARALLEL_OPTIONS[MINREPO_FETCH_MODE_BROWSER]
         self._raise_if_fetch_cancelled()
         store_url = registered_store.url
         store_label = f"{store_index}/{total_stores} {self._registered_store_display_name(registered_store)}"
@@ -5892,9 +5966,11 @@ class MinRepoApp:
         operation_id = getattr(self.result_queue, "last_operation_id", None)
         operation_kind = self._operation_kind_for_result(operation_id)
         progress_kind = self._progress_kind_for_operation(operation_kind)
-        if kind == "fetch_progress":
+        if kind in {"fetch_progress", "minrepo_browser_status"}:
             if isinstance(payload, FetchProgress):
                 self._apply_fetch_progress(payload, progress_kind=progress_kind)
+            elif kind == "minrepo_browser_status":
+                self._set_fetch_progress_text(str(payload), progress_kind=progress_kind)
             if self._has_active_operations():
                 self.root.after(100, self._poll_queue)
             else:
@@ -7714,7 +7790,13 @@ class MinRepoApp:
         self._configure_widget_state(self.target_date_entry, "normal")
         self._configure_widget_state(self.retry_delay_entry, "normal")
         if hasattr(self, "minrepo_fetch_mode_selector"):
-            self._configure_widget_state(self.minrepo_fetch_mode_selector, "readonly")
+            self._configure_widget_state(self.minrepo_fetch_mode_selector, "disabled" if minrepo_busy or site7_busy else "readonly")
+        mode_var = getattr(self, "minrepo_fetch_mode_var", None)
+        browser_selected = mode_var is not None and mode_var.get() == MINREPO_FETCH_MODE_BROWSER
+        self._configure_named_widget_state(
+            "minrepo_browser_visible_checkbutton",
+            "normal" if browser_selected and not minrepo_busy and not site7_busy else "disabled",
+        )
         if hasattr(self, "fetch_order_region_selector"):
             self._configure_widget_state(self.fetch_order_region_selector, "readonly")
         web_publish_days_selected = normalize_web_publish_mode(self.web_publish_mode_var.get()) == WEB_PUBLISH_MODE_DAYS

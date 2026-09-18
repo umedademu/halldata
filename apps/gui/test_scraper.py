@@ -1586,7 +1586,7 @@ class MinRepoScraperTests(unittest.TestCase):
         self.assertEqual(app.site7_cancel_button.state, "normal")
         self.assertEqual(app.target_date_entry.state, "normal")
         self.assertEqual(app.retry_delay_entry.state, "normal")
-        self.assertEqual(app.minrepo_fetch_mode_selector.state, "readonly")
+        self.assertEqual(app.minrepo_fetch_mode_selector.state, "disabled")
         self.assertEqual(app.web_publish_days_radio.state, "normal")
         self.assertEqual(app.web_publish_store_radio.state, "normal")
         self.assertEqual(app.web_publish_interval_days_entry.state, "normal")
