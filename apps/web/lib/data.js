@@ -9,6 +9,16 @@ import {
 } from "./backtest-machine-period";
 import { createEventFilters } from "./event-filters";
 import {
+  buildMachineEvaluationSettingsSignature,
+  buildPrecomputedBacktestPayload,
+  buildPrecomputedBacktestSnapshotPath,
+  combinePrecomputedLogicSnapshots,
+  filterPrecomputedSnapshotsForRequest,
+  HUNT_SCORE_CACHE_VERSION,
+  isPrecomputedBacktestPayloadValid,
+  unpackPrecomputedBacktestPayload,
+} from "./backtest-precompute";
+import {
   buildHuntScoreBacktestDetail,
   calculateBacktestScoreFilterMax,
   normalizeSettingDistribution,
@@ -87,7 +97,6 @@ const HUNT_BACKTEST_DEFAULT_EVENT_FILTERS = {
 const DEFAULT_HUNT_RANKING_LIMIT = 30;
 const DEFAULT_HUNT_BACKTEST_RECENT_DAYS = 90;
 const MACHINE_EVALUATION_HISTORY_WINDOW_DAYS = 60;
-const HUNT_SCORE_CACHE_VERSION = 10;
 const HUNT_SCORE_INITIAL_CACHE_DAYS = 14;
 const HUNT_SCORE_CACHE_PREFIX = `hunt-score-cache/v${HUNT_SCORE_CACHE_VERSION}`;
 const DEFAULT_HUNT_RANK_REQUIRED = true;
@@ -4090,6 +4099,145 @@ export const getHuntScoreRankingDetail = cache(async function getHuntScoreRankin
   return detail;
 });
 
+async function readPrecomputedBacktestSnapshotsForStore(
+  staticStore,
+  {
+    logicKeys = [],
+    scoreDifferenceMode = undefined,
+    settingEstimateMode = undefined,
+    targetDateRange = null,
+    requireDefaultMachineEvaluation = false,
+    expectedMachineEvaluationSignature = "",
+  } = {},
+) {
+  const store = readStaticStoreIdentity(staticStore);
+  if (!store.id || !store.storeName) {
+    return null;
+  }
+
+  const logicDetails = getHuntScoreLogicDetails(logicKeys, store.storeName);
+  if (logicDetails.length === 0) {
+    return null;
+  }
+
+  const normalizedDiffMode = normalizeDifferenceMode(scoreDifferenceMode);
+  const normalizedSetMode = normalizeSettingEstimateMode(settingEstimateMode);
+  const payloads = await Promise.all(
+    logicDetails.map((logic) => {
+      const relativePath = buildPrecomputedBacktestSnapshotPath(
+        store.id,
+        logic.key,
+        normalizedDiffMode,
+        normalizedSetMode,
+      );
+      return relativePath ? readStaticWebDataPayload(relativePath) : Promise.resolve(null);
+    }),
+  );
+
+  for (let index = 0; index < logicDetails.length; index += 1) {
+    const logic = logicDetails[index];
+    const payload = payloads[index];
+    const valid = isPrecomputedBacktestPayloadValid(payload, {
+      staticStore,
+      logicKey: logic.key,
+      scoreDifferenceMode: normalizedDiffMode,
+      settingEstimateMode: normalizedSetMode,
+      targetDateRange,
+      requireAllTargetMachines: true,
+      requireDefaultMachineEvaluation: requireDefaultMachineEvaluation && index === 0,
+      expectedMachineEvaluationSignature,
+    });
+    if (!valid) {
+      return null;
+    }
+  }
+
+  const unpackedGroups = payloads.map((payload) => unpackPrecomputedBacktestPayload(payload));
+  const combinedSnapshots = combinePrecomputedLogicSnapshots(
+    unpackedGroups,
+    logicDetails.map((logic) => logic.key),
+    store.storeName,
+  );
+  if (combinedSnapshots.length === 0) {
+    return null;
+  }
+
+  return {
+    snapshots: combinedSnapshots,
+    availableMachineNames: Array.isArray(payloads[0]?.availableMachineNames)
+      ? payloads[0].availableMachineNames
+      : [],
+  };
+}
+
+function coversAllStoreTargetMachines(staticStore, requestMachineNames) {
+  const store = readStaticStoreIdentity(staticStore);
+  const allStoreTargetMachineNames = listHuntScoreTargetMachineNamesForStoreMachines(
+    store.storeName,
+    readStaticStoreMachineNames(staticStore),
+  );
+  if (allStoreTargetMachineNames.length === 0) {
+    return false;
+  }
+  const requestCanonicalSet = new Set(
+    (Array.isArray(requestMachineNames) ? requestMachineNames : [])
+      .flatMap((name) => listEquivalentMachineNames(name))
+      .map(canonicalMachineName)
+      .filter(Boolean),
+  );
+  return allStoreTargetMachineNames.every((name) =>
+    requestCanonicalSet.has(canonicalMachineName(name)),
+  );
+}
+
+function readStaticStoreEarliestDateForMachines(staticStore, machineNames = []) {
+  const allowedSet = new Set(
+    (Array.isArray(machineNames) ? machineNames : [])
+      .flatMap((name) => listEquivalentMachineNames(name))
+      .map(canonicalMachineName)
+      .filter(Boolean),
+  );
+  let earliest = null;
+  for (const entry of readStaticStoreMachinePeriodEntries(staticStore)) {
+    if (allowedSet.size > 0 && !allowedSet.has(canonicalMachineName(entry.machineName))) {
+      continue;
+    }
+    const candidate = normalizeDateInput(entry.earliestDate);
+    if (candidate && (!earliest || candidate < earliest)) {
+      earliest = candidate;
+    }
+  }
+  return earliest;
+}
+
+async function writePrecomputedBacktestSnapshotForStore(staticStore, snapshots, options = {}) {
+  const store = readStaticStoreIdentity(staticStore);
+  if (!store.id || !store.storeName || !Array.isArray(snapshots) || snapshots.length === 0) {
+    return false;
+  }
+
+  const payload = buildPrecomputedBacktestPayload({
+    staticStore,
+    snapshots,
+    ...options,
+  });
+  if (!payload) {
+    return false;
+  }
+
+  const relativePath = buildPrecomputedBacktestSnapshotPath(
+    store.id,
+    payload.logicKey,
+    payload.scoreDifferenceMode,
+    payload.settingEstimateMode,
+  );
+  if (!relativePath) {
+    return false;
+  }
+
+  return writeJsonToR2(relativePath, payload);
+}
+
 async function getHuntScoreSnapshotsForStore(
   storeId,
   huntScoreLogicKey = "",
@@ -4161,6 +4309,106 @@ async function getHuntScoreSnapshotsForStore(
       machineOptions?.subHuntScoreLogicKey,
       staticIdentity.storeName,
     );
+    const defaultMachineEvaluationSettings = buildStoreMachineEvaluationSettings(
+      staticIdentity.storeName,
+      availableMachineNames,
+      {},
+    );
+    const currentMachineEvalSignature = buildMachineEvaluationSettingsSignature(
+      machineEvaluationSettings,
+    );
+    const defaultMachineEvalSignature = buildMachineEvaluationSettingsSignature(
+      defaultMachineEvaluationSettings,
+    );
+    const usesDefaultMachineEvaluationSettings =
+      currentMachineEvalSignature === defaultMachineEvalSignature;
+    const canUsePrecomputedBacktest =
+      machineOptions?.backtestOnly === true &&
+      !targetDateOnly &&
+      !subHuntScoreLogic &&
+      !beamHikariNeoSpatialSelectionEnabled &&
+      usesDefaultMachineEvaluationSettings &&
+      rankingMachineNames.length > 0 &&
+      Boolean(targetDateRange);
+
+    if (canUsePrecomputedBacktest) {
+      const precomputed = await readPrecomputedBacktestSnapshotsForStore(staticStore, {
+        logicKeys: huntScoreLogics.map((logic) => logic.key),
+        scoreDifferenceMode: normalizedDifferenceMode,
+        settingEstimateMode: normalizedSettingEstimateMode,
+        targetDateRange,
+        requireDefaultMachineEvaluation: includeMachineEvaluationMetrics,
+        expectedMachineEvaluationSignature: defaultMachineEvalSignature,
+      });
+      if (precomputed) {
+        const filteredSnapshots = filterPrecomputedSnapshotsForRequest(precomputed.snapshots, {
+          targetDateRange,
+          allowedMachineNames: sourceRequestMachineNames,
+        });
+        const precomputedRankingDateOptions = filteredSnapshots.map((snapshot) => ({
+          date: snapshot.baseDate,
+          nextBusinessDate: snapshot.nextBusinessDate ?? null,
+        }));
+        const precomputedRankingDates = precomputedRankingDateOptions.map((option) => option.date);
+        const precomputedSelectedDate = selectHuntScoreRankingDate(
+          precomputedRankingDates,
+          requestedDate,
+          { fallbackToPreviousDate: machineOptions?.fallbackToPreviousDate === true },
+        );
+        const snapshotMachineNames = [
+          ...new Set(
+            filteredSnapshots
+              .flatMap((snapshot) => (Array.isArray(snapshot.rows) ? snapshot.rows : []))
+              .map((row) => String(row.machineName ?? "").trim())
+              .filter(Boolean),
+          ),
+        ];
+        const detailAvailableMachineNames = listHuntScoreTargetMachineNamesForStoreMachines(
+          staticIdentity.storeName,
+          [...new Set([...storeMachineNames, ...snapshotMachineNames])],
+        );
+        const machineSlotCounts = buildStaticStoreMachineSlotCounts(staticStore);
+        const allMachineOptions = buildStaticStoreTargetMachinePeriodOptions(
+          staticStore,
+          machineSlotCounts,
+        );
+        const storeLatestDate = readStaticStoreLatestDate(staticStore);
+        return {
+          dataSource: "json",
+          huntScoreLogic,
+          huntScoreLogics,
+          subHuntScoreLogic,
+          differenceMode: normalizedDifferenceMode,
+          settingEstimateMode: normalizedSettingEstimateMode,
+          availableMachineNames: detailAvailableMachineNames,
+          allMachineOptions,
+          storeLatestDate,
+          loadedDateRange:
+            targetDateRange ??
+            (precomputedRankingDates.length > 0
+              ? { startDate: precomputedRankingDates.at(-1), endDate: precomputedRankingDates[0] }
+              : null),
+          loadedMachineNames: sourceRequestMachineNames,
+          rankingMachineNames,
+          rankingDateOptions: precomputedRankingDateOptions,
+          rankingDates: precomputedRankingDates,
+          selectedDate: precomputedSelectedDate,
+          requestedDateStatus: findStaticStoreDayStatus(staticStore, requestedDate),
+          machineSlotCounts,
+          machineEvaluationSettings,
+          beamHikariNeoSpatialSelectionEnabled,
+          store: {
+            id: staticIdentity.id,
+            store_name: staticIdentity.storeName,
+            store_url: staticIdentity.storeUrl,
+            eventFilters: staticIdentity.eventFilters,
+          },
+          snapshots: filteredSnapshots,
+          subSnapshots: [],
+        };
+      }
+    }
+
     const precheckRangeSignature =
       !targetDateOnly && !subHuntScoreLogic && rankingMachineNames.length > 0 && targetDateRange
         ? buildHuntScoreCacheSignature(staticStore, {
@@ -4318,6 +4566,41 @@ async function getHuntScoreSnapshotsForStore(
       );
       void writeHuntScoreHighlightCache(staticStore, cacheSignature, cacheHighlight, baseSnapshots, {
         writeDateCaches: cacheHitKind === "none",
+      }).catch(() => {});
+    }
+    if (
+      cacheHitKind === "none" &&
+      !targetDateOnly &&
+      !beamHikariNeoSpatialSelectionEnabled &&
+      usesDefaultMachineEvaluationSettings &&
+      huntScoreLogics.length === 1 &&
+      snapshots.length > 0 &&
+      targetDateRange &&
+      coversAllStoreTargetMachines(staticStore, sourceRequestMachineNames)
+    ) {
+      const storeEarliestDate = readStaticStoreEarliestDateForMachines(
+        staticStore,
+        sourceMachineNames,
+      );
+      const coversFullHistory = Boolean(
+        storeEarliestDate &&
+          targetDateRange.startDate &&
+          targetDateRange.startDate <= storeEarliestDate,
+      );
+      void writePrecomputedBacktestSnapshotForStore(staticStore, snapshots, {
+        logicKey: huntScoreLogics[0].key,
+        scoreDifferenceMode: normalizedDifferenceMode,
+        settingEstimateMode: normalizedSettingEstimateMode,
+        coverageStartDate: targetDateRange.startDate,
+        coverageEndDate: targetDateRange.endDate,
+        coversFullHistory,
+        coversAllTargetMachines: true,
+        includesDefaultMachineEvaluation: includeMachineEvaluationMetrics,
+        machineEvaluationSignature: defaultMachineEvalSignature,
+        availableMachineNames: listHuntScoreTargetMachineNamesForStoreMachines(
+          staticIdentity.storeName,
+          readStaticStoreMachineNames(staticStore),
+        ),
       }).catch(() => {});
     }
     const snapshotMachineNames = [
@@ -5209,6 +5492,38 @@ function buildCrossStoreSnapshotTargetDateRange(targetRows, storeRows, backtestO
   };
 }
 
+function buildCrossStorePrecomputeDateRange(staticStore, sourceMachineNames, backtestOptions) {
+  if (backtestOptions.periodMode === "range") {
+    let startDate = normalizeDateInput(backtestOptions.startDate);
+    let endDate = normalizeDateInput(backtestOptions.endDate);
+    if (startDate && !endDate) {
+      endDate = startDate;
+    } else if (!startDate && endDate) {
+      startDate = endDate;
+    }
+    if (startDate && endDate) {
+      return {
+        startDate: startDate <= endDate ? startDate : endDate,
+        endDate: startDate <= endDate ? endDate : startDate,
+      };
+    }
+  }
+
+  const latestDate = readStaticStoreLatestDateForMachines(staticStore, sourceMachineNames);
+  if (!latestDate) {
+    return null;
+  }
+
+  const recentDays = readPositiveInteger(
+    backtestOptions.recentDays,
+    DEFAULT_CROSS_STORE_BACKTEST_RECENT_DAYS,
+  );
+  return {
+    startDate: shiftDateInput(latestDate, -(recentDays + 1)),
+    endDate: latestDate,
+  };
+}
+
 async function buildCrossStoreBacktestRowFromEntry(
   storeEntry,
   backtestOptions,
@@ -5247,44 +5562,100 @@ async function buildCrossStoreBacktestRowFromEntry(
       store.storeName,
       sourceRequestMachineNames,
     );
-    const sourceDateRange = buildCrossStoreSourceDateRange(
+    const precomputeCheckRange = buildCrossStorePrecomputeDateRange(
       staticStore,
       sourceMachineNames,
       backtestOptions,
     );
-    const { targetRows, storeRows } = await buildStaticHuntScoreSourceRowsForMachineNames(
-      staticStore,
-      sourceMachineNames,
-      sourceDateRange,
-      {
-        preferMachineRows:
-          backtestOptions.selectedMachineNames.length > 0 &&
-          backtestOptions.selectedMachineNames.length < storeHuntScoreMachineNames.length,
-      },
-    );
-    const targetRowsInRange = filterRowsByDateRange(targetRows, sourceDateRange);
-    const storeRowsInRange = filterRowsByDateRange(storeRows, sourceDateRange);
-    if (targetRowsInRange.length === 0 || storeRowsInRange.length === 0) {
-      return null;
-    }
+    const precomputed = precomputeCheckRange
+      ? await readPrecomputedBacktestSnapshotsForStore(staticStore, {
+          logicKeys: backtestOptions.huntScoreLogicKeys,
+          scoreDifferenceMode: backtestOptions.scoreDifferenceMode,
+          settingEstimateMode: backtestOptions.settingEstimateMode,
+          targetDateRange: precomputeCheckRange,
+          requireDefaultMachineEvaluation: false,
+        })
+      : null;
 
-    const targetDateRange = buildCrossStoreSnapshotTargetDateRange(
-      targetRowsInRange,
-      storeRowsInRange,
-      backtestOptions,
-    );
-    const snapshots = buildCombinedHuntScoreSnapshots(
-      targetRowsInRange,
-      storeRowsInRange,
-      store.storeName,
-      backtestOptions.huntScoreLogicKeys,
-      backtestOptions.scoreDifferenceMode,
-      {
-        targetDateRange,
-        settingEstimateMode: backtestOptions.settingEstimateMode,
-        includeMachineEvaluationMetrics: false,
-      },
-    );
+    let snapshots;
+    if (precomputed) {
+      snapshots = filterPrecomputedSnapshotsForRequest(precomputed.snapshots, {
+        targetDateRange: precomputeCheckRange,
+        allowedMachineNames: sourceRequestMachineNames,
+      });
+      if (snapshots.length === 0) {
+        return null;
+      }
+    } else {
+      const sourceDateRange = buildCrossStoreSourceDateRange(
+        staticStore,
+        sourceMachineNames,
+        backtestOptions,
+      );
+      const { targetRows, storeRows } = await buildStaticHuntScoreSourceRowsForMachineNames(
+        staticStore,
+        sourceMachineNames,
+        sourceDateRange,
+        {
+          preferMachineRows:
+            backtestOptions.selectedMachineNames.length > 0 &&
+            backtestOptions.selectedMachineNames.length < storeHuntScoreMachineNames.length,
+        },
+      );
+      const targetRowsInRange = filterRowsByDateRange(targetRows, sourceDateRange);
+      const storeRowsInRange = filterRowsByDateRange(storeRows, sourceDateRange);
+      if (targetRowsInRange.length === 0 || storeRowsInRange.length === 0) {
+        return null;
+      }
+
+      const targetDateRange = buildCrossStoreSnapshotTargetDateRange(
+        targetRowsInRange,
+        storeRowsInRange,
+        backtestOptions,
+      );
+      snapshots = buildCombinedHuntScoreSnapshots(
+        targetRowsInRange,
+        storeRowsInRange,
+        store.storeName,
+        backtestOptions.huntScoreLogicKeys,
+        backtestOptions.scoreDifferenceMode,
+        {
+          targetDateRange,
+          settingEstimateMode: backtestOptions.settingEstimateMode,
+          includeMachineEvaluationMetrics: false,
+        },
+      );
+      if (
+        snapshots.length > 0 &&
+        backtestOptions.huntScoreLogicKeys.length === 1 &&
+        targetDateRange &&
+        coversAllStoreTargetMachines(staticStore, sourceRequestMachineNames)
+      ) {
+        const storeEarliestDate = readStaticStoreEarliestDateForMachines(
+          staticStore,
+          sourceMachineNames,
+        );
+        const coversFullHistory = Boolean(
+          storeEarliestDate &&
+            targetDateRange.startDate &&
+            targetDateRange.startDate <= storeEarliestDate,
+        );
+        void writePrecomputedBacktestSnapshotForStore(staticStore, snapshots, {
+          logicKey: backtestOptions.huntScoreLogicKeys[0],
+          scoreDifferenceMode: backtestOptions.scoreDifferenceMode,
+          settingEstimateMode: backtestOptions.settingEstimateMode,
+          coverageStartDate: targetDateRange.startDate,
+          coverageEndDate: targetDateRange.endDate,
+          coversFullHistory,
+          coversAllTargetMachines: true,
+          includesDefaultMachineEvaluation: false,
+          availableMachineNames: listHuntScoreTargetMachineNamesForStoreMachines(
+            store.storeName,
+            readStaticStoreMachineNames(staticStore),
+          ),
+        }).catch(() => {});
+      }
+    }
     const backtest = buildHuntScoreBacktestDetail(snapshots, {
       periodMode: backtestOptions.periodMode,
       recentDays: backtestOptions.recentDays,
@@ -5466,7 +5837,10 @@ export async function getHuntScoreAnalysisPageDetail(
     huntScoreLogicKey,
     normalizedBacktestOptions.scoreDifferenceMode,
     normalizedBacktestOptions.settingEstimateMode,
-    normalizedBacktestOptions,
+    {
+      ...normalizedBacktestOptions,
+      backtestOnly: true,
+    },
   );
 
   if (!snapshotDetail) {

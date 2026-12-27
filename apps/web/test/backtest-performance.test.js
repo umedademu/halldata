@@ -2,10 +2,21 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
+  buildMachineEvaluationSettingsSignature,
+  buildPrecomputedBacktestDataVersion,
+  buildPrecomputedBacktestSnapshotPath,
+  combinePrecomputedLogicSnapshots,
+  filterPrecomputedSnapshotsForRequest,
+  isPrecomputedBacktestPayloadValid,
+  listDefaultPrecomputeLogicKeysForStore,
+  unpackPrecomputedBacktestPayload,
+} from "../lib/backtest-precompute.js";
+import {
   buildCombinedHuntScoreSnapshots,
   buildHuntScoreSnapshots,
 } from "../lib/hunt-score.js";
 import { buildHuntScoreBacktestDetail } from "../lib/hunt-backtest.js";
+import { computePrecomputedFilesForStore } from "../scripts/precompute-backtest-snapshots.mjs";
 import {
   canReaggregateBacktestOnClient,
   packSnapshotsForClientBacktest,
@@ -679,5 +690,216 @@ test("ブラウザ内再集計の圧縮復元と再集計結果がサーバー�
       },
     ),
     false,
+  );
+});
+
+test("事前計算スナップショットの生成・検証・複数ロジック結合がライブ計算と完全一致する", () => {
+  const dates = Array.from({ length: 16 }, (_, index) => {
+    const day = String(index + 1).padStart(2, "0");
+    return `2026-06-${day}`;
+  });
+  const rows = [];
+  for (let dayIndex = 0; dayIndex < dates.length; dayIndex += 1) {
+    const date = dates[dayIndex];
+    for (const [slotNumber, machineName] of [
+      [101, "マイジャグラーV"],
+      [102, "マイジャグラーV"],
+      [201, "ネオアイムジャグラーEX"],
+      [202, "ネオアイムジャグラーEX"],
+      [301, "ゴーゴージャグラー３"],
+      [302, "ゴーゴージャグラー３"],
+    ]) {
+      rows.push(
+        buildSlotRow({
+          date,
+          slotNumber,
+          machineName,
+          differenceValue: ((dayIndex * 7 + slotNumber) % 9 - 4) * 420,
+          gamesCount: 3600 + ((dayIndex * 370 + slotNumber * 31) % 3800),
+          bbCount: 13 + ((dayIndex * 3 + slotNumber) % 16),
+          rbCount: 11 + ((dayIndex * 2 + slotNumber) % 15),
+        }),
+      );
+    }
+  }
+
+  const staticStore = {
+    store: {
+      id: "store-test-apark",
+      storeName: "Aパーク春日店",
+      eventDayTails: [0],
+      eventWeekdays: [0, 6],
+    },
+    summary: {
+      latestDate: "2026-06-16",
+      recordCount: rows.length,
+      machineCount: 3,
+      closedDateCount: 0,
+    },
+    machines: [
+      { machineName: "マイジャグラーV", earliestDate: "2026-06-01", latestDate: "2026-06-16", slotCount: 2 },
+      { machineName: "ネオアイムジャグラーEX", earliestDate: "2026-06-01", latestDate: "2026-06-16", slotCount: 2 },
+      { machineName: "ゴーゴージャグラー３", earliestDate: "2026-06-01", latestDate: "2026-06-16", slotCount: 2 },
+    ],
+  };
+
+  assert.deepEqual(listDefaultPrecomputeLogicKeysForStore("ビームヒカリ"), [
+    "apark",
+    "beam-hikari-store-common-v1",
+  ]);
+  assert.equal(
+    buildPrecomputedBacktestSnapshotPath("store-test-apark", "apark", "bonus", "bonus"),
+    "stores/store-test-apark/backtest-snapshots/v1/apark__bonus__bonus.json",
+  );
+  assert.deepEqual(buildPrecomputedBacktestDataVersion(staticStore), {
+    latestDate: "2026-06-16",
+    recordCount: rows.length,
+    machineCount: 3,
+    closedDateCount: 0,
+  });
+
+  const precomputedFiles = computePrecomputedFilesForStore({
+    staticStore,
+    records: rows,
+    logicKeys: ["apark", "loss-days-5"],
+    scoreDifferenceModes: ["bonus"],
+    settingEstimateModes: ["bonus"],
+    days: 180,
+  });
+  assert.equal(precomputedFiles.length, 2);
+  const [aparkFile, lossDaysFile] = precomputedFiles;
+  const defaultEvalSettings = buildStoreMachineEvaluationSettings(
+    "Aパーク春日店",
+    ["マイジャグラーV", "ネオアイムジャグラーEX", "ゴーゴージャグラー３"],
+    {},
+  );
+  const expectedEvalSig = buildMachineEvaluationSettingsSignature(defaultEvalSettings);
+
+  // 鮮度・範囲・バージョン検証（全期間カバーなので開始日が古くても有効）
+  assert.equal(
+    isPrecomputedBacktestPayloadValid(aparkFile.payload, {
+      staticStore,
+      logicKey: "apark",
+      scoreDifferenceMode: "bonus",
+      settingEstimateMode: "bonus",
+      targetDateRange: { startDate: "2026-01-01", endDate: "2026-06-16" },
+      requireAllTargetMachines: true,
+      requireDefaultMachineEvaluation: true,
+      expectedMachineEvaluationSignature: expectedEvalSig,
+    }),
+    true,
+  );
+  // レコード数変化・店休日数変化・差枚基準不一致・署名不一致は確実に無効化される
+  assert.equal(
+    isPrecomputedBacktestPayloadValid(aparkFile.payload, {
+      staticStore: { ...staticStore, summary: { ...staticStore.summary, recordCount: rows.length + 1 } },
+      logicKey: "apark",
+      scoreDifferenceMode: "bonus",
+      settingEstimateMode: "bonus",
+    }),
+    false,
+  );
+  assert.equal(
+    isPrecomputedBacktestPayloadValid(aparkFile.payload, {
+      staticStore: { ...staticStore, summary: { ...staticStore.summary, closedDateCount: 1 } },
+      logicKey: "apark",
+      scoreDifferenceMode: "bonus",
+      settingEstimateMode: "bonus",
+    }),
+    false,
+  );
+  assert.equal(
+    isPrecomputedBacktestPayloadValid(aparkFile.payload, {
+      staticStore,
+      logicKey: "apark",
+      scoreDifferenceMode: "minrepo",
+      settingEstimateMode: "bonus",
+    }),
+    false,
+  );
+  assert.equal(
+    isPrecomputedBacktestPayloadValid(aparkFile.payload, {
+      staticStore,
+      logicKey: "apark",
+      scoreDifferenceMode: "bonus",
+      settingEstimateMode: "bonus",
+      requireDefaultMachineEvaluation: true,
+      expectedMachineEvaluationSignature: "mismatch",
+    }),
+    false,
+  );
+
+  // 単一ロジック（共通モード＆機種別ANDモード）の完全一致確認
+  const liveSingle = decorateSnapshotsWithMachineEvaluation(
+    buildHuntScoreSnapshots(rows, rows, "Aパーク春日店", "apark", "bonus", {
+      targetDateRange: { startDate: "2026-06-05", endDate: "2026-06-16" },
+      machineEvaluationHistoryWindowDays: 60,
+    }),
+    defaultEvalSettings,
+    {
+      storeName: "Aパーク春日店",
+      eventFilters: { dayTails: [0], monthDays: [], weekdays: [0, 6], zoro: false, isActive: true },
+    },
+  );
+  const precomputedSingle = filterPrecomputedSnapshotsForRequest(
+    unpackPrecomputedBacktestPayload(JSON.parse(JSON.stringify(aparkFile.payload))),
+    { targetDateRange: { startDate: "2026-06-05", endDate: "2026-06-16" } },
+  );
+  const singleOpts = {
+    periodMode: "range",
+    startDate: "2026-06-05",
+    endDate: "2026-06-16",
+    machineEvaluationMode: "and",
+    settingDistribution: "show",
+    dayTails: [0],
+    weekdays: [0, 6],
+  };
+  assert.deepEqual(
+    buildHuntScoreBacktestDetail(precomputedSingle, singleOpts),
+    buildHuntScoreBacktestDetail(liveSingle, singleOpts),
+  );
+
+  // 複数ロジック結合（合計点＆各ロジックAND＆機種絞り込み）の完全一致確認
+  const liveCombined = buildCombinedHuntScoreSnapshots(
+    rows,
+    rows,
+    "Aパーク春日店",
+    ["apark", "loss-days-5"],
+    "bonus",
+    {
+      targetDateRange: { startDate: "2026-06-05", endDate: "2026-06-16" },
+      includeMachineEvaluationMetrics: false,
+    },
+  );
+  const mergedPrecomputed = filterPrecomputedSnapshotsForRequest(
+    combinePrecomputedLogicSnapshots(
+      [
+        unpackPrecomputedBacktestPayload(JSON.parse(JSON.stringify(aparkFile.payload))),
+        unpackPrecomputedBacktestPayload(JSON.parse(JSON.stringify(lossDaysFile.payload))),
+      ],
+      ["apark", "loss-days-5"],
+      "Aパーク春日店",
+    ),
+    {
+      targetDateRange: { startDate: "2026-06-05", endDate: "2026-06-16" },
+      allowedMachineNames: ["マイジャグラーV", "ネオアイムジャグラーEX"],
+    },
+  );
+  const multiOpts = {
+    periodMode: "range",
+    startDate: "2026-06-05",
+    endDate: "2026-06-16",
+    machineNames: ["マイジャグラーV", "ネオアイムジャグラーEX"],
+    machineOrder: ["マイジャグラーV", "ネオアイムジャグラーEX", "ゴーゴージャグラー３"],
+    machineTouched: true,
+    huntScoreLogicKeys: ["apark", "loss-days-5"],
+    logicConditionMode: "and",
+    machineRankMin: 1,
+    machineRankMax: 2,
+    settingDistribution: "show",
+  };
+  assert.deepEqual(
+    buildHuntScoreBacktestDetail(mergedPrecomputed, multiOpts),
+    buildHuntScoreBacktestDetail(liveCombined, multiOpts),
   );
 });

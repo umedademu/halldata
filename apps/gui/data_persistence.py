@@ -40,6 +40,7 @@ from web_data_export import (
     build_store_payload,
     export_registered_store_payloads,
     export_store_payloads,
+    precompute_backtest_snapshots_for_store_id_on_r2,
     update_index,
 )
 
@@ -1768,6 +1769,11 @@ class HistoryPersistenceService:
             r2_storage=self.r2_storage,
             allow_missing_r2_index=False,
         )
+        if isinstance(self.r2_storage, R2JsonStorage) and self.r2_storage.is_configured:
+            try:
+                precompute_backtest_snapshots_for_store_id_on_r2(store_id, root_dir=self.root_dir)
+            except Exception:
+                pass
         return entry
 
     def _load_r2_machine_records(self, data_file: str) -> list[dict[str, Any]]:

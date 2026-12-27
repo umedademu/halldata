@@ -7,7 +7,9 @@ from datetime import datetime
 from decimal import Decimal, InvalidOperation
 import hashlib
 import json
+import os
 from pathlib import Path
+import subprocess
 import tempfile
 from typing import Any
 from urllib.parse import quote, unquote, urlsplit, urlunsplit
@@ -30,6 +32,7 @@ from setting_estimates import (
 ROOT_DIR = Path(__file__).resolve().parents[2]
 DEFAULT_LOCAL_SAVE_DIR = ROOT_DIR / "local_data"
 DEFAULT_WEB_DATA_DIR = ROOT_DIR / "apps" / "web" / "public" / "halldata-static"
+PRECOMPUTE_BACKTEST_SCRIPT = ROOT_DIR / "apps" / "web" / "scripts" / "precompute-backtest-snapshots.mjs"
 DEFAULT_STORES_CSV = ROOT_DIR / "stores_rows.csv"
 DEFAULT_RESULTS_CSV = ROOT_DIR / "machine_daily_results_rows.csv"
 WEB_DATA_VERSION = 1
@@ -825,22 +828,137 @@ def update_index(
     )
 
 
+def _subprocess_creationflags() -> int:
+    if os.name == "nt":
+        return int(getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    return 0
+
+
+def precompute_backtest_snapshots_for_store(
+    store_payload: dict[str, Any],
+    records: list[dict[str, Any]],
+    *,
+    web_data_dir: Path,
+    r2_storage: R2JsonStorage | None = None,
+    node_executable: str = "node",
+    timeout_seconds: int = 120,
+) -> list[str]:
+    if os.environ.get("HALLDATA_SKIP_BACKTEST_PRECOMPUTE") == "1":
+        return []
+    if not records or not PRECOMPUTE_BACKTEST_SCRIPT.exists():
+        return []
+
+    input_payload = json.dumps(
+        {
+            "storePayload": store_payload,
+            "records": records,
+        },
+        ensure_ascii=False,
+        separators=(",", ":"),
+    )
+    try:
+        completed = subprocess.run(
+            [node_executable, str(PRECOMPUTE_BACKTEST_SCRIPT), "--stdin", "--stdout"],
+            input=input_payload,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            timeout=timeout_seconds,
+            check=False,
+            creationflags=_subprocess_creationflags(),
+        )
+    except (OSError, subprocess.SubprocessError):
+        return []
+
+    if completed.returncode != 0 or not completed.stdout.strip():
+        return []
+
+    try:
+        parsed = json.loads(completed.stdout)
+    except json.JSONDecodeError:
+        return []
+
+    written_paths: list[str] = []
+    for entry in parsed.get("files", []) if isinstance(parsed, dict) else []:
+        if not isinstance(entry, dict):
+            continue
+        rel_path = str(entry.get("path") or "").strip()
+        payload = entry.get("payload")
+        if not rel_path or not isinstance(payload, dict):
+            continue
+        try:
+            write_json_payload(web_data_dir, rel_path, payload, r2_storage=r2_storage)
+            written_paths.append(rel_path)
+        except Exception:
+            continue
+    return written_paths
+
+
+def precompute_backtest_snapshots_for_store_id_on_r2(
+    store_id: str,
+    *,
+    root_dir: Path = ROOT_DIR,
+    node_executable: str = "node",
+    timeout_seconds: int = 180,
+) -> bool:
+    if os.environ.get("HALLDATA_SKIP_BACKTEST_PRECOMPUTE") == "1":
+        return False
+    normalized_store_id = str(store_id or "").strip()
+    script_path = root_dir / "apps" / "web" / "scripts" / "precompute-backtest-snapshots.mjs"
+    if not normalized_store_id or not script_path.exists():
+        return False
+
+    try:
+        completed = subprocess.run(
+            [
+                node_executable,
+                str(script_path),
+                "--store-id",
+                normalized_store_id,
+                "--destination",
+                "r2",
+            ],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            timeout=timeout_seconds,
+            check=False,
+            creationflags=_subprocess_creationflags(),
+        )
+    except (OSError, subprocess.SubprocessError):
+        return False
+    return completed.returncode == 0
+
+
 def export_store_payloads(
     web_data_dir: Path,
     store_payloads: list[dict[str, Any]],
     *,
     r2_storage: R2JsonStorage | None = None,
     allow_missing_r2_index: bool = False,
+    precompute_backtest: bool = True,
 ) -> list[dict[str, Any]]:
     store_entries = []
     for store_payload in store_payloads:
         machine_records_by_file = store_payload.pop("_machineRecordsByFile", {})
+        store_records: list[dict[str, Any]] = []
         for data_file, machine_payload in machine_records_by_file.items():
             write_json_payload(web_data_dir, data_file, machine_payload, r2_storage=r2_storage)
+            if precompute_backtest and isinstance(machine_payload, dict):
+                records_in_file = machine_payload.get("records")
+                if isinstance(records_in_file, list):
+                    store_records.extend(records_in_file)
 
         store = store_payload["store"]
         data_file = f"stores/{store['id']}.json"
         write_json_payload(web_data_dir, data_file, store_payload, r2_storage=r2_storage)
+        if precompute_backtest and store_records:
+            precompute_backtest_snapshots_for_store(
+                store_payload,
+                store_records,
+                web_data_dir=web_data_dir,
+                r2_storage=r2_storage,
+            )
         store_entries.append(build_index_store_entry(store_payload, data_file))
     update_index(
         web_data_dir,
@@ -1088,11 +1206,14 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--local-save-dir", type=Path, default=DEFAULT_LOCAL_SAVE_DIR)
     parser.add_argument("--web-data-dir", type=Path, default=DEFAULT_WEB_DATA_DIR)
     parser.add_argument("--store-name", default="")
+    parser.add_argument("--skip-precompute", action="store_true")
     return parser.parse_args()
 
 
 def main() -> None:
     args = parse_args()
+    if args.skip_precompute:
+        os.environ["HALLDATA_SKIP_BACKTEST_PRECOMPUTE"] = "1"
     r2_storage = None
     if args.destination == "r2":
         r2_storage = R2JsonStorage.from_environment(ROOT_DIR)
