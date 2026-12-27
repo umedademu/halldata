@@ -14,6 +14,7 @@ import {
   normalizeSettingDistribution,
   shouldShowSettingDistribution,
 } from "./hunt-backtest";
+import { packSnapshotsForClientBacktest } from "./hunt-backtest-client";
 import {
   buildBoundaryGapFilters,
   buildConditionRequirementOptions,
@@ -4124,7 +4125,15 @@ async function getHuntScoreSnapshotsForStore(
       normalizeBeamHikariNeoSpatialSelectionEnabled(
         machineOptions?.beamHikariNeoSpatialSelection,
       );
-    const machineEvaluationHistoryWindowDays = hasConfiguredMachineEvaluationSettings(machineEvaluationSettings)
+    const includeMachineEvaluationMetrics = hasConfiguredMachineEvaluationSettings(
+      machineEvaluationSettings,
+    );
+    const machineEvaluationMachineNames = includeMachineEvaluationMetrics
+      ? machineEvaluationSettings
+          .filter((setting) => setting.hasDefinition)
+          .map((setting) => setting.machineName)
+      : [];
+    const machineEvaluationHistoryWindowDays = includeMachineEvaluationMetrics
       ? MACHINE_EVALUATION_HISTORY_WINDOW_DAYS
       : undefined;
     const rankingMachineNames = normalizeInitialMachineSelection(availableMachineNames, machineOptions);
@@ -4219,11 +4228,15 @@ async function getHuntScoreSnapshotsForStore(
             targetDate: selectedDate,
             settingEstimateMode: normalizedSettingEstimateMode,
             machineEvaluationHistoryWindowDays,
+            includeMachineEvaluationMetrics,
+            machineEvaluationMachineNames,
           }
         : {
             targetDateRange,
             settingEstimateMode: normalizedSettingEstimateMode,
             machineEvaluationHistoryWindowDays,
+            includeMachineEvaluationMetrics,
+            machineEvaluationMachineNames,
           };
       const cacheDateRange = targetDateOnly && selectedDate
         ? {
@@ -4290,7 +4303,10 @@ async function getHuntScoreSnapshotsForStore(
           staticIdentity.storeName,
           subHuntScoreLogic.key,
           normalizedDifferenceMode,
-          snapshotOptions,
+          {
+            ...snapshotOptions,
+            includeMachineEvaluationMetrics: false,
+          },
         )
       : [];
     if (cacheSignature && baseSnapshots.length > 0 && cacheHitKind !== "range") {
@@ -4340,6 +4356,12 @@ async function getHuntScoreSnapshotsForStore(
       availableMachineNames: detailAvailableMachineNames,
       allMachineOptions,
       storeLatestDate,
+      loadedDateRange:
+        targetDateRange ??
+        (rankingDates.length > 0
+          ? { startDate: rankingDates.at(-1), endDate: rankingDates[0] }
+          : null),
+      loadedMachineNames: sourceRequestMachineNames,
       rankingMachineNames,
       rankingDateOptions,
       rankingDates,
@@ -5260,6 +5282,7 @@ async function buildCrossStoreBacktestRowFromEntry(
       {
         targetDateRange,
         settingEstimateMode: backtestOptions.settingEstimateMode,
+        includeMachineEvaluationMetrics: false,
       },
     );
     const backtest = buildHuntScoreBacktestDetail(snapshots, {
@@ -5459,36 +5482,49 @@ export async function getHuntScoreAnalysisPageDetail(
   const rankingDates = snapshots.map((snapshot) => snapshot.baseDate);
   const selectedDate = rankingDates.includes(requestedDate) ? requestedDate : rankingDates[0] ?? null;
   const snapshot = snapshots.find((entry) => entry.baseDate === selectedDate) ?? null;
-  const snapshotRows = decorateRowsWithSite7MachineData(
-    snapshot?.rows ?? [],
-    buildSnapshotSite7MachineNameSet(snapshot),
-    buildSnapshotSite7MachineFetchedAtMap(snapshot),
-  );
+  const machineOrder =
+    snapshotDetail.availableMachineNames ?? listHuntScoreTargetMachineNames(store.store_name);
+  const resolvedHuntScoreLogics = snapshotDetail.huntScoreLogics ?? [snapshotDetail.huntScoreLogic];
+  const resolvedHuntScoreLogicKeys = resolvedHuntScoreLogics.map((logic) => logic.key);
   const backtest = {
     ...buildHuntScoreBacktestDetail(snapshots, {
       ...buildBacktestOptionsForStore(store, normalizedBacktestOptions),
-      huntScoreLogicKeys: snapshotDetail.huntScoreLogics?.map((logic) => logic.key) ?? [snapshotDetail.huntScoreLogic.key],
-      huntScoreLogics: snapshotDetail.huntScoreLogics ?? [snapshotDetail.huntScoreLogic],
+      huntScoreLogicKeys: resolvedHuntScoreLogicKeys,
+      huntScoreLogics: resolvedHuntScoreLogics,
       scoreDifferenceMode: normalizedBacktestOptions.scoreDifferenceMode,
       settingEstimateMode: normalizedBacktestOptions.settingEstimateMode,
       settingDistribution: normalizedBacktestOptions.settingDistribution,
       machineSlotCounts: snapshotDetail.machineSlotCounts,
-      machineOrder:
-        snapshotDetail.availableMachineNames ?? listHuntScoreTargetMachineNames(store.store_name),
+      machineOrder,
     }),
     allMachineOptions: snapshotDetail.allMachineOptions ?? [],
     storeLatestDate: snapshotDetail.storeLatestDate ?? null,
     huntScoreLogic: snapshotDetail.huntScoreLogic,
   };
-  const fullRankingGroups = buildSelectedMachineRankingGroups(snapshotRows, backtest.selectedMachineNames);
   const rankingLimit = normalizeRankingLimit(requestedLimit);
-  const totalCount = fullRankingGroups.reduce(
-    (maxCount, group) => Math.max(maxCount, group.totalCount),
-    0,
-  );
-  const displayLimit = totalCount > 0 ? Math.min(rankingLimit, totalCount) : rankingLimit;
-  const rankingGroups = limitRankingGroups(fullRankingGroups, displayLimit);
-  const rankingRows = rankingGroups.flatMap((group) => group.rows);
+  const packedBacktestSnapshots = packSnapshotsForClientBacktest(snapshots);
+  const loadedBacktestScope = {
+    hasCompactSnapshots: Boolean(packedBacktestSnapshots),
+    loadedStartDate: snapshotDetail.loadedDateRange?.startDate ?? rankingDates.at(-1) ?? null,
+    loadedEndDate: snapshotDetail.loadedDateRange?.endDate ?? rankingDates[0] ?? null,
+    storeLatestDate: snapshotDetail.storeLatestDate ?? null,
+    loadedMachineNames:
+      Array.isArray(snapshotDetail.loadedMachineNames) &&
+      snapshotDetail.loadedMachineNames.length > 0
+        ? snapshotDetail.loadedMachineNames
+        : backtest.selectedMachineNames,
+    machineOrder,
+    machineSlotCounts: snapshotDetail.machineSlotCounts ?? {},
+    allMachineOptions: snapshotDetail.allMachineOptions ?? [],
+    huntScoreLogic: snapshotDetail.huntScoreLogic,
+    huntScoreLogics: resolvedHuntScoreLogics,
+    huntScoreLogicKeys: resolvedHuntScoreLogicKeys,
+    scoreDifferenceMode: normalizedBacktestOptions.scoreDifferenceMode,
+    settingEstimateMode: normalizedBacktestOptions.settingEstimateMode,
+    beamHikariNeoSpatialSelectionEnabled: Boolean(
+      snapshotDetail.beamHikariNeoSpatialSelectionEnabled,
+    ),
+  };
 
   return {
     dataSource: snapshotDetail.dataSource ?? "json",
@@ -5509,11 +5545,13 @@ export async function getHuntScoreAnalysisPageDetail(
     nextBusinessDate: snapshot?.nextBusinessDate ?? null,
     machineSlotCounts: snapshotDetail.machineSlotCounts ?? {},
     predictionHasSite7Data: snapshotUsesSite7Data(snapshot),
-    rows: rankingRows,
-    rankingGroups,
-    totalCount,
-    hasActualResults: rankingRows.some((row) => row.nextRecord),
+    rows: [],
+    rankingGroups: [],
+    totalCount: 0,
+    hasActualResults: backtest.hasActualResults,
     backtest,
+    packedBacktestSnapshots,
+    loadedBacktestScope,
   };
 }
 

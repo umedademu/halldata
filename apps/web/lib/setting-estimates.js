@@ -203,14 +203,22 @@ function buildDefinition(definition) {
 }
 
 const settingEstimateDefinitions = SETTING_ESTIMATE_DEFINITIONS.map(buildDefinition);
+const SETTING_ESTIMATE_DEFINITION_CACHE = new Map();
 
 export function getSettingEstimateDefinition(machineName) {
-  const normalizedMachineName = normalizeMachineName(machineName);
-  return (
-    settingEstimateDefinitions.find((definition) =>
-      definition.normalizedMatchNames.some((matchName) => normalizedMachineName.includes(matchName)),
-    ) ?? null
-  );
+  const cacheKey = String(machineName ?? "");
+  if (SETTING_ESTIMATE_DEFINITION_CACHE.has(cacheKey)) {
+    return SETTING_ESTIMATE_DEFINITION_CACHE.get(cacheKey);
+  }
+  const normalizedMachineName = normalizeMachineName(cacheKey);
+  const definition =
+    settingEstimateDefinitions.find((candidate) =>
+      candidate.normalizedMatchNames.some((matchName) => normalizedMachineName.includes(matchName)),
+    ) ?? null;
+  if (SETTING_ESTIMATE_DEFINITION_CACHE.size < 5000) {
+    SETTING_ESTIMATE_DEFINITION_CACHE.set(cacheKey, definition);
+  }
+  return definition;
 }
 
 function readNumber(value) {
@@ -517,7 +525,7 @@ function isValidCount(value, base) {
   return Number.isInteger(value) && value >= 0 && value <= base;
 }
 
-function calculateLogBinomialProbability(successCount, totalCount, probability) {
+function calculateLogBinomialLikelihood(successCount, totalCount, probability) {
   if (
     totalCount < 0 ||
     successCount < 0 ||
@@ -540,15 +548,7 @@ function calculateLogBinomialProbability(successCount, totalCount, probability) 
     return successCount === totalCount ? 0 : Number.NEGATIVE_INFINITY;
   }
 
-  const smallerSide = Math.min(successCount, totalCount - successCount);
-  let logCombination = 0;
-
-  for (let count = 1; count <= smallerSide; count += 1) {
-    logCombination += Math.log(totalCount - smallerSide + count) - Math.log(count);
-  }
-
   return (
-    logCombination +
     successCount * Math.log(probability) +
     (totalCount - successCount) * Math.log(1 - probability)
   );
@@ -618,8 +618,8 @@ function calculateBonusSettingEstimate(definition, record, options = {}) {
     setting: row.setting,
     label: row.label,
     logValue:
-      calculateLogBinomialProbability(bbCount, games, row.bb) +
-      calculateLogBinomialProbability(rbCount, games, row.rb),
+      calculateLogBinomialLikelihood(bbCount, games, row.bb) +
+      calculateLogBinomialLikelihood(rbCount, games, row.rb),
   }));
 
   return calculateEstimateFromLogRows(logRows, {
@@ -648,9 +648,9 @@ function calculateGrapeSettingEstimate(definition, record) {
     setting: row.setting,
     label: row.label,
     logValue:
-      calculateLogBinomialProbability(bbCount, games, row.bb) +
-      calculateLogBinomialProbability(rbCount, games, row.rb) +
-      calculateLogBinomialProbability(
+      calculateLogBinomialLikelihood(bbCount, games, row.bb) +
+      calculateLogBinomialLikelihood(rbCount, games, row.rb) +
+      calculateLogBinomialLikelihood(
         grapeObservation.successCount,
         grapeObservation.totalCount,
         row.grape,

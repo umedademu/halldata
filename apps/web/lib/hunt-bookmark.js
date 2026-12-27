@@ -8,7 +8,7 @@ import {
   MACHINE_EVALUATION_BACKTEST_MODE_OR,
   MACHINE_EVALUATION_BACKTEST_MODE_OPTIONS,
   normalizeMachineEvaluationBacktestMode,
-} from "./machine-evaluation.js";
+} from "./machine-evaluation-modes.js";
 
 const HUNT_BACKTEST_BOOKMARK_STORAGE_PREFIX = "hunt-backtest-bookmark:";
 const HUNT_BACKTEST_BOOKMARKS_STORAGE_PREFIX = "hunt-backtest-bookmarks:";

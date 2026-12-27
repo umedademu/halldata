@@ -2,14 +2,28 @@ import {
   applyMachineEvaluationFinalSelection,
   applyMachineEvaluationFinalSelectionRankingOrder,
 } from "./machine-evaluation-final-selection.js";
+import {
+  MACHINE_EVALUATION_BACKTEST_MODE_AND,
+  MACHINE_EVALUATION_BACKTEST_MODE_COMMON,
+  MACHINE_EVALUATION_BACKTEST_MODE_MACHINE,
+  MACHINE_EVALUATION_BACKTEST_MODE_OPTIONS,
+  MACHINE_EVALUATION_BACKTEST_MODE_OR,
+  normalizeBeamHikariNeoSpatialSelectionEnabled,
+  normalizeMachineEvaluationBacktestMode,
+} from "./machine-evaluation-modes.js";
+
+export {
+  MACHINE_EVALUATION_BACKTEST_MODE_AND,
+  MACHINE_EVALUATION_BACKTEST_MODE_COMMON,
+  MACHINE_EVALUATION_BACKTEST_MODE_MACHINE,
+  MACHINE_EVALUATION_BACKTEST_MODE_OPTIONS,
+  MACHINE_EVALUATION_BACKTEST_MODE_OR,
+  normalizeBeamHikariNeoSpatialSelectionEnabled,
+  normalizeMachineEvaluationBacktestMode,
+} from "./machine-evaluation-modes.js";
 
 const MACHINE_EVALUATION_COOKIE_PREFIX = "machine-evaluation-";
 const MACHINE_EVALUATION_COOKIE_VERSION = 1;
-
-export const MACHINE_EVALUATION_BACKTEST_MODE_COMMON = "common";
-export const MACHINE_EVALUATION_BACKTEST_MODE_MACHINE = "machine";
-export const MACHINE_EVALUATION_BACKTEST_MODE_AND = "and";
-export const MACHINE_EVALUATION_BACKTEST_MODE_OR = "or";
 
 export const MACHINE_EVALUATION_RANKING_MODE_NONE = "none";
 export const MACHINE_EVALUATION_RANKING_MODE_SHOW = "show";
@@ -20,25 +34,6 @@ export const MACHINE_EVALUATION_RANKING_MODE_SCORE = "score";
 export const MACHINE_EVALUATION_DAY_MODE_AUTO = "auto";
 export const MACHINE_EVALUATION_DAY_MODE_NORMAL = "normal";
 export const MACHINE_EVALUATION_DAY_MODE_EVENT = "event";
-
-export const MACHINE_EVALUATION_BACKTEST_MODE_OPTIONS = [
-  {
-    value: MACHINE_EVALUATION_BACKTEST_MODE_COMMON,
-    label: "使用しない",
-  },
-  {
-    value: MACHINE_EVALUATION_BACKTEST_MODE_MACHINE,
-    label: "機種別採用条件のみ",
-  },
-  {
-    value: MACHINE_EVALUATION_BACKTEST_MODE_AND,
-    label: "共通条件 AND 機種別採用条件",
-  },
-  {
-    value: MACHINE_EVALUATION_BACKTEST_MODE_OR,
-    label: "共通条件 OR 機種別採用条件",
-  },
-];
 
 export const MACHINE_EVALUATION_RANKING_MODE_OPTIONS = [
   {
@@ -512,13 +507,7 @@ function calculateLogBinomialProbability(successCount, totalCount, probability) 
     return successCount === totalCount ? 0 : Number.NEGATIVE_INFINITY;
   }
 
-  const smallerSide = Math.min(successCount, totalCount - successCount);
-  let logCombination = 0;
-  for (let count = 1; count <= smallerSide; count += 1) {
-    logCombination += Math.log(totalCount - smallerSide + count) - Math.log(count);
-  }
   return (
-    logCombination +
     successCount * Math.log(probability) +
     (totalCount - successCount) * Math.log(1 - probability)
   );
@@ -16142,21 +16131,6 @@ export function decodeMachineEvaluationSettingsCookieValue(value) {
   } catch {
     return {};
   }
-}
-
-export function normalizeMachineEvaluationBacktestMode(value) {
-  const normalizedValue = normalizeText(value);
-  return MACHINE_EVALUATION_BACKTEST_MODE_OPTIONS.some((option) => option.value === normalizedValue)
-    ? normalizedValue
-    : MACHINE_EVALUATION_BACKTEST_MODE_COMMON;
-}
-
-export function normalizeBeamHikariNeoSpatialSelectionEnabled(value) {
-  if (value === true) {
-    return true;
-  }
-  const normalizedValue = normalizeText(value).toLowerCase();
-  return normalizedValue === "1" || normalizedValue === "true" || normalizedValue === "on";
 }
 
 export function normalizeMachineEvaluationRankingMode(value) {

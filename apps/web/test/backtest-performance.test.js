@@ -6,6 +6,25 @@ import {
   buildHuntScoreSnapshots,
 } from "../lib/hunt-score.js";
 import { buildHuntScoreBacktestDetail } from "../lib/hunt-backtest.js";
+import {
+  canReaggregateBacktestOnClient,
+  packSnapshotsForClientBacktest,
+  parseBacktestOptionsFromFormData,
+  reaggregateBacktestOnClient,
+  unpackSnapshotsForClientBacktest,
+} from "../lib/hunt-backtest-client.js";
+import {
+  calculateEstimatedCoinHoldDifferenceValue,
+} from "../lib/machine-difference.js";
+import {
+  buildStoreMachineEvaluationSettings,
+  decorateSnapshotsWithMachineEvaluation,
+} from "../lib/machine-evaluation.js";
+import {
+  calculateSettingEstimate,
+  getSettingEstimateDefinition,
+  SETTING_ESTIMATE_VALUE_VERSION,
+} from "../lib/setting-estimates.js";
 
 function buildSlotRow({
   date,
@@ -239,4 +258,426 @@ test("targetDateRange で対象期間を絞って生成したスナップショ�
   assert.deepEqual(fromRanged.summaries, fromAll.summaries);
   assert.equal(fromRanged.actualRowCount, fromAll.actualRowCount);
   assert.equal(fromRanged.matchedDateCount, fromAll.matchedDateCount);
+});
+
+test("includeMachineEvaluationMetrics: false と machineEvaluationMachineNames 指定でも狙い度・機種別評価・バックテスト結果が一致する", () => {
+  const dates = Array.from({ length: 16 }, (_, index) => {
+    const day = String(index + 1).padStart(2, "0");
+    return `2026-06-${day}`;
+  });
+  const rows = [];
+  for (let dayIndex = 0; dayIndex < dates.length; dayIndex += 1) {
+    const date = dates[dayIndex];
+    for (const [slotNumber, machineName] of [
+      [101, "マイジャグラーV"],
+      [102, "マイジャグラーV"],
+      [201, "ネオアイムジャグラーEX"],
+      [202, "ネオアイムジャグラーEX"],
+      [301, "L北斗の拳"],
+      [302, "L北斗の拳"],
+    ]) {
+      rows.push(
+        buildSlotRow({
+          date,
+          slotNumber,
+          machineName,
+          differenceValue: ((dayIndex * 5 + slotNumber) % 7 - 3) * 550,
+          gamesCount: 3800 + ((dayIndex * 410 + slotNumber * 29) % 3600),
+          bbCount: 14 + ((dayIndex * 3 + slotNumber) % 16),
+          rbCount: 12 + ((dayIndex * 2 + slotNumber) % 15),
+        }),
+      );
+    }
+  }
+
+  const targetDateRange = { startDate: "2026-06-10", endDate: "2026-06-16" };
+  const targetMachineNames = ["マイジャグラーV", "ネオアイムジャグラーEX", "L北斗の拳"];
+  const evalSettings = buildStoreMachineEvaluationSettings("Aパーク春日店", targetMachineNames);
+  const definedMachineNames = evalSettings
+    .filter((setting) => setting.hasDefinition)
+    .map((setting) => setting.machineName);
+
+  const fullSnapshots = buildCombinedHuntScoreSnapshots(
+    rows,
+    rows,
+    "Aパーク春日店",
+    ["apark", "loss-days-5"],
+    "bonus",
+    {
+      targetDateRange,
+      machineEvaluationHistoryWindowDays: 60,
+    },
+  );
+  const selectiveSnapshots = buildCombinedHuntScoreSnapshots(
+    rows,
+    rows,
+    "Aパーク春日店",
+    ["apark", "loss-days-5"],
+    "bonus",
+    {
+      targetDateRange,
+      machineEvaluationHistoryWindowDays: 60,
+      machineEvaluationMachineNames: definedMachineNames,
+    },
+  );
+  const lightSnapshots = buildCombinedHuntScoreSnapshots(
+    rows,
+    rows,
+    "Aパーク春日店",
+    ["apark", "loss-days-5"],
+    "bonus",
+    {
+      targetDateRange,
+      includeMachineEvaluationMetrics: false,
+    },
+  );
+
+  assert.equal(lightSnapshots.length, fullSnapshots.length);
+  for (let i = 0; i < fullSnapshots.length; i += 1) {
+    assert.equal(lightSnapshots[i].rows.length, fullSnapshots[i].rows.length);
+    for (let j = 0; j < fullSnapshots[i].rows.length; j += 1) {
+      assert.equal(lightSnapshots[i].rows[j].rowKey, fullSnapshots[i].rows[j].rowKey);
+      assert.equal(lightSnapshots[i].rows[j].huntScore, fullSnapshots[i].rows[j].huntScore);
+      assert.equal(lightSnapshots[i].rows[j].rank, fullSnapshots[i].rows[j].rank);
+    }
+  }
+
+  const decoratedFull = decorateSnapshotsWithMachineEvaluation(fullSnapshots, evalSettings, {
+    storeName: "Aパーク春日店",
+  });
+  const decoratedSelective = decorateSnapshotsWithMachineEvaluation(
+    selectiveSnapshots,
+    evalSettings,
+    { storeName: "Aパーク春日店" },
+  );
+
+  for (let i = 0; i < decoratedFull.length; i += 1) {
+    for (let j = 0; j < decoratedFull[i].rows.length; j += 1) {
+      assert.deepEqual(
+        decoratedSelective[i].rows[j].machineEvaluation,
+        decoratedFull[i].rows[j].machineEvaluation,
+      );
+    }
+  }
+
+  const backtestOptions = {
+    periodMode: "range",
+    startDate: "2026-06-10",
+    endDate: "2026-06-16",
+    machineOrder: targetMachineNames,
+    settingDistribution: "show",
+    machineEvaluationMode: "and",
+    dayTails: [1, 5],
+    weekdays: [0, 6],
+  };
+  assert.deepEqual(
+    buildHuntScoreBacktestDetail(decoratedSelective, backtestOptions),
+    buildHuntScoreBacktestDetail(decoratedFull, backtestOptions),
+  );
+  assert.deepEqual(
+    buildHuntScoreBacktestDetail(lightSnapshots, { ...backtestOptions, machineEvaluationMode: "common" }),
+    buildHuntScoreBacktestDetail(fullSnapshots, { ...backtestOptions, machineEvaluationMode: "common" }),
+  );
+});
+
+test("単一走査の内訳集計は通常日と特定日合算の和が全合算と一致し、設定分布表示も正しく集計される", () => {
+  const dates = Array.from({ length: 12 }, (_, index) => {
+    const day = String(index + 1).padStart(2, "0");
+    return `2026-06-${day}`;
+  });
+  const rows = [];
+  for (let dayIndex = 0; dayIndex < dates.length; dayIndex += 1) {
+    const date = dates[dayIndex];
+    rows.push(
+      buildSlotRow({
+        date,
+        slotNumber: 101,
+        machineName: "マイジャグラーV",
+        differenceValue: dayIndex % 2 === 0 ? 1500 : -600,
+        gamesCount: 6000,
+        bbCount: dayIndex % 2 === 0 ? 27 : 15,
+        rbCount: dayIndex % 2 === 0 ? 25 : 14,
+      }),
+      buildSlotRow({
+        date,
+        slotNumber: 102,
+        machineName: "マイジャグラーV",
+        differenceValue: dayIndex % 3 === 0 ? 900 : -900,
+        gamesCount: 5400,
+        bbCount: 18,
+        rbCount: 17,
+      }),
+    );
+  }
+
+  const snapshots = buildHuntScoreSnapshots(rows, rows, "Aパーク春日店", "apark", "bonus", {
+    targetDateRange: { startDate: "2026-06-03", endDate: "2026-06-11" },
+  });
+  const detail = buildHuntScoreBacktestDetail(snapshots, {
+    periodMode: "range",
+    startDate: "2026-06-03",
+    endDate: "2026-06-11",
+    machineRankMin: 1,
+    machineRankMax: 1,
+    settingDistribution: "show",
+    settingEstimateMode: "grape",
+    dayTails: [5],
+    weekdays: [0, 6],
+  });
+
+  const byKey = Object.fromEntries(detail.breakdowns.map((entry) => [entry.key, entry]));
+  assert.equal(detail.breakdowns.length, 5);
+  assert.equal(
+    byKey.normal.actualRowCount + byKey.eventTotal.actualRowCount,
+    byKey.all.actualRowCount,
+  );
+  assert.equal(
+    byKey.normal.total.differenceTotal + byKey.eventTotal.total.differenceTotal,
+    byKey.all.total.differenceTotal,
+  );
+  assert.equal(
+    byKey.normal.total.nonmatchingSummary.actualRowCount +
+      byKey.eventTotal.total.nonmatchingSummary.actualRowCount,
+    byKey.all.total.nonmatchingSummary.actualRowCount,
+  );
+  assert.ok(byKey.all.total.settingEstimateSampleCount > 0);
+  assert.ok(Number.isFinite(byKey.all.total.averageSetting));
+});
+
+test("保存済み推定差枚の高速経路と設定推定計算が整合する", () => {
+  const rowWithCurrentPrecomputed = {
+    machine_name: "マイジャグラーV",
+    games_count: 6000,
+    bb_count: 24,
+    rb_count: 24,
+    difference_value: 1500,
+    estimated_difference_value: 1432,
+    estimated_difference_version: SETTING_ESTIMATE_VALUE_VERSION,
+    setting_estimate_version: SETTING_ESTIMATE_VALUE_VERSION,
+  };
+  assert.equal(
+    calculateEstimatedCoinHoldDifferenceValue(rowWithCurrentPrecomputed, "マイジャグラーV"),
+    1432,
+  );
+
+  const rowWithOldVersion = {
+    ...rowWithCurrentPrecomputed,
+    estimated_difference_value: 99999,
+    estimated_difference_version: SETTING_ESTIMATE_VALUE_VERSION - 1,
+  };
+  const recomputed = calculateEstimatedCoinHoldDifferenceValue(rowWithOldVersion, "マイジャグラーV");
+  assert.ok(Number.isFinite(recomputed));
+  assert.notEqual(recomputed, 99999);
+
+  const definition = getSettingEstimateDefinition("マイジャグラーV");
+  const bonusEstimate = calculateSettingEstimate(definition, rowWithCurrentPrecomputed, {
+    mode: "bonus",
+  });
+  const grapeEstimate = calculateSettingEstimate(definition, rowWithCurrentPrecomputed, {
+    mode: "grape",
+  });
+  assert.ok(bonusEstimate && Number.isFinite(bonusEstimate.average));
+  assert.ok(grapeEstimate && Number.isFinite(grapeEstimate.average));
+  assert.ok(bonusEstimate.average >= 1 && bonusEstimate.average <= 6);
+  assert.ok(grapeEstimate.average >= 1 && grapeEstimate.average <= 6);
+});
+
+test("ブラウザ内再集計の圧縮復元と再集計結果がサーバー集計と完全一致する", () => {
+  const dates = Array.from({ length: 14 }, (_, index) => {
+    const day = String(index + 1).padStart(2, "0");
+    return `2026-06-${day}`;
+  });
+  const rows = [];
+  for (let dayIndex = 0; dayIndex < dates.length; dayIndex += 1) {
+    const date = dates[dayIndex];
+    rows.push(
+      buildSlotRow({
+        date,
+        slotNumber: 101,
+        machineName: "マイジャグラーV",
+        differenceValue: dayIndex % 2 === 0 ? 1100 : -700,
+        gamesCount: 5500,
+        bbCount: 22,
+        rbCount: 20,
+      }),
+      buildSlotRow({
+        date,
+        slotNumber: 102,
+        machineName: "ネオアイムジャグラーEX",
+        differenceValue: dayIndex % 3 === 0 ? 1600 : -500,
+        gamesCount: 5000,
+        bbCount: 20,
+        rbCount: 19,
+      }),
+    );
+    // 後半7日だけ存在する機種（絞り込み時の対象集計日一致を確認）
+    if (dayIndex >= 7) {
+      rows.push(
+        buildSlotRow({
+          date,
+          slotNumber: 201,
+          machineName: "新ハナビ",
+          differenceValue: 800,
+          gamesCount: 4200,
+          bbCount: 16,
+          rbCount: 14,
+        }),
+      );
+    }
+  }
+
+  const machineOrder = ["マイジャグラーV", "ネオアイムジャグラーEX", "新ハナビ"];
+  const evalSettings = buildStoreMachineEvaluationSettings("Aパーク春日店", machineOrder);
+  const baseSnapshots = buildCombinedHuntScoreSnapshots(
+    rows,
+    rows,
+    "Aパーク春日店",
+    ["apark", "loss-days-5"],
+    "bonus",
+    {
+      targetDateRange: { startDate: "2026-06-05", endDate: "2026-06-14" },
+      machineEvaluationHistoryWindowDays: 60,
+    },
+  );
+  const decoratedSnapshots = decorateSnapshotsWithMachineEvaluation(baseSnapshots, evalSettings, {
+    storeName: "Aパーク春日店",
+  });
+
+  // 上限超過時は安全に null を返してサーバー実行へフォールバックする
+  assert.equal(packSnapshotsForClientBacktest(decoratedSnapshots, { maxRows: 5 }), null);
+
+  const packed = packSnapshotsForClientBacktest(decoratedSnapshots);
+  assert.ok(packed);
+  const unpacked = unpackSnapshotsForClientBacktest(JSON.parse(JSON.stringify(packed)));
+
+  const loadedScope = {
+    hasCompactSnapshots: true,
+    loadedStartDate: "2026-06-05",
+    loadedEndDate: "2026-06-14",
+    storeLatestDate: "2026-06-14",
+    loadedMachineNames: machineOrder,
+    machineOrder,
+    machineSlotCounts: { マイジャグラーV: 1, ネオアイムジャグラーEX: 1, 新ハナビ: 1 },
+    allMachineOptions: [
+      { name: "マイジャグラーV", earliestDate: "2026-06-01", latestDate: "2026-06-14", slotCount: 1 },
+      { name: "ネオアイムジャグラーEX", earliestDate: "2026-06-01", latestDate: "2026-06-14", slotCount: 1 },
+      { name: "新ハナビ", earliestDate: "2026-06-08", latestDate: "2026-06-14", slotCount: 1 },
+    ],
+    huntScoreLogic: { key: "apark", name: "Aパーク" },
+    huntScoreLogics: [
+      { key: "apark", name: "Aパーク" },
+      { key: "loss-days-5", name: "5日凹み" },
+    ],
+    huntScoreLogicKeys: ["apark", "loss-days-5"],
+    scoreDifferenceMode: "bonus",
+    settingEstimateMode: "bonus",
+    beamHikariNeoSpatialSelectionEnabled: false,
+  };
+
+  // 条件・差枚基準・設定分布・複数ロジックAND・機種絞り込み・期間縮小は全てブラウザ内再集計可能
+  const eligibleOptions = parseBacktestOptionsFromFormData([
+    ["periodMode", "range"],
+    ["startDate", "2026-06-06"],
+    ["endDate", "2026-06-13"],
+    ["machineTouched", "1"],
+    ["machine", "マイジャグラーV"],
+    ["machine", "ネオアイムジャグラーEX"],
+    ["huntScoreLogicKey", "apark"],
+    ["huntScoreLogicKey", "loss-days-5"],
+    ["logicConditionMode", "and"],
+    ["machineEvaluationMode", "and"],
+    ["scoreDifferenceMode", "bonus"],
+    ["differenceMode", "estimated"],
+    ["settingEstimateMode", "bonus"],
+    ["settingDistribution", "show"],
+    ["machineRankMin", "1"],
+    ["machineRankMax", "2"],
+    ["backtestEventTouched", "1"],
+    ["backtestDayTail", "6"],
+    ["backtestWeekday", "6"],
+  ]);
+  assert.equal(canReaggregateBacktestOnClient(eligibleOptions, loadedScope), true);
+
+  const clientResult = reaggregateBacktestOnClient(unpacked, eligibleOptions, loadedScope);
+  const serverResult = buildHuntScoreBacktestDetail(decoratedSnapshots, {
+    ...eligibleOptions,
+    huntScoreLogicKeys: loadedScope.huntScoreLogicKeys,
+    huntScoreLogics: loadedScope.huntScoreLogics,
+    scoreDifferenceMode: loadedScope.scoreDifferenceMode,
+    settingEstimateMode: loadedScope.settingEstimateMode,
+    machineSlotCounts: loadedScope.machineSlotCounts,
+    machineOrder: loadedScope.machineOrder,
+  });
+  assert.deepEqual(clientResult.backtest.breakdowns, serverResult.breakdowns);
+  assert.deepEqual(clientResult.backtest.total, serverResult.total);
+
+  // 新ハナビだけに絞った場合は、新ハナビが存在する日数だけに targetDateCount が一致する
+  const narrowedMachineOptions = parseBacktestOptionsFromFormData([
+    ["periodMode", "range"],
+    ["startDate", "2026-06-05"],
+    ["endDate", "2026-06-14"],
+    ["machineTouched", "1"],
+    ["machine", "新ハナビ"],
+    ["huntScoreLogicKey", "apark"],
+    ["huntScoreLogicKey", "loss-days-5"],
+    ["scoreDifferenceMode", "bonus"],
+    ["settingEstimateMode", "bonus"],
+    ["backtestEventTouched", "1"],
+  ]);
+  assert.equal(canReaggregateBacktestOnClient(narrowedMachineOptions, loadedScope), true);
+  const narrowedClient = reaggregateBacktestOnClient(unpacked, narrowedMachineOptions, loadedScope);
+  assert.equal(narrowedClient.backtest.targetDateCount, 7);
+
+  // 期間拡大・ロジック変更・狙い度差枚基準変更・設定推定基準変更・未読込機種追加・空間選定切替はサーバーへ戻す
+  assert.equal(
+    canReaggregateBacktestOnClient(
+      { ...eligibleOptions, startDate: "2026-06-01", endDate: "2026-06-14" },
+      loadedScope,
+    ),
+    false,
+  );
+  assert.equal(
+    canReaggregateBacktestOnClient(
+      { ...eligibleOptions, huntScoreLogicKeys: ["apark"] },
+      loadedScope,
+    ),
+    false,
+  );
+  assert.equal(
+    canReaggregateBacktestOnClient(
+      { ...eligibleOptions, scoreDifferenceMode: "minrepo" },
+      loadedScope,
+    ),
+    false,
+  );
+  assert.equal(
+    canReaggregateBacktestOnClient(
+      { ...eligibleOptions, settingEstimateMode: "grape" },
+      loadedScope,
+    ),
+    false,
+  );
+  assert.equal(
+    canReaggregateBacktestOnClient(
+      { ...eligibleOptions, beamHikariNeoSpatialSelection: "on" },
+      loadedScope,
+    ),
+    false,
+  );
+  assert.equal(
+    canReaggregateBacktestOnClient(
+      {
+        ...eligibleOptions,
+        machineNames: ["ゴーゴージャグラー3"],
+      },
+      {
+        ...loadedScope,
+        allMachineOptions: [
+          ...loadedScope.allMachineOptions,
+          { name: "ゴーゴージャグラー3", earliestDate: "2026-06-01", latestDate: "2026-06-14", slotCount: 1 },
+        ],
+      },
+    ),
+    false,
+  );
 });

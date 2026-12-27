@@ -1,4 +1,3 @@
-import { listHuntScoreTargetMachineNames } from "./hunt-score.js";
 import {
   readEffectiveBbCount,
   readEffectiveRbCount,
@@ -34,7 +33,7 @@ import {
   MACHINE_EVALUATION_BACKTEST_MODE_OR,
   normalizeBeamHikariNeoSpatialSelectionEnabled,
   normalizeMachineEvaluationBacktestMode,
-} from "./machine-evaluation.js";
+} from "./machine-evaluation-modes.js";
 import {
   calculateSettingEstimate,
   getSettingEstimateDefinition,
@@ -125,30 +124,46 @@ function readNullableFiniteNumber(value) {
   return Number.isFinite(parsedValue) ? parsedValue : null;
 }
 
+const NORMALIZED_MACHINE_NAME_CACHE = new Map();
+const MAX_NORMALIZED_MACHINE_NAME_CACHE_SIZE = 2000;
+
 function normalizeMachineNameText(value) {
-  return String(value ?? "").normalize("NFKC").replace(/\s+/gu, "").trim();
+  const rawText = String(value ?? "");
+  const cached = NORMALIZED_MACHINE_NAME_CACHE.get(rawText);
+  if (cached !== undefined) {
+    return cached;
+  }
+  const normalized = rawText.normalize("NFKC").replace(/\s+/gu, "").trim();
+  if (NORMALIZED_MACHINE_NAME_CACHE.size >= MAX_NORMALIZED_MACHINE_NAME_CACHE_SIZE) {
+    NORMALIZED_MACHINE_NAME_CACHE.clear();
+  }
+  NORMALIZED_MACHINE_NAME_CACHE.set(rawText, normalized);
+  return normalized;
 }
 
+const NORMALIZED_AIM_JUGGLER_MACHINE_NAME_SET = new Set(
+  AIM_JUGGLER_MACHINE_NAMES.map(normalizeMachineNameText),
+);
+const NORMALIZED_HANABI_MACHINE_NAME_SET = new Set(
+  HANABI_MACHINE_NAMES.map(normalizeMachineNameText),
+);
+const NORMALIZED_AIM_JUGGLER_GROUP_NAME = normalizeMachineNameText(AIM_JUGGLER_GROUP_NAME);
+const NORMALIZED_HANABI_GROUP_NAME = normalizeMachineNameText(HANABI_GROUP_NAME);
+
 function isAimJugglerMachine(machineName) {
-  const normalizedMachineName = normalizeMachineNameText(machineName);
-  return AIM_JUGGLER_MACHINE_NAMES.some(
-    (candidate) => normalizeMachineNameText(candidate) === normalizedMachineName,
-  );
+  return NORMALIZED_AIM_JUGGLER_MACHINE_NAME_SET.has(normalizeMachineNameText(machineName));
 }
 
 function isHanabiMachine(machineName) {
-  const normalizedMachineName = normalizeMachineNameText(machineName);
-  return HANABI_MACHINE_NAMES.some(
-    (candidate) => normalizeMachineNameText(candidate) === normalizedMachineName,
-  );
+  return NORMALIZED_HANABI_MACHINE_NAME_SET.has(normalizeMachineNameText(machineName));
 }
 
 function isAimJugglerGroup(machineName) {
-  return normalizeMachineNameText(machineName) === normalizeMachineNameText(AIM_JUGGLER_GROUP_NAME);
+  return normalizeMachineNameText(machineName) === NORMALIZED_AIM_JUGGLER_GROUP_NAME;
 }
 
 function isHanabiGroup(machineName) {
-  return normalizeMachineNameText(machineName) === normalizeMachineNameText(HANABI_GROUP_NAME);
+  return normalizeMachineNameText(machineName) === NORMALIZED_HANABI_GROUP_NAME;
 }
 
 function resolveBacktestMachineName(machineName, combineAimJuggler, combineHanabi) {
@@ -267,7 +282,7 @@ function normalizeMachineSelectionTouched(value) {
   return value === true || value === "1" || value === "true" || value === "on";
 }
 
-function buildMachineOrder(machineOrder = listHuntScoreTargetMachineNames()) {
+function buildMachineOrder(machineOrder = []) {
   const orderedMachineNames = [...new Set(machineOrder.map(canonicalMachineName))];
   return new Map(orderedMachineNames.map((machineName, index) => [machineName, index]));
 }
@@ -572,36 +587,6 @@ function getActualDate(row, snapshot) {
   return String(row?.nextBusinessDate ?? snapshot?.nextBusinessDate ?? "").trim();
 }
 
-function buildBreakdownRowFilter(breakdownKey, eventFilters) {
-  if (breakdownKey === "all") {
-    return () => true;
-  }
-
-  return ({ actualDate }) => {
-    if (!actualDate) {
-      return false;
-    }
-
-    const isDayTail = matchesDayTail(actualDate, eventFilters.dayTails);
-    const isWeekday = matchesWeekday(actualDate, eventFilters.weekdays);
-    const isMonthDay = matchesMonthDay(actualDate, eventFilters.monthDays);
-    const isZoro = matchesZoro(actualDate, eventFilters.zoro);
-    const isEvent = isDayTail || isWeekday || isMonthDay || isZoro;
-
-    if (breakdownKey === "dayTail") {
-      return isDayTail;
-    }
-    if (breakdownKey === "weekday") {
-      return isWeekday;
-    }
-    if (breakdownKey === "eventTotal") {
-      return isEvent;
-    }
-
-    return !isEvent;
-  };
-}
-
 function calculateAverage(total, count) {
   if (!Number.isFinite(total) || !Number.isInteger(count) || count <= 0) {
     return null;
@@ -631,8 +616,7 @@ function formatProbability(gamesTotal, hitCount) {
   return `1/${probabilityText}`;
 }
 
-function resolveActualMetrics(machineName, nextRecord, differenceMode) {
-  const effectiveNextRecord = withEffectiveBonusCounts(nextRecord);
+function resolveActualMetricsFromEffectiveRecord(machineName, effectiveNextRecord, differenceMode) {
   const gamesCount = readFiniteNumber(effectiveNextRecord?.games_count);
   const bbCount = readFiniteNumber(readEffectiveBbCount(effectiveNextRecord));
   const rbCount = readFiniteNumber(readEffectiveRbCount(effectiveNextRecord));
@@ -664,70 +648,6 @@ function resolveActualMetrics(machineName, nextRecord, differenceMode) {
 
 function getSettingEstimateBucketKey(definition) {
   return String(definition?.displayName ?? "").trim();
-}
-
-function addAggregateSettingMetrics(summary, machineName, actualMetrics, nextRecord, settingEstimateMode) {
-  const definition = getSettingEstimateDefinition(machineName);
-  const bucketKey = getSettingEstimateBucketKey(definition);
-  if (!definition || !bucketKey) {
-    return;
-  }
-
-  if (!summary.settingEstimateBuckets.has(bucketKey)) {
-    summary.settingEstimateBuckets.set(bucketKey, {
-      definition,
-      gamesTotal: 0,
-      bbTotal: 0,
-      rbTotal: 0,
-      grapeCountTotal: 0,
-      grapeGameTotal: 0,
-      hasMissingGrapeObservation: false,
-    });
-  }
-
-  const bucket = summary.settingEstimateBuckets.get(bucketKey);
-  bucket.gamesTotal += actualMetrics.gamesCount;
-  bucket.bbTotal += actualMetrics.bbCount;
-  bucket.rbTotal += actualMetrics.rbCount;
-
-  if (settingEstimateMode === SETTING_ESTIMATE_MODE_GRAPE) {
-    const grapeObservation = readGrapeSettingEstimateObservation(definition, nextRecord);
-    if (grapeObservation) {
-      bucket.grapeCountTotal += grapeObservation.successCount;
-      bucket.grapeGameTotal += grapeObservation.totalCount;
-    } else {
-      bucket.hasMissingGrapeObservation = true;
-    }
-  }
-}
-
-function addSettingEstimateRateMetrics(summary, machineName, nextRecord, settingEstimateMode) {
-  const definition = getSettingEstimateDefinition(machineName);
-  if (!definition) {
-    return;
-  }
-
-  const settingEstimate = calculateSettingEstimate(definition, nextRecord, {
-    mode: settingEstimateMode,
-  });
-  const settingAverage = settingEstimate?.average;
-  if (!Number.isFinite(settingAverage)) {
-    return;
-  }
-
-  summary.settingEstimateSampleCount += 1;
-  if (settingAverage >= 3.5) {
-    summary.setting35PlusCount += 1;
-  }
-  if (settingAverage >= 4) {
-    summary.setting4PlusCount += 1;
-  }
-  if (settingAverage >= 4.5) {
-    summary.setting45PlusCount += 1;
-  }
-  if (settingAverage >= 5) {
-    summary.setting5PlusCount += 1;
-  }
 }
 
 function calculateAggregateSettingAverage(summary, settingEstimateMode) {
@@ -792,16 +712,6 @@ function calculateGrapeDenominator(summary) {
     return null;
   }
   return summary.grapeGameTotal / summary.grapeCountTotal;
-}
-
-function addGrapeMetrics(summary, machineName, nextRecord) {
-  const definition = getSettingEstimateDefinition(machineName);
-  const grapeObservation = readGrapeSettingEstimateObservation(definition, nextRecord);
-  if (!grapeObservation) {
-    return;
-  }
-  summary.grapeCountTotal += grapeObservation.successCount;
-  summary.grapeGameTotal += grapeObservation.totalCount;
 }
 
 function buildEmptySummary(machineName = "総計") {
@@ -875,23 +785,28 @@ function finalizeSummary(summary, settingEstimateMode) {
   };
 }
 
-function addActualMetricsToSummary(
+function addPreparedMetricsToSummary(
   summary,
-  machineName,
-  row,
-  actualMetrics,
-  nextGapValue,
-  upperGapValue,
+  preparedRow,
   settingEstimateMode,
   showSettingDistribution,
-  huntScoreValue = row?.huntScore,
 ) {
-  const effectiveNextRecord = withEffectiveBonusCounts(row.nextRecord);
+  const {
+    actualMetrics,
+    huntScoreValue,
+    nextGapValue,
+    upperGapValue,
+    settingDefinition,
+    settingBucketKey,
+    grapeObservation,
+    settingAverage,
+  } = preparedRow;
+
   summary.actualRowCount += 1;
   if (actualMetrics.differenceValue > 0) {
     summary.winCount += 1;
   }
-  summary.huntScoreTotal += readFiniteNumber(huntScoreValue);
+  summary.huntScoreTotal += huntScoreValue;
   summary.differenceTotal += actualMetrics.differenceValue;
   summary.gamesTotal += actualMetrics.gamesCount;
   summary.bbTotal += actualMetrics.bbCount;
@@ -905,17 +820,51 @@ function addActualMetricsToSummary(
     summary.upperGapTotal += upperGapValue;
     summary.upperGapSampleCount += 1;
   }
-  addAggregateSettingMetrics(
-    summary,
-    machineName,
-    actualMetrics,
-    effectiveNextRecord,
-    settingEstimateMode,
-  );
-  if (showSettingDistribution) {
-    addSettingEstimateRateMetrics(summary, machineName, effectiveNextRecord, settingEstimateMode);
+  if (settingDefinition && settingBucketKey) {
+    let bucket = summary.settingEstimateBuckets.get(settingBucketKey);
+    if (!bucket) {
+      bucket = {
+        definition: settingDefinition,
+        gamesTotal: 0,
+        bbTotal: 0,
+        rbTotal: 0,
+        grapeCountTotal: 0,
+        grapeGameTotal: 0,
+        hasMissingGrapeObservation: false,
+      };
+      summary.settingEstimateBuckets.set(settingBucketKey, bucket);
+    }
+    bucket.gamesTotal += actualMetrics.gamesCount;
+    bucket.bbTotal += actualMetrics.bbCount;
+    bucket.rbTotal += actualMetrics.rbCount;
+    if (settingEstimateMode === SETTING_ESTIMATE_MODE_GRAPE) {
+      if (grapeObservation) {
+        bucket.grapeCountTotal += grapeObservation.successCount;
+        bucket.grapeGameTotal += grapeObservation.totalCount;
+      } else {
+        bucket.hasMissingGrapeObservation = true;
+      }
+    }
   }
-  addGrapeMetrics(summary, machineName, effectiveNextRecord);
+  if (showSettingDistribution && Number.isFinite(settingAverage)) {
+    summary.settingEstimateSampleCount += 1;
+    if (settingAverage >= 3.5) {
+      summary.setting35PlusCount += 1;
+    }
+    if (settingAverage >= 4) {
+      summary.setting4PlusCount += 1;
+    }
+    if (settingAverage >= 4.5) {
+      summary.setting45PlusCount += 1;
+    }
+    if (settingAverage >= 5) {
+      summary.setting5PlusCount += 1;
+    }
+  }
+  if (grapeObservation) {
+    summary.grapeCountTotal += grapeObservation.successCount;
+    summary.grapeGameTotal += grapeObservation.totalCount;
+  }
 }
 
 function buildSnapshotGapRows(
@@ -1435,7 +1384,119 @@ function buildMachineTopNextGapSelectionRowSet(
   return new Set(candidates[0]?.row ? [candidates[0].row] : []);
 }
 
-function buildBacktestAggregationDetail(
+function createBreakdownAccumulator(definition) {
+  return {
+    key: definition.key,
+    title: definition.title,
+    summariesByMachine: new Map(),
+    nonmatchingSummariesByMachine: new Map(),
+    dailySummariesByDate: new Map(),
+    totalSummary: buildEmptySummary(),
+    nonmatchingTotalSummary: buildEmptySummary(),
+    actualDates: new Set(),
+    actualRowCount: 0,
+  };
+}
+
+function recordPreparedRowIntoAccumulator(
+  accumulator,
+  backtestMachineName,
+  matchesCondition,
+  actualDate,
+  predictionDate,
+  preparedRow,
+  settingEstimateMode,
+  showSettingDistribution,
+) {
+  const targetSummariesByMachine = matchesCondition
+    ? accumulator.summariesByMachine
+    : accumulator.nonmatchingSummariesByMachine;
+  const targetTotalSummary = matchesCondition
+    ? accumulator.totalSummary
+    : accumulator.nonmatchingTotalSummary;
+
+  let summary = targetSummariesByMachine.get(backtestMachineName);
+  if (!summary) {
+    summary = buildEmptySummary(backtestMachineName);
+    targetSummariesByMachine.set(backtestMachineName, summary);
+  }
+
+  addPreparedMetricsToSummary(summary, preparedRow, settingEstimateMode, showSettingDistribution);
+  addPreparedMetricsToSummary(
+    targetTotalSummary,
+    preparedRow,
+    settingEstimateMode,
+    showSettingDistribution,
+  );
+
+  if (!matchesCondition) {
+    return;
+  }
+
+  accumulator.actualRowCount += 1;
+  if (actualDate) {
+    accumulator.actualDates.add(actualDate);
+    let dailySummary = accumulator.dailySummariesByDate.get(actualDate);
+    if (!dailySummary) {
+      dailySummary = buildEmptyDailySummary(actualDate, predictionDate);
+      accumulator.dailySummariesByDate.set(actualDate, dailySummary);
+    }
+    dailySummary.actualRowCount += 1;
+    dailySummary.differenceTotal += preparedRow.actualMetrics.differenceValue;
+  }
+}
+
+function finalizeBreakdownAccumulator(
+  accumulator,
+  {
+    targetDateCount,
+    summaryMachineNames,
+    machineOrder,
+    machineSlotCountLookup,
+    settingEstimateMode,
+  },
+) {
+  const summaries = [...accumulator.summariesByMachine.values()]
+    .map((summary) => {
+      const nonmatchingSummary = accumulator.nonmatchingSummariesByMachine.get(summary.machineName);
+      return addSummarySlotCount(
+        {
+          ...finalizeSummary(summary, settingEstimateMode),
+          nonmatchingSummary: nonmatchingSummary
+            ? finalizeSummary(nonmatchingSummary, settingEstimateMode)
+            : null,
+        },
+        machineSlotCountLookup,
+      );
+    })
+    .sort((left, right) => {
+      return (
+        (machineOrder.get(left.machineName) ?? Number.MAX_SAFE_INTEGER) -
+          (machineOrder.get(right.machineName) ?? Number.MAX_SAFE_INTEGER) ||
+        left.machineName.localeCompare(right.machineName, "ja")
+      );
+    });
+  const graphPoints = [...accumulator.dailySummariesByDate.values()]
+    .filter((dailySummary) => dailySummary.actualRowCount > 0)
+    .sort((left, right) => left.date.localeCompare(right.date, "ja"));
+
+  return {
+    targetDateCount,
+    matchedDateCount: accumulator.actualDates.size,
+    actualRowCount: accumulator.actualRowCount,
+    hasMatches: accumulator.actualRowCount > 0,
+    hasActualResults: accumulator.actualRowCount > 0,
+    summaries,
+    graphPoints,
+    total: {
+      ...finalizeSummary(accumulator.totalSummary, settingEstimateMode),
+      nonmatchingSummary: finalizeSummary(accumulator.nonmatchingTotalSummary, settingEstimateMode),
+      slotCount: calculateMachineSlotCountTotal(summaryMachineNames, machineSlotCountLookup),
+    },
+  };
+}
+
+function buildBacktestBreakdownsSinglePass(
   snapshotsInPeriod,
   {
     selectedMachineNames,
@@ -1460,55 +1521,98 @@ function buildBacktestAggregationDetail(
     combineAimJuggler,
     combineHanabi,
     machineSlotCountLookup,
-    gapRowsCache,
     selectionMode,
-    selectionRowsCache,
     settingEstimateMode,
     showSettingDistribution,
     logicConditionMode = LOGIC_CONDITION_MODE_SUM,
     machineEvaluationBacktestMode = MACHINE_EVALUATION_BACKTEST_MODE_COMMON,
-    rowFilter = () => true,
+    eventFilters,
+    includeBreakdowns = true,
   },
 ) {
-  const summariesByMachine = new Map();
-  const nonmatchingSummariesByMachine = new Map();
-  const dailySummariesByDate = new Map();
-  const totalSummary = buildEmptySummary();
-  const nonmatchingTotalSummary = buildEmptySummary();
-  const actualDates = new Set();
-  let actualRowCount = 0;
+  const allAccumulator = createBreakdownAccumulator(BACKTEST_BREAKDOWN_DEFINITIONS[0]);
+  const normalAccumulator = includeBreakdowns
+    ? createBreakdownAccumulator(BACKTEST_BREAKDOWN_DEFINITIONS[1])
+    : null;
+  const eventTotalAccumulator = includeBreakdowns
+    ? createBreakdownAccumulator(BACKTEST_BREAKDOWN_DEFINITIONS[2])
+    : null;
+  const dayTailAccumulator = includeBreakdowns
+    ? createBreakdownAccumulator(BACKTEST_BREAKDOWN_DEFINITIONS[3])
+    : null;
+  const weekdayAccumulator = includeBreakdowns
+    ? createBreakdownAccumulator(BACKTEST_BREAKDOWN_DEFINITIONS[4])
+    : null;
+
   const usesLogicAndConditions = logicConditionMode === LOGIC_CONDITION_MODE_AND;
   const usesMachineEvaluationOnly =
     normalizeMachineEvaluationBacktestMode(machineEvaluationBacktestMode) ===
     MACHINE_EVALUATION_BACKTEST_MODE_MACHINE;
+  const conditionOptions = {
+    machineRankFilter,
+    selectedRankFilter,
+    scoreFilter,
+    machineEvaluationScoreFilter,
+    machineEvaluationRankFilter,
+    selectedMachineEvaluationRankFilter,
+    machineNextGapFilter,
+    selectedNextGapFilter,
+    machineUpperGapFilter,
+    selectedUpperGapFilter,
+    machineEvaluationNextGapFilter,
+    selectedMachineEvaluationNextGapFilter,
+    machineEvaluationUpperGapFilter,
+    selectedMachineEvaluationUpperGapFilter,
+    requirementOptions,
+  };
+  const needsMachineEvaluationRows =
+    usesMachineEvaluationOnly || hasMachineEvaluationConditionFilters(conditionOptions);
+  const usesSelectionMode = isMachineTopNextGapSelectionMode(selectionMode);
+  const backtestMachineNameByRawName = new Map();
+  const resolveCachedBacktestMachineName = (rawName) => {
+    let resolved = backtestMachineNameByRawName.get(rawName);
+    if (resolved === undefined) {
+      resolved = resolveBacktestMachineName(rawName, combineAimJuggler, combineHanabi);
+      backtestMachineNameByRawName.set(rawName, resolved);
+    }
+    return resolved;
+  };
+  const breakdownFlagsByDate = includeBreakdowns ? new Map() : null;
+  const readBreakdownFlagsForDate = (actualDate) => {
+    let flags = breakdownFlagsByDate.get(actualDate);
+    if (!flags) {
+      const isDayTail = matchesDayTail(actualDate, eventFilters.dayTails);
+      const isWeekday = matchesWeekday(actualDate, eventFilters.weekdays);
+      const isMonthDay = matchesMonthDay(actualDate, eventFilters.monthDays);
+      const isZoro = matchesZoro(actualDate, eventFilters.zoro);
+      flags = {
+        isDayTail,
+        isWeekday,
+        isEvent: isDayTail || isWeekday || isMonthDay || isZoro,
+      };
+      breakdownFlagsByDate.set(actualDate, flags);
+    }
+    return flags;
+  };
 
   for (const snapshot of snapshotsInPeriod) {
     const machineRankCounts = new Map();
-    let gapRowsByRow = gapRowsCache?.get(snapshot);
-    if (!gapRowsByRow) {
-      gapRowsByRow = buildSnapshotGapRows(
-        snapshot,
-        selectedMachineNameSet,
-        combineAimJuggler,
-        combineHanabi,
-        nextGapRankFilters,
-      );
-      gapRowsCache?.set(snapshot, gapRowsByRow);
-    }
-    const selectionRowsByRow =
-      isMachineTopNextGapSelectionMode(selectionMode)
-        ? selectionRowsCache?.get(snapshot) ??
-          buildSnapshotGapRows(
-            snapshot,
-            selectedMachineNameSet,
-            combineAimJuggler,
-            combineHanabi,
-            { machineRankFilter: buildRankFilter(1, 1) },
-          )
-        : null;
-    if (selectionRowsByRow && !selectionRowsCache?.has(snapshot)) {
-      selectionRowsCache?.set(snapshot, selectionRowsByRow);
-    }
+    const gapRowsByRow = buildSnapshotGapRows(
+      snapshot,
+      selectedMachineNameSet,
+      combineAimJuggler,
+      combineHanabi,
+      nextGapRankFilters,
+    );
+    const selectionRowsByRow = usesSelectionMode
+      ? buildSnapshotGapRows(
+          snapshot,
+          selectedMachineNameSet,
+          combineAimJuggler,
+          combineHanabi,
+          { machineRankFilter: buildRankFilter(1, 1) },
+        )
+      : null;
     const selectedRowSet = selectionRowsByRow
       ? buildMachineTopNextGapSelectionRowSet(
           snapshot,
@@ -1528,29 +1632,14 @@ function buildBacktestAggregationDetail(
           selectionMode,
         )
       : [];
-    const machineEvaluationRowsByRow = buildSnapshotMachineEvaluationRows(
-      snapshot,
-      selectedMachineNameSet,
-      combineAimJuggler,
-      combineHanabi,
-    );
-    const conditionOptions = {
-      machineRankFilter,
-      selectedRankFilter,
-      scoreFilter,
-      machineEvaluationScoreFilter,
-      machineEvaluationRankFilter,
-      selectedMachineEvaluationRankFilter,
-      machineNextGapFilter,
-      selectedNextGapFilter,
-      machineUpperGapFilter,
-      selectedUpperGapFilter,
-      machineEvaluationNextGapFilter,
-      selectedMachineEvaluationNextGapFilter,
-      machineEvaluationUpperGapFilter,
-      selectedMachineEvaluationUpperGapFilter,
-      requirementOptions,
-    };
+    const machineEvaluationRowsByRow = needsMachineEvaluationRows
+      ? buildSnapshotMachineEvaluationRows(
+          snapshot,
+          selectedMachineNameSet,
+          combineAimJuggler,
+          combineHanabi,
+        )
+      : null;
     let selectedRank = 0;
 
     for (const row of snapshot.rows) {
@@ -1560,13 +1649,14 @@ function buildBacktestAggregationDetail(
       }
 
       selectedRank += 1;
-      const backtestMachineName = resolveBacktestMachineName(
-        selectedMachineName,
-        combineAimJuggler,
-        combineHanabi,
-      );
+      const backtestMachineName = resolveCachedBacktestMachineName(selectedMachineName);
       const machineRank = (machineRankCounts.get(backtestMachineName) ?? 0) + 1;
       machineRankCounts.set(backtestMachineName, machineRank);
+
+      if (!row.nextRecord) {
+        continue;
+      }
+
       const gapRow = gapRowsByRow.get(row) ?? row;
       const machineNextGapValue = readNextGapForRankScope(gapRow, "machine");
       const selectedNextGapValue = readNextGapForRankScope(gapRow, "selected");
@@ -1589,7 +1679,7 @@ function buildBacktestAggregationDetail(
             },
             conditionOptions,
           );
-      const machineEvaluationContext = machineEvaluationRowsByRow.get(row) ?? null;
+      const machineEvaluationContext = machineEvaluationRowsByRow?.get(row) ?? null;
       const inputMatchesCondition =
         commonMatchesCondition &&
         resolveMachineEvaluationFilterMatch(row, machineEvaluationContext, conditionOptions);
@@ -1599,78 +1689,104 @@ function buildBacktestAggregationDetail(
         machineEvaluationBacktestMode,
       );
 
-      const actualDate = getActualDate(row, snapshot);
-      if (!rowFilter({ snapshot, row, actualDate })) {
-        continue;
-      }
-
-      if (!row.nextRecord) {
-        continue;
-      }
-
-      const actualMetrics = resolveActualMetrics(row.machineName, row.nextRecord, differenceMode);
-      const targetSummariesByMachine = matchesCondition
-        ? summariesByMachine
-        : nonmatchingSummariesByMachine;
-      const targetTotalSummary = matchesCondition ? totalSummary : nonmatchingTotalSummary;
-
-      if (!targetSummariesByMachine.has(backtestMachineName)) {
-        targetSummariesByMachine.set(backtestMachineName, buildEmptySummary(backtestMachineName));
-      }
-
-      const summary = targetSummariesByMachine.get(backtestMachineName);
-      const summaryHuntScoreValue = usesMachineEvaluationOnly
-        ? row.machineEvaluation?.score
-        : row.huntScore;
+      const effectiveNextRecord = withEffectiveBonusCounts(row.nextRecord);
+      const actualMetrics = resolveActualMetricsFromEffectiveRecord(
+        row.machineName,
+        effectiveNextRecord,
+        differenceMode,
+      );
+      const settingDefinition = getSettingEstimateDefinition(row.machineName);
+      const settingBucketKey = getSettingEstimateBucketKey(settingDefinition);
+      const grapeObservation = settingDefinition
+        ? readGrapeSettingEstimateObservation(settingDefinition, effectiveNextRecord)
+        : null;
+      const settingAverage = showSettingDistribution && settingDefinition
+        ? (calculateSettingEstimate(settingDefinition, effectiveNextRecord, {
+            mode: settingEstimateMode,
+          })?.average ?? null)
+        : null;
+      const summaryHuntScoreValue = readFiniteNumber(
+        usesMachineEvaluationOnly ? row.machineEvaluation?.score : row.huntScore,
+      );
       const summaryNextGapValue = usesMachineEvaluationOnly
-        ? (machineEvaluationRowsByRow.get(row)?.machineEvaluationNextGapValue ??
+        ? (machineEvaluationContext?.machineEvaluationNextGapValue ??
           row.machineEvaluation?.nextGap)
         : machineNextGapValue;
       const summaryUpperGapValue = usesMachineEvaluationOnly
-        ? machineEvaluationRowsByRow.get(row)?.machineEvaluationUpperGapValue
+        ? machineEvaluationContext?.machineEvaluationUpperGapValue
         : machineUpperGapValue;
-      addActualMetricsToSummary(
-        summary,
-        row.machineName,
-        row,
+      const preparedRow = {
         actualMetrics,
-        summaryNextGapValue,
-        summaryUpperGapValue,
+        huntScoreValue: summaryHuntScoreValue,
+        nextGapValue: summaryNextGapValue,
+        upperGapValue: summaryUpperGapValue,
+        settingDefinition,
+        settingBucketKey,
+        grapeObservation,
+        settingAverage,
+      };
+      const actualDate = getActualDate(row, snapshot);
+
+      recordPreparedRowIntoAccumulator(
+        allAccumulator,
+        backtestMachineName,
+        matchesCondition,
+        actualDate,
+        snapshot.baseDate,
+        preparedRow,
         settingEstimateMode,
         showSettingDistribution,
-        summaryHuntScoreValue,
-      );
-      addActualMetricsToSummary(
-        targetTotalSummary,
-        row.machineName,
-        row,
-        actualMetrics,
-        summaryNextGapValue,
-        summaryUpperGapValue,
-        settingEstimateMode,
-        showSettingDistribution,
-        summaryHuntScoreValue,
       );
 
-      if (!matchesCondition) {
-        continue;
-      }
-
-      actualRowCount += 1;
-      if (actualDate) {
-        actualDates.add(actualDate);
-      }
-
-      if (actualDate) {
-        if (!dailySummariesByDate.has(actualDate)) {
-          dailySummariesByDate.set(
+      if (includeBreakdowns && actualDate) {
+        const flags = readBreakdownFlagsForDate(actualDate);
+        if (flags.isEvent) {
+          recordPreparedRowIntoAccumulator(
+            eventTotalAccumulator,
+            backtestMachineName,
+            matchesCondition,
             actualDate,
-            buildEmptyDailySummary(actualDate, snapshot.baseDate),
+            snapshot.baseDate,
+            preparedRow,
+            settingEstimateMode,
+            showSettingDistribution,
+          );
+        } else {
+          recordPreparedRowIntoAccumulator(
+            normalAccumulator,
+            backtestMachineName,
+            matchesCondition,
+            actualDate,
+            snapshot.baseDate,
+            preparedRow,
+            settingEstimateMode,
+            showSettingDistribution,
           );
         }
-        const dailySummary = dailySummariesByDate.get(actualDate);
-        dailySummary.actualRowCount += 1;
-        dailySummary.differenceTotal += actualMetrics.differenceValue;
+        if (flags.isDayTail) {
+          recordPreparedRowIntoAccumulator(
+            dayTailAccumulator,
+            backtestMachineName,
+            matchesCondition,
+            actualDate,
+            snapshot.baseDate,
+            preparedRow,
+            settingEstimateMode,
+            showSettingDistribution,
+          );
+        }
+        if (flags.isWeekday) {
+          recordPreparedRowIntoAccumulator(
+            weekdayAccumulator,
+            backtestMachineName,
+            matchesCondition,
+            actualDate,
+            snapshot.baseDate,
+            preparedRow,
+            settingEstimateMode,
+            showSettingDistribution,
+          );
+        }
       }
     }
   }
@@ -1678,48 +1794,49 @@ function buildBacktestAggregationDetail(
   const summaryMachineNames = [
     ...new Set(
       selectedMachineNames.map((machineName) =>
-        resolveBacktestMachineName(machineName, combineAimJuggler, combineHanabi),
+        resolveCachedBacktestMachineName(machineName),
       ),
     ),
   ];
   const machineOrder = new Map(summaryMachineNames.map((machineName, index) => [machineName, index]));
-  const summaries = [...summariesByMachine.values()]
-    .map((summary) => {
-      const nonmatchingSummary = nonmatchingSummariesByMachine.get(summary.machineName);
-      return addSummarySlotCount(
+  const finalizeContext = {
+    targetDateCount: snapshotsInPeriod.length,
+    summaryMachineNames,
+    machineOrder,
+    machineSlotCountLookup,
+    settingEstimateMode,
+  };
+  const allAggregation = finalizeBreakdownAccumulator(allAccumulator, finalizeContext);
+  const breakdowns = includeBreakdowns
+    ? [
+        { ...BACKTEST_BREAKDOWN_DEFINITIONS[0], ...allAggregation },
         {
-          ...finalizeSummary(summary, settingEstimateMode),
-          nonmatchingSummary: nonmatchingSummary
-            ? finalizeSummary(nonmatchingSummary, settingEstimateMode)
-            : null,
+          ...BACKTEST_BREAKDOWN_DEFINITIONS[1],
+          ...finalizeBreakdownAccumulator(normalAccumulator, finalizeContext),
         },
-        machineSlotCountLookup,
-      );
-    })
-    .sort((left, right) => {
-      return (
-        (machineOrder.get(left.machineName) ?? Number.MAX_SAFE_INTEGER) -
-          (machineOrder.get(right.machineName) ?? Number.MAX_SAFE_INTEGER) ||
-        left.machineName.localeCompare(right.machineName, "ja")
-      );
-    });
-  const graphPoints = [...dailySummariesByDate.values()]
-    .filter((dailySummary) => dailySummary.actualRowCount > 0)
-    .sort((left, right) => left.date.localeCompare(right.date, "ja"));
+        {
+          ...BACKTEST_BREAKDOWN_DEFINITIONS[2],
+          ...finalizeBreakdownAccumulator(eventTotalAccumulator, finalizeContext),
+        },
+        {
+          ...BACKTEST_BREAKDOWN_DEFINITIONS[3],
+          ...finalizeBreakdownAccumulator(dayTailAccumulator, finalizeContext),
+        },
+        {
+          ...BACKTEST_BREAKDOWN_DEFINITIONS[4],
+          ...finalizeBreakdownAccumulator(weekdayAccumulator, finalizeContext),
+        },
+      ]
+    : [
+        {
+          ...BACKTEST_BREAKDOWN_DEFINITIONS[0],
+          ...allAggregation,
+        },
+      ];
 
   return {
-    targetDateCount: snapshotsInPeriod.length,
-    matchedDateCount: actualDates.size,
-    actualRowCount,
-    hasMatches: actualRowCount > 0,
-    hasActualResults: actualRowCount > 0,
-    summaries,
-    graphPoints,
-    total: {
-      ...finalizeSummary(totalSummary, settingEstimateMode),
-      nonmatchingSummary: finalizeSummary(nonmatchingTotalSummary, settingEstimateMode),
-      slotCount: calculateMachineSlotCountTotal(summaryMachineNames, machineSlotCountLookup),
-    },
+    allAggregation,
+    breakdowns,
   };
 }
 
@@ -1836,9 +1953,8 @@ export function buildHuntScoreBacktestDetail(snapshots, options = {}) {
   const snapshotsInPeriod = (Array.isArray(snapshots) ? snapshots : []).filter((snapshot) =>
     isSnapshotInPeriod(snapshot, periodState.startDate, periodState.endDate),
   );
-  const gapRowsCache = new Map();
-  const selectionRowsCache = new Map();
-  const aggregationOptions = {
+  const includeBreakdowns = options.includeBreakdowns !== false;
+  const { allAggregation, breakdowns } = buildBacktestBreakdownsSinglePass(snapshotsInPeriod, {
     selectedMachineNames,
     selectedMachineNameSet,
     machineRankFilter,
@@ -1861,32 +1977,14 @@ export function buildHuntScoreBacktestDetail(snapshots, options = {}) {
     combineAimJuggler,
     combineHanabi,
     machineSlotCountLookup,
-    gapRowsCache,
     selectionMode,
-    selectionRowsCache,
     settingEstimateMode,
     showSettingDistribution,
     logicConditionMode,
     machineEvaluationBacktestMode,
-  };
-  const includeBreakdowns = options.includeBreakdowns !== false;
-  const allAggregation = buildBacktestAggregationDetail(snapshotsInPeriod, aggregationOptions);
-  const breakdowns = includeBreakdowns
-    ? BACKTEST_BREAKDOWN_DEFINITIONS.map((definition) => ({
-        ...definition,
-        ...(definition.key === "all"
-          ? allAggregation
-          : buildBacktestAggregationDetail(snapshotsInPeriod, {
-              ...aggregationOptions,
-              rowFilter: buildBreakdownRowFilter(definition.key, eventFilters),
-            })),
-      }))
-    : [
-        {
-          ...BACKTEST_BREAKDOWN_DEFINITIONS[0],
-          ...allAggregation,
-        },
-      ];
+    eventFilters,
+    includeBreakdowns,
+  });
 
   return {
     periodMode: periodState.periodMode,

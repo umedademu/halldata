@@ -3484,13 +3484,7 @@ function calculateLogBinomialProbabilityForHuntScore(successCount, totalCount, p
     return successCount === totalCount ? 0 : Number.NEGATIVE_INFINITY;
   }
 
-  const smallerSide = Math.min(successCount, totalCount - successCount);
-  let logCombination = 0;
-  for (let count = 1; count <= smallerSide; count += 1) {
-    logCombination += Math.log(totalCount - smallerSide + count) - Math.log(count);
-  }
   return (
-    logCombination +
     successCount * Math.log(probability) +
     (totalCount - successCount) * Math.log(1 - probability)
   );
@@ -13347,7 +13341,9 @@ function calculateWindowMetrics(
   settingDefinitionCache,
   config,
   rowsByDate = null,
+  metricOptions = {},
 ) {
+  const includeMachineEvaluationMetrics = metricOptions?.includeMachineEvaluationMetrics !== false;
   const windowDays = config.windowDays ?? DEFAULT_HUNT_SCORE_WINDOW_DAYS;
   const useAvailableRows = config?.logicKey === "amuse-asakusa";
   let windowRows = useAvailableRows
@@ -13449,34 +13445,127 @@ function calculateWindowMetrics(
     ),
     config,
   );
-  for (const historyWindowRow of historyWindowRows) {
+  const targetRangeStartDate = String(config?.targetRangeStartDate ?? "").trim();
+  const currentMachineName = normalizeHuntScoreMachineName(row?.machine_name, config);
+  const needsAmuseAsakusaMetrics =
+    includeMachineEvaluationMetrics || config?.logicKey === "amuse-asakusa";
+  const needsAdjacentHighSettingCandidates =
+    includeMachineEvaluationMetrics || config?.logicKey === "amuse-asakusa";
+  const needsReferenceEventMetrics =
+    includeMachineEvaluationMetrics || config?.logicKey === "gogo";
+  const needsBeamHikariStoreCommonMetrics =
+    config?.logicKey === BEAM_HIKARI_STORE_COMMON_LOGIC_KEY ||
+    config?.logicKey === BEAM_HIKARI_STORE_COMMON_SIMPLE_LOGIC_KEY;
+
+  let targetRangeHistoryRowCount = 0;
+  let recentSevenHighSettingCandidateCount = 0;
+  let recentSevenHighSettingEstimateCount = 0;
+  let recentFourteenHighSettingCandidateCount = 0;
+  let recentFifteenHighSettingEstimateCount = 0;
+  let historyTwentyOneHighSettingCandidateCount = 0;
+  let historyThirtyHighSettingCandidateCount = 0;
+  let historyThirtySettingFiveCount = 0;
+  let historyFortyFiveSettingSampleCount = 0;
+  let historyFortyFiveHighSettingCandidateCount = 0;
+  let historySixtyHighSettingCandidateCount = 0;
+  let historyThirtyAmuseAsakusaHNormCount = 0;
+  let daysSinceHistoryHighSettingEstimate = null;
+  let daysSinceHistoryHighSettingCandidate = null;
+  let daysSinceHistoryAmuseAsakusaHNorm = null;
+  let daysSinceHistoryStrongHighSettingCandidate = null;
+  let daysSinceHistorySettingFive = null;
+
+  const historyLen = historyWindowRows.length;
+  for (let offset = 1; offset <= historyLen; offset += 1) {
+    const historyWindowRow = historyWindowRows[historyLen - offset];
     historyRowCount += 1;
+    historyNetTotal += historyWindowRow.differenceValue;
+    if (historyWindowRow.differenceValue > 0) {
+      historyPositiveDays += 1;
+    }
+    if (targetRangeStartDate) {
+      const rowDate = String(historyWindowRow?.row?.target_date ?? "").trim();
+      if (rowDate && rowDate >= targetRangeStartDate) {
+        targetRangeHistoryRowCount += 1;
+      }
+    }
     const settingAverage = getSettingEstimateAverage(
       settingDefinitionCache,
       historyWindowRow.row,
       config,
     ).average;
-    historyNetTotal += historyWindowRow.differenceValue;
-    if (historyWindowRow.differenceValue > 0) {
-      historyPositiveDays += 1;
-    }
     if (Number.isFinite(settingAverage)) {
       historySettingSampleCount += 1;
+      if (offset <= 45) {
+        historyFortyFiveSettingSampleCount += 1;
+      }
       if (settingAverage >= 4) {
         historyHighSettingCount += 1;
       }
       if (settingAverage >= 4.5) {
         historyHighSettingEstimateCount += 1;
+        if (daysSinceHistoryHighSettingEstimate === null) {
+          daysSinceHistoryHighSettingEstimate = offset;
+        }
+        if (offset <= 7) {
+          recentSevenHighSettingEstimateCount += 1;
+        }
+        if (offset <= 15) {
+          recentFifteenHighSettingEstimateCount += 1;
+        }
+        const rbCount = readWindowField(historyWindowRow, "rbCount");
+        const isHighSettingCandidate = rbCount >= 25;
+        const isSettingFive = settingAverage >= 5;
+        if (isHighSettingCandidate) {
+          if (daysSinceHistoryHighSettingCandidate === null) {
+            daysSinceHistoryHighSettingCandidate = offset;
+          }
+          if (offset <= 7) {
+            recentSevenHighSettingCandidateCount += 1;
+          }
+          if (offset <= 14) {
+            recentFourteenHighSettingCandidateCount += 1;
+          }
+          if (offset <= 21) {
+            historyTwentyOneHighSettingCandidateCount += 1;
+          }
+          if (offset <= 30) {
+            historyThirtyHighSettingCandidateCount += 1;
+          }
+          if (offset <= 45) {
+            historyFortyFiveHighSettingCandidateCount += 1;
+          }
+          if (offset <= 60) {
+            historySixtyHighSettingCandidateCount += 1;
+          }
+        }
+        if (isSettingFive) {
+          if (daysSinceHistorySettingFive === null) {
+            daysSinceHistorySettingFive = offset;
+          }
+          if (offset <= 30) {
+            historyThirtySettingFiveCount += 1;
+          }
+        }
+        if (daysSinceHistoryStrongHighSettingCandidate === null && (isSettingFive || isHighSettingCandidate)) {
+          daysSinceHistoryStrongHighSettingCandidate = offset;
+        }
+      }
+    }
+    if (needsAmuseAsakusaMetrics && (offset <= 30 || daysSinceHistoryAmuseAsakusaHNorm === null)) {
+      if (isAmuseAsakusaNormalizedHighSettingRow(historyWindowRow?.row, settingDefinitionCache, config)) {
+        if (offset <= 30) {
+          historyThirtyAmuseAsakusaHNormCount += 1;
+        }
+        if (daysSinceHistoryAmuseAsakusaHNorm === null) {
+          daysSinceHistoryAmuseAsakusaHNorm = offset;
+        }
       }
     }
   }
-  const targetRangeStartDate = String(config?.targetRangeStartDate ?? "").trim();
-  const targetRangeHistoryRowCount = targetRangeStartDate
-    ? historyWindowRows.filter((historyWindowRow) => {
-        const rowDate = String(historyWindowRow?.row?.target_date ?? "").trim();
-        return rowDate && rowDate >= targetRangeStartDate;
-      }).length
-    : historyRowCount;
+  if (!targetRangeStartDate) {
+    targetRangeHistoryRowCount = historyRowCount;
+  }
 
   const todaySetting = getSettingEstimateAverage(settingDefinitionCache, row, config).average;
   const previousWindowRow = metricWindowRows.at(-2) ?? null;
@@ -13486,22 +13575,295 @@ function calculateWindowMetrics(
   const recentFiveRows = metricWindowRows.slice(-5);
   const recentSixRows = metricWindowRows.slice(-6);
   const recentSevenRows = historyWindowRows.slice(-7);
-  const recentTenRows = historyWindowRows.slice(-10);
   const recentFourteenRows = historyWindowRows.slice(-14);
-  const recentTwentyOneRows = historyWindowRows.slice(-21);
-  const recentTwentyEightRows = historyWindowRows.slice(-28);
-  const recentThirtyRows = historyWindowRows.slice(-30);
-  const recentThirtyFiveRows = historyWindowRows.slice(-35);
-  const recentFortyTwoRows = historyWindowRows.slice(-42);
-  const recentFiftySixRows = historyWindowRows.slice(-56);
   const recentTwoNetTotal = sumDifferenceValues(recentTwoRows);
   const recentThreeNetTotal = sumDifferenceValues(recentThreeRows);
   const recentFourNetTotal = sumDifferenceValues(recentFourRows);
   const recentFiveNetTotal = sumDifferenceValues(recentFiveRows);
   const recentSixNetTotal = sumDifferenceValues(recentSixRows);
   const recentSevenNetTotal = sumDifferenceValues(recentSevenRows);
-  const recentTenNetTotal = sumDifferenceValues(recentTenRows);
   const recentFourteenNetTotal = sumDifferenceValues(recentFourteenRows);
+  const recentFourLossDays = recentFourRows.filter((windowRow) => windowRow.differenceValue < 0).length;
+  const recentFourPositiveCount = recentFourRows.filter((windowRow) => windowRow.differenceValue > 0).length;
+  const recentSevenZeroGamesCount = recentSevenRows.filter((windowRow) => readWindowField(windowRow, "games") === 0).length;
+  const recentTwoGamesTotal = recentTwoRows.reduce((total, windowRow) => total + windowRow.games, 0);
+  const recentThreeGamesTotal = recentThreeRows.reduce((total, windowRow) => total + windowRow.games, 0);
+  const recentFiveGamesTotal = recentFiveRows.reduce((total, windowRow) => total + windowRow.games, 0);
+  const recentSevenGamesTotal = sumWindowField(recentSevenRows, "games");
+  const recentFourteenGamesTotal = sumWindowField(recentFourteenRows, "games");
+  const recentThreeBonusTotal = recentThreeRows.reduce(
+    (total, windowRow) => total + windowRow.bbCount + windowRow.rbCount,
+    0,
+  );
+  const recentTwoBonusTotal = recentTwoRows.reduce(
+    (total, windowRow) => total + windowRow.bbCount + windowRow.rbCount,
+    0,
+  );
+  const recentTwoRbTotal = recentTwoRows.reduce((total, windowRow) => total + windowRow.rbCount, 0);
+  const recentThreeRbTotal = recentThreeRows.reduce((total, windowRow) => total + windowRow.rbCount, 0);
+  const recentFiveRbTotal = recentFiveRows.reduce((total, windowRow) => total + windowRow.rbCount, 0);
+  const todayDifference = readHuntScoreDifferenceValue(row, config.differenceMode, currentMachineName);
+  const previousGames = readNumber(row?.games_count) ?? 0;
+  const previousBbCount = readRawRowEffectiveBbCount(row);
+  const previousRbCount = readRawRowEffectiveRbCount(row);
+  const previousBonusTotal = previousBbCount + previousRbCount;
+  const recentTwoSettingAverage = calculateSettingAverageFromWindowRows(recentTwoRows);
+  const recentFiveSettingAverage = calculateSettingAverageFromWindowRows(recentFiveRows);
+  const windowSettingAverage = calculateSettingAverageFromWindowRows(metricWindowRows);
+  const recentThreeHighSettingCount = recentThreeRows.filter(
+    (windowRow) => Number.isFinite(windowRow.settingAverage) && windowRow.settingAverage >= 4,
+  ).length;
+  const isHighSettingCandidateWindowRow = (windowRow) =>
+    Boolean(
+      windowRow &&
+        Number.isFinite(windowRow.settingAverage) &&
+        windowRow.settingAverage >= 4.5 &&
+        windowRow.rbCount >= 25,
+    );
+  const isHighSettingEstimateWindowRow = (windowRow) =>
+    Boolean(windowRow && Number.isFinite(windowRow.settingAverage) && windowRow.settingAverage >= 4.5);
+  const isSettingFiveWindowRow = (windowRow) =>
+    Boolean(windowRow && Number.isFinite(windowRow.settingAverage) && windowRow.settingAverage >= 5);
+  const twoDaysAgoHighSettingCandidate = isHighSettingCandidateWindowRow(metricWindowRows.at(-2));
+  const threeDaysAgoHighSettingCandidate = isHighSettingCandidateWindowRow(metricWindowRows.at(-3));
+  const fourDaysAgoHighSettingCandidate = isHighSettingCandidateWindowRow(metricWindowRows.at(-4));
+  const recentFiveHighSettingCandidateCount = recentFiveRows.filter(isHighSettingCandidateWindowRow).length;
+  const twoDaysAgoHighSettingEstimate = isHighSettingEstimateWindowRow(metricWindowRows.at(-2));
+  const twoDaysAgoSettingFive = isSettingFiveWindowRow(metricWindowRows.at(-2));
+  const recentThreeHighSettingEstimateCount = recentThreeRows.filter(isHighSettingEstimateWindowRow).length;
+  const recentThreeSettingFiveCount = recentThreeRows.filter(isSettingFiveWindowRow).length;
+  const recentFiveHighSettingEstimateCount = recentFiveRows.filter(isHighSettingEstimateWindowRow).length;
+  const amuseAsakusaRbSetting7 = needsAmuseAsakusaMetrics
+    ? calculateRbSettingEquivalentForTotals(
+        currentMachineName,
+        gamesTotal,
+        rbTotal,
+        settingDefinitionCache,
+      )
+    : null;
+  const daysSinceHighSettingCandidate = (() => {
+    for (let offset = 1; offset <= metricWindowRows.length; offset += 1) {
+      const windowRow = metricWindowRows.at(-offset);
+      if (isHighSettingCandidateWindowRow(windowRow)) {
+        return offset;
+      }
+    }
+    return null;
+  })();
+  const daysSinceHighSettingEstimate = (() => {
+    for (let offset = 1; offset <= metricWindowRows.length; offset += 1) {
+      const windowRow = metricWindowRows.at(-offset);
+      if (isHighSettingEstimateWindowRow(windowRow)) {
+        return offset;
+      }
+    }
+    return null;
+  })();
+  const daysSinceSettingFive = (() => {
+    for (let offset = 1; offset <= metricWindowRows.length; offset += 1) {
+      const windowRow = metricWindowRows.at(-offset);
+      if (windowRow && Number.isFinite(windowRow.settingAverage) && windowRow.settingAverage >= 5) {
+        return offset;
+      }
+    }
+    return null;
+  })();
+  const previousReferenceEventMetrics = needsReferenceEventMetrics
+    ? calculatePreviousReferenceEventMetrics(
+        businessDates,
+        dateIndex,
+        recordMapByDate,
+        settingDefinitionCache,
+        config,
+      )
+    : {
+        previousReferenceEventSetting: null,
+        referenceEventHighSettingCount: 0,
+        referenceEventSampleCount: 0,
+      };
+  const adjacentHighSettingCandidateCount7 = needsAdjacentHighSettingCandidates
+    ? countAdjacentHighSettingCandidates(
+        businessDates,
+        dateIndex,
+        row,
+        rowsByDate,
+        settingDefinitionCache,
+        config,
+        windowDays,
+      )
+    : 0;
+  let beamHikariStoreCommonTargetMachine = false;
+  let beamHikariStoreCommonMachineType = "";
+  let beamHikariStoreCommonHighContentCount3 = 0;
+  let beamHikariStoreCommonHighContentCount7 = 0;
+  let beamHikariStoreCommonStrongHighContentCount7 = 0;
+  let beamHikariStoreCommonPrevHighContent = false;
+  let beamHikariStoreCommonPrevStrongHighContent = false;
+  let beamHikariStoreCommonDaysSinceHighContent = null;
+  let beamHikariStoreCommonDaysSinceStrongHighContent = null;
+  if (needsBeamHikariStoreCommonMetrics) {
+    beamHikariStoreCommonMachineType = getBeamHikariStoreCommonMachineType(currentMachineName, config);
+    beamHikariStoreCommonTargetMachine = Boolean(beamHikariStoreCommonMachineType);
+    const isBeamHikariStoreCommonHighContentRow = (windowRow) =>
+      isBeamHikariStoreCommonHighContentWindowRow(windowRow, currentMachineName, config);
+    const isBeamHikariStoreCommonStrongHighContentRow = (windowRow) =>
+      isBeamHikariStoreCommonStrongHighContentWindowRow(windowRow, currentMachineName, config);
+    beamHikariStoreCommonHighContentCount3 =
+      recentThreeRows.filter(isBeamHikariStoreCommonHighContentRow).length;
+    beamHikariStoreCommonHighContentCount7 =
+      recentSevenRows.filter(isBeamHikariStoreCommonHighContentRow).length;
+    beamHikariStoreCommonStrongHighContentCount7 =
+      recentSevenRows.filter(isBeamHikariStoreCommonStrongHighContentRow).length;
+    const previousMetricWindowRow = metricWindowRows.at(-1);
+    beamHikariStoreCommonPrevHighContent = isBeamHikariStoreCommonHighContentWindowRow(
+      previousMetricWindowRow,
+      currentMachineName,
+      config,
+    );
+    beamHikariStoreCommonPrevStrongHighContent =
+      isBeamHikariStoreCommonStrongHighContentWindowRow(
+        previousMetricWindowRow,
+        currentMachineName,
+        config,
+      );
+    for (let offset = 1; offset <= historyLen; offset += 1) {
+      if (isBeamHikariStoreCommonHighContentRow(historyWindowRows[historyLen - offset])) {
+        beamHikariStoreCommonDaysSinceHighContent = offset;
+        break;
+      }
+    }
+    for (let offset = 1; offset <= historyLen; offset += 1) {
+      if (isBeamHikariStoreCommonStrongHighContentRow(historyWindowRows[historyLen - offset])) {
+        beamHikariStoreCommonDaysSinceStrongHighContent = offset;
+        break;
+      }
+    }
+  }
+
+  if (!includeMachineEvaluationMetrics) {
+    return {
+      machineName: currentMachineName,
+      slotNumber: String(row?.slot_number ?? "").trim(),
+      windowRowCount: metricWindowRows.length,
+      lossDays,
+      streak: calculateCurrentLosingStreak(metricWindowRows),
+      winningStreak: calculateCurrentWinningStreak(metricWindowRows),
+      lossAbsTotal,
+      netTotal,
+      recentTwoNetTotal,
+      recentThreeNetTotal,
+      recentFourNetTotal,
+      recentFiveNetTotal,
+      recentSixNetTotal,
+      recentSevenNetTotal,
+      recentFourteenNetTotal,
+      recentFourLossDays,
+      recentFourPositiveCount,
+      recentSevenZeroGamesCount,
+      compensationRate: lossAbsTotal === 0 ? 999 : winAbsTotal / lossAbsTotal,
+      maxWin,
+      todayDifference,
+      previousDifference: previousWindowRow?.differenceValue ?? 0,
+      previousGames,
+      previousBbCount,
+      previousRbCount,
+      previousBonusTotal,
+      todaySetting,
+      settingSampleCount,
+      lowSettingCount,
+      highSettingCount,
+      highSettingEstimateCount,
+      highSettingCandidateCount,
+      settingFiveCount,
+      strongHighSettingCandidateCount,
+      recentFiveHighSettingCandidateCount,
+      recentSevenHighSettingCandidateCount,
+      recentSevenHighSettingEstimateCount,
+      recentFiveHighSettingEstimateCount,
+      recentFifteenHighSettingEstimateCount,
+      recentFourteenHighSettingCandidateCount,
+      twoDaysAgoHighSettingCandidate,
+      twoDaysAgoHighSettingEstimate,
+      twoDaysAgoSettingFive,
+      threeDaysAgoHighSettingCandidate,
+      fourDaysAgoHighSettingCandidate,
+      daysSinceHighSettingCandidate,
+      daysSinceHighSettingEstimate,
+      daysSinceSettingFive,
+      daysSinceHistoryHighSettingEstimate,
+      daysSinceHistoryHighSettingCandidate,
+      amuseAsakusaDaysSinceHNorm: normalizeDaysSinceHighSettingEstimateOffset(
+        daysSinceHistoryAmuseAsakusaHNorm,
+      ),
+      daysSinceHistoryStrongHighSettingCandidate,
+      daysSinceHistorySettingFive,
+      highSettingStreak: calculateCurrentHighSettingStreak(metricWindowRows),
+      highSettingEstimateStreak: calculateCurrentHighSettingEstimateStreak(metricWindowRows),
+      highSettingCandidateStreak: calculateCurrentHighSettingCandidateStreak(metricWindowRows),
+      historyLosingStreak: calculateCurrentLosingStreak(historyWindowRows),
+      recentThreeHighSettingCount,
+      recentThreeHighSettingEstimateCount,
+      recentThreeSettingFiveCount,
+      gamesTotal,
+      averageGames: metricWindowRows.length > 0 ? gamesTotal / metricWindowRows.length : 0,
+      recentTwoGamesTotal,
+      recentThreeGamesTotal,
+      recentFiveGamesTotal,
+      recentSevenGamesTotal,
+      recentFourteenGamesTotal,
+      recentTwoBonusTotal,
+      recentThreeBonusTotal,
+      recentTwoRbTotal,
+      recentThreeRbTotal,
+      recentFiveRbTotal,
+      recentTwoSettingAverage,
+      recentFiveSettingAverage,
+      windowSettingAverage,
+      historyRowCount,
+      targetRangeHistoryRowCount,
+      historySettingSampleCount,
+      historyHighSettingCount,
+      historyHighSettingRate:
+        historySettingSampleCount > 0 ? historyHighSettingCount / historySettingSampleCount : null,
+      historyHighSettingEstimateCount,
+      historyHighSettingEstimateRate:
+        historySettingSampleCount > 0 ? historyHighSettingEstimateCount / historySettingSampleCount : null,
+      historyThirtyHighSettingCandidateCount,
+      amuseAsakusaHNormCount30: historyThirtyAmuseAsakusaHNormCount,
+      historyFortyFiveHighSettingCandidateCount,
+      historySixtyHighSettingCandidateCount,
+      historyTwentyOneHighSettingCandidateCount,
+      historyFortyFiveSettingSampleCount,
+      historyThirtySettingFiveCount,
+      adjacentHighSettingCandidateCount7,
+      historyNetTotal,
+      historyPositiveDays,
+      beamHikariStoreCommonTargetMachine,
+      beamHikariStoreCommonMachineType,
+      beamHikariStoreCommonHighContentCount3,
+      beamHikariStoreCommonHighContentCount7,
+      beamHikariStoreCommonStrongHighContentCount7,
+      beamHikariStoreCommonPrevHighContent,
+      beamHikariStoreCommonPrevStrongHighContent,
+      beamHikariStoreCommonDaysSinceHighContent,
+      beamHikariStoreCommonDaysSinceStrongHighContent,
+      bbTotal,
+      rbTotal,
+      amuseAsakusaRbSetting7,
+      bbRate: gamesTotal > 0 ? bbTotal / gamesTotal : 0,
+      rbRate: gamesTotal > 0 ? rbTotal / gamesTotal : 0,
+      ...previousReferenceEventMetrics,
+    };
+  }
+
+  const recentTenRows = historyWindowRows.slice(-10);
+  const recentTwentyOneRows = historyWindowRows.slice(-21);
+  const recentTwentyEightRows = historyWindowRows.slice(-28);
+  const recentThirtyRows = historyWindowRows.slice(-30);
+  const recentThirtyFiveRows = historyWindowRows.slice(-35);
+  const recentFortyTwoRows = historyWindowRows.slice(-42);
+  const recentFiftySixRows = historyWindowRows.slice(-56);
+  const recentTenNetTotal = sumDifferenceValues(recentTenRows);
   const recentTwentyOneNetTotal = sumDifferenceValues(recentTwentyOneRows);
   const recentTwentyEightNetTotal = sumDifferenceValues(recentTwentyEightRows);
   const recentThirtyNetTotal = sumDifferenceValues(recentThirtyRows);
@@ -13552,7 +13914,6 @@ function calculateWindowMetrics(
   const recentFiveAngleMinus80StayDays = countConsecutiveRollingAngleThresholdDays(historyWindowRows, 5, -80);
   const recentThreeLossDays = recentThreeRows.filter((windowRow) => windowRow.differenceValue < 0).length;
   const recentThreeWinDays = recentThreeRows.filter((windowRow) => windowRow.differenceValue > 0).length;
-  const recentFourLossDays = recentFourRows.filter((windowRow) => windowRow.differenceValue < 0).length;
   const recentSevenLossDays = recentSevenRows.filter((windowRow) => windowRow.differenceValue < 0).length;
   const recentFourteenLossDays = recentFourteenRows.filter((windowRow) => windowRow.differenceValue < 0).length;
   const recentFiveWinDays = recentFiveRows.filter((windowRow) => windowRow.differenceValue > 0).length;
@@ -13560,9 +13921,7 @@ function calculateWindowMetrics(
   const recentFourteenWinDays = recentFourteenRows.filter((windowRow) => windowRow.differenceValue > 0).length;
   const recentSevenNonPositiveDays = recentSevenRows.filter((windowRow) => windowRow.differenceValue <= 0).length;
   const recentFourteenNonPositiveDays = recentFourteenRows.filter((windowRow) => windowRow.differenceValue <= 0).length;
-  const recentFourPositiveCount = recentFourRows.filter((windowRow) => windowRow.differenceValue > 0).length;
   const recentFiveMaxWin = Math.max(0, ...recentFiveRows.map((windowRow) => windowRow.differenceValue));
-  const currentMachineName = normalizeHuntScoreMachineName(row?.machine_name, config);
   const toyoHallNeoHistoryRowCountFromCsvStart =
     readMachineContentRule(config, currentMachineName) === "toyo-hall-neo-aim"
       ? historyWindowRows.filter((windowRow) => String(windowRow?.row?.target_date ?? "") >= "2026-02-06").length
@@ -13579,14 +13938,8 @@ function calculateWindowMetrics(
   const recentThreeWorkGames2000Count = recentThreeRows.filter((windowRow) => windowRow.games >= 2000).length;
   const recentSevenLowGames500Count = recentSevenRows.filter((windowRow) => readWindowField(windowRow, "games") < 500).length;
   const recentSevenLowGames1000Count = recentSevenRows.filter((windowRow) => readWindowField(windowRow, "games") < 1000).length;
-  const recentSevenZeroGamesCount = recentSevenRows.filter((windowRow) => readWindowField(windowRow, "games") === 0).length;
-  const recentTwoGamesTotal = recentTwoRows.reduce((total, windowRow) => total + windowRow.games, 0);
-  const recentThreeGamesTotal = recentThreeRows.reduce((total, windowRow) => total + windowRow.games, 0);
   const recentFourGamesTotal = sumWindowField(recentFourRows, "games");
-  const recentFiveGamesTotal = recentFiveRows.reduce((total, windowRow) => total + windowRow.games, 0);
-  const recentSevenGamesTotal = sumWindowField(recentSevenRows, "games");
   const recentTenGamesTotal = sumWindowField(recentTenRows, "games");
-  const recentFourteenGamesTotal = sumWindowField(recentFourteenRows, "games");
   const recentTwentyOneGamesTotal = sumWindowField(recentTwentyOneRows, "games");
   const recentTwentyEightGamesTotal = sumWindowField(recentTwentyEightRows, "games");
   const recentThirtyGamesTotal = sumWindowField(recentThirtyRows, "games");
@@ -13594,14 +13947,6 @@ function calculateWindowMetrics(
   const recentFortyTwoGamesTotal = sumWindowField(recentFortyTwoRows, "games");
   const recentFiftySixGamesTotal = sumWindowField(recentFiftySixRows, "games");
   const historyGamesTotal = sumWindowField(historyWindowRows, "games");
-  const recentThreeBonusTotal = recentThreeRows.reduce(
-    (total, windowRow) => total + windowRow.bbCount + windowRow.rbCount,
-    0,
-  );
-  const recentTwoBonusTotal = recentTwoRows.reduce(
-    (total, windowRow) => total + windowRow.bbCount + windowRow.rbCount,
-    0,
-  );
   const recentFiveBonusTotal = recentFiveRows.reduce(
     (total, windowRow) => total + windowRow.bbCount + windowRow.rbCount,
     0,
@@ -13615,10 +13960,7 @@ function calculateWindowMetrics(
     (total, windowRow) => total + windowRow.bbCount + windowRow.rbCount,
     0,
   );
-  const recentTwoRbTotal = recentTwoRows.reduce((total, windowRow) => total + windowRow.rbCount, 0);
-  const recentThreeRbTotal = recentThreeRows.reduce((total, windowRow) => total + windowRow.rbCount, 0);
   const recentFourRbTotal = sumWindowField(recentFourRows, "rbCount");
-  const recentFiveRbTotal = recentFiveRows.reduce((total, windowRow) => total + windowRow.rbCount, 0);
   const recentSevenRbTotal = sumWindowField(recentSevenRows, "rbCount");
   const recentTenRbTotal = sumWindowField(recentTenRows, "rbCount");
   const recentFourteenRbTotal = sumWindowField(recentFourteenRows, "rbCount");
@@ -13633,184 +13975,12 @@ function calculateWindowMetrics(
   const recentFortyTwoBbTotal = sumWindowField(recentFortyTwoRows, "bbCount");
   const historyBbTotal = sumWindowField(historyWindowRows, "bbCount");
   const historyRbTotal = sumWindowField(historyWindowRows, "rbCount");
-  const recentTwoSettingAverage = calculateSettingAverageFromWindowRows(recentTwoRows);
-  const recentFiveSettingAverage = calculateSettingAverageFromWindowRows(recentFiveRows);
-  const windowSettingAverage = calculateSettingAverageFromWindowRows(metricWindowRows);
-  const recentThreeHighSettingCount = recentThreeRows.filter(
-    (windowRow) => Number.isFinite(windowRow.settingAverage) && windowRow.settingAverage >= 4,
-  ).length;
-  const isHighSettingCandidateWindowRow = (windowRow) =>
-    Boolean(
-      windowRow &&
-        Number.isFinite(windowRow.settingAverage) &&
-        windowRow.settingAverage >= 4.5 &&
-        windowRow.rbCount >= 25,
-    );
-  const isHighSettingEstimateWindowRow = (windowRow) =>
-    Boolean(windowRow && Number.isFinite(windowRow.settingAverage) && windowRow.settingAverage >= 4.5);
-  const isStrongHighSettingCandidateWindowRow = (windowRow) =>
-    Boolean(
-      windowRow &&
-        Number.isFinite(windowRow.settingAverage) &&
-        (windowRow.settingAverage >= 5 || (windowRow.settingAverage >= 4.5 && windowRow.rbCount >= 25)),
-    );
-  const isSettingFiveWindowRow = (windowRow) =>
-    Boolean(windowRow && Number.isFinite(windowRow.settingAverage) && windowRow.settingAverage >= 5);
-  const isHistoryHighSettingEstimateWindowRow = (historyWindowRow) => {
-    if (!historyWindowRow) {
-      return false;
-    }
-    const settingAverage = getSettingEstimateAverage(settingDefinitionCache, historyWindowRow.row, config).average;
-    return Number.isFinite(settingAverage) && settingAverage >= 4.5;
-  };
-  const isHistoryStrongHighSettingCandidateWindowRow = (historyWindowRow) => {
-    if (!historyWindowRow) {
-      return false;
-    }
-    const settingAverage = getSettingEstimateAverage(settingDefinitionCache, historyWindowRow.row, config).average;
-    const rbCount = readEffectiveRbCount(historyWindowRow.row) ?? 0;
-    return Number.isFinite(settingAverage) && (settingAverage >= 5 || (settingAverage >= 4.5 && rbCount >= 25));
-  };
-  const isHistoryHighSettingCandidateWindowRow = (historyWindowRow) => {
-    if (!historyWindowRow) {
-      return false;
-    }
-    const settingAverage = getSettingEstimateAverage(settingDefinitionCache, historyWindowRow.row, config).average;
-    const rbCount = readEffectiveRbCount(historyWindowRow.row) ?? 0;
-    return Number.isFinite(settingAverage) && settingAverage >= 4.5 && rbCount >= 25;
-  };
-  const isHistorySettingFiveWindowRow = (historyWindowRow) => {
-    if (!historyWindowRow) {
-      return false;
-    }
-    const settingAverage = getSettingEstimateAverage(settingDefinitionCache, historyWindowRow.row, config).average;
-    return Number.isFinite(settingAverage) && settingAverage >= 5;
-  };
   const isHistoryRbLightWindowRow = (historyWindowRow) => {
     const games = readWindowField(historyWindowRow, "games");
     const rbDenominator = calculateRbDenominatorFromWindowRow(historyWindowRow);
     return games >= 4000 && rbDenominator <= 270;
   };
-  const twoDaysAgoHighSettingCandidate = isHighSettingCandidateWindowRow(metricWindowRows.at(-2));
-  const threeDaysAgoHighSettingCandidate = isHighSettingCandidateWindowRow(metricWindowRows.at(-3));
-  const fourDaysAgoHighSettingCandidate = isHighSettingCandidateWindowRow(metricWindowRows.at(-4));
-  const recentFiveHighSettingCandidateCount = recentFiveRows.filter(isHighSettingCandidateWindowRow).length;
-  const recentSevenHighSettingCandidateCount = historyWindowRows
-    .slice(-7)
-    .filter(isHistoryHighSettingCandidateWindowRow).length;
-  const recentSevenHighSettingEstimateCount = historyWindowRows
-    .slice(-7)
-    .filter(isHistoryHighSettingEstimateWindowRow).length;
-  const twoDaysAgoHighSettingEstimate = isHighSettingEstimateWindowRow(metricWindowRows.at(-2));
-  const twoDaysAgoSettingFive = isSettingFiveWindowRow(metricWindowRows.at(-2));
-  const recentThreeHighSettingEstimateCount = recentThreeRows.filter(isHighSettingEstimateWindowRow).length;
-  const recentThreeSettingFiveCount = recentThreeRows.filter(isSettingFiveWindowRow).length;
-  const recentFiveHighSettingEstimateCount = recentFiveRows.filter(isHighSettingEstimateWindowRow).length;
-  const recentFifteenHighSettingEstimateCount = historyWindowRows
-    .slice(-15)
-    .filter(isHistoryHighSettingEstimateWindowRow).length;
-  const recentFourteenHighSettingCandidateCount = historyWindowRows
-    .slice(-14)
-    .filter(isHistoryHighSettingCandidateWindowRow).length;
   const recentTwentyEightRbLightCount = recentTwentyEightRows.filter(isHistoryRbLightWindowRow).length;
-  const historyThirtyRows = historyWindowRows.slice(-30);
-  const historyFortyFiveRows = historyWindowRows.slice(-45);
-  const historySixtyRows = historyWindowRows.slice(-60);
-  const historyTwentyOneRows = historyWindowRows.slice(-21);
-  const isHistoryAmuseAsakusaHNormWindowRow = (historyWindowRow) =>
-    isAmuseAsakusaNormalizedHighSettingRow(historyWindowRow?.row, settingDefinitionCache, config);
-  const historyThirtyAmuseAsakusaHNormCount =
-    historyThirtyRows.filter(isHistoryAmuseAsakusaHNormWindowRow).length;
-  const amuseAsakusaRbSetting7 = calculateRbSettingEquivalentForTotals(
-    normalizeHuntScoreMachineName(row?.machine_name, config),
-    gamesTotal,
-    rbTotal,
-    settingDefinitionCache,
-  );
-  const historyFortyFiveSettingSampleCount = historyFortyFiveRows.filter((historyWindowRow) => {
-    const settingAverage = getSettingEstimateAverage(settingDefinitionCache, historyWindowRow.row, config).average;
-    return Number.isFinite(settingAverage);
-  }).length;
-  const historyTwentyOneHighSettingCandidateCount =
-    historyTwentyOneRows.filter(isHistoryHighSettingCandidateWindowRow).length;
-  const historyThirtyHighSettingCandidateCount = historyThirtyRows.filter(isHistoryHighSettingCandidateWindowRow).length;
-  const historyFortyFiveHighSettingCandidateCount =
-    historyFortyFiveRows.filter(isHistoryHighSettingCandidateWindowRow).length;
-  const historySixtyHighSettingCandidateCount =
-    historySixtyRows.filter(isHistoryHighSettingCandidateWindowRow).length;
-  const historyThirtySettingFiveCount = historyThirtyRows.filter(isHistorySettingFiveWindowRow).length;
-  const daysSinceHighSettingCandidate = (() => {
-    for (let offset = 1; offset <= metricWindowRows.length; offset += 1) {
-      const windowRow = metricWindowRows.at(-offset);
-      if (isHighSettingCandidateWindowRow(windowRow)) {
-        return offset;
-      }
-    }
-    return null;
-  })();
-  const daysSinceHighSettingEstimate = (() => {
-    for (let offset = 1; offset <= metricWindowRows.length; offset += 1) {
-      const windowRow = metricWindowRows.at(-offset);
-      if (isHighSettingEstimateWindowRow(windowRow)) {
-        return offset;
-      }
-    }
-    return null;
-  })();
-  const daysSinceSettingFive = (() => {
-    for (let offset = 1; offset <= metricWindowRows.length; offset += 1) {
-      const windowRow = metricWindowRows.at(-offset);
-      if (windowRow && Number.isFinite(windowRow.settingAverage) && windowRow.settingAverage >= 5) {
-        return offset;
-      }
-    }
-    return null;
-  })();
-  const daysSinceHistoryHighSettingEstimate = (() => {
-    for (let offset = 1; offset <= historyWindowRows.length; offset += 1) {
-      const historyWindowRow = historyWindowRows.at(-offset);
-      if (isHistoryHighSettingEstimateWindowRow(historyWindowRow)) {
-        return offset;
-      }
-    }
-    return null;
-  })();
-  const daysSinceHistoryHighSettingCandidate = (() => {
-    for (let offset = 1; offset <= historyWindowRows.length; offset += 1) {
-      const historyWindowRow = historyWindowRows.at(-offset);
-      if (isHistoryHighSettingCandidateWindowRow(historyWindowRow)) {
-        return offset;
-      }
-    }
-    return null;
-  })();
-  const daysSinceHistoryAmuseAsakusaHNorm = (() => {
-    for (let offset = 1; offset <= historyWindowRows.length; offset += 1) {
-      const historyWindowRow = historyWindowRows.at(-offset);
-      if (isHistoryAmuseAsakusaHNormWindowRow(historyWindowRow)) {
-        return offset;
-      }
-    }
-    return null;
-  })();
-  const daysSinceHistoryStrongHighSettingCandidate = (() => {
-    for (let offset = 1; offset <= historyWindowRows.length; offset += 1) {
-      const historyWindowRow = historyWindowRows.at(-offset);
-      if (isHistoryStrongHighSettingCandidateWindowRow(historyWindowRow)) {
-        return offset;
-      }
-    }
-    return null;
-  })();
-  const daysSinceHistorySettingFive = (() => {
-    for (let offset = 1; offset <= historyWindowRows.length; offset += 1) {
-      const historyWindowRow = historyWindowRows.at(-offset);
-      if (isHistorySettingFiveWindowRow(historyWindowRow)) {
-        return offset;
-      }
-    }
-    return null;
-  })();
   const daysSinceHistoryRbLight = (() => {
     for (let offset = 1; offset <= historyWindowRows.length; offset += 1) {
       const historyWindowRow = historyWindowRows.at(-offset);
@@ -13820,22 +13990,6 @@ function calculateWindowMetrics(
     }
     return null;
   })();
-  const previousReferenceEventMetrics = calculatePreviousReferenceEventMetrics(
-    businessDates,
-    dateIndex,
-    recordMapByDate,
-    settingDefinitionCache,
-    config,
-  );
-  const adjacentHighSettingCandidateCount7 = countAdjacentHighSettingCandidates(
-    businessDates,
-    dateIndex,
-    row,
-    rowsByDate,
-    settingDefinitionCache,
-    config,
-    windowDays,
-  );
   const currentMachineNameNormalized = normalizeText(currentMachineName);
   const currentMachineIsGoGoJuggler =
     currentMachineNameNormalized === normalizeText("ゴーゴージャグラー３") ||
@@ -14442,10 +14596,6 @@ function calculateWindowMetrics(
   );
   const adjacentMachineAverageDifference3Near2 =
     adjacentMachineRowCount3Near2 > 0 ? adjacentMachineNetTotal3Distance2 / adjacentMachineRowCount3Near2 : 0;
-  const todayDifference = readHuntScoreDifferenceValue(row, config.differenceMode, currentMachineName);
-  const previousGames = readNumber(row?.games_count) ?? 0;
-  const previousRbCount = readEffectiveRbCount(row) ?? 0;
-  const previousBonusTotal = (readEffectiveBbCount(row) ?? 0) + previousRbCount;
   const recentThreeBigShowDays = countBigShowRows(recentThreeRows);
   const recentSevenBigShowDays = countBigShowRows(recentSevenRows);
   const recentThreeStrictHighContentDays = countStrictHighContentRows(recentThreeRows);
@@ -14534,44 +14684,6 @@ function calculateWindowMetrics(
     (windowRow) => readWindowField(windowRow, "games") >= 1500 && readNumber(windowRow?.differenceValue) >= 1000,
   ).length;
   const previousBigShow = previousGames >= 5000 && todayDifference >= 1000;
-  const isBeamHikariStoreCommonHighContentRow = (windowRow) =>
-    isBeamHikariStoreCommonHighContentWindowRow(windowRow, currentMachineName, config);
-  const isBeamHikariStoreCommonStrongHighContentRow = (windowRow) =>
-    isBeamHikariStoreCommonStrongHighContentWindowRow(windowRow, currentMachineName, config);
-  const beamHikariStoreCommonHighContentCount3 =
-    recentThreeRows.filter(isBeamHikariStoreCommonHighContentRow).length;
-  const beamHikariStoreCommonHighContentCount7 =
-    recentSevenRows.filter(isBeamHikariStoreCommonHighContentRow).length;
-  const beamHikariStoreCommonStrongHighContentCount7 =
-    recentSevenRows.filter(isBeamHikariStoreCommonStrongHighContentRow).length;
-  const previousMetricWindowRow = metricWindowRows.at(-1);
-  const beamHikariStoreCommonPrevHighContent = isBeamHikariStoreCommonHighContentWindowRow(
-    previousMetricWindowRow,
-    currentMachineName,
-    config,
-  );
-  const beamHikariStoreCommonPrevStrongHighContent =
-    isBeamHikariStoreCommonStrongHighContentWindowRow(
-      previousMetricWindowRow,
-      currentMachineName,
-      config,
-    );
-  const beamHikariStoreCommonDaysSinceHighContent = (() => {
-    for (let offset = 1; offset <= historyWindowRows.length; offset += 1) {
-      if (isBeamHikariStoreCommonHighContentRow(historyWindowRows.at(-offset))) {
-        return offset;
-      }
-    }
-    return null;
-  })();
-  const beamHikariStoreCommonDaysSinceStrongHighContent = (() => {
-    for (let offset = 1; offset <= historyWindowRows.length; offset += 1) {
-      if (isBeamHikariStoreCommonStrongHighContentRow(historyWindowRows.at(-offset))) {
-        return offset;
-      }
-    }
-    return null;
-  })();
 
   return {
     machineName: currentMachineName,
@@ -14669,7 +14781,7 @@ function calculateWindowMetrics(
     todayDifference,
     previousDifference: previousWindowRow?.differenceValue ?? 0,
     previousGames,
-    previousBbCount: readEffectiveBbCount(row) ?? 0,
+    previousBbCount,
     previousRbCount,
     previousBonusTotal,
     todaySetting,
@@ -14911,14 +15023,8 @@ function calculateWindowMetrics(
     recentSevenBigShow1500Games2000Count,
     recentThreeShow1000Games1500Count,
     previousBigShow,
-    beamHikariStoreCommonTargetMachine: isBeamHikariStoreCommonTargetMachine(
-      currentMachineName,
-      config,
-    ),
-    beamHikariStoreCommonMachineType: getBeamHikariStoreCommonMachineType(
-      currentMachineName,
-      config,
-    ),
+    beamHikariStoreCommonTargetMachine,
+    beamHikariStoreCommonMachineType,
     beamHikariStoreCommonHighContentCount3,
     beamHikariStoreCommonHighContentCount7,
     beamHikariStoreCommonStrongHighContentCount7,
@@ -15093,9 +15199,21 @@ function buildSnapshotRowsForDate(
   }
 
   const machineEvaluationConfig = buildMachineEvaluationMetricsConfig(config);
+  const sharesWindowDays = machineEvaluationConfig.windowDays === config.windowDays;
+  const needsSecondPassForStoreCommon =
+    config?.logicKey === BEAM_HIKARI_STORE_COMMON_SIMPLE_LOGIC_KEY;
+  const machineEvalMachineNameSet = config?.machineEvaluationMachineNameSet instanceof Set
+    ? config.machineEvaluationMachineNameSet
+    : null;
   const candidates = dateRows.map((row) => {
     const candidateKey = buildCandidateKey(row, config);
     const recordMapByDate = rowsByCandidateKey.get(candidateKey) ?? new Map();
+    const normalizedRowMachineName = normalizeText(
+      normalizeHuntScoreMachineName(row?.machine_name, config),
+    );
+    const needsMachineEvaluationMetrics =
+      config?.includeMachineEvaluationMetrics !== false &&
+      (!machineEvalMachineNameSet || machineEvalMachineNameSet.has(normalizedRowMachineName));
     const metrics = calculateWindowMetrics(
       businessDates,
       dateIndex,
@@ -15104,11 +15222,14 @@ function buildSnapshotRowsForDate(
       settingDefinitionCache,
       config,
       rowsByDate,
+      {
+        includeMachineEvaluationMetrics: sharesWindowDays ? needsMachineEvaluationMetrics : false,
+      },
     );
-    const machineEvaluationMetrics =
-      machineEvaluationConfig.windowDays === config.windowDays
-        ? metrics
-        : calculateWindowMetrics(
+    const machineEvaluationMetrics = sharesWindowDays
+      ? metrics
+      : needsMachineEvaluationMetrics || needsSecondPassForStoreCommon
+        ? calculateWindowMetrics(
             businessDates,
             dateIndex,
             row,
@@ -15116,7 +15237,11 @@ function buildSnapshotRowsForDate(
             settingDefinitionCache,
             machineEvaluationConfig,
             rowsByDate,
-          ) ?? metrics;
+            {
+              includeMachineEvaluationMetrics: needsMachineEvaluationMetrics,
+            },
+          ) ?? metrics
+        : metrics;
 
     return {
       row,
@@ -15307,6 +15432,14 @@ export function buildHuntScoreSnapshots(
     options?.settingEstimateMode,
     { historyWindowDays: options?.machineEvaluationHistoryWindowDays },
   );
+  config.includeMachineEvaluationMetrics = options?.includeMachineEvaluationMetrics !== false;
+  if (Array.isArray(options?.machineEvaluationMachineNames)) {
+    config.machineEvaluationMachineNameSet = new Set(
+      options.machineEvaluationMachineNames
+        .map((machineName) => normalizeText(normalizeHuntScoreMachineName(machineName, config)))
+        .filter(Boolean),
+    );
+  }
   const effectiveTargetRows = filterExcludedHuntScoreRows(normalizedTargetRows, config);
   const effectiveAllStoreRows = filterExcludedHuntScoreRows(normalizedAllStoreRows, config);
 
@@ -15409,14 +15542,14 @@ export function buildCombinedHuntScoreSnapshots(
     );
   }
 
-  const snapshotGroups = logicDetails.map((logic) =>
+  const snapshotGroups = logicDetails.map((logic, index) =>
     buildHuntScoreSnapshots(
       targetRows,
       allStoreRows,
       storeName,
       logic.key,
       differenceMode,
-      options,
+      index === 0 ? options : { ...options, includeMachineEvaluationMetrics: false },
     ),
   );
   const snapshotMaps = snapshotGroups.map(buildSnapshotDateMap);

@@ -76,30 +76,39 @@ export function loadMachineDifferenceRules() {
   return cachedRules;
 }
 
+const MACHINE_DIFFERENCE_RULE_CACHE = new Map();
+
 export function findMachineDifferenceRule(machineName) {
-  const normalizedMachineName = normalizeMachineName(machineName);
+  const cacheKey = String(machineName ?? "");
+  if (MACHINE_DIFFERENCE_RULE_CACHE.has(cacheKey)) {
+    return MACHINE_DIFFERENCE_RULE_CACHE.get(cacheKey);
+  }
+  const normalizedMachineName = normalizeMachineName(cacheKey);
   if (!normalizedMachineName) {
     return null;
   }
 
-  return (
-    loadMachineDifferenceRules().find((rule) => {
+  const rule =
+    loadMachineDifferenceRules().find((candidate) => {
       if (
-        rule.normalizedCanonicalName &&
-        rule.normalizedCanonicalName === normalizedMachineName
+        candidate.normalizedCanonicalName &&
+        candidate.normalizedCanonicalName === normalizedMachineName
       ) {
         return true;
       }
 
-      if (rule.normalizedMachineNames.includes(normalizedMachineName)) {
+      if (candidate.normalizedMachineNames.includes(normalizedMachineName)) {
         return true;
       }
 
-      return rule.normalizedMatchKeywords.some(
+      return candidate.normalizedMatchKeywords.some(
         (keyword) => keyword && normalizedMachineName.includes(keyword),
       );
-    }) ?? null
-  );
+    }) ?? null;
+  if (MACHINE_DIFFERENCE_RULE_CACHE.size < 5000) {
+    MACHINE_DIFFERENCE_RULE_CACHE.set(cacheKey, rule);
+  }
+  return rule;
 }
 
 export function canonicalMachineName(machineName) {
@@ -307,12 +316,7 @@ export function calculateEstimatedCoinHoldDifferenceValue(row, machineName = "")
   const targetMachineName = String(
     machineName || row?.machine_name || row?.machineName || "",
   ).trim();
-  const rule = findMachineDifferenceRule(targetMachineName);
   const settingDefinition = getSettingEstimateDefinition(targetMachineName);
-  const settingEstimate = settingDefinition
-    ? calculateSettingEstimate(settingDefinition, row)
-    : null;
-  const gamesCount = readDifferenceNumber(row?.games_count);
   const precomputedDifferenceValue = readDifferenceNumber(row?.estimated_difference_value);
   const precomputedVersion = readDifferenceNumber(row?.estimated_difference_version);
   if (
@@ -322,6 +326,11 @@ export function calculateEstimatedCoinHoldDifferenceValue(row, machineName = "")
     return precomputedDifferenceValue;
   }
 
+  const rule = findMachineDifferenceRule(targetMachineName);
+  const settingEstimate = settingDefinition
+    ? calculateSettingEstimate(settingDefinition, row)
+    : null;
+  const gamesCount = readDifferenceNumber(row?.games_count);
   const coinHold = interpolateSettingCoinHold(rule, settingEstimate?.average);
   const investmentCoins = readDifferenceNumber(rule?.investment_coins);
   const bonusValues = calculateBonusPayoutAndCount(rule, row);
