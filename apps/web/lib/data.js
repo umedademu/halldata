@@ -99,6 +99,7 @@ const DEFAULT_CROSS_STORE_BACKTEST_RECENT_DAYS = 30;
 const DEFAULT_CROSS_STORE_MIN_ACTUAL_ROWS = 10;
 const DEFAULT_CROSS_STORE_MIN_MATCHED_DATES = 3;
 const CROSS_STORE_BACKTEST_CONCURRENCY = 12;
+const HUNT_SCORE_DATE_CACHE_CONCURRENCY = 12;
 const CROSS_STORE_BACKTEST_WINDOW_BUFFER_DAYS = 35;
 const CROSS_STORE_BACKTEST_NEXT_RESULT_BUFFER_DAYS = 7;
 const HUNT_SCORE_ACTIVE_MACHINE_WINDOW_DAYS = 7;
@@ -3343,8 +3344,10 @@ function cloneHuntScoreSnapshotsForCache(snapshots) {
   }
 }
 
-function buildHuntScoreCachePayload(signature, highlight, kind = "range", snapshots = null) {
-  const cachedSnapshots = cloneHuntScoreSnapshotsForCache(snapshots);
+function buildHuntScoreCachePayload(signature, highlight, kind = "range", snapshots = null, options = {}) {
+  const cachedSnapshots = options?.alreadyCloned === true
+    ? (Array.isArray(snapshots) && snapshots.length > 0 ? snapshots : null)
+    : cloneHuntScoreSnapshotsForCache(snapshots);
   return {
     version: HUNT_SCORE_CACHE_VERSION,
     kind,
@@ -3416,6 +3419,41 @@ function mergeHuntScoreHighlightDetails(highlights, storeName, storeMachineNames
   };
 }
 
+async function readDateCacheItemsConcurrently(
+  dates,
+  reader,
+  concurrency = HUNT_SCORE_DATE_CACHE_CONCURRENCY,
+) {
+  const uniqueDates = [
+    ...new Set((Array.isArray(dates) ? dates : []).map(normalizeDateInput).filter(Boolean)),
+  ];
+  if (uniqueDates.length === 0) {
+    return null;
+  }
+
+  const items = new Array(uniqueDates.length);
+  let nextIndex = 0;
+  let missing = false;
+  const workerCount = Math.max(1, Math.min(concurrency, uniqueDates.length));
+
+  await Promise.all(
+    Array.from({ length: workerCount }, async () => {
+      while (!missing && nextIndex < uniqueDates.length) {
+        const currentIndex = nextIndex;
+        nextIndex += 1;
+        const item = await reader(uniqueDates[currentIndex]);
+        if (!item) {
+          missing = true;
+          return;
+        }
+        items[currentIndex] = item;
+      }
+    }),
+  );
+
+  return missing ? null : items;
+}
+
 async function readHuntScoreHighlightDateCaches(
   staticStore,
   signature,
@@ -3424,14 +3462,7 @@ async function readHuntScoreHighlightDateCaches(
   storeMachineNames,
   machineSlotCounts,
 ) {
-  const uniqueDates = [
-    ...new Set((Array.isArray(dates) ? dates : []).map(normalizeDateInput).filter(Boolean)),
-  ];
-  if (uniqueDates.length === 0) {
-    return null;
-  }
-  const highlights = [];
-  for (const date of uniqueDates) {
+  const highlights = await readDateCacheItemsConcurrently(dates, (date) => {
     const dateSignature = {
       ...signature,
       dateRange: {
@@ -3439,11 +3470,10 @@ async function readHuntScoreHighlightDateCaches(
         endDate: date,
       },
     };
-    const highlight = await readHuntScoreHighlightCache(staticStore, dateSignature, "dates");
-    if (!highlight) {
-      return null;
-    }
-    highlights.push(highlight);
+    return readHuntScoreHighlightCache(staticStore, dateSignature, "dates");
+  });
+  if (!highlights) {
+    return null;
   }
   return mergeHuntScoreHighlightDetails(
     highlights,
@@ -3464,14 +3494,7 @@ function mergeHuntScoreSnapshots(snapshotGroups) {
 }
 
 async function readHuntScoreSnapshotDateCaches(staticStore, signature, dates) {
-  const uniqueDates = [
-    ...new Set((Array.isArray(dates) ? dates : []).map(normalizeDateInput).filter(Boolean)),
-  ];
-  if (uniqueDates.length === 0) {
-    return null;
-  }
-  const snapshotGroups = [];
-  for (const date of uniqueDates) {
+  const snapshotGroups = await readDateCacheItemsConcurrently(dates, (date) => {
     const dateSignature = {
       ...signature,
       dateRange: {
@@ -3479,64 +3502,74 @@ async function readHuntScoreSnapshotDateCaches(staticStore, signature, dates) {
         endDate: date,
       },
     };
-    const snapshots = await readHuntScoreSnapshotCache(staticStore, dateSignature, "dates");
-    if (!snapshots) {
-      return null;
-    }
-    snapshotGroups.push(snapshots);
+    return readHuntScoreSnapshotCache(staticStore, dateSignature, "dates");
+  });
+  if (!snapshotGroups) {
+    return null;
   }
   return mergeHuntScoreSnapshots(snapshotGroups);
 }
 
-async function writeHuntScoreHighlightCache(staticStore, signature, highlight, snapshots = null) {
+async function writeHuntScoreHighlightCache(
+  staticStore,
+  signature,
+  highlight,
+  snapshots = null,
+  options = {},
+) {
   if (!highlight || !Array.isArray(highlight.snapshots) || highlight.snapshots.length === 0) {
     return;
   }
   await Promise.resolve();
 
   const cachedSnapshots = cloneHuntScoreSnapshotsForCache(snapshots);
-  const cachedSnapshotByDate = new Map(
-    (cachedSnapshots ?? [])
-      .map((snapshot) => [
-        normalizeDateInput(snapshot?.baseDate ?? snapshot?.date),
-        snapshot,
-      ])
-      .filter(([date]) => Boolean(date)),
-  );
-
   const writes = [
     writeJsonToR2(
       buildHuntScoreCachePath(staticStore, signature, "ranges"),
-      buildHuntScoreCachePayload(signature, highlight, "range", cachedSnapshots),
+      buildHuntScoreCachePayload(signature, highlight, "range", cachedSnapshots, {
+        alreadyCloned: true,
+      }),
     ),
   ];
 
-  for (const snapshot of highlight.snapshots) {
-    const date = normalizeDateInput(snapshot?.date);
-    if (!date) {
-      continue;
-    }
-    const dateSignature = {
-      ...signature,
-      dateRange: {
-        startDate: date,
-        endDate: date,
-      },
-    };
-    writes.push(
-      writeJsonToR2(
-        buildHuntScoreCachePath(staticStore, dateSignature, "dates"),
-        buildHuntScoreCachePayload(
-          dateSignature,
-          {
-            ...highlight,
-            snapshots: [snapshot],
-          },
-          "date",
-          cachedSnapshotByDate.has(date) ? [cachedSnapshotByDate.get(date)] : null,
-        ),
-      ),
+  if (options?.writeDateCaches !== false) {
+    const cachedSnapshotByDate = new Map(
+      (cachedSnapshots ?? [])
+        .map((snapshot) => [
+          normalizeDateInput(snapshot?.baseDate ?? snapshot?.date),
+          snapshot,
+        ])
+        .filter(([date]) => Boolean(date)),
     );
+
+    for (const snapshot of highlight.snapshots) {
+      const date = normalizeDateInput(snapshot?.date);
+      if (!date) {
+        continue;
+      }
+      const dateSignature = {
+        ...signature,
+        dateRange: {
+          startDate: date,
+          endDate: date,
+        },
+      };
+      writes.push(
+        writeJsonToR2(
+          buildHuntScoreCachePath(staticStore, dateSignature, "dates"),
+          buildHuntScoreCachePayload(
+            dateSignature,
+            {
+              ...highlight,
+              snapshots: [snapshot],
+            },
+            "date",
+            cachedSnapshotByDate.has(date) ? [cachedSnapshotByDate.get(date)] : null,
+            { alreadyCloned: true },
+          ),
+        ),
+      );
+    }
   }
 
   await Promise.allSettled(writes);
@@ -4115,81 +4148,127 @@ async function getHuntScoreSnapshotsForStore(
     const targetDateRange = targetDateOnly
       ? null
       : buildBacktestSnapshotDateRange(staticStore, sourceMachineNames, machineOptions);
-    const preferMachineRows =
-      rankingMachineNames.length > 0 && rankingMachineNames.length < availableMachineNames.length;
-    const { targetRows, storeRows } =
-      rankingMachineNames.length > 0
-        ? await buildStaticHuntScoreSourceRowsForMachineNames(
-            staticStore,
-            sourceMachineNames,
-            sourceDateRange,
-            { preferMachineRows },
-          )
-        : { targetRows: [], storeRows: [] };
-    const rankingDateOptions = listHuntScoreRankingDateOptions(targetRows, storeRows);
-    const rankingDates = rankingDateOptions.map((option) => option.date);
-    const selectedDate = selectHuntScoreRankingDate(
-      rankingDates,
-      requestedDate,
-      { fallbackToPreviousDate: machineOptions?.fallbackToPreviousDate === true },
+    const subHuntScoreLogic = resolveOptionalHuntScoreLogic(
+      machineOptions?.subHuntScoreLogicKey,
+      staticIdentity.storeName,
     );
-    const snapshotSourceDateRange = targetDateOnly
-      ? buildTargetDateOnlySnapshotDateRange(selectedDate, sourceDateRangeOptions)
+    const precheckRangeSignature =
+      !targetDateOnly && !subHuntScoreLogic && rankingMachineNames.length > 0 && targetDateRange
+        ? buildHuntScoreCacheSignature(staticStore, {
+            sourceMachineNames: sourceRequestMachineNames.length > 0 ? sourceRequestMachineNames : null,
+            logicKeys: huntScoreLogics.map((logic) => logic.key),
+            differenceMode: normalizedDifferenceMode,
+            settingEstimateMode: normalizedSettingEstimateMode,
+            dateRange: targetDateRange,
+            machineEvaluationHistoryWindowDays,
+          })
+        : null;
+    let baseSnapshots = precheckRangeSignature
+      ? await readHuntScoreSnapshotCache(staticStore, precheckRangeSignature)
       : null;
-    const snapshotTargetRows = targetDateOnly
-      ? filterRowsByDateRange(targetRows, snapshotSourceDateRange)
-      : targetRows;
-    const snapshotStoreRows = targetDateOnly
-      ? filterRowsByDateRange(storeRows, snapshotSourceDateRange)
-      : storeRows;
-    const snapshotOptions = targetDateOnly
-      ? {
-          targetDate: selectedDate,
-          settingEstimateMode: normalizedSettingEstimateMode,
-          machineEvaluationHistoryWindowDays,
-        }
-      : {
-          targetDateRange,
-          settingEstimateMode: normalizedSettingEstimateMode,
-          machineEvaluationHistoryWindowDays,
-        };
-    const cacheDateRange = targetDateOnly && selectedDate
-      ? {
-          startDate: selectedDate,
-          endDate: selectedDate,
-        }
-      : targetDateRange;
-    const cacheSignature = cacheDateRange
-      ? buildHuntScoreCacheSignature(staticStore, {
-          sourceMachineNames: sourceRequestMachineNames.length > 0 ? sourceRequestMachineNames : null,
-          logicKeys: huntScoreLogics.map((logic) => logic.key),
-          differenceMode: normalizedDifferenceMode,
-          settingEstimateMode: normalizedSettingEstimateMode,
-          dateRange: cacheDateRange,
-          machineEvaluationHistoryWindowDays,
-        })
-      : null;
-    const cacheDates = cacheDateRange
-      ? rankingDates.filter((date) =>
-          (!cacheDateRange.startDate || date >= cacheDateRange.startDate) &&
-          (!cacheDateRange.endDate || date <= cacheDateRange.endDate),
-        )
-      : [];
-    let baseSnapshots = cacheSignature
-      ? await readHuntScoreSnapshotCache(staticStore, cacheSignature)
-      : null;
-    if (!baseSnapshots && cacheSignature) {
-      baseSnapshots = await readHuntScoreSnapshotDateCaches(staticStore, cacheSignature, cacheDates);
-    }
-    if (!baseSnapshots) {
-      baseSnapshots = buildCombinedHuntScoreSnapshots(
-        snapshotTargetRows,
-        snapshotStoreRows,
-        staticIdentity.storeName,
-        huntScoreLogics.map((logic) => logic.key),
-        normalizedDifferenceMode,
-        snapshotOptions,
+    let cacheHitKind = baseSnapshots ? "range" : "none";
+    let rankingDateOptions = [];
+    let rankingDates = [];
+    let selectedDate = null;
+    let snapshotTargetRows = [];
+    let snapshotStoreRows = [];
+    let snapshotOptions = null;
+    let cacheSignature = precheckRangeSignature;
+
+    if (baseSnapshots) {
+      rankingDateOptions = baseSnapshots.map((snapshot) => ({
+        date: snapshot.baseDate,
+        nextBusinessDate: snapshot.nextBusinessDate ?? null,
+      }));
+      rankingDates = rankingDateOptions.map((option) => option.date);
+      selectedDate = selectHuntScoreRankingDate(
+        rankingDates,
+        requestedDate,
+        { fallbackToPreviousDate: machineOptions?.fallbackToPreviousDate === true },
       );
+    } else {
+      const preferMachineRows =
+        rankingMachineNames.length > 0 && rankingMachineNames.length < availableMachineNames.length;
+      const { targetRows, storeRows } =
+        rankingMachineNames.length > 0
+          ? await buildStaticHuntScoreSourceRowsForMachineNames(
+              staticStore,
+              sourceMachineNames,
+              sourceDateRange,
+              { preferMachineRows },
+            )
+          : { targetRows: [], storeRows: [] };
+      rankingDateOptions = listHuntScoreRankingDateOptions(targetRows, storeRows);
+      rankingDates = rankingDateOptions.map((option) => option.date);
+      selectedDate = selectHuntScoreRankingDate(
+        rankingDates,
+        requestedDate,
+        { fallbackToPreviousDate: machineOptions?.fallbackToPreviousDate === true },
+      );
+      const snapshotSourceDateRange = targetDateOnly
+        ? buildTargetDateOnlySnapshotDateRange(selectedDate, sourceDateRangeOptions)
+        : null;
+      snapshotTargetRows = targetDateOnly
+        ? filterRowsByDateRange(targetRows, snapshotSourceDateRange)
+        : targetRows;
+      snapshotStoreRows = targetDateOnly
+        ? filterRowsByDateRange(storeRows, snapshotSourceDateRange)
+        : storeRows;
+      snapshotOptions = targetDateOnly
+        ? {
+            targetDate: selectedDate,
+            settingEstimateMode: normalizedSettingEstimateMode,
+            machineEvaluationHistoryWindowDays,
+          }
+        : {
+            targetDateRange,
+            settingEstimateMode: normalizedSettingEstimateMode,
+            machineEvaluationHistoryWindowDays,
+          };
+      const cacheDateRange = targetDateOnly && selectedDate
+        ? {
+            startDate: selectedDate,
+            endDate: selectedDate,
+          }
+        : targetDateRange;
+      cacheSignature = cacheDateRange
+        ? buildHuntScoreCacheSignature(staticStore, {
+            sourceMachineNames: sourceRequestMachineNames.length > 0 ? sourceRequestMachineNames : null,
+            logicKeys: huntScoreLogics.map((logic) => logic.key),
+            differenceMode: normalizedDifferenceMode,
+            settingEstimateMode: normalizedSettingEstimateMode,
+            dateRange: cacheDateRange,
+            machineEvaluationHistoryWindowDays,
+          })
+        : null;
+      const cacheDates = cacheDateRange
+        ? rankingDates.filter((date) =>
+            (!cacheDateRange.startDate || date >= cacheDateRange.startDate) &&
+            (!cacheDateRange.endDate || date <= cacheDateRange.endDate),
+          )
+        : [];
+      if (!precheckRangeSignature && cacheSignature) {
+        baseSnapshots = await readHuntScoreSnapshotCache(staticStore, cacheSignature);
+        if (baseSnapshots) {
+          cacheHitKind = "range";
+        }
+      }
+      if (!baseSnapshots && cacheSignature) {
+        baseSnapshots = await readHuntScoreSnapshotDateCaches(staticStore, cacheSignature, cacheDates);
+        if (baseSnapshots) {
+          cacheHitKind = "dates";
+        }
+      }
+      if (!baseSnapshots) {
+        baseSnapshots = buildCombinedHuntScoreSnapshots(
+          snapshotTargetRows,
+          snapshotStoreRows,
+          staticIdentity.storeName,
+          huntScoreLogics.map((logic) => logic.key),
+          normalizedDifferenceMode,
+          snapshotOptions,
+        );
+      }
     }
     const snapshots = decorateSnapshotsWithMachineEvaluation(
       baseSnapshots,
@@ -4204,10 +4283,6 @@ async function getHuntScoreSnapshotsForStore(
         eventFilters: staticIdentity.eventFilters,
       },
     );
-    const subHuntScoreLogic = resolveOptionalHuntScoreLogic(
-      machineOptions?.subHuntScoreLogicKey,
-      staticIdentity.storeName,
-    );
     const subSnapshots = subHuntScoreLogic
       ? buildHuntScoreSnapshots(
           snapshotTargetRows,
@@ -4218,14 +4293,16 @@ async function getHuntScoreSnapshotsForStore(
           snapshotOptions,
         )
       : [];
-    if (cacheSignature && baseSnapshots.length > 0) {
+    if (cacheSignature && baseSnapshots.length > 0 && cacheHitKind !== "range") {
       const cacheHighlight = buildMachineHuntScoreHighlightDetail(
         staticIdentity.storeName,
         baseSnapshots,
         storeMachineNames,
         buildStaticStoreMachineSlotCounts(staticStore),
       );
-      void writeHuntScoreHighlightCache(staticStore, cacheSignature, cacheHighlight, baseSnapshots).catch(() => {});
+      void writeHuntScoreHighlightCache(staticStore, cacheSignature, cacheHighlight, baseSnapshots, {
+        writeDateCaches: cacheHitKind === "none",
+      }).catch(() => {});
     }
     const snapshotMachineNames = [
       ...new Set(
@@ -4716,6 +4793,7 @@ function sortHuntScoreMachineNamesWithDefaults(machineNames) {
 }
 
 async function listCrossStoreBacktestMachinePeriodDetail(storeEntries, options = {}) {
+  const staticStoreByEntry = new Map();
   const storeMachineResults = await mapWithConcurrency(
     storeEntries,
     CROSS_STORE_BACKTEST_CONCURRENCY,
@@ -4725,6 +4803,7 @@ async function listCrossStoreBacktestMachinePeriodDetail(storeEntries, options =
         if (!staticStore) {
           return null;
         }
+        staticStoreByEntry.set(storeEntry, staticStore);
         const store = readStaticStoreIdentity(staticStore);
         if (!isHuntScoreTargetStore(store.storeName)) {
           return null;
@@ -4797,6 +4876,7 @@ async function listCrossStoreBacktestMachinePeriodDetail(storeEntries, options =
   return {
     periodMachineNames,
     allMachineOptions,
+    staticStoreByEntry,
   };
 }
 
@@ -5073,9 +5153,47 @@ function compareCrossStoreBacktestRows(left, right, rankingMetric) {
   );
 }
 
-async function buildCrossStoreBacktestRowFromEntry(storeEntry, backtestOptions) {
+function buildCrossStoreSnapshotTargetDateRange(targetRows, storeRows, backtestOptions) {
+  if (backtestOptions.periodMode === "range") {
+    let startDate = backtestOptions.startDate;
+    let endDate = backtestOptions.endDate;
+
+    if (startDate && !endDate) {
+      endDate = startDate;
+    } else if (!startDate && endDate) {
+      startDate = endDate;
+    }
+
+    if (startDate && endDate) {
+      return {
+        startDate: startDate <= endDate ? startDate : endDate,
+        endDate: startDate <= endDate ? endDate : startDate,
+      };
+    }
+  }
+
+  const latestDate = listHuntScoreRankingDateOptions(targetRows, storeRows)[0]?.date ?? null;
+  if (!latestDate) {
+    return null;
+  }
+
+  const recentDays = readPositiveInteger(
+    backtestOptions.recentDays,
+    DEFAULT_CROSS_STORE_BACKTEST_RECENT_DAYS,
+  );
+  return {
+    startDate: shiftDateInput(latestDate, -(recentDays + 1)),
+    endDate: latestDate,
+  };
+}
+
+async function buildCrossStoreBacktestRowFromEntry(
+  storeEntry,
+  backtestOptions,
+  preloadedStaticStore = null,
+) {
   try {
-    const staticStore = await readStaticStoreByEntry(storeEntry);
+    const staticStore = preloadedStaticStore ?? (await readStaticStoreByEntry(storeEntry));
     if (!staticStore) {
       return null;
     }
@@ -5128,13 +5246,21 @@ async function buildCrossStoreBacktestRowFromEntry(storeEntry, backtestOptions) 
       return null;
     }
 
+    const targetDateRange = buildCrossStoreSnapshotTargetDateRange(
+      targetRowsInRange,
+      storeRowsInRange,
+      backtestOptions,
+    );
     const snapshots = buildCombinedHuntScoreSnapshots(
       targetRowsInRange,
       storeRowsInRange,
       store.storeName,
       backtestOptions.huntScoreLogicKeys,
       backtestOptions.scoreDifferenceMode,
-      { settingEstimateMode: backtestOptions.settingEstimateMode },
+      {
+        targetDateRange,
+        settingEstimateMode: backtestOptions.settingEstimateMode,
+      },
     );
     const backtest = buildHuntScoreBacktestDetail(snapshots, {
       periodMode: backtestOptions.periodMode,
@@ -5181,6 +5307,7 @@ async function buildCrossStoreBacktestRowFromEntry(storeEntry, backtestOptions) 
       weekdays: backtestOptions.eventFilters.weekdays,
       monthDays: backtestOptions.eventFilters.monthDays,
       machineOrder: storeHuntScoreMachineNames,
+      includeBreakdowns: false,
     });
     const payoutRate = readNumber(backtest.total?.payoutRate);
     if (
@@ -5205,7 +5332,7 @@ export async function getCrossStoreBacktestDetail(options = {}) {
   const storeEntries = allStoreEntries.filter((storeEntry) =>
     storeEntryMatchesCrossStoreLocation(storeEntry, locationDetail),
   );
-  const { periodMachineNames, allMachineOptions } =
+  const { periodMachineNames, allMachineOptions, staticStoreByEntry } =
     await listCrossStoreBacktestMachinePeriodDetail(storeEntries, options);
   const backtestOptions = buildCrossStoreBacktestOptions(options, periodMachineNames);
   const huntScoreLogics = backtestOptions.huntScoreLogics;
@@ -5216,7 +5343,12 @@ export async function getCrossStoreBacktestDetail(options = {}) {
     const evaluatedRows = await mapWithConcurrency(
       storeEntries,
       CROSS_STORE_BACKTEST_CONCURRENCY,
-      (storeEntry) => buildCrossStoreBacktestRowFromEntry(storeEntry, backtestOptions),
+      (storeEntry) =>
+        buildCrossStoreBacktestRowFromEntry(
+          storeEntry,
+          backtestOptions,
+          staticStoreByEntry.get(storeEntry) ?? null,
+        ),
     );
     rows = evaluatedRows
       .filter(Boolean)

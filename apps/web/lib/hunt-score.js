@@ -2281,8 +2281,24 @@ const HUNT_SCORE_STORE_CONFIGS = [
   },
 ];
 
+const NORMALIZE_TEXT_CACHE = new Map();
+const NORMALIZE_TEXT_CACHE_MAX_SIZE = 50000;
+
 function normalizeText(value) {
-  return String(value ?? "").normalize("NFKC").replace(/\s+/gu, "").trim();
+  if (value === null || value === undefined || value === "") {
+    return "";
+  }
+  const rawText = typeof value === "string" ? value : String(value);
+  const cached = NORMALIZE_TEXT_CACHE.get(rawText);
+  if (cached !== undefined) {
+    return cached;
+  }
+  const normalized = rawText.normalize("NFKC").replace(/\s+/gu, "").trim();
+  if (NORMALIZE_TEXT_CACHE.size >= NORMALIZE_TEXT_CACHE_MAX_SIZE) {
+    NORMALIZE_TEXT_CACHE.clear();
+  }
+  NORMALIZE_TEXT_CACHE.set(rawText, normalized);
+  return normalized;
 }
 
 function listHuntScoreTargetMachineNameCandidates(targetMachine) {
@@ -2290,6 +2306,23 @@ function listHuntScoreTargetMachineNameCandidates(targetMachine) {
     targetMachine.name,
     ...(Array.isArray(targetMachine.aliases) ? targetMachine.aliases : []),
   ];
+}
+
+function buildTargetMachineLookup(targetMachines = []) {
+  const lookup = new Map();
+  for (const targetMachine of Array.isArray(targetMachines) ? targetMachines : []) {
+    const targetName = String(targetMachine?.name ?? "").trim();
+    if (!targetName) {
+      continue;
+    }
+    for (const candidateName of listHuntScoreTargetMachineNameCandidates(targetMachine)) {
+      const normalizedCandidateName = normalizeText(candidateName);
+      if (normalizedCandidateName && !lookup.has(normalizedCandidateName)) {
+        lookup.set(normalizedCandidateName, targetMachine);
+      }
+    }
+  }
+  return lookup;
 }
 
 function buildTargetMachineNameLookup(targetMachines = []) {
@@ -2425,6 +2458,7 @@ function buildRuntimeHuntScoreConfig(
     ...config,
     logicKey: logicDefinition.key,
     logicName: logicDefinition.name,
+    targetMachineLookup: buildTargetMachineLookup(config?.targetMachines),
     targetMachineNameLookup: buildTargetMachineNameLookup(config?.targetMachines),
     windowDays: logicDefinition.windowDays ?? DEFAULT_HUNT_SCORE_WINDOW_DAYS,
     historyWindowDays: Number.isFinite(requestedHistoryWindowDays)
@@ -2455,6 +2489,10 @@ function findTargetMachine(config, machineName) {
   const normalizedMachineName = normalizeText(machineName);
   if (!config || !normalizedMachineName) {
     return null;
+  }
+
+  if (config.targetMachineLookup instanceof Map) {
+    return config.targetMachineLookup.get(normalizedMachineName) ?? null;
   }
 
   return (
@@ -2971,21 +3009,59 @@ function calculateCurrentRawDifferenceLosingStreak(rows) {
   return streak;
 }
 
+const WINDOW_ROW_GAMES_SYMBOL = Symbol("windowRowGames");
+const WINDOW_ROW_BB_COUNT_SYMBOL = Symbol("windowRowBbCount");
+const WINDOW_ROW_RB_COUNT_SYMBOL = Symbol("windowRowRbCount");
+
+function readRawRowEffectiveBbCount(rawRow) {
+  if (!rawRow || typeof rawRow !== "object") {
+    return 0;
+  }
+  if (Object.prototype.hasOwnProperty.call(rawRow, "effective_bb_count")) {
+    return typeof rawRow.effective_bb_count === "number" && Number.isFinite(rawRow.effective_bb_count)
+      ? rawRow.effective_bb_count
+      : 0;
+  }
+  return readEffectiveBbCount(rawRow) ?? 0;
+}
+
+function readRawRowEffectiveRbCount(rawRow) {
+  if (!rawRow || typeof rawRow !== "object") {
+    return 0;
+  }
+  if (Object.prototype.hasOwnProperty.call(rawRow, "effective_rb_count")) {
+    return typeof rawRow.effective_rb_count === "number" && Number.isFinite(rawRow.effective_rb_count)
+      ? rawRow.effective_rb_count
+      : 0;
+  }
+  return readEffectiveRbCount(rawRow) ?? 0;
+}
+
 function readWindowField(row, fieldName) {
-  const directValue = Number(row?.[fieldName]);
-  if (Number.isFinite(directValue)) {
-    return directValue;
+  const rawDirectValue = row?.[fieldName];
+  if (typeof rawDirectValue === "number") {
+    if (Number.isFinite(rawDirectValue)) {
+      return rawDirectValue;
+    }
+  } else if (rawDirectValue !== undefined && rawDirectValue !== null && rawDirectValue !== "") {
+    const directValue = Number(rawDirectValue);
+    if (Number.isFinite(directValue)) {
+      return directValue;
+    }
   }
   if (fieldName === "bbCount") {
-    return readEffectiveBbCount(row?.row) ?? 0;
+    const cached = row?.[WINDOW_ROW_BB_COUNT_SYMBOL];
+    return typeof cached === "number" ? cached : readRawRowEffectiveBbCount(row?.row);
   }
   if (fieldName === "rbCount") {
-    return readEffectiveRbCount(row?.row) ?? 0;
+    const cached = row?.[WINDOW_ROW_RB_COUNT_SYMBOL];
+    return typeof cached === "number" ? cached : readRawRowEffectiveRbCount(row?.row);
   }
-  const rawFieldName =
-    fieldName === "games" ? "games_count" :
-    "";
-  return rawFieldName ? (readNumber(row?.row?.[rawFieldName]) ?? 0) : 0;
+  if (fieldName === "games") {
+    const cached = row?.[WINDOW_ROW_GAMES_SYMBOL];
+    return typeof cached === "number" ? cached : (readNumber(row?.row?.games_count) ?? 0);
+  }
+  return 0;
 }
 
 function sumWindowField(rows, fieldName) {
@@ -3021,45 +3097,56 @@ function calculateRbDenominatorFromWindowRow(row) {
   return games > 0 && rbCount > 0 ? games / rbCount : 9999;
 }
 
-function isOkidokiDuoEncoreMachineName(machineName) {
-  const normalizedMachineName = normalizeText(machineName);
-  return [
+const OKIDOKI_DUO_ENCORE_MACHINE_NAME_SET = new Set(
+  [
     "スマスロ 沖ドキ!DUO アンコール",
     "スマスロ沖ドキ!DUOアンコール",
     "L沖ドキ!DUO アンコール",
-  ].some((candidateName) => normalizedMachineName === normalizeText(candidateName));
-}
-
-function isOkidokiBlackMachineName(machineName) {
-  const normalizedMachineName = normalizeText(machineName);
-  return ["沖ドキ！BLACK", "沖ドキ!BLACK", "沖ドキ！ＢＬＡＣＫ"].some(
-    (candidateName) => normalizedMachineName === normalizeText(candidateName),
-  );
-}
-
-function isOkidokiGoldMachineName(machineName) {
-  const normalizedMachineName = normalizeText(machineName);
-  return ["沖ドキ！ＧＯＬＤ", "沖ドキ！ＧＯＬＤ-30", "沖ドキ!GOLD", "沖ドキ!GOLD-30"].some(
-    (candidateName) => normalizedMachineName === normalizeText(candidateName),
-  );
-}
-
-function isOkidokiGorgeous30MachineName(machineName) {
-  const normalizedMachineName = normalizeText(machineName);
-  return ["沖ドキ!ゴージャス 30Φ", "沖ドキ！ゴージャス 30Φ"].some(
-    (candidateName) => normalizedMachineName === normalizeText(candidateName),
-  );
-}
-
-function isHououMachineName(machineName) {
-  const normalizedMachineName = normalizeText(machineName);
-  return [
+  ].map((candidateName) => normalizeText(candidateName)),
+);
+const OKIDOKI_BLACK_MACHINE_NAME_SET = new Set(
+  ["沖ドキ！BLACK", "沖ドキ!BLACK", "沖ドキ！ＢＬＡＣＫ"].map((candidateName) =>
+    normalizeText(candidateName),
+  ),
+);
+const OKIDOKI_GOLD_MACHINE_NAME_SET = new Set(
+  ["沖ドキ！ＧＯＬＤ", "沖ドキ！ＧＯＬＤ-30", "沖ドキ!GOLD", "沖ドキ!GOLD-30"].map(
+    (candidateName) => normalizeText(candidateName),
+  ),
+);
+const OKIDOKI_GORGEOUS30_MACHINE_NAME_SET = new Set(
+  ["沖ドキ!ゴージャス 30Φ", "沖ドキ！ゴージャス 30Φ"].map((candidateName) =>
+    normalizeText(candidateName),
+  ),
+);
+const HOUOU_MACHINE_NAME_SET = new Set(
+  [
     "ハナハナホウオウ",
     "ハナハナホウオウ-30",
     "ハナハナホウオウ‐30",
     "ハナハナホウオウ～天翔～-30",
     "ハナハナホウオウ～天翔～‐30",
-  ].some((candidateName) => normalizedMachineName === normalizeText(candidateName));
+  ].map((candidateName) => normalizeText(candidateName)),
+);
+
+function isOkidokiDuoEncoreMachineName(machineName) {
+  return OKIDOKI_DUO_ENCORE_MACHINE_NAME_SET.has(normalizeText(machineName));
+}
+
+function isOkidokiBlackMachineName(machineName) {
+  return OKIDOKI_BLACK_MACHINE_NAME_SET.has(normalizeText(machineName));
+}
+
+function isOkidokiGoldMachineName(machineName) {
+  return OKIDOKI_GOLD_MACHINE_NAME_SET.has(normalizeText(machineName));
+}
+
+function isOkidokiGorgeous30MachineName(machineName) {
+  return OKIDOKI_GORGEOUS30_MACHINE_NAME_SET.has(normalizeText(machineName));
+}
+
+function isHououMachineName(machineName) {
+  return HOUOU_MACHINE_NAME_SET.has(normalizeText(machineName));
 }
 
 function calculateOkidokiDuoHighContentScore(row) {
@@ -3151,23 +3238,60 @@ function calculateKurumeMyHighContentScore(row) {
   return score;
 }
 
+const MACHINE_CONTENT_RULE_LOOKUP_CACHE = new WeakMap();
+const NORMALIZED_CANDIDATES_SET_CACHE = new WeakMap();
+const BEAM_HIKARI_STORE_COMMON_BONUS_KEYWORDS_NORMALIZED = [
+  "ジャグラー",
+  "アイム",
+  "ハナハナ",
+  "ハナビ",
+  "サンダー",
+  "クレア",
+  "SHAKE",
+  "ニューパルサー",
+  "ディスクアップ",
+  "クランキー",
+  "A-SLOT",
+].map((keyword) => normalizeText(keyword));
+
+function getMachineContentRuleLookup(rules) {
+  let lookup = MACHINE_CONTENT_RULE_LOOKUP_CACHE.get(rules);
+  if (!lookup) {
+    lookup = new Map();
+    for (const [candidateName, ruleName] of Object.entries(rules)) {
+      const normalizedCandidateName = normalizeText(candidateName);
+      if (normalizedCandidateName && !lookup.has(normalizedCandidateName)) {
+        lookup.set(normalizedCandidateName, String(ruleName ?? "").trim());
+      }
+    }
+    MACHINE_CONTENT_RULE_LOOKUP_CACHE.set(rules, lookup);
+  }
+  return lookup;
+}
+
 function readMachineContentRule(config, machineName) {
   const rules = config?.machineHighContentRules;
   if (!rules || typeof rules !== "object") {
     return "";
   }
   const normalizedMachineName = normalizeText(machineName);
-  for (const [candidateName, ruleName] of Object.entries(rules)) {
-    if (normalizeText(candidateName) === normalizedMachineName) {
-      return String(ruleName ?? "").trim();
-    }
+  if (!normalizedMachineName) {
+    return "";
   }
-  return "";
+  return getMachineContentRuleLookup(rules).get(normalizedMachineName) ?? "";
 }
 
 function matchesNormalizedMachineName(machineName, candidates) {
   const normalizedMachineName = normalizeText(machineName);
-  return candidates.some((candidate) => normalizeText(candidate) === normalizedMachineName);
+  if (!normalizedMachineName || !Array.isArray(candidates) || candidates.length === 0) {
+    return false;
+  }
+  let normalizedSet = NORMALIZED_CANDIDATES_SET_CACHE.get(candidates);
+  if (!normalizedSet) {
+    normalizedSet = new Set(candidates.map((candidate) => normalizeText(candidate)));
+    NORMALIZED_CANDIDATES_SET_CACHE.set(candidates, normalizedSet);
+  }
+  return normalizedSet.has(normalizedMachineName);
 }
 
 function isBeamHikariStoreCommonConfiguredTargetMachine(machineName, config = null) {
@@ -3196,19 +3320,9 @@ function isBeamHikariStoreCommonBonusMachineName(machineName) {
   if (matchesNormalizedMachineName(machineName, BEAM_HIKARI_STORE_COMMON_BONUS_MACHINES)) {
     return true;
   }
-  return [
-    "ジャグラー",
-    "アイム",
-    "ハナハナ",
-    "ハナビ",
-    "サンダー",
-    "クレア",
-    "SHAKE",
-    "ニューパルサー",
-    "ディスクアップ",
-    "クランキー",
-    "A-SLOT",
-  ].some((keyword) => normalizedMachineName.includes(normalizeText(keyword)));
+  return BEAM_HIKARI_STORE_COMMON_BONUS_KEYWORDS_NORMALIZED.some((keyword) =>
+    normalizedMachineName.includes(keyword),
+  );
 }
 
 function getBeamHikariStoreCommonMachineType(machineName, config = null) {
@@ -4347,7 +4461,43 @@ function isHinodeOnojoMyStrongHighContentWindowRow(row) {
   );
 }
 
+const MACHINE_CONTENT_CLASSIFICATION_CACHE = new WeakMap();
+
+function readCachedMachineContentClassification(kind, row, machineName, config, evaluator) {
+  const rawRow = row?.row;
+  if (!rawRow || typeof rawRow !== "object") {
+    return evaluator(row, machineName, config);
+  }
+  const normalizedMachineName = normalizeText(machineName);
+  const contentRule = readMachineContentRule(config, machineName);
+  const differenceValue = readNumber(row?.differenceValue) ?? 0;
+  const cacheKey = `${kind}\u0000${differenceValue}\u0000${normalizedMachineName}\u0000${contentRule}`;
+  let rowCache = MACHINE_CONTENT_CLASSIFICATION_CACHE.get(rawRow);
+  if (rowCache) {
+    const cached = rowCache.get(cacheKey);
+    if (cached !== undefined) {
+      return cached;
+    }
+  } else {
+    rowCache = new Map();
+    MACHINE_CONTENT_CLASSIFICATION_CACHE.set(rawRow, rowCache);
+  }
+  const result = Boolean(evaluator(row, machineName, config));
+  rowCache.set(cacheKey, result);
+  return result;
+}
+
 function isMachineHighContentWindowRow(row, machineName, config = null) {
+  return readCachedMachineContentClassification(
+    "high",
+    row,
+    machineName,
+    config,
+    evaluateMachineHighContentWindowRow,
+  );
+}
+
+function evaluateMachineHighContentWindowRow(row, machineName, config = null) {
   const normalizedMachineName = normalizeText(machineName);
   const games = readWindowField(row, "games");
   const combinedDenominator = calculateCombinedDenominatorFromWindowRow(row);
@@ -5149,6 +5299,16 @@ function isMachineHighContentWindowRow(row, machineName, config = null) {
 }
 
 function isMachineGoodContentWindowRow(row, machineName, config = null) {
+  return readCachedMachineContentClassification(
+    "good",
+    row,
+    machineName,
+    config,
+    evaluateMachineGoodContentWindowRow,
+  );
+}
+
+function evaluateMachineGoodContentWindowRow(row, machineName, config = null) {
   const normalizedMachineName = normalizeText(machineName);
   const games = readWindowField(row, "games");
   const combinedDenominator = calculateCombinedDenominatorFromWindowRow(row);
@@ -5769,6 +5929,16 @@ function isMachineGoodContentWindowRow(row, machineName, config = null) {
 }
 
 function isMachineLowContentWindowRow(row, machineName, config = null) {
+  return readCachedMachineContentClassification(
+    "low",
+    row,
+    machineName,
+    config,
+    evaluateMachineLowContentWindowRow,
+  );
+}
+
+function evaluateMachineLowContentWindowRow(row, machineName, config = null) {
   const normalizedMachineName = normalizeText(machineName);
   const games = readWindowField(row, "games");
 
@@ -5868,6 +6038,16 @@ function isMachineLowContentWindowRow(row, machineName, config = null) {
 }
 
 function isMachineWeakContentWindowRow(row, machineName, config = null) {
+  return readCachedMachineContentClassification(
+    "weak",
+    row,
+    machineName,
+    config,
+    evaluateMachineWeakContentWindowRow,
+  );
+}
+
+function evaluateMachineWeakContentWindowRow(row, machineName, config = null) {
   const normalizedMachineName = normalizeText(machineName);
   const games = readWindowField(row, "games");
   const combinedDenominator = calculateCombinedDenominatorFromWindowRow(row);
@@ -6139,6 +6319,16 @@ function isMachineWeakContentWindowRow(row, machineName, config = null) {
 }
 
 function isMachineStrongHighContentWindowRow(row, machineName, config = null) {
+  return readCachedMachineContentClassification(
+    "strongHigh",
+    row,
+    machineName,
+    config,
+    evaluateMachineStrongHighContentWindowRow,
+  );
+}
+
+function evaluateMachineStrongHighContentWindowRow(row, machineName, config = null) {
   const normalizedMachineName = normalizeText(machineName);
   const games = readWindowField(row, "games");
   const combinedDenominator = calculateCombinedDenominatorFromWindowRow(row);
@@ -12545,6 +12735,17 @@ function calculateHinodeOnojoDHuntScore(metrics) {
   return clamp(score, 0, 100);
 }
 
+function buildWindowRowEntry(row, config) {
+  const normalizedMachineName = normalizeHuntScoreMachineName(row?.machine_name, config);
+  return {
+    row,
+    differenceValue: readHuntScoreDifferenceValue(row, config.differenceMode, normalizedMachineName),
+    [WINDOW_ROW_GAMES_SYMBOL]: readNumber(row?.games_count) ?? 0,
+    [WINDOW_ROW_BB_COUNT_SYMBOL]: readRawRowEffectiveBbCount(row),
+    [WINDOW_ROW_RB_COUNT_SYMBOL]: readRawRowEffectiveRbCount(row),
+  };
+}
+
 function buildWindowRows(businessDates, dateIndex, recordMapByDate, windowDays, config) {
   if (dateIndex < windowDays - 1) {
     return null;
@@ -12563,14 +12764,7 @@ function buildWindowRows(businessDates, dateIndex, recordMapByDate, windowDays, 
       return null;
     }
 
-    windowRows.push({
-      row,
-      differenceValue: readHuntScoreDifferenceValue(
-        row,
-        config.differenceMode,
-        normalizeHuntScoreMachineName(row?.machine_name, config),
-      ),
-    });
+    windowRows.push(buildWindowRowEntry(row, config));
   }
 
   return windowRows;
@@ -12588,14 +12782,7 @@ function buildAvailableWindowRows(businessDates, dateIndex, recordMapByDate, win
       continue;
     }
 
-    windowRows.push({
-      row,
-      differenceValue: readHuntScoreDifferenceValue(
-        row,
-        config.differenceMode,
-        normalizeHuntScoreMachineName(row?.machine_name, config),
-      ),
-    });
+    windowRows.push(buildWindowRowEntry(row, config));
   }
 
   return windowRows;
@@ -12613,17 +12800,107 @@ function buildIncompleteWindowRows(businessDates, dateIndex, recordMapByDate, wi
       continue;
     }
 
-    windowRows.push({
-      row,
-      differenceValue: readHuntScoreDifferenceValue(
-        row,
-        config.differenceMode,
-        normalizeHuntScoreMachineName(row?.machine_name, config),
-      ),
-    });
+    windowRows.push(buildWindowRowEntry(row, config));
   }
 
   return windowRows.length > 0 ? windowRows : null;
+}
+
+const DATE_ROW_INDEX_CACHE = new WeakMap();
+const DEFAULT_DATE_ROW_LOOKUP_KEY = {};
+
+function compareDateRowsBySlotOrder(left, right) {
+  const leftSlotNumber = Number(left?.slot_number);
+  const rightSlotNumber = Number(right?.slot_number);
+  if (Number.isFinite(leftSlotNumber) && Number.isFinite(rightSlotNumber) && leftSlotNumber !== rightSlotNumber) {
+    return leftSlotNumber - rightSlotNumber;
+  }
+  return String(left?.slot_number ?? "").localeCompare(String(right?.slot_number ?? ""), "ja", { numeric: true });
+}
+
+function getDateRowIndex(dateRows, config) {
+  if (!Array.isArray(dateRows) || dateRows.length === 0) {
+    return null;
+  }
+  const lookupKey = config?.targetMachineNameLookup instanceof Map
+    ? config.targetMachineNameLookup
+    : DEFAULT_DATE_ROW_LOOKUP_KEY;
+  let indexByLookup = DATE_ROW_INDEX_CACHE.get(dateRows);
+  if (!indexByLookup) {
+    indexByLookup = new WeakMap();
+    DATE_ROW_INDEX_CACHE.set(dateRows, indexByLookup);
+  }
+  let cachedIndex = indexByLookup.get(lookupKey);
+  if (cachedIndex) {
+    return cachedIndex;
+  }
+
+  const byMachine = new Map();
+  const byNumericSlotNumber = new Map();
+  for (const dateRow of dateRows) {
+    const slotNumber = Number(dateRow?.slot_number);
+    if (Number.isFinite(slotNumber)) {
+      let slotBucket = byNumericSlotNumber.get(slotNumber);
+      if (!slotBucket) {
+        slotBucket = [];
+        byNumericSlotNumber.set(slotNumber, slotBucket);
+      }
+      slotBucket.push(dateRow);
+    }
+
+    const rowMachineName = normalizeHuntScoreMachineName(dateRow?.machine_name, config);
+    const normalizedRowMachineName = normalizeText(rowMachineName);
+    if (!normalizedRowMachineName) {
+      continue;
+    }
+    let machineBucket = byMachine.get(normalizedRowMachineName);
+    if (!machineBucket) {
+      machineBucket = {
+        rawOrderRows: [],
+        rows: null,
+        firstIndexBySlotText: null,
+        slotNumbers: null,
+      };
+      byMachine.set(normalizedRowMachineName, machineBucket);
+    }
+    machineBucket.rawOrderRows.push(dateRow);
+  }
+
+  cachedIndex = {
+    byMachine,
+    byNumericSlotNumber,
+  };
+  indexByLookup.set(lookupKey, cachedIndex);
+  return cachedIndex;
+}
+
+function getSameMachineDateEntry(dateRows, config, machineName) {
+  const normalizedMachineName = normalizeText(machineName);
+  if (!Array.isArray(dateRows) || dateRows.length === 0 || !normalizedMachineName) {
+    return null;
+  }
+  const dateRowIndex = getDateRowIndex(dateRows, config);
+  const entry = dateRowIndex?.byMachine.get(normalizedMachineName);
+  if (!entry) {
+    return null;
+  }
+  if (!entry.rows) {
+    const sortedRows = [...entry.rawOrderRows].sort(compareDateRowsBySlotOrder);
+    const firstIndexBySlotText = new Map();
+    const slotNumbers = new Array(sortedRows.length);
+    for (let index = 0; index < sortedRows.length; index += 1) {
+      const sortedRow = sortedRows[index];
+      const slotText = String(sortedRow?.slot_number ?? "").trim();
+      if (!firstIndexBySlotText.has(slotText)) {
+        firstIndexBySlotText.set(slotText, index);
+      }
+      slotNumbers[index] = Number(sortedRow?.slot_number);
+    }
+    entry.rows = sortedRows;
+    entry.firstIndexBySlotText = firstIndexBySlotText;
+    entry.slotNumbers = slotNumbers;
+  }
+  return entry;
 }
 
 function countAdjacentHighSettingCandidates(
@@ -12646,18 +12923,28 @@ function countAdjacentHighSettingCandidates(
 
   const normalizedWindowDays = Math.max(1, Number(windowDays) || DEFAULT_HUNT_SCORE_WINDOW_DAYS);
   const startIndex = Math.max(0, dateIndex - (normalizedWindowDays - 1));
-  const windowDates = businessDates.slice(startIndex, dateIndex + 1);
   let count = 0;
 
-  for (const date of windowDates) {
-    for (const dateRow of rowsByDate.get(date) ?? []) {
-      const dateRowSlotNumber = Number(dateRow?.slot_number);
-      if (
-        Number.isFinite(dateRowSlotNumber) &&
-        Math.abs(dateRowSlotNumber - slotNumber) === 1 &&
-        isStandardHighSettingCandidateRow(dateRow, settingDefinitionCache, config)
-      ) {
-        count += 1;
+  for (let index = startIndex; index <= dateIndex; index += 1) {
+    const dateRows = rowsByDate.get(businessDates[index]);
+    const dateRowIndex = getDateRowIndex(dateRows, config);
+    if (!dateRowIndex) {
+      continue;
+    }
+    const leftRows = dateRowIndex.byNumericSlotNumber.get(slotNumber - 1);
+    if (leftRows) {
+      for (const dateRow of leftRows) {
+        if (isStandardHighSettingCandidateRow(dateRow, settingDefinitionCache, config)) {
+          count += 1;
+        }
+      }
+    }
+    const rightRows = dateRowIndex.byNumericSlotNumber.get(slotNumber + 1);
+    if (rightRows) {
+      for (const dateRow of rightRows) {
+        if (isStandardHighSettingCandidateRow(dateRow, settingDefinitionCache, config)) {
+          count += 1;
+        }
       }
     }
   }
@@ -12666,24 +12953,7 @@ function countAdjacentHighSettingCandidates(
 }
 
 function listSameMachineRowsByOrder(dateRows, config, machineName) {
-  const normalizedMachineName = normalizeText(machineName);
-  if (!Array.isArray(dateRows) || !normalizedMachineName) {
-    return [];
-  }
-
-  return dateRows
-    .filter((dateRow) => {
-      const rowMachineName = normalizeHuntScoreMachineName(dateRow?.machine_name, config);
-      return normalizeText(rowMachineName) === normalizedMachineName;
-    })
-    .sort((left, right) => {
-      const leftSlotNumber = Number(left?.slot_number);
-      const rightSlotNumber = Number(right?.slot_number);
-      if (Number.isFinite(leftSlotNumber) && Number.isFinite(rightSlotNumber) && leftSlotNumber !== rightSlotNumber) {
-        return leftSlotNumber - rightSlotNumber;
-      }
-      return String(left?.slot_number ?? "").localeCompare(String(right?.slot_number ?? ""), "ja", { numeric: true });
-    });
+  return getSameMachineDateEntry(dateRows, config, machineName)?.rows ?? [];
 }
 
 function listAdjacentSameMachineRowsByOrder(dateRows, row, config, machineName, distance = 2) {
@@ -12693,51 +12963,62 @@ function listAdjacentSameMachineRowsByOrder(dateRows, row, config, machineName, 
     return [];
   }
 
-  const sameMachineRows = listSameMachineRowsByOrder(dateRows, config, machineName);
-  if (sameMachineRows.length === 0) {
+  const entry = getSameMachineDateEntry(dateRows, config, machineName);
+  if (!entry || entry.rows.length === 0) {
     return [];
   }
+  const sameMachineRows = entry.rows;
 
   if (config?.adjacentSameMachineMode === "slot-number-gap") {
     const targetSlotNumber = Number(row?.slot_number);
     if (!Number.isFinite(targetSlotNumber)) {
       return [];
     }
-    const findSlotGroup = (slotNumber) => {
-      const groups = Array.isArray(config?.adjacentSlotNumberGroups) ? config.adjacentSlotNumberGroups : [];
-      return groups.find((group) => {
+    const groups = Array.isArray(config?.adjacentSlotNumberGroups) ? config.adjacentSlotNumberGroups : [];
+    const findSlotGroup = (slotNumber) =>
+      groups.find((group) => {
         const start = Number(group?.[0]);
         const end = Number(group?.[1]);
         return Number.isFinite(start) && Number.isFinite(end) && slotNumber >= start && slotNumber <= end;
       });
-    };
-    const targetGroup = findSlotGroup(targetSlotNumber);
+    const targetGroup = groups.length > 0 ? findSlotGroup(targetSlotNumber) : undefined;
+    const result = [];
+    const slotNumbers = entry.slotNumbers;
 
-    return sameMachineRows.filter((dateRow) => {
-      const candidateSlotNumber = Number(dateRow?.slot_number);
+    for (let index = 0; index < sameMachineRows.length; index += 1) {
+      const candidateSlotNumber = slotNumbers[index];
       if (!Number.isFinite(candidateSlotNumber) || candidateSlotNumber === targetSlotNumber) {
-        return false;
+        continue;
+      }
+      const slotDistance = Math.abs(candidateSlotNumber - targetSlotNumber);
+      if (slotDistance < 1 || slotDistance > normalizedDistance) {
+        continue;
       }
       if (targetGroup) {
         const candidateGroup = findSlotGroup(candidateSlotNumber);
         if (!candidateGroup || candidateGroup !== targetGroup) {
-          return false;
+          continue;
         }
       }
-      const slotDistance = Math.abs(candidateSlotNumber - targetSlotNumber);
-      return slotDistance >= 1 && slotDistance <= normalizedDistance;
-    });
+      result.push(sameMachineRows[index]);
+    }
+    return result;
   }
 
-  const targetIndex = sameMachineRows.findIndex((dateRow) => String(dateRow?.slot_number ?? "").trim() === slotText);
-  if (targetIndex < 0) {
+  const targetIndex = entry.firstIndexBySlotText.get(slotText);
+  if (targetIndex === undefined) {
     return [];
   }
 
-  return sameMachineRows.filter((_, index) => {
-    const indexDistance = Math.abs(index - targetIndex);
-    return indexDistance >= 1 && indexDistance <= normalizedDistance;
-  });
+  const result = [];
+  const startIndex = Math.max(0, targetIndex - normalizedDistance);
+  const endIndex = Math.min(sameMachineRows.length - 1, targetIndex + normalizedDistance);
+  for (let index = startIndex; index <= endIndex; index += 1) {
+    if (index !== targetIndex) {
+      result.push(sameMachineRows[index]);
+    }
+  }
+  return result;
 }
 
 function countAdjacentMachineHighContentRows(
@@ -12881,22 +13162,25 @@ function countOtherSameMachineHighContentRows(
     return 0;
   }
 
-  const normalizedMachineName = normalizeText(machineName);
   const slotText = String(row?.slot_number ?? "").trim();
   const normalizedWindowDays = Math.max(1, Number(windowDays) || DEFAULT_HUNT_SCORE_WINDOW_DAYS);
   const startIndex = Math.max(0, dateIndex - (normalizedWindowDays - 1));
-  const windowDates = businessDates.slice(startIndex, dateIndex + 1);
   let count = 0;
 
-  for (const date of windowDates) {
-    for (const dateRow of rowsByDate.get(date) ?? []) {
+  for (let index = startIndex; index <= dateIndex; index += 1) {
+    const sameMachineEntry = getSameMachineDateEntry(
+      rowsByDate.get(businessDates[index]),
+      config,
+      machineName,
+    );
+    if (!sameMachineEntry) {
+      continue;
+    }
+    for (const dateRow of sameMachineEntry.rawOrderRows) {
       if (String(dateRow?.slot_number ?? "").trim() === slotText) {
         continue;
       }
       const rowMachineName = normalizeHuntScoreMachineName(dateRow?.machine_name, config);
-      if (normalizeText(rowMachineName) !== normalizedMachineName) {
-        continue;
-      }
       const differenceValue = readHuntScoreDifferenceValue(dateRow, config.differenceMode, rowMachineName);
       if (isMachineHighContentWindowRow({ row: dateRow, differenceValue }, machineName, config)) {
         count += 1;
@@ -13630,147 +13914,89 @@ function calculateWindowMetrics(
   const recentTwentyOneMachineSettingFivePlusProbabilityAverage =
     calculateCurrentMachineSettingFivePlusProbabilityAverage(recentTwentyOneRows);
   const currentDateRows = rowsByDate.get(businessDates[dateIndex]) ?? [];
-  const sameMachineRowsByOrder = listSameMachineRowsByOrder(currentDateRows, config, currentMachineName);
+  const currentSameMachineEntry = getSameMachineDateEntry(currentDateRows, config, currentMachineName);
+  const sameMachineRowsByOrder = currentSameMachineEntry?.rows ?? [];
+  const currentSameMachineRawOrderRows = currentSameMachineEntry?.rawOrderRows ?? [];
   const sameMachineTargetSlotText = String(row?.slot_number ?? "").trim();
-  const sameMachinePositionIndex = sameMachineRowsByOrder.findIndex(
-    (dateRow) => String(dateRow?.slot_number ?? "").trim() === sameMachineTargetSlotText,
-  );
+  const sameMachinePositionIndex = currentSameMachineEntry?.firstIndexBySlotText.get(sameMachineTargetSlotText) ?? -1;
   const sameMachineOrderCount = sameMachineRowsByOrder.length;
   const sameMachinePositionFromLeft = sameMachinePositionIndex >= 0 ? sameMachinePositionIndex + 1 : null;
   const sameMachinePositionFromRight =
     sameMachinePositionIndex >= 0 ? sameMachineOrderCount - sameMachinePositionIndex : null;
-  const previousAdjacentMachineHighContentCount = listAdjacentSameMachineRowsByOrder(
+  const previousAdjacentRowsDistance1 = listAdjacentSameMachineRowsByOrder(
     currentDateRows,
     row,
     config,
     currentMachineName,
     1,
-  ).filter((dateRow) => {
-    const rowMachineName = normalizeHuntScoreMachineName(dateRow?.machine_name, config);
-    const differenceValue = readHuntScoreDifferenceValue(dateRow, config.differenceMode, rowMachineName);
-    return isMachineHighContentWindowRow({ row: dateRow, differenceValue }, currentMachineName, config);
-  }).length;
-  const previousAdjacentMachineHighContentCountNear2 = listAdjacentSameMachineRowsByOrder(
+  );
+  const previousAdjacentRowsDistance2 = listAdjacentSameMachineRowsByOrder(
     currentDateRows,
     row,
     config,
     currentMachineName,
     2,
-  ).filter((dateRow) => {
+  );
+  const previousAdjacentMachineHighContentCount = previousAdjacentRowsDistance1.filter((dateRow) => {
     const rowMachineName = normalizeHuntScoreMachineName(dateRow?.machine_name, config);
     const differenceValue = readHuntScoreDifferenceValue(dateRow, config.differenceMode, rowMachineName);
     return isMachineHighContentWindowRow({ row: dateRow, differenceValue }, currentMachineName, config);
   }).length;
-  const previousAdjacentMachineStrongHighContentCount = listAdjacentSameMachineRowsByOrder(
-    currentDateRows,
-    row,
-    config,
-    currentMachineName,
-    1,
-  ).filter((dateRow) => {
+  const previousAdjacentMachineHighContentCountNear2 = previousAdjacentRowsDistance2.filter((dateRow) => {
+    const rowMachineName = normalizeHuntScoreMachineName(dateRow?.machine_name, config);
+    const differenceValue = readHuntScoreDifferenceValue(dateRow, config.differenceMode, rowMachineName);
+    return isMachineHighContentWindowRow({ row: dateRow, differenceValue }, currentMachineName, config);
+  }).length;
+  const previousAdjacentMachineStrongHighContentCount = previousAdjacentRowsDistance1.filter((dateRow) => {
     const rowMachineName = normalizeHuntScoreMachineName(dateRow?.machine_name, config);
     const differenceValue = readHuntScoreDifferenceValue(dateRow, config.differenceMode, rowMachineName);
     return isMachineStrongHighContentWindowRow({ row: dateRow, differenceValue }, currentMachineName, config);
   }).length;
-  const previousAdjacentMachineGoodContentCount = listAdjacentSameMachineRowsByOrder(
-    currentDateRows,
-    row,
-    config,
-    currentMachineName,
-    1,
-  ).filter((dateRow) => {
+  const previousAdjacentMachineGoodContentCount = previousAdjacentRowsDistance1.filter((dateRow) => {
     const rowMachineName = normalizeHuntScoreMachineName(dateRow?.machine_name, config);
     const differenceValue = readHuntScoreDifferenceValue(dateRow, config.differenceMode, rowMachineName);
     return isMachineGoodContentWindowRow({ row: dateRow, differenceValue }, currentMachineName, config);
   }).length;
-  const previousAdjacentMachineWeakContentCount = listAdjacentSameMachineRowsByOrder(
-    currentDateRows,
-    row,
-    config,
-    currentMachineName,
-    2,
-  ).filter((dateRow) => {
+  const previousAdjacentMachineWeakContentCount = previousAdjacentRowsDistance2.filter((dateRow) => {
     const rowMachineName = normalizeHuntScoreMachineName(dateRow?.machine_name, config);
     const differenceValue = readHuntScoreDifferenceValue(dateRow, config.differenceMode, rowMachineName);
     return isMachineWeakContentWindowRow({ row: dateRow, differenceValue }, currentMachineName, config);
   }).length;
-  const previousOtherMachineHighContentCount = currentDateRows.filter((dateRow) => {
-    if (String(dateRow?.slot_number ?? "").trim() === String(row?.slot_number ?? "").trim()) {
+  const previousOtherMachineHighContentCount = currentSameMachineRawOrderRows.filter((dateRow) => {
+    if (String(dateRow?.slot_number ?? "").trim() === sameMachineTargetSlotText) {
       return false;
     }
     const rowMachineName = normalizeHuntScoreMachineName(dateRow?.machine_name, config);
-    if (normalizeText(rowMachineName) !== normalizeText(currentMachineName)) {
-      return false;
-    }
     const differenceValue = readHuntScoreDifferenceValue(dateRow, config.differenceMode, rowMachineName);
     return isMachineHighContentWindowRow({ row: dateRow, differenceValue }, currentMachineName, config);
   }).length;
-  const previousAdjacentMachineBigWin1000Count = listAdjacentSameMachineRowsByOrder(
-    currentDateRows,
-    row,
-    config,
-    currentMachineName,
-    1,
-  ).filter((dateRow) => {
+  const previousAdjacentMachineBigWin1000Count = previousAdjacentRowsDistance1.filter((dateRow) => {
     const rowMachineName = normalizeHuntScoreMachineName(dateRow?.machine_name, config);
     return readHuntScoreDifferenceValue(dateRow, config.differenceMode, rowMachineName) >= 1000;
   }).length;
-  const previousAdjacentMachineBigWin1500Count = listAdjacentSameMachineRowsByOrder(
-    currentDateRows,
-    row,
-    config,
-    currentMachineName,
-    1,
-  ).filter((dateRow) => {
+  const previousAdjacentMachineBigWin1500Count = previousAdjacentRowsDistance1.filter((dateRow) => {
     const rowMachineName = normalizeHuntScoreMachineName(dateRow?.machine_name, config);
     return readHuntScoreDifferenceValue(dateRow, config.differenceMode, rowMachineName) >= 1500;
   }).length;
-  const previousAdjacentMachineNetTotal = listAdjacentSameMachineRowsByOrder(
-    currentDateRows,
-    row,
-    config,
-    currentMachineName,
-    1,
-  ).reduce((total, dateRow) => {
+  const previousAdjacentMachineNetTotal = previousAdjacentRowsDistance1.reduce((total, dateRow) => {
     const rowMachineName = normalizeHuntScoreMachineName(dateRow?.machine_name, config);
     return total + readHuntScoreDifferenceValue(dateRow, config.differenceMode, rowMachineName);
   }, 0);
-  const previousAdjacentMachineRowCount = listAdjacentSameMachineRowsByOrder(
-    currentDateRows,
-    row,
-    config,
-    currentMachineName,
-    1,
-  ).length;
+  const previousAdjacentMachineRowCount = previousAdjacentRowsDistance1.length;
   const previousAdjacentMachineAverageDifference =
     previousAdjacentMachineRowCount > 0 ? previousAdjacentMachineNetTotal / previousAdjacentMachineRowCount : 0;
   const previousAdjacentMachineSettingFivePlusProbabilityAverage = (() => {
-    const values = listAdjacentSameMachineRowsByOrder(
-      currentDateRows,
-      row,
-      config,
-      currentMachineName,
-      1,
-    )
+    const values = previousAdjacentRowsDistance1
       .map((dateRow) => calculateNeoAimSettingFivePlusProbability({ row: dateRow }))
       .filter((value) => Number.isFinite(value));
     return values.length > 0 ? values.reduce((total, value) => total + value, 0) / values.length : null;
   })();
-  const previousAdjacentMachineNetTotalNear2 = listAdjacentSameMachineRowsByOrder(
-    currentDateRows,
-    row,
-    config,
-    currentMachineName,
-    2,
-  ).reduce((total, dateRow) => {
+  const previousAdjacentMachineNetTotalNear2 = previousAdjacentRowsDistance2.reduce((total, dateRow) => {
     const rowMachineName = normalizeHuntScoreMachineName(dateRow?.machine_name, config);
     return total + readHuntScoreDifferenceValue(dateRow, config.differenceMode, rowMachineName);
   }, 0);
-  const sameMachinePreviousNetTotal = currentDateRows.reduce((total, dateRow) => {
+  const sameMachinePreviousNetTotal = currentSameMachineRawOrderRows.reduce((total, dateRow) => {
     const rowMachineName = normalizeHuntScoreMachineName(dateRow?.machine_name, config);
-    if (normalizeText(rowMachineName) !== normalizeText(currentMachineName)) {
-      return total;
-    }
     return total + readHuntScoreDifferenceValue(dateRow, config.differenceMode, rowMachineName);
   }, 0);
   const isHistoryMachineHighContentWindowRow = (historyWindowRow) =>

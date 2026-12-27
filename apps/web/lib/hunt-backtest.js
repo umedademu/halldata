@@ -1869,16 +1869,24 @@ export function buildHuntScoreBacktestDetail(snapshots, options = {}) {
     logicConditionMode,
     machineEvaluationBacktestMode,
   };
+  const includeBreakdowns = options.includeBreakdowns !== false;
   const allAggregation = buildBacktestAggregationDetail(snapshotsInPeriod, aggregationOptions);
-  const breakdowns = BACKTEST_BREAKDOWN_DEFINITIONS.map((definition) => ({
-    ...definition,
-    ...(definition.key === "all"
-      ? allAggregation
-      : buildBacktestAggregationDetail(snapshotsInPeriod, {
-          ...aggregationOptions,
-          rowFilter: buildBreakdownRowFilter(definition.key, eventFilters),
-        })),
-  }));
+  const breakdowns = includeBreakdowns
+    ? BACKTEST_BREAKDOWN_DEFINITIONS.map((definition) => ({
+        ...definition,
+        ...(definition.key === "all"
+          ? allAggregation
+          : buildBacktestAggregationDetail(snapshotsInPeriod, {
+              ...aggregationOptions,
+              rowFilter: buildBreakdownRowFilter(definition.key, eventFilters),
+            })),
+      }))
+    : [
+        {
+          ...BACKTEST_BREAKDOWN_DEFINITIONS[0],
+          ...allAggregation,
+        },
+      ];
 
   return {
     periodMode: periodState.periodMode,
