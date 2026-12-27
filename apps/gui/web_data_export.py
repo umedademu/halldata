@@ -652,6 +652,7 @@ def build_store_payload(
 
 def build_machine_summaries(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
     latest_date_by_machine: dict[str, str] = {}
+    earliest_date_by_machine: dict[str, str] = {}
     records_by_machine_latest_date: dict[str, list[dict[str, Any]]] = {}
 
     for record in records:
@@ -659,6 +660,8 @@ def build_machine_summaries(records: list[dict[str, Any]]) -> list[dict[str, Any
         target_date = str(record.get("target_date", "")).strip()
         if not machine_name or not target_date:
             continue
+        if machine_name not in earliest_date_by_machine or target_date < earliest_date_by_machine[machine_name]:
+            earliest_date_by_machine[machine_name] = target_date
         if target_date > latest_date_by_machine.get(machine_name, ""):
             latest_date_by_machine[machine_name] = target_date
             records_by_machine_latest_date[machine_name] = [record]
@@ -672,6 +675,7 @@ def build_machine_summaries(records: list[dict[str, Any]]) -> list[dict[str, Any
             {
                 "machineName": machine_name,
                 "slotCount": len({str(record.get("slot_number", "")).strip() for record in latest_records}),
+                "earliestDate": earliest_date_by_machine.get(machine_name, latest_date),
                 "latestDate": latest_date,
                 "latestAverageDifference": average([record.get("difference_value") for record in latest_records]),
                 "latestAverageGames": average([record.get("games_count") for record in latest_records]),

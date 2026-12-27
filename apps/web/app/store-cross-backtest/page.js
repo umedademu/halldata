@@ -3,10 +3,7 @@ import { Fragment } from "react";
 
 import { CrossStoreBacktestFormStateSync } from "../../components/cross-store-backtest-form-state-sync";
 import { ExpandableTableRowsController } from "../../components/expandable-table-rows-controller";
-import {
-  AllMachineFilterButtons,
-  MachineFilterCategoryButton,
-} from "../../components/hunt-machine-filter-tools";
+import { HuntBacktestMachineSelector } from "../../components/hunt-backtest-machine-selector";
 import { HuntScoreLogicMultiSelect } from "../../components/hunt-score-logic-selector";
 import { NativeGetForm } from "../../components/native-get-form";
 import { ResultUrlTools } from "../../components/result-url-tools";
@@ -24,7 +21,6 @@ import {
   formatPercent,
   formatSignedNumber,
 } from "../../lib/format";
-import { groupHuntMachineOptions } from "../../lib/hunt-machine-display";
 import {
   formatSettingEstimateScore,
   getSettingEstimateHighlightClass,
@@ -533,10 +529,6 @@ export default async function CrossStoreBacktestPage({ searchParams }) {
     limit: readSingleSearchParam(resolvedSearchParams?.limit),
     rankingMetric: readSingleSearchParam(resolvedSearchParams?.rankingMetric),
   });
-  const machineOptionGroups = groupHuntMachineOptions(detail.machineOptions, {
-    combineAimJuggler: detail.combineAimJuggler,
-    combineHanabi: detail.combineHanabi,
-  });
   const locationFilterOpen =
     detail.selectedPrefectures.length > 0 || detail.selectedAreaKeys.length > 0;
   const crossStoreFormStateKey = JSON.stringify({
@@ -767,52 +759,20 @@ export default async function CrossStoreBacktestPage({ searchParams }) {
             />
           </div>
 
-          <div className="filterConditionBox">
-            <p className="filterConditionBoxTitle">機種選択</p>
-            <AllMachineFilterButtons />
-            <div className="machineFilterGroups">
-              {machineOptionGroups.map((group) => (
-                <div key={group.key} className="machineFilterGroup">
-                  <p className="machineFilterGroupLabel">{group.label}</p>
-                  <div className="machineGroupToggleRow">
-                    <MachineFilterCategoryButton
-                      category={group.key}
-                      label={`${group.label}のみ選択`}
-                    />
-                    <MachineFilterCategoryButton
-                      category={group.key}
-                      label={`${group.label}のみ解除`}
-                      action="clear"
-                    />
-                  </div>
-                  <div className="metricToggleRow">
-                    {group.options.map((machine) => (
-                      <label
-                        key={machine.name}
-                        className={`metricToggleChip ${
-                          machine.checked ? "metricToggleChipActive" : ""
-                        }`}
-                        title={machine.name}
-                      >
-                        <input
-                          type="checkbox"
-                          name="machine"
-                          value={machine.name}
-                          defaultChecked={machine.checked}
-                          data-machine-filter-option="1"
-                          data-machine-category={machine.category}
-                          data-machine-slot-count={machine.slotCount ?? ""}
-                          data-machine-combined-group-key={machine.combinedGroupKey ?? ""}
-                          data-machine-combined-role={machine.combinedRole ?? ""}
-                        />
-                        <span>{machine.optionLabel}</span>
-                      </label>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+          <HuntBacktestMachineSelector
+            formId={CROSS_STORE_BACKTEST_FORM_ID}
+            allMachineOptions={
+              detail.allMachineOptions?.length > 0
+                ? detail.allMachineOptions
+                : detail.machineOptions
+            }
+            initialPeriodMode={detail.periodMode}
+            initialStartDate={detail.startDate ?? ""}
+            initialEndDate={detail.endDate ?? ""}
+            initialSelectedMachineNames={detail.selectedMachineNames}
+            initialCombineAimJuggler={detail.combineAimJuggler}
+            initialCombineHanabi={detail.combineHanabi}
+          />
 
           <div className="huntConditionRows">
             <div className="commonConditionPanel">

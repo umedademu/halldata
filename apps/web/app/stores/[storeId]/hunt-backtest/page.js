@@ -8,10 +8,7 @@ import { HuntBacktestAdoptionModeControl } from "../../../../components/hunt-bac
 import { HuntBacktestFormStateSync } from "../../../../components/hunt-backtest-form-state-sync";
 import { Breadcrumbs } from "../../../../components/breadcrumbs";
 import { HuntBacktestGraph } from "../../../../components/hunt-backtest-graph";
-import {
-  AllMachineFilterButtons,
-  MachineFilterCategoryButton,
-} from "../../../../components/hunt-machine-filter-tools";
+import { HuntBacktestMachineSelector } from "../../../../components/hunt-backtest-machine-selector";
 import { HuntScoreLogicMultiSelect } from "../../../../components/hunt-score-logic-selector";
 import { NativeGetForm } from "../../../../components/native-get-form";
 import { ResultUrlTools } from "../../../../components/result-url-tools";
@@ -35,7 +32,6 @@ import {
 } from "../../../../lib/format";
 import {
   getHuntMachineShortName,
-  groupHuntMachineOptions,
 } from "../../../../lib/hunt-machine-display";
 import {
   decodeHuntScoreLogicCookieValue,
@@ -705,10 +701,9 @@ export default async function HuntBacktestPage({ params, searchParams }) {
   const backtestFallbackNotice = resultRequested && detail.backtest.usedFallbackRange
     ? "期間指定が空欄だったため、直近日数の期間を日付範囲へ仮で入れています。"
     : "";
-  const machineOptionGroups = groupHuntMachineOptions(detail.backtest.machineOptions, {
-    combineAimJuggler: detail.backtest.combineAimJuggler,
-    combineHanabi: detail.backtest.combineHanabi,
-  });
+  const hasAnyBacktestMachines =
+    (detail.backtest.allMachineOptions?.length ?? 0) > 0 ||
+    detail.backtest.machineOptions.length > 0;
   const backtestFormStateKey = JSON.stringify({
     periodMode: detail.backtest.periodMode,
     recentDays: detail.backtest.recentDays,
@@ -847,7 +842,7 @@ export default async function HuntBacktestPage({ params, searchParams }) {
         </div>
       </section>
 
-      {detail.backtest.machineOptions.length > 0 ? (
+      {hasAnyBacktestMachines ? (
         <>
           <section className="filterPanel">
             <div>
@@ -943,53 +938,23 @@ export default async function HuntBacktestPage({ params, searchParams }) {
                 />
               </div>
 
-              <div className="filterConditionBox">
-                <p className="filterConditionBoxTitle">機種選択</p>
-                <input type="hidden" name="machineTouched" value="1" />
-                <AllMachineFilterButtons enableSlotCountSelection />
-                <div className="machineFilterGroups">
-                  {machineOptionGroups.map((group) => (
-                    <div key={group.key} className="machineFilterGroup">
-                      <p className="machineFilterGroupLabel">{group.label}</p>
-                      <div className="machineGroupToggleRow">
-                        <MachineFilterCategoryButton
-                          category={group.key}
-                          label={`${group.label}のみ選択`}
-                        />
-                        <MachineFilterCategoryButton
-                          category={group.key}
-                          label={`${group.label}のみ解除`}
-                          action="clear"
-                        />
-                      </div>
-                      <div className="metricToggleRow">
-                        {group.options.map((machine) => (
-                          <label
-                            key={machine.name}
-                            className={`metricToggleChip ${
-                              machine.checked ? "metricToggleChipActive" : ""
-                            }`}
-                            title={machine.name}
-                          >
-                            <input
-                              type="checkbox"
-                              name="machine"
-                              value={machine.name}
-                              defaultChecked={machine.checked}
-                              data-machine-filter-option="1"
-                              data-machine-category={machine.category}
-                              data-machine-slot-count={machine.slotCount ?? ""}
-                              data-machine-combined-group-key={machine.combinedGroupKey ?? ""}
-                              data-machine-combined-role={machine.combinedRole ?? ""}
-                            />
-                            <span>{machine.optionLabel}</span>
-                          </label>
-                        ))}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
+              <HuntBacktestMachineSelector
+                formId={HUNT_BACKTEST_FORM_ID}
+                allMachineOptions={
+                  detail.backtest.allMachineOptions?.length > 0
+                    ? detail.backtest.allMachineOptions
+                    : detail.backtest.machineOptions
+                }
+                storeLatestDate={detail.backtest.storeLatestDate}
+                initialPeriodMode={detail.backtest.periodMode}
+                initialStartDate={detail.backtest.startDate ?? ""}
+                initialEndDate={detail.backtest.endDate ?? ""}
+                initialSelectedMachineNames={detail.backtest.selectedMachineNames}
+                initialCombineAimJuggler={detail.backtest.combineAimJuggler}
+                initialCombineHanabi={detail.backtest.combineHanabi}
+                enableSlotCountSelection
+                includeMachineTouchedInput
+              />
 
               <div className="huntConditionRows">
                 <div className="commonConditionPanel">

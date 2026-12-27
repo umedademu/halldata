@@ -3,6 +3,7 @@ import { cache } from "react";
 import { createHash, createHmac } from "node:crypto";
 
 import { withEffectiveBonusCounts } from "./bonus-counts";
+import { filterMachinesForBacktestPeriod } from "./backtest-machine-period";
 import { createEventFilters } from "./event-filters";
 import {
   buildHuntScoreBacktestDetail,
@@ -2259,14 +2260,19 @@ function readStaticStoreMachineNames(staticStore) {
     .filter(Boolean);
 }
 
-function readStaticStoreRecentMachineNames(staticStore) {
-  const machines = (Array.isArray(staticStore?.machines) ? staticStore.machines : [])
+function readStaticStoreMachinePeriodEntries(staticStore) {
+  return (Array.isArray(staticStore?.machines) ? staticStore.machines : [])
     .map((machine) => ({
       machineName: String(machine?.machineName ?? "").trim(),
       latestDate: normalizeDateInput(machine?.latestDate),
+      earliestDate: normalizeDateInput(machine?.earliestDate),
     }))
     .filter((machine) => machine.machineName && machine.latestDate);
-  const latestDate =
+}
+
+function readStaticStoreLatestDate(staticStore) {
+  const machines = readStaticStoreMachinePeriodEntries(staticStore);
+  return (
     machines.reduce((currentLatestDate, machine) => {
       if (!machine.latestDate) {
         return currentLatestDate;
@@ -2275,7 +2281,13 @@ function readStaticStoreRecentMachineNames(staticStore) {
         return machine.latestDate;
       }
       return currentLatestDate;
-    }, null) ?? normalizeDateInput(staticStore?.summary?.latestDate);
+    }, null) ?? normalizeDateInput(staticStore?.summary?.latestDate)
+  );
+}
+
+function readStaticStoreRecentMachineNames(staticStore) {
+  const machines = readStaticStoreMachinePeriodEntries(staticStore);
+  const latestDate = readStaticStoreLatestDate(staticStore);
   const activeStartDate = shiftDateInput(
     latestDate,
     -(HUNT_SCORE_ACTIVE_MACHINE_WINDOW_DAYS - 1),
@@ -2290,10 +2302,71 @@ function readStaticStoreRecentMachineNames(staticStore) {
     .map((machine) => machine.machineName);
 }
 
+function readStaticStoreMachineNamesForPeriod(staticStore, options = {}) {
+  const machines = readStaticStoreMachinePeriodEntries(staticStore);
+  if (machines.length === 0) {
+    return readStaticStoreMachineNames(staticStore);
+  }
+
+  return filterMachinesForBacktestPeriod(machines, {
+    periodMode: options?.periodMode,
+    startDate: options?.startDate,
+    endDate: options?.endDate,
+    fallbackLatestDate: normalizeDateInput(staticStore?.summary?.latestDate),
+    recentWindowDays: HUNT_SCORE_ACTIVE_MACHINE_WINDOW_DAYS,
+  }).map((machine) => machine.machineName);
+}
+
+function buildStaticStoreTargetMachinePeriodOptions(staticStore, machineSlotCounts = {}) {
+  const store = readStaticStoreIdentity(staticStore);
+  const allMachineNames = readStaticStoreMachineNames(staticStore);
+  const targetMachineNames = listHuntScoreTargetMachineNamesForStoreMachines(
+    store.storeName,
+    allMachineNames,
+  );
+  const dateRangeByCanonicalTarget = new Map();
+
+  for (const machine of readStaticStoreMachinePeriodEntries(staticStore)) {
+    const canonicalName = canonicalMachineName(machine.machineName);
+    const targetMachineName =
+      canonicalHuntScoreTargetMachineName(canonicalName, store.storeName) ?? canonicalName;
+    const keys = new Set([canonicalName, canonicalMachineName(targetMachineName)].filter(Boolean));
+    for (const key of keys) {
+      const current = dateRangeByCanonicalTarget.get(key) ?? {
+        latestDate: null,
+        earliestDate: null,
+      };
+      if (machine.latestDate && (!current.latestDate || machine.latestDate > current.latestDate)) {
+        current.latestDate = machine.latestDate;
+      }
+      if (
+        machine.earliestDate &&
+        (!current.earliestDate || machine.earliestDate < current.earliestDate)
+      ) {
+        current.earliestDate = machine.earliestDate;
+      }
+      dateRangeByCanonicalTarget.set(key, current);
+    }
+  }
+
+  return targetMachineNames.map((machineName) => {
+    const range = dateRangeByCanonicalTarget.get(canonicalMachineName(machineName)) ?? {
+      latestDate: null,
+      earliestDate: null,
+    };
+    return {
+      name: machineName,
+      slotCount: readMachineSlotCount(machineSlotCounts, machineName),
+      latestDate: range.latestDate,
+      earliestDate: range.earliestDate,
+    };
+  });
+}
+
 function readStaticStoreMachineNamesForBacktest(staticStore, options = {}) {
-  const recentMachineNames = readStaticStoreRecentMachineNames(staticStore);
+  const periodMachineNames = readStaticStoreMachineNamesForPeriod(staticStore, options);
   if (!normalizeMachineSelectionTouched(options?.machineTouched)) {
-    return recentMachineNames;
+    return periodMachineNames;
   }
 
   const allMachineNames = readStaticStoreMachineNames(staticStore);
@@ -2312,7 +2385,7 @@ function readStaticStoreMachineNamesForBacktest(staticStore, options = {}) {
     )
     .filter(Boolean);
 
-  return [...new Set([...recentMachineNames, ...requestedMachineNames])];
+  return [...new Set([...periodMachineNames, ...requestedMachineNames])];
 }
 
 function setMachineSlotCount(machineSlotCounts, machineName, rawSlotCount) {
@@ -2671,6 +2744,8 @@ function buildInitialBacktestDetail(
   huntScoreLogicKey = "",
   storeMachineNames = null,
   machineSlotCounts = {},
+  allMachineOptions = null,
+  storeLatestDate = null,
 ) {
   const storeName =
     typeof store === "string"
@@ -2798,6 +2873,15 @@ function buildInitialBacktestDetail(
       checked: selectedMachineNameSet.has(machineName),
       slotCount: readMachineSlotCount(machineSlotCounts, machineName),
     })),
+    allMachineOptions: Array.isArray(allMachineOptions)
+      ? allMachineOptions
+      : machineNames.map((machineName) => ({
+          name: machineName,
+          slotCount: readMachineSlotCount(machineSlotCounts, machineName),
+          latestDate: null,
+          earliestDate: null,
+        })),
+    storeLatestDate,
     selectedMachineNames,
     rankMin: rankFilter.rankMin,
     rankMax: rankFilter.rankMax,
@@ -2928,6 +3012,9 @@ function buildInitialHuntScoreDetail(staticStore, backtestOptions = {}, huntScor
 
   const storeDetail = buildStaticStoreDetail(staticStore);
   const storeMachineNames = readStaticStoreRecentMachineNames(staticStore);
+  const backtestStoreMachineNames = backtestOptions?.skipBacktestDetail
+    ? storeMachineNames
+    : readStaticStoreMachineNamesForBacktest(staticStore, backtestOptions);
   const differenceMode = normalizeDifferenceMode(backtestOptions?.differenceMode);
   const settingEstimateMode = normalizeSettingEstimateMode(backtestOptions?.settingEstimateMode);
   const settingDistribution = normalizeSettingDistribution(backtestOptions?.settingDistribution);
@@ -2940,6 +3027,10 @@ function buildInitialHuntScoreDetail(staticStore, backtestOptions = {}, huntScor
     storeMachineNames,
   );
   const machineSlotCounts = buildStaticStoreMachineSlotCounts(staticStore);
+  const allMachineOptions = backtestOptions?.skipBacktestDetail
+    ? null
+    : buildStaticStoreTargetMachinePeriodOptions(staticStore, machineSlotCounts);
+  const storeLatestDate = readStaticStoreLatestDate(staticStore);
   const machineEvaluationSettings = buildStoreMachineEvaluationSettings(
     store.storeName,
     machineNames,
@@ -2993,8 +3084,10 @@ function buildInitialHuntScoreDetail(staticStore, backtestOptions = {}, huntScor
           store,
           backtestOptions,
           huntScoreLogic.key,
-          storeMachineNames,
+          backtestStoreMachineNames,
           machineSlotCounts,
+          allMachineOptions,
+          storeLatestDate,
         ),
   };
 }
@@ -4121,6 +4214,12 @@ async function getHuntScoreSnapshotsForStore(
       staticIdentity.storeName,
       [...new Set([...storeMachineNames, ...snapshotMachineNames])],
     );
+    const machineSlotCounts = buildStaticStoreMachineSlotCounts(staticStore);
+    const allMachineOptions = buildStaticStoreTargetMachinePeriodOptions(
+      staticStore,
+      machineSlotCounts,
+    );
+    const storeLatestDate = readStaticStoreLatestDate(staticStore);
     return {
       dataSource: "json",
       huntScoreLogic,
@@ -4129,12 +4228,14 @@ async function getHuntScoreSnapshotsForStore(
       differenceMode: normalizedDifferenceMode,
       settingEstimateMode: normalizedSettingEstimateMode,
       availableMachineNames: detailAvailableMachineNames,
+      allMachineOptions,
+      storeLatestDate,
       rankingMachineNames,
       rankingDateOptions,
       rankingDates,
       selectedDate,
       requestedDateStatus: findStaticStoreDayStatus(staticStore, requestedDate),
-      machineSlotCounts: buildStaticStoreMachineSlotCounts(staticStore),
+      machineSlotCounts,
       machineEvaluationSettings,
       beamHikariNeoSpatialSelectionEnabled,
       store: {
@@ -4581,31 +4682,89 @@ function sortHuntScoreMachineNamesWithDefaults(machineNames) {
   return [...defaultNames, ...otherNames];
 }
 
-async function listCrossStoreRecentHuntScoreMachineNames(storeEntries) {
-  const storeMachineNameLists = await mapWithConcurrency(
+async function listCrossStoreBacktestMachinePeriodDetail(storeEntries, options = {}) {
+  const storeMachineResults = await mapWithConcurrency(
     storeEntries,
     CROSS_STORE_BACKTEST_CONCURRENCY,
     async (storeEntry) => {
       try {
         const staticStore = await readStaticStoreByEntry(storeEntry);
         if (!staticStore) {
-          return [];
+          return null;
         }
         const store = readStaticStoreIdentity(staticStore);
         if (!isHuntScoreTargetStore(store.storeName)) {
-          return [];
+          return null;
         }
-        return listHuntScoreTargetMachineNamesForStoreMachines(
+        const recentMachineNames = listHuntScoreTargetMachineNamesForStoreMachines(
           store.storeName,
           readStaticStoreRecentMachineNames(staticStore),
         );
+        const periodMachineNames = listHuntScoreTargetMachineNamesForStoreMachines(
+          store.storeName,
+          readStaticStoreMachineNamesForPeriod(staticStore, options),
+        );
+        const targetMachineOptions = buildStaticStoreTargetMachinePeriodOptions(staticStore);
+        return {
+          recentMachineNames,
+          periodMachineNames,
+          targetMachineOptions,
+        };
       } catch {
-        return [];
+        return null;
       }
     },
   );
 
-  return sortHuntScoreMachineNamesWithDefaults(storeMachineNameLists.flat());
+  const recentNameSet = new Set();
+  const periodNameSet = new Set();
+  const optionByName = new Map();
+
+  for (const result of storeMachineResults) {
+    if (!result) {
+      continue;
+    }
+    for (const name of result.recentMachineNames) {
+      recentNameSet.add(name);
+    }
+    for (const name of result.periodMachineNames) {
+      periodNameSet.add(name);
+    }
+    for (const option of result.targetMachineOptions) {
+      const current = optionByName.get(option.name) ?? {
+        name: option.name,
+        latestDate: null,
+        earliestDate: null,
+        isRecentActive: false,
+      };
+      if (option.latestDate && (!current.latestDate || option.latestDate > current.latestDate)) {
+        current.latestDate = option.latestDate;
+      }
+      if (
+        option.earliestDate &&
+        (!current.earliestDate || option.earliestDate < current.earliestDate)
+      ) {
+        current.earliestDate = option.earliestDate;
+      }
+      optionByName.set(option.name, current);
+    }
+  }
+
+  for (const name of recentNameSet) {
+    const current = optionByName.get(name);
+    if (current) {
+      current.isRecentActive = true;
+    }
+  }
+
+  const allMachineNames = sortHuntScoreMachineNamesWithDefaults([...optionByName.keys()]);
+  const allMachineOptions = allMachineNames.map((name) => optionByName.get(name));
+  const periodMachineNames = sortHuntScoreMachineNamesWithDefaults([...periodNameSet]);
+
+  return {
+    periodMachineNames,
+    allMachineOptions,
+  };
 }
 
 function storeEntryHasBacktestData(storeEntry) {
@@ -4906,7 +5065,7 @@ async function buildCrossStoreBacktestRowFromEntry(storeEntry, backtestOptions) 
       return null;
     }
 
-    const storeMachineNames = readStaticStoreRecentMachineNames(staticStore);
+    const storeMachineNames = readStaticStoreMachineNamesForPeriod(staticStore, backtestOptions);
     const storeHuntScoreMachineNames = listHuntScoreTargetMachineNamesForStoreMachines(
       store.storeName,
       storeMachineNames,
@@ -5013,8 +5172,9 @@ export async function getCrossStoreBacktestDetail(options = {}) {
   const storeEntries = allStoreEntries.filter((storeEntry) =>
     storeEntryMatchesCrossStoreLocation(storeEntry, locationDetail),
   );
-  const machineNames = await listCrossStoreRecentHuntScoreMachineNames(storeEntries);
-  const backtestOptions = buildCrossStoreBacktestOptions(options, machineNames);
+  const { periodMachineNames, allMachineOptions } =
+    await listCrossStoreBacktestMachinePeriodDetail(storeEntries, options);
+  const backtestOptions = buildCrossStoreBacktestOptions(options, periodMachineNames);
   const huntScoreLogics = backtestOptions.huntScoreLogics;
   const huntScoreLogic = huntScoreLogics[0] ?? getHuntScoreLogicDetail("", "");
   let rows = [];
@@ -5054,6 +5214,7 @@ export async function getCrossStoreBacktestDetail(options = {}) {
     startDate: backtestOptions.startDate,
     endDate: backtestOptions.endDate,
     machineOptions: backtestOptions.machineOptions,
+    allMachineOptions,
     selectedMachineNames: backtestOptions.selectedMachineNames,
     rankMin: backtestOptions.rankMin,
     rankMax: backtestOptions.rankMax,
@@ -5150,6 +5311,8 @@ export async function getHuntScoreAnalysisPageDetail(
       machineOrder:
         snapshotDetail.availableMachineNames ?? listHuntScoreTargetMachineNames(store.store_name),
     }),
+    allMachineOptions: snapshotDetail.allMachineOptions ?? [],
+    storeLatestDate: snapshotDetail.storeLatestDate ?? null,
     huntScoreLogic: snapshotDetail.huntScoreLogic,
   };
   const fullRankingGroups = buildSelectedMachineRankingGroups(snapshotRows, backtest.selectedMachineNames);
