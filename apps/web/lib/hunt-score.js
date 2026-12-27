@@ -105,6 +105,37 @@ import {
   buildHinodeOnojoEMetrics,
   calculateHinodeOnojoEHuntScore,
 } from "./store-common-logics/hinode-onojo-e.js";
+import {
+  ARAE_PLAZA_HISTORY_WINDOW_DAYS,
+  ARAE_PLAZA_LOGIC_KEY,
+  ARAE_PLAZA_LOGIC_NAME,
+  ARAE_PLAZA_WINDOW_DAYS,
+  buildAraePlazaScoreByDate,
+  calculateAraePlazaHuntScore,
+} from "./store-common-logics/arae-plaza.js";
+import {
+  NAKAGAWA_KING_HISTORY_WINDOW_DAYS,
+  NAKAGAWA_KING_LOGIC_KEY,
+  NAKAGAWA_KING_LOGIC_NAME,
+  NAKAGAWA_KING_WINDOW_DAYS,
+  buildNakagawaKingScoreByDate,
+  calculateNakagawaKingHuntScore,
+} from "./store-common-logics/nakagawa-king.js";
+import {
+  SUPER_HOLLYWOOD_1120_HISTORY_WINDOW_DAYS,
+  SUPER_HOLLYWOOD_1120_LOGIC_KEY,
+  SUPER_HOLLYWOOD_1120_LOGIC_NAME,
+  SUPER_HOLLYWOOD_1120_WINDOW_DAYS,
+  buildSuperHollywood1120ScoreByDate,
+  calculateSuperHollywood1120HuntScore,
+} from "./store-common-logics/super-hollywood-1120.js";
+import {
+  MZAS_OZASA_HISTORY_WINDOW_DAYS,
+  MZAS_OZASA_LOGIC_KEY,
+  MZAS_OZASA_LOGIC_NAME,
+  MZAS_OZASA_WINDOW_DAYS,
+  calculateMzasOzasaHuntScore,
+} from "./store-common-logics/mzas-ozasa.js";
 
 const HUNT_SCORE_EPSILON = 0.000000001;
 const DEFAULT_HUNT_SCORE_WINDOW_DAYS = 7;
@@ -1205,6 +1236,34 @@ const HUNT_SCORE_LOGIC_DEFINITIONS = [
     historyWindowDays: HINODE_ONOJO_E_HISTORY_WINDOW_DAYS,
     scoreCalculator: calculateHinodeOnojoEHuntScore,
   },
+  {
+    key: ARAE_PLAZA_LOGIC_KEY,
+    name: ARAE_PLAZA_LOGIC_NAME,
+    windowDays: ARAE_PLAZA_WINDOW_DAYS,
+    historyWindowDays: ARAE_PLAZA_HISTORY_WINDOW_DAYS,
+    scoreCalculator: calculateAraePlazaHuntScore,
+  },
+  {
+    key: NAKAGAWA_KING_LOGIC_KEY,
+    name: NAKAGAWA_KING_LOGIC_NAME,
+    windowDays: NAKAGAWA_KING_WINDOW_DAYS,
+    historyWindowDays: NAKAGAWA_KING_HISTORY_WINDOW_DAYS,
+    scoreCalculator: calculateNakagawaKingHuntScore,
+  },
+  {
+    key: SUPER_HOLLYWOOD_1120_LOGIC_KEY,
+    name: SUPER_HOLLYWOOD_1120_LOGIC_NAME,
+    windowDays: SUPER_HOLLYWOOD_1120_WINDOW_DAYS,
+    historyWindowDays: SUPER_HOLLYWOOD_1120_HISTORY_WINDOW_DAYS,
+    scoreCalculator: calculateSuperHollywood1120HuntScore,
+  },
+  {
+    key: MZAS_OZASA_LOGIC_KEY,
+    name: MZAS_OZASA_LOGIC_NAME,
+    windowDays: MZAS_OZASA_WINDOW_DAYS,
+    historyWindowDays: MZAS_OZASA_HISTORY_WINDOW_DAYS,
+    scoreCalculator: calculateMzasOzasaHuntScore,
+  },
 ];
 
 const DEFAULT_HUNT_SCORE_STORE_CONFIG = {
@@ -1984,7 +2043,7 @@ const HUNT_SCORE_STORE_CONFIGS = [
       "ＳＵＰＥＲＨＯＬＬＹＷＯＯＤ１１２０",
     ],
     targetMachines: SUPER_HOLLYWOOD_1120_TARGET_MACHINES,
-    defaultLogicKey: "apark",
+    defaultLogicKey: SUPER_HOLLYWOOD_1120_LOGIC_KEY,
     machineHighContentRules: {
       "ネオアイムジャグラーEX": "super-hollywood-1120-neo-aim",
       "ネオアイムジャグラーＥＸ": "super-hollywood-1120-neo-aim",
@@ -2152,7 +2211,7 @@ const HUNT_SCORE_STORE_CONFIGS = [
     key: "nakagawa-king",
     storeNames: ["那珂川キング本店", "那珂川キング", "キング本店", "キング本店那珂川"],
     targetMachines: NAKAGAWA_KING_TARGET_MACHINES,
-    defaultLogicKey: "apark",
+    defaultLogicKey: NAKAGAWA_KING_LOGIC_KEY,
     machineHighContentRules: {
       "ネオアイムジャグラーEX": "nakagawa-king-neo-aim",
       "ネオアイムジャグラーＥＸ": "nakagawa-king-neo-aim",
@@ -2410,9 +2469,9 @@ const HUNT_SCORE_STORE_CONFIGS = [
   },
   {
     key: "mzas-ozasa",
-    storeNames: ["エムザス小笹店"],
+    storeNames: ["エムザス小笹店", "エムザス小笹"],
     targetMachines: APARK_KASUGA_TARGET_MACHINES,
-    defaultLogicKey: "apark",
+    defaultLogicKey: MZAS_OZASA_LOGIC_KEY,
   },
   {
     key: "plaza-tenjin",
@@ -2469,6 +2528,12 @@ const HUNT_SCORE_STORE_CONFIGS = [
     storeNames: ["プラザ博多", "プラザ博多店", "PLAZA博多", "ＰＬＡＺＡ博多"],
     targetMachines: APARK_KASUGA_TARGET_MACHINES,
     defaultLogicKey: PLAZA_HAKATA_V2_LOGIC_KEY,
+  },
+  {
+    key: "arae-plaza",
+    storeNames: ["荒江プラザ", "荒江プラザ店", "PLAZA荒江", "ＰＬＡＺＡ荒江"],
+    targetMachines: APARK_KASUGA_TARGET_MACHINES,
+    defaultLogicKey: ARAE_PLAZA_LOGIC_KEY,
   },
 ];
 
@@ -16034,6 +16099,12 @@ function buildSnapshotRowsForDate(
       snapshotOptions?.slotMarumitsuOhashiCMachineBaselinesByDate?.get(baseDate) ?? null,
     hinodeOnojoEMachineBaselines:
       snapshotOptions?.hinodeOnojoEMachineBaselinesByDate?.get(baseDate) ?? null,
+    araePlazaScoreByCandidateKey:
+      snapshotOptions?.araePlazaScoreByDate?.get(baseDate) ?? null,
+    nakagawaKingScoreByCandidateKey:
+      snapshotOptions?.nakagawaKingScoreByDate?.get(baseDate) ?? null,
+    superHollywood1120ScoreByCandidateKey:
+      snapshotOptions?.superHollywood1120ScoreByDate?.get(baseDate) ?? null,
     get machineActiveSlotCountByName() {
       if (machineActiveSlotCountByName === null) {
         machineActiveSlotCountByName = buildMachineActiveSlotCountMap(dateRows, config);
@@ -16078,7 +16149,8 @@ function buildSnapshotRowsForDate(
         huntScoreSortValue:
           (config.logicKey === "amuse-asakusa" ||
             config.logicKey === APARK_KASUGA_V3_LOGIC_KEY ||
-            config.logicKey === MJ_ARENA_HOSHIGUMA_LOGIC_KEY) &&
+            config.logicKey === MJ_ARENA_HOSHIGUMA_LOGIC_KEY ||
+            config.logicKey === ARAE_PLAZA_LOGIC_KEY) &&
           Number.isFinite(rawHuntScore)
             ? rawHuntScore
             : huntScore,
@@ -16343,6 +16415,40 @@ export function buildHuntScoreSnapshots(
         })
       : null;
 
+  const araePlazaScoreByDate =
+    config.logicKey === ARAE_PLAZA_LOGIC_KEY
+      ? buildAraePlazaScoreByDate(businessDates, dateIndexes, rowsByDate, config, {
+          normalizeMachineName: (machineName) => normalizeHuntScoreMachineName(machineName, config),
+          readDifferenceValue: (row, machineName) =>
+            readHuntScoreDifferenceValue(row, config.differenceMode, machineName),
+          hasMeaningfulResult,
+          readEffectiveBbCount: readRawRowEffectiveBbCount,
+          readEffectiveRbCount: readRawRowEffectiveRbCount,
+        })
+      : null;
+  const nakagawaKingScoreByDate =
+    config.logicKey === NAKAGAWA_KING_LOGIC_KEY
+      ? buildNakagawaKingScoreByDate(businessDates, dateIndexes, rowsByDate, config, {
+          normalizeMachineName: (machineName) => normalizeHuntScoreMachineName(machineName, config),
+          readDifferenceValue: (row, machineName) =>
+            readHuntScoreDifferenceValue(row, config.differenceMode, machineName),
+          hasMeaningfulResult,
+          readEffectiveBbCount: readRawRowEffectiveBbCount,
+          readEffectiveRbCount: readRawRowEffectiveRbCount,
+        })
+      : null;
+  const superHollywood1120ScoreByDate =
+    config.logicKey === SUPER_HOLLYWOOD_1120_LOGIC_KEY
+      ? buildSuperHollywood1120ScoreByDate(businessDates, dateIndexes, rowsByDate, config, {
+          normalizeMachineName: (machineName) => normalizeHuntScoreMachineName(machineName, config),
+          readNullableDifferenceValue: (row, machineName) =>
+            selectDifferenceValue(row, config.differenceMode, machineName),
+          hasMeaningfulResult,
+          readEffectiveBbCount: readRawRowEffectiveBbCount,
+          readEffectiveRbCount: readRawRowEffectiveRbCount,
+        })
+      : null;
+
   return dateIndexes
     .map((dateIndex) =>
       buildSnapshotRowsForDate(
@@ -16362,6 +16468,9 @@ export function buildHuntScoreSnapshots(
           slotMarumitsuOhashiCMachineBaselinesByDate,
           wonderlandMinamigaokaCMachineBaselinesByDate,
           hinodeOnojoEMachineBaselinesByDate,
+          araePlazaScoreByDate,
+          nakagawaKingScoreByDate,
+          superHollywood1120ScoreByDate,
         },
       ),
     )
