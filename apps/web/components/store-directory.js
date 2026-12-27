@@ -50,6 +50,7 @@ function buildRegionKey(prefectureName, areaName) {
 const PRESET_HOME_REGION_KEYS = [
   buildRegionKey("自宅", "住所1"),
   buildRegionKey("自宅", "住所2"),
+  buildRegionKey("自宅", "住所3"),
 ];
 
 function parseRegionKey(regionKey) {

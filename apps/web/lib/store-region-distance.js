@@ -1,4 +1,4 @@
-import { STORE_ADDRESS_POINT_DEFINITIONS } from "./store-address-points";
+import { STORE_ADDRESS_POINT_DEFINITIONS } from "./store-address-points.js";
 
 const REGION_POINT_DEFINITIONS = [
   {
@@ -14,6 +14,13 @@ const REGION_POINT_DEFINITIONS = [
     optionLabel: "住所2（葛飾区青戸）",
     latitude: 35.752541,
     longitude: 139.854187,
+  },
+  {
+    prefectureName: "自宅",
+    areaName: "住所3",
+    optionLabel: "住所3（那珂川市片縄1丁目）",
+    latitude: 33.517452,
+    longitude: 130.426926,
   },
   { prefectureName: "福岡", areaName: "福岡市", latitude: 33.5902, longitude: 130.4017 },
   { prefectureName: "福岡", areaName: "福岡市中央区", latitude: 33.5892, longitude: 130.3928 },
