@@ -111,26 +111,38 @@ export function findMachineDifferenceRule(machineName) {
   return rule;
 }
 
+const CANONICAL_MACHINE_NAME_CACHE = new Map();
+
 export function canonicalMachineName(machineName) {
-  const rule = findMachineDifferenceRule(machineName);
-  if (!rule) {
-    return String(machineName ?? "").trim();
+  const rawKey = String(machineName ?? "");
+  const cached = CANONICAL_MACHINE_NAME_CACHE.get(rawKey);
+  if (cached !== undefined) {
+    return cached;
   }
 
-  const canonicalName = String(rule.canonical_name ?? "").trim();
-  if (canonicalName) {
-    return canonicalName;
-  }
-
-  const machineNames = Array.isArray(rule.machine_names) ? rule.machine_names : [];
-  for (const candidateName of machineNames) {
-    const text = String(candidateName ?? "").trim();
-    if (text) {
-      return text;
+  const rule = findMachineDifferenceRule(rawKey);
+  let resolved = rawKey.trim();
+  if (rule) {
+    const canonicalName = String(rule.canonical_name ?? "").trim();
+    if (canonicalName) {
+      resolved = canonicalName;
+    } else {
+      const machineNames = Array.isArray(rule.machine_names) ? rule.machine_names : [];
+      for (const candidateName of machineNames) {
+        const text = String(candidateName ?? "").trim();
+        if (text) {
+          resolved = text;
+          break;
+        }
+      }
     }
   }
 
-  return String(machineName ?? "").trim();
+  if (CANONICAL_MACHINE_NAME_CACHE.size >= 5000) {
+    CANONICAL_MACHINE_NAME_CACHE.clear();
+  }
+  CANONICAL_MACHINE_NAME_CACHE.set(rawKey, resolved);
+  return resolved;
 }
 
 export function listEquivalentMachineNames(machineName) {

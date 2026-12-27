@@ -11,11 +11,21 @@ import {
   listDefaultPrecomputeLogicKeysForStore,
   unpackPrecomputedBacktestPayload,
 } from "../lib/backtest-precompute.js";
+import { withEffectiveBonusCounts } from "../lib/bonus-counts.js";
+import {
+  getHuntMachineCategory,
+  isHuntJugglerMachine,
+} from "../lib/hunt-machine-display.js";
 import {
   buildCombinedHuntScoreSnapshots,
   buildHuntScoreSnapshots,
 } from "../lib/hunt-score.js";
 import { buildHuntScoreBacktestDetail } from "../lib/hunt-backtest.js";
+import {
+  buildPrecomputedSnapshotCacheKey,
+  buildStaticStoreEntryCacheKey,
+  createTtlLruCache,
+} from "../lib/server-memory-cache.js";
 import { computePrecomputedFilesForStore } from "../scripts/precompute-backtest-snapshots.mjs";
 import {
   canReaggregateBacktestOnClient,
@@ -902,4 +912,85 @@ test("事前計算スナップショットの生成・検証・複数ロジッ�
     buildHuntScoreBacktestDetail(mergedPrecomputed, multiOpts),
     buildHuntScoreBacktestDetail(liveCombined, multiOpts),
   );
+});
+
+test("データ版数連動メモリキャッシュは期限・容量・更新検知を正しく制御する", () => {
+  const cache = createTtlLruCache({
+    maxEntries: 2,
+    ttlMs: 1000,
+    maxWeight: 10,
+    getWeight: (value) => value.weight,
+  });
+
+  assert.equal(cache.set("a", { id: "a", weight: 4 }, 100), true);
+  assert.equal(cache.set("b", { id: "b", weight: 4 }, 200), true);
+  // a を参照して直近使用へ更新したあと c を入れると b が追い出される
+  assert.equal(cache.get("a", 300)?.id, "a");
+  assert.equal(cache.set("c", { id: "c", weight: 5 }, 350), true);
+  assert.equal(cache.get("b", 400), undefined);
+  assert.equal(cache.get("a", 400)?.id, "a");
+  assert.equal(cache.get("c", 400)?.id, "c");
+  // TTL超過で自動失効
+  assert.equal(cache.get("a", 1200), undefined);
+  // 上限重量を超えるエントリは保存しない
+  assert.equal(cache.set("huge", { id: "huge", weight: 11 }, 1200), false);
+
+  const baseEntry = {
+    id: "store-1",
+    storeName: "Aパーク春日店",
+    dataFile: "stores/store-1.json",
+    latestDate: "2026-09-01",
+    recordCount: 1000,
+    machineCount: 20,
+    closedDateCount: 0,
+    eventDayTails: [0],
+    eventMonthDays: [],
+    eventZoro: false,
+    eventWeekdays: [0, 6],
+  };
+  const key1 = buildStaticStoreEntryCacheKey(baseEntry);
+  assert.equal(key1, buildStaticStoreEntryCacheKey({ ...baseEntry }));
+  assert.notEqual(key1, buildStaticStoreEntryCacheKey({ ...baseEntry, latestDate: "2026-09-02" }));
+  assert.notEqual(key1, buildStaticStoreEntryCacheKey({ ...baseEntry, recordCount: 1001 }));
+  assert.notEqual(key1, buildStaticStoreEntryCacheKey({ ...baseEntry, closedDateCount: 1 }));
+  assert.notEqual(key1, buildStaticStoreEntryCacheKey({ ...baseEntry, eventDayTails: [0, 5] }));
+
+  const snapKey1 = buildPrecomputedSnapshotCacheKey(
+    "stores/store-1/backtest-snapshots/v1/apark__bonus__bonus.json",
+    { latestDate: "2026-09-01", recordCount: 1000, machineCount: 20, closedDateCount: 0 },
+    { resetHistoryGapDays: null, resetHistoryDates: [], slotHistoryStartDates: [] },
+  );
+  const snapKey2 = buildPrecomputedSnapshotCacheKey(
+    "stores/store-1/backtest-snapshots/v1/apark__bonus__bonus.json",
+    { latestDate: "2026-09-02", recordCount: 1000, machineCount: 20, closedDateCount: 0 },
+    { resetHistoryGapDays: null, resetHistoryDates: [], slotHistoryStartDates: [] },
+  );
+  assert.notEqual(snapKey1, snapKey2);
+});
+
+test("ボーナス加算と機種カテゴリ判定の高速化は再呼び出し・変更コピーとも整合する", () => {
+  const raw = {
+    machine_name: "Lパチスロ北斗の拳",
+    games_count: 5000,
+    bb_count: 10,
+    rb_count: 0,
+    at_count: 15,
+    at_display_slot: "rb",
+    at_source: "daidata_online",
+  };
+  const first = withEffectiveBonusCounts(raw);
+  const second = withEffectiveBonusCounts(first);
+  assert.equal(second, first);
+  assert.equal(first.rb_count, 15);
+  // スプレッドで値を変えたコピーは非列挙マークが外れて正しく再計算される
+  const modified = withEffectiveBonusCounts({ ...first, at_count: 20 });
+  assert.notEqual(modified, first);
+  assert.equal(modified.rb_count, 20);
+  // JSON出力へ内部マークが漏れない
+  assert.equal(Object.keys(first).every((k) => typeof k === "string"), true);
+
+  assert.equal(isHuntJugglerMachine("マイジャグラーV"), true);
+  assert.equal(isHuntJugglerMachine("マイジャグラーＶ"), true);
+  assert.equal(isHuntJugglerMachine("L北斗の拳"), false);
+  assert.equal(getHuntMachineCategory("新ハナビ"), "hanabi");
 });

@@ -490,19 +490,41 @@ const COMBINED_HUNT_MACHINE_GROUPS = [
   },
 ];
 
+const NORMALIZED_HUNT_MACHINE_NAME_CACHE = new Map();
+const MAX_HUNT_MACHINE_NAME_CACHE_SIZE = 5000;
+
 function normalizeHuntMachineName(value) {
-  return String(value ?? "").normalize("NFKC").replace(/\s+/gu, "").trim();
+  const rawText = String(value ?? "");
+  const cached = NORMALIZED_HUNT_MACHINE_NAME_CACHE.get(rawText);
+  if (cached !== undefined) {
+    return cached;
+  }
+  const normalized = rawText.normalize("NFKC").replace(/\s+/gu, "").trim();
+  if (NORMALIZED_HUNT_MACHINE_NAME_CACHE.size >= MAX_HUNT_MACHINE_NAME_CACHE_SIZE) {
+    NORMALIZED_HUNT_MACHINE_NAME_CACHE.clear();
+  }
+  NORMALIZED_HUNT_MACHINE_NAME_CACHE.set(rawText, normalized);
+  return normalized;
 }
+
+const HUNT_MACHINE_DISPLAY_DEFINITION_BY_NORMALIZED_NAME = new Map();
+for (const definition of HUNT_MACHINE_DISPLAY_DEFINITIONS) {
+  for (const candidateName of definition.names) {
+    const normalizedCandidateName = normalizeHuntMachineName(candidateName);
+    if (
+      normalizedCandidateName &&
+      !HUNT_MACHINE_DISPLAY_DEFINITION_BY_NORMALIZED_NAME.has(normalizedCandidateName)
+    ) {
+      HUNT_MACHINE_DISPLAY_DEFINITION_BY_NORMALIZED_NAME.set(normalizedCandidateName, definition);
+    }
+  }
+}
+
+const HUNT_MACHINE_CATEGORY_CACHE = new Map();
 
 function findHuntMachineDisplayDefinition(machineName) {
   const normalizedMachineName = normalizeHuntMachineName(machineName);
-  return (
-    HUNT_MACHINE_DISPLAY_DEFINITIONS.find((definition) =>
-      definition.names.some(
-        (candidateName) => normalizeHuntMachineName(candidateName) === normalizedMachineName,
-      ),
-    ) ?? null
-  );
+  return HUNT_MACHINE_DISPLAY_DEFINITION_BY_NORMALIZED_NAME.get(normalizedMachineName) ?? null;
 }
 
 function isHuntMachineInGroup(machineName, groupMachineNames) {
@@ -606,31 +628,41 @@ export function getHuntMachineOptionLabel(machineName, slotCount) {
 }
 
 export function getHuntMachineCategory(machineName) {
-  const definition = findHuntMachineDisplayDefinition(machineName);
-  if (definition) {
-    return definition.category;
+  const rawKey = String(machineName ?? "");
+  const cachedCategory = HUNT_MACHINE_CATEGORY_CACHE.get(rawKey);
+  if (cachedCategory !== undefined) {
+    return cachedCategory;
   }
 
-  const normalizedMachineName = normalizeHuntMachineName(machineName);
-  if (normalizedMachineName.includes("ジャグラー")) {
-    return "juggler";
+  const definition = findHuntMachineDisplayDefinition(machineName);
+  let category;
+  if (definition) {
+    category = definition.category;
+  } else {
+    const normalizedMachineName = normalizeHuntMachineName(machineName);
+    if (normalizedMachineName.includes("ジャグラー")) {
+      category = "juggler";
+    } else if (normalizedMachineName.includes("ハナビ")) {
+      category = "hanabi";
+    } else if (normalizedMachineName.includes("ハナハナ")) {
+      category = "hana";
+    } else if (normalizedMachineName.includes("沖ドキ")) {
+      category = "okidoki";
+    } else if (
+      normalizedMachineName.includes("スマスロ") ||
+      normalizedMachineName.startsWith("L")
+    ) {
+      category = "other";
+    } else {
+      category = "other";
+    }
   }
-  if (normalizedMachineName.includes("ハナビ")) {
-    return "hanabi";
+
+  if (HUNT_MACHINE_CATEGORY_CACHE.size >= MAX_HUNT_MACHINE_NAME_CACHE_SIZE) {
+    HUNT_MACHINE_CATEGORY_CACHE.clear();
   }
-  if (normalizedMachineName.includes("ハナハナ")) {
-    return "hana";
-  }
-  if (normalizedMachineName.includes("沖ドキ")) {
-    return "okidoki";
-  }
-  if (
-    normalizedMachineName.includes("スマスロ") ||
-    normalizedMachineName.startsWith("L")
-  ) {
-    return "other";
-  }
-  return "other";
+  HUNT_MACHINE_CATEGORY_CACHE.set(rawKey, category);
+  return category;
 }
 
 export function isHuntJugglerMachine(machineName) {

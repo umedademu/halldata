@@ -10,6 +10,8 @@ import {
 import { createEventFilters } from "./event-filters";
 import {
   buildMachineEvaluationSettingsSignature,
+  buildPrecomputedBacktestDataVersion,
+  buildPrecomputedBacktestHistoryResetSignature,
   buildPrecomputedBacktestPayload,
   buildPrecomputedBacktestSnapshotPath,
   combinePrecomputedLogicSnapshots,
@@ -18,6 +20,11 @@ import {
   isPrecomputedBacktestPayloadValid,
   unpackPrecomputedBacktestPayload,
 } from "./backtest-precompute";
+import {
+  buildPrecomputedSnapshotCacheKey,
+  buildStaticStoreEntryCacheKey,
+  getSharedMemoryCache,
+} from "./server-memory-cache";
 import {
   buildHuntScoreBacktestDetail,
   calculateBacktestScoreFilterMax,
@@ -115,6 +122,12 @@ const CROSS_STORE_BACKTEST_NEXT_RESULT_BUFFER_DAYS = 7;
 const HUNT_SCORE_ACTIVE_MACHINE_WINDOW_DAYS = 7;
 const MACHINE_DETAIL_HUNT_SCORE_LOOKBACK_DAYS = 90;
 const HUNT_SCORE_RANKING_DETAIL_MEMORY_CACHE_TTL_MS = 5 * 60 * 1000;
+const STATIC_WEB_DATA_INDEX_MEMORY_CACHE_TTL_MS = 15 * 1000;
+const STATIC_STORE_MEMORY_CACHE_TTL_MS = 5 * 60 * 1000;
+const STATIC_STORE_MEMORY_CACHE_MAX_ENTRIES = 500;
+const PRECOMPUTED_BACKTEST_MEMORY_CACHE_TTL_MS = 5 * 60 * 1000;
+const PRECOMPUTED_BACKTEST_MEMORY_CACHE_MAX_ENTRIES = 180;
+const PRECOMPUTED_BACKTEST_MEMORY_CACHE_MAX_ROWS = 1_500_000;
 const MINREPO_PLACEHOLDER_DIFFERENCE_ABS_MAX = 1;
 const MINREPO_PLACEHOLDER_DIFFERENCE_MIN_RECORDS = 4;
 const STORE_DAY_STATUS_CLOSED = "closed";
@@ -808,13 +821,24 @@ async function writeJsonToR2(relativePath, payload, options = {}) {
 }
 
 async function readStaticWebDataIndex() {
+  const indexCache = getSharedMemoryCache("staticWebDataIndex", {
+    maxEntries: 2,
+    ttlMs: STATIC_WEB_DATA_INDEX_MEMORY_CACHE_TTL_MS,
+  });
+  const cachedIndex = indexCache.get("index.json");
+  if (cachedIndex !== undefined) {
+    return cachedIndex;
+  }
+
   const payload = await readStaticWebDataPayload("index.json");
   if (!payload || !Array.isArray(payload.stores)) {
     return null;
   }
-  return {
+  const indexValue = {
     stores: payload.stores.filter((store) => store && typeof store === "object"),
   };
+  indexCache.set("index.json", indexValue);
+  return indexValue;
 }
 
 function normalizeMyHallUpdatedAt(value) {
@@ -1103,8 +1127,25 @@ async function readStaticStoreByEntry(storeEntry) {
     };
   }
 
+  const storeCache = getSharedMemoryCache("staticStoreByEntry", {
+    maxEntries: STATIC_STORE_MEMORY_CACHE_MAX_ENTRIES,
+    ttlMs: STATIC_STORE_MEMORY_CACHE_TTL_MS,
+  });
+  const storeCacheKey = buildStaticStoreEntryCacheKey(storeEntry);
+  if (storeCacheKey) {
+    const cachedStore = storeCache.get(storeCacheKey);
+    if (cachedStore !== undefined) {
+      return cachedStore;
+    }
+  }
+
   const payload = await readStaticWebDataPayload(String(storeEntry.dataFile));
-  return payload && typeof payload === "object" ? mergeStaticStoreEntryIdentity(payload, storeEntry) : null;
+  const merged =
+    payload && typeof payload === "object" ? mergeStaticStoreEntryIdentity(payload, storeEntry) : null;
+  if (merged && storeCacheKey) {
+    storeCache.set(storeCacheKey, merged);
+  }
+  return merged;
 }
 
 async function readStaticStoreById(storeId) {
@@ -4099,6 +4140,14 @@ export const getHuntScoreRankingDetail = cache(async function getHuntScoreRankin
   return detail;
 });
 
+function countSnapshotRows(snapshots) {
+  let total = 0;
+  for (const snapshot of Array.isArray(snapshots) ? snapshots : []) {
+    total += Array.isArray(snapshot?.rows) ? snapshot.rows.length : 0;
+  }
+  return total;
+}
+
 async function readPrecomputedBacktestSnapshotsForStore(
   staticStore,
   {
@@ -4122,22 +4171,56 @@ async function readPrecomputedBacktestSnapshotsForStore(
 
   const normalizedDiffMode = normalizeDifferenceMode(scoreDifferenceMode);
   const normalizedSetMode = normalizeSettingEstimateMode(settingEstimateMode);
-  const payloads = await Promise.all(
-    logicDetails.map((logic) => {
+  const dataVersion = buildPrecomputedBacktestDataVersion(staticStore);
+  const historyReset = buildPrecomputedBacktestHistoryResetSignature(store.storeName);
+  const snapshotCache = getSharedMemoryCache("precomputedBacktestSnapshots", {
+    maxEntries: PRECOMPUTED_BACKTEST_MEMORY_CACHE_MAX_ENTRIES,
+    ttlMs: PRECOMPUTED_BACKTEST_MEMORY_CACHE_TTL_MS,
+    maxWeight: PRECOMPUTED_BACKTEST_MEMORY_CACHE_MAX_ROWS,
+    getWeight: (entry) => entry?.rowCount ?? 1,
+  });
+
+  const resolvedEntries = await Promise.all(
+    logicDetails.map(async (logic) => {
       const relativePath = buildPrecomputedBacktestSnapshotPath(
         store.id,
         logic.key,
         normalizedDiffMode,
         normalizedSetMode,
       );
-      return relativePath ? readStaticWebDataPayload(relativePath) : Promise.resolve(null);
+      if (!relativePath) {
+        return null;
+      }
+      const cacheKey = buildPrecomputedSnapshotCacheKey(relativePath, dataVersion, historyReset);
+      const cached = cacheKey ? snapshotCache.get(cacheKey) : undefined;
+      if (cached !== undefined) {
+        return cached;
+      }
+
+      const payload = await readStaticWebDataPayload(relativePath);
+      if (!payload || typeof payload !== "object" || !payload.packedSnapshots) {
+        return null;
+      }
+      const unpackedSnapshots = unpackPrecomputedBacktestPayload(payload);
+      const entry = {
+        payloadMeta: {
+          ...payload,
+          packedSnapshots: true,
+        },
+        unpackedSnapshots,
+        rowCount: Math.max(1, countSnapshotRows(unpackedSnapshots)),
+      };
+      if (cacheKey) {
+        snapshotCache.set(cacheKey, entry);
+      }
+      return entry;
     }),
   );
 
   for (let index = 0; index < logicDetails.length; index += 1) {
     const logic = logicDetails[index];
-    const payload = payloads[index];
-    const valid = isPrecomputedBacktestPayloadValid(payload, {
+    const entry = resolvedEntries[index];
+    const valid = isPrecomputedBacktestPayloadValid(entry?.payloadMeta, {
       staticStore,
       logicKey: logic.key,
       scoreDifferenceMode: normalizedDiffMode,
@@ -4152,7 +4235,7 @@ async function readPrecomputedBacktestSnapshotsForStore(
     }
   }
 
-  const unpackedGroups = payloads.map((payload) => unpackPrecomputedBacktestPayload(payload));
+  const unpackedGroups = resolvedEntries.map((entry) => entry.unpackedSnapshots);
   const combinedSnapshots = combinePrecomputedLogicSnapshots(
     unpackedGroups,
     logicDetails.map((logic) => logic.key),
@@ -4164,8 +4247,8 @@ async function readPrecomputedBacktestSnapshotsForStore(
 
   return {
     snapshots: combinedSnapshots,
-    availableMachineNames: Array.isArray(payloads[0]?.availableMachineNames)
-      ? payloads[0].availableMachineNames
+    availableMachineNames: Array.isArray(resolvedEntries[0]?.payloadMeta?.availableMachineNames)
+      ? resolvedEntries[0].payloadMeta.availableMachineNames
       : [],
   };
 }

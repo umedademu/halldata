@@ -1,4 +1,5 @@
 const AT_DISPLAY_SLOTS = new Set(["bb", "rb", "ignore", "unknown"]);
+const EFFECTIVE_BONUS_COUNTS_NORMALIZED_SYMBOL = Symbol("effectiveBonusCountsNormalized");
 
 function hasOwn(record, key) {
   return Boolean(record && Object.prototype.hasOwnProperty.call(record, key));
@@ -79,6 +80,9 @@ export function withEffectiveBonusCounts(record) {
   if (!record || typeof record !== "object" || Array.isArray(record)) {
     return record;
   }
+  if (record[EFFECTIVE_BONUS_COUNTS_NORMALIZED_SYMBOL] === true) {
+    return record;
+  }
 
   const counts = readEffectiveBonusCounts(record);
   const gamesCount = readFiniteNumber(record.games_count);
@@ -87,7 +91,7 @@ export function withEffectiveBonusCounts(record) {
   const rawRbRatioText = readRawText(record, "rb_ratio_text");
   const combinedCount = (counts.bbCount ?? 0) + (counts.rbCount ?? 0);
 
-  return {
+  const normalized = {
     ...record,
     raw_bb_count: counts.rawBbCount,
     raw_rb_count: counts.rawRbCount,
@@ -112,4 +116,9 @@ export function withEffectiveBonusCounts(record) {
       ? formatRatioText(gamesCount, counts.rbCount)
       : rawRbRatioText,
   };
+  Object.defineProperty(normalized, EFFECTIVE_BONUS_COUNTS_NORMALIZED_SYMBOL, {
+    value: true,
+    enumerable: false,
+  });
+  return normalized;
 }

@@ -2467,6 +2467,9 @@ function buildRuntimeHuntScoreConfig(
     differenceMode: normalizeDifferenceMode(differenceMode),
     settingEstimateMode: normalizeSettingEstimateMode(settingEstimateMode),
     scoreCalculator: logicDefinition.scoreCalculator,
+    _windowRowCache: new WeakMap(),
+    _contentClassBitsByRawRow: new WeakMap(),
+    _settingEstimateCache: new WeakMap(),
   };
 }
 
@@ -2823,13 +2826,35 @@ function getSettingDefinition(settingDefinitionCache, machineName) {
 }
 
 function getSettingEstimateAverage(settingDefinitionCache, row, config) {
+  const isObjectRow = Boolean(row && typeof row === "object");
+  const configCache = config?._settingEstimateCache;
+  if (isObjectRow && configCache) {
+    const cachedResult = configCache.get(row);
+    if (cachedResult !== undefined) {
+      return cachedResult;
+    }
+    const definition = getSettingDefinition(
+      settingDefinitionCache,
+      normalizeHuntScoreMachineName(row?.machine_name, config),
+    );
+    const estimate = definition
+      ? calculateSettingEstimate(definition, row, { mode: config?.settingEstimateMode })
+      : null;
+    const result = {
+      estimate,
+      average: estimate?.average ?? null,
+    };
+    configCache.set(row, result);
+    return result;
+  }
+
   const estimateCacheKey = `__estimateCache\u0000${config?.settingEstimateMode ?? ""}`;
   let estimateCache = settingDefinitionCache.get(estimateCacheKey);
   if (!estimateCache) {
     estimateCache = new WeakMap();
     settingDefinitionCache.set(estimateCacheKey, estimateCache);
   }
-  if (row && typeof row === "object" && estimateCache.has(row)) {
+  if (isObjectRow && estimateCache.has(row)) {
     const cachedEstimate = estimateCache.get(row);
     return {
       estimate: cachedEstimate,
@@ -2843,7 +2868,7 @@ function getSettingEstimateAverage(settingDefinitionCache, row, config) {
   const estimate = definition
     ? calculateSettingEstimate(definition, row, { mode: config?.settingEstimateMode })
     : null;
-  if (row && typeof row === "object") {
+  if (isObjectRow) {
     estimateCache.set(row, estimate);
   }
   return {
@@ -3012,6 +3037,8 @@ function calculateCurrentRawDifferenceLosingStreak(rows) {
 const WINDOW_ROW_GAMES_SYMBOL = Symbol("windowRowGames");
 const WINDOW_ROW_BB_COUNT_SYMBOL = Symbol("windowRowBbCount");
 const WINDOW_ROW_RB_COUNT_SYMBOL = Symbol("windowRowRbCount");
+const WINDOW_ROW_CONFIG_CACHE_SYMBOL = Symbol("windowRowConfigCache");
+const WINDOW_ROW_MACHINE_SYMBOL = Symbol("windowRowMachine");
 
 function readRawRowEffectiveBbCount(rawRow) {
   if (!rawRow || typeof rawRow !== "object") {
@@ -4456,12 +4483,39 @@ function isHinodeOnojoMyStrongHighContentWindowRow(row) {
 }
 
 const MACHINE_CONTENT_CLASSIFICATION_CACHE = new WeakMap();
+const CONTENT_CLASS_BIT_SHIFT = {
+  high: 0,
+  good: 2,
+  low: 4,
+  weak: 6,
+  strongHigh: 8,
+};
 
 function readCachedMachineContentClassification(kind, row, machineName, config, evaluator) {
   const rawRow = row?.row;
   if (!rawRow || typeof rawRow !== "object") {
     return evaluator(row, machineName, config);
   }
+
+  const bitShift = CONTENT_CLASS_BIT_SHIFT[kind];
+  const bitsCache = config?._contentClassBitsByRawRow;
+  if (
+    bitShift !== undefined &&
+    bitsCache &&
+    row[WINDOW_ROW_CONFIG_CACHE_SYMBOL] === config._windowRowCache &&
+    row[WINDOW_ROW_MACHINE_SYMBOL] === machineName
+  ) {
+    const bits = bitsCache.get(rawRow) ?? 0;
+    const computedMask = 1 << bitShift;
+    const valueMask = 1 << (bitShift + 1);
+    if (bits & computedMask) {
+      return Boolean(bits & valueMask);
+    }
+    const result = Boolean(evaluator(row, machineName, config));
+    bitsCache.set(rawRow, bits | computedMask | (result ? valueMask : 0));
+    return result;
+  }
+
   const normalizedMachineName = normalizeText(machineName);
   const contentRule = readMachineContentRule(config, machineName);
   const differenceValue = readNumber(row?.differenceValue) ?? 0;
@@ -12730,14 +12784,27 @@ function calculateHinodeOnojoDHuntScore(metrics) {
 }
 
 function buildWindowRowEntry(row, config) {
+  const windowRowCache = config?._windowRowCache;
+  if (windowRowCache && row && typeof row === "object") {
+    const cached = windowRowCache.get(row);
+    if (cached !== undefined) {
+      return cached;
+    }
+  }
   const normalizedMachineName = normalizeHuntScoreMachineName(row?.machine_name, config);
-  return {
+  const entry = {
     row,
     differenceValue: readHuntScoreDifferenceValue(row, config.differenceMode, normalizedMachineName),
     [WINDOW_ROW_GAMES_SYMBOL]: readNumber(row?.games_count) ?? 0,
     [WINDOW_ROW_BB_COUNT_SYMBOL]: readRawRowEffectiveBbCount(row),
     [WINDOW_ROW_RB_COUNT_SYMBOL]: readRawRowEffectiveRbCount(row),
+    [WINDOW_ROW_CONFIG_CACHE_SYMBOL]: windowRowCache ?? null,
+    [WINDOW_ROW_MACHINE_SYMBOL]: normalizedMachineName,
   };
+  if (windowRowCache && row && typeof row === "object") {
+    windowRowCache.set(row, entry);
+  }
+  return entry;
 }
 
 function buildWindowRows(businessDates, dateIndex, recordMapByDate, windowDays, config) {
@@ -12961,11 +13028,20 @@ function listAdjacentSameMachineRowsByOrder(dateRows, row, config, machineName, 
   if (!entry || entry.rows.length === 0) {
     return [];
   }
+  if (!entry.adjacentRowsByKey) {
+    entry.adjacentRowsByKey = new Map();
+  }
+  const adjacentKey = `${slotText}\u0000${normalizedDistance}`;
+  const cachedAdjacentRows = entry.adjacentRowsByKey.get(adjacentKey);
+  if (cachedAdjacentRows !== undefined) {
+    return cachedAdjacentRows;
+  }
   const sameMachineRows = entry.rows;
 
   if (config?.adjacentSameMachineMode === "slot-number-gap") {
     const targetSlotNumber = Number(row?.slot_number);
     if (!Number.isFinite(targetSlotNumber)) {
+      entry.adjacentRowsByKey.set(adjacentKey, []);
       return [];
     }
     const groups = Array.isArray(config?.adjacentSlotNumberGroups) ? config.adjacentSlotNumberGroups : [];
@@ -12996,11 +13072,13 @@ function listAdjacentSameMachineRowsByOrder(dateRows, row, config, machineName, 
       }
       result.push(sameMachineRows[index]);
     }
+    entry.adjacentRowsByKey.set(adjacentKey, result);
     return result;
   }
 
   const targetIndex = entry.firstIndexBySlotText.get(slotText);
   if (targetIndex === undefined) {
+    entry.adjacentRowsByKey.set(adjacentKey, []);
     return [];
   }
 
@@ -13012,6 +13090,7 @@ function listAdjacentSameMachineRowsByOrder(dateRows, row, config, machineName, 
       result.push(sameMachineRows[index]);
     }
   }
+  entry.adjacentRowsByKey.set(adjacentKey, result);
   return result;
 }
 
@@ -13031,14 +13110,18 @@ function countAdjacentMachineHighContentRows(
 
   const normalizedWindowDays = Math.max(1, Number(windowDays) || DEFAULT_HUNT_SCORE_WINDOW_DAYS);
   const startIndex = Math.max(0, dateIndex - (normalizedWindowDays - 1));
-  const windowDates = businessDates.slice(startIndex, dateIndex + 1);
   let count = 0;
 
-  for (const date of windowDates) {
-    for (const dateRow of listAdjacentSameMachineRowsByOrder(rowsByDate.get(date) ?? [], row, config, machineName, distance)) {
-      const rowMachineName = normalizeHuntScoreMachineName(dateRow?.machine_name, config);
-      const differenceValue = readHuntScoreDifferenceValue(dateRow, config.differenceMode, rowMachineName);
-      if (isMachineHighContentWindowRow({ row: dateRow, differenceValue }, machineName, config)) {
+  for (let index = startIndex; index <= dateIndex; index += 1) {
+    const adjacentRows = listAdjacentSameMachineRowsByOrder(
+      rowsByDate.get(businessDates[index]) ?? [],
+      row,
+      config,
+      machineName,
+      distance,
+    );
+    for (const dateRow of adjacentRows) {
+      if (isMachineHighContentWindowRow(buildWindowRowEntry(dateRow, config), machineName, config)) {
         count += 1;
       }
     }
@@ -13063,14 +13146,20 @@ function countAdjacentMachineStrongHighContentRows(
 
   const normalizedWindowDays = Math.max(1, Number(windowDays) || DEFAULT_HUNT_SCORE_WINDOW_DAYS);
   const startIndex = Math.max(0, dateIndex - (normalizedWindowDays - 1));
-  const windowDates = businessDates.slice(startIndex, dateIndex + 1);
   let count = 0;
 
-  for (const date of windowDates) {
-    for (const dateRow of listAdjacentSameMachineRowsByOrder(rowsByDate.get(date) ?? [], row, config, machineName, distance)) {
-      const rowMachineName = normalizeHuntScoreMachineName(dateRow?.machine_name, config);
-      const differenceValue = readHuntScoreDifferenceValue(dateRow, config.differenceMode, rowMachineName);
-      if (isMachineStrongHighContentWindowRow({ row: dateRow, differenceValue }, machineName, config)) {
+  for (let index = startIndex; index <= dateIndex; index += 1) {
+    const adjacentRows = listAdjacentSameMachineRowsByOrder(
+      rowsByDate.get(businessDates[index]) ?? [],
+      row,
+      config,
+      machineName,
+      distance,
+    );
+    for (const dateRow of adjacentRows) {
+      if (
+        isMachineStrongHighContentWindowRow(buildWindowRowEntry(dateRow, config), machineName, config)
+      ) {
         count += 1;
       }
     }
@@ -13095,14 +13184,18 @@ function countAdjacentMachineGoodContentRows(
 
   const normalizedWindowDays = Math.max(1, Number(windowDays) || DEFAULT_HUNT_SCORE_WINDOW_DAYS);
   const startIndex = Math.max(0, dateIndex - (normalizedWindowDays - 1));
-  const windowDates = businessDates.slice(startIndex, dateIndex + 1);
   let count = 0;
 
-  for (const date of windowDates) {
-    for (const dateRow of listAdjacentSameMachineRowsByOrder(rowsByDate.get(date) ?? [], row, config, machineName, distance)) {
-      const rowMachineName = normalizeHuntScoreMachineName(dateRow?.machine_name, config);
-      const differenceValue = readHuntScoreDifferenceValue(dateRow, config.differenceMode, rowMachineName);
-      if (isMachineGoodContentWindowRow({ row: dateRow, differenceValue }, machineName, config)) {
+  for (let index = startIndex; index <= dateIndex; index += 1) {
+    const adjacentRows = listAdjacentSameMachineRowsByOrder(
+      rowsByDate.get(businessDates[index]) ?? [],
+      row,
+      config,
+      machineName,
+      distance,
+    );
+    for (const dateRow of adjacentRows) {
+      if (isMachineGoodContentWindowRow(buildWindowRowEntry(dateRow, config), machineName, config)) {
         count += 1;
       }
     }
@@ -13127,20 +13220,47 @@ function countAdjacentMachineWeakContentRows(
 
   const normalizedWindowDays = Math.max(1, Number(windowDays) || DEFAULT_HUNT_SCORE_WINDOW_DAYS);
   const startIndex = Math.max(0, dateIndex - (normalizedWindowDays - 1));
-  const windowDates = businessDates.slice(startIndex, dateIndex + 1);
   let count = 0;
 
-  for (const date of windowDates) {
-    for (const dateRow of listAdjacentSameMachineRowsByOrder(rowsByDate.get(date) ?? [], row, config, machineName, distance)) {
-      const rowMachineName = normalizeHuntScoreMachineName(dateRow?.machine_name, config);
-      const differenceValue = readHuntScoreDifferenceValue(dateRow, config.differenceMode, rowMachineName);
-      if (isMachineWeakContentWindowRow({ row: dateRow, differenceValue }, machineName, config)) {
+  for (let index = startIndex; index <= dateIndex; index += 1) {
+    const adjacentRows = listAdjacentSameMachineRowsByOrder(
+      rowsByDate.get(businessDates[index]) ?? [],
+      row,
+      config,
+      machineName,
+      distance,
+    );
+    for (const dateRow of adjacentRows) {
+      if (isMachineWeakContentWindowRow(buildWindowRowEntry(dateRow, config), machineName, config)) {
         count += 1;
       }
     }
   }
 
   return count;
+}
+
+function getSameMachineHighContentStats(sameMachineEntry, config, machineName) {
+  const statsKey = `${config?.differenceMode ?? ""}\u0000${machineName}`;
+  if (!sameMachineEntry.highContentStatsByKey) {
+    sameMachineEntry.highContentStatsByKey = new Map();
+  }
+  let stats = sameMachineEntry.highContentStatsByKey.get(statsKey);
+  if (stats) {
+    return stats;
+  }
+  let total = 0;
+  const countBySlot = new Map();
+  for (const dateRow of sameMachineEntry.rawOrderRows) {
+    if (isMachineHighContentWindowRow(buildWindowRowEntry(dateRow, config), machineName, config)) {
+      total += 1;
+      const rowSlotText = String(dateRow?.slot_number ?? "").trim();
+      countBySlot.set(rowSlotText, (countBySlot.get(rowSlotText) ?? 0) + 1);
+    }
+  }
+  stats = { total, countBySlot };
+  sameMachineEntry.highContentStatsByKey.set(statsKey, stats);
+  return stats;
 }
 
 function countOtherSameMachineHighContentRows(
@@ -13170,16 +13290,8 @@ function countOtherSameMachineHighContentRows(
     if (!sameMachineEntry) {
       continue;
     }
-    for (const dateRow of sameMachineEntry.rawOrderRows) {
-      if (String(dateRow?.slot_number ?? "").trim() === slotText) {
-        continue;
-      }
-      const rowMachineName = normalizeHuntScoreMachineName(dateRow?.machine_name, config);
-      const differenceValue = readHuntScoreDifferenceValue(dateRow, config.differenceMode, rowMachineName);
-      if (isMachineHighContentWindowRow({ row: dateRow, differenceValue }, machineName, config)) {
-        count += 1;
-      }
-    }
+    const stats = getSameMachineHighContentStats(sameMachineEntry, config, machineName);
+    count += stats.total - (stats.countBySlot.get(slotText) ?? 0);
   }
 
   return count;
@@ -13202,13 +13314,18 @@ function countAdjacentMachineDifferenceAtLeastRows(
 
   const normalizedWindowDays = Math.max(1, Number(windowDays) || DEFAULT_HUNT_SCORE_WINDOW_DAYS);
   const startIndex = Math.max(0, dateIndex - (normalizedWindowDays - 1));
-  const windowDates = businessDates.slice(startIndex, dateIndex + 1);
   let count = 0;
 
-  for (const date of windowDates) {
-    for (const dateRow of listAdjacentSameMachineRowsByOrder(rowsByDate.get(date) ?? [], row, config, machineName, distance)) {
-      const rowMachineName = normalizeHuntScoreMachineName(dateRow?.machine_name, config);
-      if (readHuntScoreDifferenceValue(dateRow, config.differenceMode, rowMachineName) >= minimumDifference) {
+  for (let index = startIndex; index <= dateIndex; index += 1) {
+    const adjacentRows = listAdjacentSameMachineRowsByOrder(
+      rowsByDate.get(businessDates[index]) ?? [],
+      row,
+      config,
+      machineName,
+      distance,
+    );
+    for (const dateRow of adjacentRows) {
+      if (buildWindowRowEntry(dateRow, config).differenceValue >= minimumDifference) {
         count += 1;
       }
     }
@@ -13233,14 +13350,18 @@ function countAdjacentMachineShowRows(
 
   const normalizedWindowDays = Math.max(1, Number(windowDays) || DEFAULT_HUNT_SCORE_WINDOW_DAYS);
   const startIndex = Math.max(0, dateIndex - (normalizedWindowDays - 1));
-  const windowDates = businessDates.slice(startIndex, dateIndex + 1);
   let count = 0;
 
-  for (const date of windowDates) {
-    for (const dateRow of listAdjacentSameMachineRowsByOrder(rowsByDate.get(date) ?? [], row, config, machineName, distance)) {
-      const rowMachineName = normalizeHuntScoreMachineName(dateRow?.machine_name, config);
-      const differenceValue = readHuntScoreDifferenceValue(dateRow, config.differenceMode, rowMachineName);
-      if (isMachineShowWindowRow({ row: dateRow, differenceValue }, machineName, config)) {
+  for (let index = startIndex; index <= dateIndex; index += 1) {
+    const adjacentRows = listAdjacentSameMachineRowsByOrder(
+      rowsByDate.get(businessDates[index]) ?? [],
+      row,
+      config,
+      machineName,
+      distance,
+    );
+    for (const dateRow of adjacentRows) {
+      if (isMachineShowWindowRow(buildWindowRowEntry(dateRow, config), machineName, config)) {
         count += 1;
       }
     }
@@ -13265,11 +13386,16 @@ function countAdjacentMachineRows(
 
   const normalizedWindowDays = Math.max(1, Number(windowDays) || DEFAULT_HUNT_SCORE_WINDOW_DAYS);
   const startIndex = Math.max(0, dateIndex - (normalizedWindowDays - 1));
-  const windowDates = businessDates.slice(startIndex, dateIndex + 1);
   let count = 0;
 
-  for (const date of windowDates) {
-    count += listAdjacentSameMachineRowsByOrder(rowsByDate.get(date) ?? [], row, config, machineName, distance).length;
+  for (let index = startIndex; index <= dateIndex; index += 1) {
+    count += listAdjacentSameMachineRowsByOrder(
+      rowsByDate.get(businessDates[index]) ?? [],
+      row,
+      config,
+      machineName,
+      distance,
+    ).length;
   }
 
   return count;
@@ -13291,13 +13417,18 @@ function sumAdjacentMachineDifferenceRows(
 
   const normalizedWindowDays = Math.max(1, Number(windowDays) || DEFAULT_HUNT_SCORE_WINDOW_DAYS);
   const startIndex = Math.max(0, dateIndex - (normalizedWindowDays - 1));
-  const windowDates = businessDates.slice(startIndex, dateIndex + 1);
   let total = 0;
 
-  for (const date of windowDates) {
-    for (const dateRow of listAdjacentSameMachineRowsByOrder(rowsByDate.get(date) ?? [], row, config, machineName, distance)) {
-      const rowMachineName = normalizeHuntScoreMachineName(dateRow?.machine_name, config);
-      total += readHuntScoreDifferenceValue(dateRow, config.differenceMode, rowMachineName);
+  for (let index = startIndex; index <= dateIndex; index += 1) {
+    const adjacentRows = listAdjacentSameMachineRowsByOrder(
+      rowsByDate.get(businessDates[index]) ?? [],
+      row,
+      config,
+      machineName,
+      distance,
+    );
+    for (const dateRow of adjacentRows) {
+      total += buildWindowRowEntry(dateRow, config).differenceValue;
     }
   }
 
@@ -13321,12 +13452,18 @@ function sumAdjacentMachineWindowFieldRows(
 
   const normalizedWindowDays = Math.max(1, Number(windowDays) || DEFAULT_HUNT_SCORE_WINDOW_DAYS);
   const startIndex = Math.max(0, dateIndex - (normalizedWindowDays - 1));
-  const windowDates = businessDates.slice(startIndex, dateIndex + 1);
   let total = 0;
 
-  for (const date of windowDates) {
-    for (const dateRow of listAdjacentSameMachineRowsByOrder(rowsByDate.get(date) ?? [], row, config, machineName, distance)) {
-      total += readWindowField({ row: dateRow }, fieldName);
+  for (let index = startIndex; index <= dateIndex; index += 1) {
+    const adjacentRows = listAdjacentSameMachineRowsByOrder(
+      rowsByDate.get(businessDates[index]) ?? [],
+      row,
+      config,
+      machineName,
+      distance,
+    );
+    for (const dateRow of adjacentRows) {
+      total += readWindowField(buildWindowRowEntry(dateRow, config), fieldName);
     }
   }
 
