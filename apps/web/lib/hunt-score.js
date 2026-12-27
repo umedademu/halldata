@@ -37,6 +37,9 @@ const BEAM_HIKARI_STORE_COMMON_LOGIC_NAME = "ビームヒカリ式1.0";
 const BEAM_HIKARI_STORE_COMMON_SIMPLE_LOGIC_KEY = "beam-hikari-store-common-v1s";
 const BEAM_HIKARI_STORE_COMMON_SIMPLE_LOGIC_NAME = "ビームヒカリ1.0S";
 const BEAM_HIKARI_STORE_COMMON_SCORE_LINEAR_RAW_MAX = 145;
+const APARK_YAKATABARU_C_LOGIC_KEY = "apark-yakatabaru-c";
+const APARK_YAKATABARU_C_LOGIC_NAME = "Aパーク屋形原式C";
+const APARK_YAKATABARU_C_HISTORY_WINDOW_DAYS = 90;
 const APARK_KASUGA_KAI_RAW_MIN = -32;
 const APARK_KASUGA_KAI_RAW_MAX = 138;
 const APARK_KASUGA_SIX_DAY_SCALE = 6 / 7;
@@ -861,6 +864,13 @@ const HUNT_SCORE_LOGIC_DEFINITIONS = [
     scoreCalculator: calculateAparkYakatabaruBHuntScore,
   },
   {
+    key: APARK_YAKATABARU_C_LOGIC_KEY,
+    name: APARK_YAKATABARU_C_LOGIC_NAME,
+    windowDays: 7,
+    historyWindowDays: APARK_YAKATABARU_C_HISTORY_WINDOW_DAYS,
+    scoreCalculator: calculateAparkYakatabaruCHuntScore,
+  },
+  {
     key: "gogo",
     name: "GOGO式",
     windowDays: 7,
@@ -1094,7 +1104,7 @@ const HUNT_SCORE_STORE_CONFIGS = [
     key: "apark-yakatabaru",
     storeNames: ["A-PARK屋形原", "A-PARK屋形原店", "Aパーク屋形原", "Aパーク屋形原店"],
     targetMachines: APARK_YAKATABARU_TARGET_MACHINES,
-    defaultLogicKey: "apark-yakatabaru-a",
+    defaultLogicKey: APARK_YAKATABARU_C_LOGIC_KEY,
     machineHighContentRules: {
       "ネオアイムジャグラーEX": "apark-yakatabaru-neo-aim",
       "ネオアイムジャグラーＥＸ": "apark-yakatabaru-neo-aim",
@@ -8430,6 +8440,324 @@ function calculateAparkYakatabaruBHuntScore(metrics, context = {}) {
   return clamp(50 + 0.65 * point, 0, 100);
 }
 
+const APARK_YAKATABARU_C_JUGGLER_PATTERN =
+  /ジャグラー|アイム|マイジャグ|ファンキー|ゴーゴー|ハッピー|ウルトラ|ミスター/u;
+const APARK_YAKATABARU_C_REAL_RB_PATTERN =
+  /ハナハナ|ハナビ|クレアの秘宝伝|サンダーv|バーサスリヴァイズ|クランキークレスト|ニューパルサー/iu;
+
+function isAparkYakatabaruCJugglerMachine(machineName) {
+  const normalizedName = normalizeText(machineName);
+  return Boolean(normalizedName) && APARK_YAKATABARU_C_JUGGLER_PATTERN.test(normalizedName);
+}
+
+function hasAparkYakatabaruCRealRb(machineName) {
+  const normalizedName = normalizeText(machineName);
+  return (
+    Boolean(normalizedName) &&
+    (APARK_YAKATABARU_C_JUGGLER_PATTERN.test(normalizedName) ||
+      APARK_YAKATABARU_C_REAL_RB_PATTERN.test(normalizedName))
+  );
+}
+
+function calculateSettingFiveSixProbabilityBonusMode(settingDefinitionCache, row, config) {
+  if (!row) {
+    return null;
+  }
+
+  const normalizedMachineName = normalizeHuntScoreMachineName(row?.machine_name, config);
+  const definition = getSettingDefinition(settingDefinitionCache, normalizedMachineName);
+  if (!definition) {
+    return null;
+  }
+
+  const estimate =
+    config?.settingEstimateMode === "bonus"
+      ? getSettingEstimateAverage(settingDefinitionCache, row, config).estimate
+      : calculateSettingEstimate(definition, row, { mode: "bonus" });
+  if (!estimate || !Array.isArray(estimate.probabilities) || estimate.probabilities.length === 0) {
+    return null;
+  }
+
+  const probability = estimate.probabilities
+    .filter((entry) => Number(entry?.setting) >= 5)
+    .reduce((sum, entry) => sum + (Number(entry?.probability) || 0), 0);
+  if (!Number.isFinite(probability)) {
+    return null;
+  }
+
+  return probability > 1.001 ? probability / 100 : probability;
+}
+
+function summarizeAparkYakatabaruCWindow(rows) {
+  let games = 0;
+  let bbCount = 0;
+  let rbCount = 0;
+  let diffTotal = 0;
+  const count = rows.length;
+
+  for (const windowRow of rows) {
+    games += readWindowField(windowRow, "games");
+    bbCount += readWindowField(windowRow, "bbCount");
+    rbCount += readWindowField(windowRow, "rbCount");
+    diffTotal += windowRow.differenceValue;
+  }
+
+  const bonusTotal = bbCount + rbCount;
+  return {
+    count,
+    games,
+    bbCount,
+    rbCount,
+    bonusTotal,
+    diffTotal,
+    avgGames: count > 0 ? games / count : 0,
+    angle: games > 0 ? (diffTotal / games) * 1000 : 0,
+    combDen: bonusTotal > 0 ? games / bonusTotal : 9999,
+  };
+}
+
+function buildAparkYakatabaruCMetrics(
+  historyWindowRows,
+  row,
+  currentMachineName,
+  settingDefinitionCache,
+  config,
+) {
+  if (!Array.isArray(historyWindowRows) || historyWindowRows.length === 0) {
+    return null;
+  }
+
+  const curRow = historyWindowRows.at(-1);
+  let loseStreak = 0;
+  let streakDiff = 0;
+  for (let index = historyWindowRows.length - 1; index >= 0; index -= 1) {
+    const diff = historyWindowRows[index].differenceValue;
+    if (diff < 0) {
+      loseStreak += 1;
+      streakDiff += diff;
+    } else {
+      break;
+    }
+  }
+
+  let winStreak = 0;
+  for (let index = historyWindowRows.length - 1; index >= 0; index -= 1) {
+    if (historyWindowRows[index].differenceValue > 0) {
+      winStreak += 1;
+    } else {
+      break;
+    }
+  }
+
+  const w2 = summarizeAparkYakatabaruCWindow(historyWindowRows.slice(-2));
+  const w3 = summarizeAparkYakatabaruCWindow(historyWindowRows.slice(-3));
+  const w5 = summarizeAparkYakatabaruCWindow(historyWindowRows.slice(-5));
+  const w7 = summarizeAparkYakatabaruCWindow(historyWindowRows.slice(-7));
+  const curGames = readWindowField(curRow, "games");
+  const curBb = readWindowField(curRow, "bbCount");
+  const curRb = readWindowField(curRow, "rbCount");
+  const curDiff = curRow.differenceValue;
+  const isJuggler = isAparkYakatabaruCJugglerMachine(currentMachineName);
+  const curP56 = isJuggler
+    ? calculateSettingFiveSixProbabilityBonusMode(settingDefinitionCache, row, config)
+    : null;
+
+  return {
+    isJuggler,
+    hasRealRb: hasAparkYakatabaruCRealRb(currentMachineName),
+    loseStreak,
+    streakDiff,
+    winStreak,
+    curGames,
+    curBb,
+    curRb,
+    curBonusTotal: curBb + curRb,
+    curDiff,
+    prevRbDen: curRb > 0 ? curGames / curRb : 9999,
+    prevCombDen: curBb + curRb > 0 ? curGames / (curBb + curRb) : 9999,
+    curP56,
+    w2Angle: w2.angle,
+    w3Angle: w3.angle,
+    w3Games: w3.games,
+    w3BonusTotal: w3.bonusTotal,
+    w3CombDen: w3.combDen,
+    w5AvgGames: w5.avgGames,
+    w7AvgGames: w7.avgGames,
+  };
+}
+
+function buildAparkYakatabaruCMachineBaselinesByDate(
+  businessDates,
+  rowsByDate,
+  config,
+  windowDays = APARK_YAKATABARU_C_HISTORY_WINDOW_DAYS,
+) {
+  const normalizedWindowDays = Math.max(1, Number(windowDays) || APARK_YAKATABARU_C_HISTORY_WINDOW_DAYS);
+  const dailyMachineTotals = businessDates.map((date) => {
+    const machineTotals = new Map();
+    for (const row of rowsByDate.get(date) ?? []) {
+      if (!hasMeaningfulResult(row)) {
+        continue;
+      }
+      const machineName = normalizeHuntScoreMachineName(row?.machine_name, config);
+      if (!machineName || isAparkYakatabaruCJugglerMachine(machineName)) {
+        continue;
+      }
+      let bucket = machineTotals.get(machineName);
+      if (!bucket) {
+        bucket = { g: 0, bb: 0, rb: 0, n: 0 };
+        machineTotals.set(machineName, bucket);
+      }
+      bucket.g += readNumber(row?.games_count) ?? 0;
+      bucket.bb += readRawRowEffectiveBbCount(row);
+      bucket.rb += readRawRowEffectiveRbCount(row);
+      bucket.n += 1;
+    }
+    return machineTotals;
+  });
+
+  const rollingTotals = new Map();
+  const baselinesByDate = new Map();
+
+  for (let dateIndex = 0; dateIndex < businessDates.length; dateIndex += 1) {
+    for (const [machineName, daily] of dailyMachineTotals[dateIndex].entries()) {
+      let acc = rollingTotals.get(machineName);
+      if (!acc) {
+        acc = { g: 0, bb: 0, rb: 0, n: 0 };
+        rollingTotals.set(machineName, acc);
+      }
+      acc.g += daily.g;
+      acc.bb += daily.bb;
+      acc.rb += daily.rb;
+      acc.n += daily.n;
+    }
+
+    const expireIndex = dateIndex - normalizedWindowDays;
+    if (expireIndex >= 0) {
+      for (const [machineName, expired] of dailyMachineTotals[expireIndex].entries()) {
+        const acc = rollingTotals.get(machineName);
+        if (!acc) {
+          continue;
+        }
+        acc.g -= expired.g;
+        acc.bb -= expired.bb;
+        acc.rb -= expired.rb;
+        acc.n -= expired.n;
+        if (acc.n <= 0) {
+          rollingTotals.delete(machineName);
+        }
+      }
+    }
+
+    const dateSnapshot = new Map();
+    for (const [machineName, acc] of rollingTotals.entries()) {
+      if (acc.n <= 0) {
+        continue;
+      }
+      const bonusTotal = acc.bb + acc.rb;
+      dateSnapshot.set(machineName, {
+        baseG: Math.max(800, acc.g / acc.n),
+        baseCombDen: bonusTotal > 0 ? acc.g / bonusTotal : 150,
+        baseRbDen: acc.rb > 0 ? acc.g / acc.rb : 350,
+      });
+    }
+    baselinesByDate.set(businessDates[dateIndex], dateSnapshot);
+  }
+
+  return baselinesByDate;
+}
+
+function calculateAparkYakatabaruCHuntScore(metrics, context = {}) {
+  const m = metrics?.aparkYakatabaruC;
+  if (!m) {
+    return 0;
+  }
+
+  const pStreak =
+    m.loseStreak >= 6
+      ? 56
+      : m.loseStreak === 5
+        ? 52
+        : m.loseStreak === 4
+          ? 44
+          : m.loseStreak === 3
+            ? 34
+            : m.loseStreak === 2
+              ? 22
+              : m.loseStreak === 1
+                ? 8
+                : 0;
+  const pAngle2 = clamp((-m.w2Angle - 50) / 200, 0, 1) * 8;
+  const pAngle3 = clamp((-m.w3Angle - 50) / 180, 0, 1) * 6;
+  const pStreakDiff = clamp((-m.streakDiff - 1000) / 3500, 0, 1) * 4;
+
+  let pComb3 = 0;
+  let pGames5 = 0;
+  let pGames7 = 0;
+  let isRetry = false;
+  let dTreated = false;
+  let dOverworked = false;
+
+  if (m.isJuggler) {
+    pComb3 = clamp((clamp(m.w3CombDen, 100, 300) - 145) / 45, 0, 1) * 6;
+    pGames5 = clamp((5500 - m.w5AvgGames) / 2700, 0, 1) * 10;
+    pGames7 = clamp((5500 - m.w7AvgGames) / 2500, 0, 1) * 6;
+    isRetry = m.loseStreak >= 4 && m.curGames >= 4500 && m.prevRbDen <= 300 && m.curDiff < 0;
+    const isHighContent =
+      m.curP56 !== null
+        ? m.curGames >= 3000 && m.curP56 >= 0.5
+        : m.curGames >= 3000 && m.prevRbDen <= 290 && m.prevCombDen <= 150;
+    dTreated = isHighContent && m.curDiff >= 0;
+    dOverworked = m.w5AvgGames >= 5500 && !isRetry;
+  } else {
+    const baseline =
+      context?.aparkYakatabaruCMachineBaselines?.get(metrics?.machineName) ?? {
+        baseG: 3500,
+        baseCombDen: 150,
+        baseRbDen: 350,
+      };
+    const { baseG, baseCombDen, baseRbDen } = baseline;
+    const combRatio = baseCombDen > 0 ? m.w3CombDen / baseCombDen : 1.0;
+    pComb3 =
+      m.w3BonusTotal > 0
+        ? clamp((clamp(combRatio, 0.5, 2.5) - 1.0) / 0.3, 0, 1) * 6
+        : m.w3Games >= baseG * 0.5
+          ? 6
+          : 0;
+    const hiG = baseG * 1.1;
+    const spanG5 = Math.max(500, baseG * 0.55);
+    const spanG7 = Math.max(500, baseG * 0.5);
+    pGames5 = clamp((hiG - m.w5AvgGames) / spanG5, 0, 1) * 10;
+    pGames7 = clamp((hiG - m.w7AvgGames) / spanG7, 0, 1) * 6;
+
+    const goodHitYesterday = m.hasRealRb
+      ? m.curRb > 0 && m.prevRbDen <= baseRbDen * 0.85
+      : m.curBonusTotal > 0 && m.prevCombDen <= baseCombDen * 0.85;
+    isRetry = m.loseStreak >= 4 && m.curGames >= baseG * 0.9 && goodHitYesterday && m.curDiff < 0;
+
+    const goodContentYesterday = m.hasRealRb
+      ? m.curGames >= baseG * 0.6 && m.curRb > 0 && m.prevRbDen <= baseRbDen * 0.82
+      : m.curGames >= baseG * 0.6 && m.curBonusTotal > 0 && m.prevCombDen <= baseCombDen * 0.82;
+    dTreated = goodContentYesterday && m.curDiff >= 0;
+    dOverworked = m.w5AvgGames >= hiG && !isRetry;
+  }
+
+  const pRetry = isRetry ? 4 : 0;
+  const dWinStreak = m.winStreak >= 2;
+  const dBigWin1 = m.curDiff >= 1000;
+  const dShallowStreak = m.loseStreak >= 3 && m.streakDiff > -1200;
+  const penalty =
+    (dWinStreak ? 10 : 0) +
+    (dBigWin1 ? 6 : 0) +
+    (dTreated ? 6 : 0) +
+    (dShallowStreak ? 6 : 0) +
+    (dOverworked ? 4 : 0);
+
+  const rawScore =
+    pStreak + pAngle2 + pAngle3 + pComb3 + pStreakDiff + pGames5 + pGames7 + pRetry - penalty;
+  return Math.round(clamp(rawScore, 0, 100));
+}
+
 function calculateGogoNetDipScore(value) {
   if (value <= -5000) {
     return 34;
@@ -13593,6 +13921,8 @@ function calculateWindowMetrics(
   const needsBeamHikariStoreCommonMetrics =
     config?.logicKey === BEAM_HIKARI_STORE_COMMON_LOGIC_KEY ||
     config?.logicKey === BEAM_HIKARI_STORE_COMMON_SIMPLE_LOGIC_KEY;
+  const needsAparkYakatabaruCMetrics =
+    config?.logicKey === APARK_YAKATABARU_C_LOGIC_KEY;
 
   let targetRangeHistoryRowCount = 0;
   let recentSevenHighSettingCandidateCount = 0;
@@ -13877,6 +14207,16 @@ function calculateWindowMetrics(
     }
   }
 
+  const aparkYakatabaruC = needsAparkYakatabaruCMetrics
+    ? buildAparkYakatabaruCMetrics(
+        historyWindowRows,
+        row,
+        currentMachineName,
+        settingDefinitionCache,
+        config,
+      )
+    : null;
+
   if (!includeMachineEvaluationMetrics) {
     return {
       machineName: currentMachineName,
@@ -13984,6 +14324,7 @@ function calculateWindowMetrics(
       beamHikariStoreCommonPrevStrongHighContent,
       beamHikariStoreCommonDaysSinceHighContent,
       beamHikariStoreCommonDaysSinceStrongHighContent,
+      aparkYakatabaruC,
       bbTotal,
       rbTotal,
       amuseAsakusaRbSetting7,
@@ -15169,6 +15510,7 @@ function calculateWindowMetrics(
     beamHikariStoreCommonPrevStrongHighContent,
     beamHikariStoreCommonDaysSinceHighContent,
     beamHikariStoreCommonDaysSinceStrongHighContent,
+    aparkYakatabaruC,
     bbTotal,
     rbTotal,
     amuseAsakusaRbSetting7,
@@ -15322,6 +15664,7 @@ function buildSnapshotRowsForDate(
   rowsByCandidateKey,
   settingDefinitionCache,
   config,
+  snapshotOptions = {},
 ) {
   const baseDate = businessDates[dateIndex];
   const nextBusinessDate = businessDates[dateIndex + 1] ?? null;
@@ -15397,6 +15740,8 @@ function buildSnapshotRowsForDate(
     nextBusinessDate,
     windowDays: config.windowDays ?? DEFAULT_HUNT_SCORE_WINDOW_DAYS,
     metricsList,
+    aparkYakatabaruCMachineBaselines:
+      snapshotOptions?.aparkYakatabaruCMachineBaselinesByDate?.get(baseDate) ?? null,
     get machineActiveSlotCountByName() {
       if (machineActiveSlotCountByName === null) {
         machineActiveSlotCountByName = buildMachineActiveSlotCountMap(dateRows, config);
@@ -15610,6 +15955,11 @@ export function buildHuntScoreSnapshots(
         })
         .map(({ dateIndex }) => dateIndex);
 
+  const aparkYakatabaruCMachineBaselinesByDate =
+    config.logicKey === APARK_YAKATABARU_C_LOGIC_KEY
+      ? buildAparkYakatabaruCMachineBaselinesByDate(businessDates, rowsByDate, config)
+      : null;
+
   return dateIndexes
     .map((dateIndex) =>
       buildSnapshotRowsForDate(
@@ -15619,6 +15969,7 @@ export function buildHuntScoreSnapshots(
         rowsByCandidateKey,
         settingDefinitionCache,
         config,
+        { aparkYakatabaruCMachineBaselinesByDate },
       ),
     )
     .filter((snapshot) => snapshot.rows.length > 0)
