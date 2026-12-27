@@ -14,7 +14,13 @@ function findOption(options, logicKey) {
   return options.find((option) => option.key === logicKey) ?? null;
 }
 
-export function HuntScoreLogicSelector({ storeId, selectedLogicKey, options, refreshOnSave = true }) {
+export function HuntScoreLogicSelector({
+  storeId,
+  selectedLogicKey,
+  defaultLogicKey = "",
+  options,
+  refreshOnSave = true,
+}) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const safeOptions = useMemo(
@@ -50,6 +56,7 @@ export function HuntScoreLogicSelector({ storeId, selectedLogicKey, options, ref
     const cookieName = getHuntScoreLogicCookieName(storeId);
     document.cookie = `${cookieName}=${encodeHuntScoreLogicCookieValue(
       logicKey,
+      defaultLogicKey,
     )}; Max-Age=${COOKIE_MAX_AGE_SECONDS}; Path=/; SameSite=Lax`;
     setAppliedLogicKey(logicKey);
     if (refreshOnSave) {

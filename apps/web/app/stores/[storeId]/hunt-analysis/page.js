@@ -25,8 +25,13 @@ import { formatMonthDay } from "../../../../lib/format";
 import {
   decodeHuntScoreLogicCookieValue,
   getHuntScoreLogicCookieName,
+  shouldResetSavedHuntScoreLogic,
+  stripHuntScoreLogicEntries,
 } from "../../../../lib/hunt-score-logic-selection";
-import { listHuntScoreLogicOptions } from "../../../../lib/hunt-score";
+import {
+  getDefaultHuntScoreLogicKey,
+  listHuntScoreLogicOptions,
+} from "../../../../lib/hunt-score";
 import {
   MACHINE_EVALUATION_DAY_MODE_OPTIONS,
   MACHINE_EVALUATION_RANKING_MODE_OPTIONS,
@@ -47,7 +52,7 @@ import {
 import { normalizeDifferenceMode } from "../../../../lib/machine-difference";
 import {
   buildSavedParamAccess,
-  readFormStateEntriesFromCookies,
+  readFormStateFromCookies,
   getResultDisplayCookieName,
   isResultDisplayCookieEnabled,
 } from "../../../../lib/result-display-state";
@@ -333,12 +338,18 @@ export default async function HuntAnalysisPage({ params, searchParams }) {
   const resolvedParams = await params;
   const resolvedSearchParams = await searchParams;
   const storeId = resolvedParams.storeId;
+  const storeIdentity = await getStoreIdentity(storeId).catch(() => null);
+  const storeDefaultLogicKey = getDefaultHuntScoreLogicKey(storeIdentity?.storeName ?? "");
   const cookieStore = await cookies();
   const resultDisplayKey = buildHuntRankingResultDisplayKey(storeId);
-  const savedParamAccess = buildSavedParamAccess(
-    readFormStateEntriesFromCookies(cookieStore, resultDisplayKey),
-    resolvedSearchParams,
-  );
+  const savedFormState = readFormStateFromCookies(cookieStore, resultDisplayKey);
+  const savedFormEntries = shouldResetSavedHuntScoreLogic(
+    savedFormState.defaultLogicKey,
+    storeDefaultLogicKey,
+  )
+    ? stripHuntScoreLogicEntries(savedFormState.entries, "huntScoreLogicKey")
+    : savedFormState.entries;
+  const savedParamAccess = buildSavedParamAccess(savedFormEntries, resolvedSearchParams);
   const requestedDate = savedParamAccess.readSingle("date");
   const resultRequested = isResultDisplayCookieEnabled(
     cookieStore.get(getResultDisplayCookieName(resultDisplayKey))?.value,
@@ -347,6 +358,7 @@ export default async function HuntAnalysisPage({ params, searchParams }) {
   const requestedRankingLogicKey = savedParamAccess.readSingle("huntScoreLogicKey");
   const huntScoreLogicKey = decodeHuntScoreLogicCookieValue(
     cookieStore.get(getHuntScoreLogicCookieName(storeId))?.value ?? "",
+    storeDefaultLogicKey,
   );
   const machineEvaluationSettings = decodeMachineEvaluationSettingsCookieValue(
     cookieStore.get(getMachineEvaluationCookieName(storeId))?.value ?? "",
@@ -528,12 +540,14 @@ export default async function HuntAnalysisPage({ params, searchParams }) {
         formId={HUNT_RANKING_FORM_ID}
         formStateKey={rankingFormStateKey}
         resultActive={resultRequested}
+        defaultLogicKey={getDefaultHuntScoreLogicKey(detail.store.storeName)}
       />
       <ResultDisplayStateSync
         formId={HUNT_RANKING_FORM_ID}
         stateKey={resultDisplayKey}
         conditionStateKey={resultDisplayKey}
         conditionParamKeys={HUNT_RANKING_CONDITION_PARAM_KEYS}
+        defaultLogicKey={getDefaultHuntScoreLogicKey(detail.store.storeName)}
         active={resultRequested}
       />
       <Breadcrumbs

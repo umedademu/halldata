@@ -3,7 +3,9 @@ import { NextResponse } from "next/server";
 
 import {
   getMachineHuntScoreHighlight,
+  getStoreIdentity,
 } from "../../../../../../lib/data";
+import { getDefaultHuntScoreLogicKey } from "../../../../../../lib/hunt-score";
 import {
   decodeHuntScoreLogicCookieValue,
   getHuntScoreLogicCookieName,
@@ -11,10 +13,11 @@ import {
 
 export const dynamic = "force-dynamic";
 
-async function readStoredHuntScoreLogicKey(storeId) {
+async function readStoredHuntScoreLogicKey(storeId, defaultLogicKey = "") {
   const cookieStore = await cookies();
   return decodeHuntScoreLogicCookieValue(
     cookieStore.get(getHuntScoreLogicCookieName(storeId))?.value ?? "",
+    defaultLogicKey,
   );
 }
 
@@ -30,7 +33,9 @@ export async function GET(request, { params }) {
     startDate: searchParams.get("startDate") ?? "",
     endDate: searchParams.get("endDate") ?? "",
   };
-  const huntScoreLogicKey = await readStoredHuntScoreLogicKey(storeId);
+  const storeIdentity = await getStoreIdentity(storeId).catch(() => null);
+  const storeDefaultLogicKey = getDefaultHuntScoreLogicKey(storeIdentity?.storeName ?? "");
+  const huntScoreLogicKey = await readStoredHuntScoreLogicKey(storeId, storeDefaultLogicKey);
   const highlight = await getMachineHuntScoreHighlight(
     storeId,
     huntScoreLogicKey,

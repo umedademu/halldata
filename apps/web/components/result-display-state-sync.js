@@ -48,7 +48,7 @@ function clearOldFormStateChunks(baseName) {
   }
 }
 
-function writeFormStateCookie(stateKey, form, paramKeys) {
+function writeFormStateCookie(stateKey, form, paramKeys, defaultLogicKey = "") {
   if (!stateKey || !form || typeof document === "undefined") {
     return;
   }
@@ -59,7 +59,9 @@ function writeFormStateCookie(stateKey, form, paramKeys) {
   }
 
   const baseName = getFormStateCookieName(stateKey);
-  const chunks = splitFormStateCookieValue(encodeFormStateEntries(entries));
+  const chunks = splitFormStateCookieValue(
+    encodeFormStateEntries(entries, { defaultLogicKey }),
+  );
   clearOldFormStateChunks(baseName);
   writeCookie(getFormStateCookieCountName(baseName), String(chunks.length));
   chunks.forEach((chunk, index) => {
@@ -72,15 +74,16 @@ export function ResultDisplayStateSync({
   stateKey,
   conditionStateKey = "",
   conditionParamKeys = [],
+  defaultLogicKey = "",
   active = false,
 }) {
   useEffect(() => {
     if (active) {
       writeResultDisplayCookie(stateKey);
       const form = formId ? document.getElementById(formId) : null;
-      writeFormStateCookie(conditionStateKey, form, conditionParamKeys);
+      writeFormStateCookie(conditionStateKey, form, conditionParamKeys, defaultLogicKey);
     }
-  }, [active, conditionParamKeys, conditionStateKey, formId, stateKey]);
+  }, [active, conditionParamKeys, conditionStateKey, defaultLogicKey, formId, stateKey]);
 
   useEffect(() => {
     if (!formId || !stateKey) {
@@ -94,7 +97,7 @@ export function ResultDisplayStateSync({
 
     const handleSubmit = () => {
       writeResultDisplayCookie(stateKey);
-      writeFormStateCookie(conditionStateKey, form, conditionParamKeys);
+      writeFormStateCookie(conditionStateKey, form, conditionParamKeys, defaultLogicKey);
     };
 
     form.addEventListener("submit", handleSubmit);
@@ -102,7 +105,7 @@ export function ResultDisplayStateSync({
     return () => {
       form.removeEventListener("submit", handleSubmit);
     };
-  }, [conditionParamKeys, conditionStateKey, formId, stateKey]);
+  }, [conditionParamKeys, conditionStateKey, defaultLogicKey, formId, stateKey]);
 
   return null;
 }

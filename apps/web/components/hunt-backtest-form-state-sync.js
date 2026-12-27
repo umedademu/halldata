@@ -2,6 +2,10 @@
 
 import { useEffect, useRef } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import {
+  shouldResetSavedHuntScoreLogic,
+  stripHuntScoreLogicEntries,
+} from "../lib/hunt-score-logic-selection";
 
 const STORAGE_KEY_PREFIX = "hunt-backtest-form-state:";
 const MANAGED_PARAM_KEYS = [
@@ -180,17 +184,23 @@ function buildSearchText(entries) {
   return searchParams.toString();
 }
 
-function saveState(storeId, entries) {
+function saveState(storeId, entries, defaultLogicKey = "") {
   const normalizedEntries = omitDefaultedDifferenceEntries(entries);
-  if (!storeId || normalizedEntries.length === 0) {
+  if (!storeId) {
     return;
   }
 
   try {
+    if (normalizedEntries.length === 0) {
+      window.localStorage.removeItem(storageKeyForStore(storeId));
+      return;
+    }
+
     window.localStorage.setItem(
       storageKeyForStore(storeId),
       JSON.stringify({
-        version: 1,
+        version: 2,
+        defaultLogicKey: String(defaultLogicKey ?? "").trim(),
         entries: normalizedEntries,
       }),
     );
@@ -199,7 +209,7 @@ function saveState(storeId, entries) {
   }
 }
 
-function readSavedState(storeId) {
+function readSavedState(storeId, defaultLogicKey = "") {
   if (!storeId) {
     return [];
   }
@@ -211,13 +221,23 @@ function readSavedState(storeId) {
     }
 
     const parsedValue = JSON.parse(rawValue);
-    return omitDefaultedDifferenceEntries(parsedValue?.entries);
+    let entries = omitDefaultedDifferenceEntries(parsedValue?.entries);
+    if (shouldResetSavedHuntScoreLogic(parsedValue?.defaultLogicKey, defaultLogicKey)) {
+      entries = stripHuntScoreLogicEntries(entries, "huntScoreLogicKey");
+      saveState(storeId, entries, defaultLogicKey);
+    }
+    return entries;
   } catch {
     return [];
   }
 }
 
-export function HuntBacktestFormStateSync({ storeId, formId, formStateKey = "" }) {
+export function HuntBacktestFormStateSync({
+  storeId,
+  formId,
+  formStateKey = "",
+  defaultLogicKey = "",
+}) {
   const hasSeenManagedParamsRef = useRef(false);
   const pathname = usePathname();
   const router = useRouter();
@@ -231,7 +251,7 @@ export function HuntBacktestFormStateSync({ storeId, formId, formStateKey = "" }
     if (hasManagedSearchParams(searchParams)) {
       hasSeenManagedParamsRef.current = true;
       const searchEntries = readStateFromSearchParams(searchParams);
-      saveState(storeId, searchEntries);
+      saveState(storeId, searchEntries, defaultLogicKey);
       return;
     }
 
@@ -239,7 +259,7 @@ export function HuntBacktestFormStateSync({ storeId, formId, formStateKey = "" }
       return;
     }
 
-    const savedEntries = readSavedState(storeId);
+    const savedEntries = readSavedState(storeId, defaultLogicKey);
     if (savedEntries.length === 0) {
       return;
     }
@@ -252,7 +272,7 @@ export function HuntBacktestFormStateSync({ storeId, formId, formStateKey = "" }
 
     const form = formId ? document.getElementById(formId) : null;
     applyStateToForm(form, savedEntries);
-  }, [formId, formStateKey, pathname, router, searchParams, storeId]);
+  }, [defaultLogicKey, formId, formStateKey, pathname, router, searchParams, storeId]);
 
   useEffect(() => {
     if (!storeId || !formId) {
@@ -265,7 +285,7 @@ export function HuntBacktestFormStateSync({ storeId, formId, formStateKey = "" }
     }
 
     const saveFormState = () => {
-      saveState(storeId, readStateFromForm(form));
+      saveState(storeId, readStateFromForm(form), defaultLogicKey);
     };
 
     form.addEventListener("change", saveFormState);
@@ -277,7 +297,7 @@ export function HuntBacktestFormStateSync({ storeId, formId, formStateKey = "" }
       form.removeEventListener("input", saveFormState);
       form.removeEventListener("submit", saveFormState);
     };
-  }, [formId, formStateKey, storeId]);
+  }, [defaultLogicKey, formId, formStateKey, storeId]);
 
   return null;
 }

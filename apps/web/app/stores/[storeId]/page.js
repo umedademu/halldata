@@ -8,6 +8,7 @@ import { MachineDirectoryTable } from "../../../components/machine-evaluation-se
 import { StoreFavoriteButton } from "../../../components/store-favorite-button";
 import { getStoreDetail, getStoreIdentity } from "../../../lib/data";
 import {
+  getDefaultHuntScoreLogicKey,
   getHuntScoreLogicDetail,
   isHuntScoreSupported,
   isHuntScoreTargetStore,
@@ -25,10 +26,11 @@ import {
 
 export const dynamic = "force-dynamic";
 
-async function readStoredHuntScoreLogicKey(storeId) {
+async function readStoredHuntScoreLogicKey(storeId, defaultLogicKey = "") {
   const cookieStore = await cookies();
   return decodeHuntScoreLogicCookieValue(
     cookieStore.get(getHuntScoreLogicCookieName(storeId))?.value ?? "",
+    defaultLogicKey,
   );
 }
 
@@ -87,8 +89,12 @@ export default async function StoreDetailPage({ params }) {
 
   const { store, machines } = storeDetail;
   const hasHuntScoreAnalysis = isHuntScoreTargetStore(store.storeName);
+  const storeDefaultLogicKey = getDefaultHuntScoreLogicKey(store.storeName);
   const huntScoreLogic = hasHuntScoreAnalysis
-    ? getHuntScoreLogicDetail(await readStoredHuntScoreLogicKey(store.id), store.storeName)
+    ? getHuntScoreLogicDetail(
+        await readStoredHuntScoreLogicKey(store.id, storeDefaultLogicKey),
+        store.storeName,
+      )
     : null;
   const machineEvaluationSettings = hasHuntScoreAnalysis
     ? buildStoreMachineEvaluationSettings(
@@ -138,6 +144,7 @@ export default async function StoreDetailPage({ params }) {
             <HuntScoreLogicSelector
               storeId={store.id}
               selectedLogicKey={huntScoreLogic.key}
+              defaultLogicKey={storeDefaultLogicKey}
               options={listHuntScoreLogicOptions()}
             />
           ) : null}

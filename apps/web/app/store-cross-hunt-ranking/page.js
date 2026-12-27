@@ -22,6 +22,7 @@ import {
   decodeHuntScoreLogicCookieValue,
   getHuntScoreLogicCookieName,
 } from "../../lib/hunt-score-logic-selection";
+import { getDefaultHuntScoreLogicKey } from "../../lib/hunt-score";
 import {
   decodeMachineEvaluationSettingsCookieValue,
   getMachineEvaluationCookieName,
@@ -374,9 +375,10 @@ function readLatestInitialDate(details) {
     .sort((left, right) => right.localeCompare(left))[0] ?? "";
 }
 
-function readStoreHuntScoreLogicKey(cookieStore, storeId) {
+function readStoreHuntScoreLogicKey(cookieStore, storeId, defaultLogicKey = "") {
   return decodeHuntScoreLogicCookieValue(
     cookieStore.get(getHuntScoreLogicCookieName(storeId))?.value ?? "",
+    defaultLogicKey,
   );
 }
 
@@ -391,7 +393,11 @@ function buildStoreRuntimeSettings(cookieStore, stores) {
     stores.map((store) => [
       store.id,
       {
-        huntScoreLogicKey: readStoreHuntScoreLogicKey(cookieStore, store.id),
+        huntScoreLogicKey: readStoreHuntScoreLogicKey(
+          cookieStore,
+          store.id,
+          getDefaultHuntScoreLogicKey(store.storeName),
+        ),
         machineEvaluationSettings: readStoreMachineEvaluationSettings(cookieStore, store.id),
       },
     ]),

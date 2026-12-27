@@ -21,7 +21,10 @@ import {
   decodeHuntScoreLogicCookieValue,
   getHuntScoreLogicCookieName,
 } from "../../../../lib/hunt-score-logic-selection";
-import { listHuntScoreLogicOptions } from "../../../../lib/hunt-score";
+import {
+  getDefaultHuntScoreLogicKey,
+  listHuntScoreLogicOptions,
+} from "../../../../lib/hunt-score";
 import {
   MACHINE_EVALUATION_BACKTEST_MODE_OPTIONS,
   MACHINE_EVALUATION_BACKTEST_MODE_MACHINE,
@@ -50,10 +53,11 @@ const WEEKDAY_OPTIONS = [
   { value: 0, label: "日曜" },
 ];
 
-async function readStoredHuntScoreLogicKey(storeId) {
+async function readStoredHuntScoreLogicKey(storeId, defaultLogicKey = "") {
   const cookieStore = await cookies();
   return decodeHuntScoreLogicCookieValue(
     cookieStore.get(getHuntScoreLogicCookieName(storeId))?.value ?? "",
+    defaultLogicKey,
   );
 }
 
@@ -267,8 +271,10 @@ export default async function HuntBacktestPage({ params, searchParams }) {
   const resolvedParams = await params;
   const resolvedSearchParams = await searchParams;
   const storeId = resolvedParams.storeId;
+  const storeIdentity = await getStoreIdentity(storeId).catch(() => null);
+  const storeDefaultLogicKey = getDefaultHuntScoreLogicKey(storeIdentity?.storeName ?? "");
   const resultRequested = readSingleSearchParam(resolvedSearchParams?.show) === "1";
-  const huntScoreLogicKey = await readStoredHuntScoreLogicKey(storeId);
+  const huntScoreLogicKey = await readStoredHuntScoreLogicKey(storeId, storeDefaultLogicKey);
   const machineEvaluationSettings = await readStoredMachineEvaluationSettings(storeId);
   const requestedBacktestOptions = {
     periodMode: readSingleSearchParam(resolvedSearchParams?.periodMode),
@@ -522,6 +528,7 @@ export default async function HuntBacktestPage({ params, searchParams }) {
         storeId={detail.store.id}
         formId={HUNT_BACKTEST_FORM_ID}
         formStateKey={backtestFormStateKey}
+        defaultLogicKey={getDefaultHuntScoreLogicKey(detail.store.storeName)}
       />
       <HuntBacktestAdoptionModeControl formId={HUNT_BACKTEST_FORM_ID} />
       <Breadcrumbs

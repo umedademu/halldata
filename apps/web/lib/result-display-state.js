@@ -23,26 +23,36 @@ export function getFormStateCookieName(key) {
   return `${FORM_STATE_COOKIE_PREFIX}-${normalizedKey || "default"}`;
 }
 
-export function encodeFormStateEntries(entries) {
-  return encodeURIComponent(
-    JSON.stringify({
-      version: 1,
-      entries: (Array.isArray(entries) ? entries : [])
+export function encodeFormStateEntries(entries, options = {}) {
+  const defaultLogicKey = String(options?.defaultLogicKey ?? "").trim();
+  const payload = {
+    version: 1,
+    entries: (Array.isArray(entries) ? entries : [])
+      .filter((entry) => Array.isArray(entry) && entry.length >= 2)
+      .map(([key, value]) => [String(key ?? ""), String(value ?? "")]),
+  };
+  if (defaultLogicKey) {
+    payload.defaultLogicKey = defaultLogicKey;
+  }
+  return encodeURIComponent(JSON.stringify(payload));
+}
+
+export function decodeFormStatePayload(value) {
+  try {
+    const parsedValue = JSON.parse(decodeURIComponent(String(value ?? "")));
+    return {
+      defaultLogicKey: String(parsedValue?.defaultLogicKey ?? "").trim(),
+      entries: (Array.isArray(parsedValue?.entries) ? parsedValue.entries : [])
         .filter((entry) => Array.isArray(entry) && entry.length >= 2)
-        .map(([key, value]) => [String(key ?? ""), String(value ?? "")]),
-    }),
-  );
+        .map(([key, entryValue]) => [String(key ?? ""), String(entryValue ?? "")]),
+    };
+  } catch {
+    return { defaultLogicKey: "", entries: [] };
+  }
 }
 
 export function decodeFormStateEntries(value) {
-  try {
-    const parsedValue = JSON.parse(decodeURIComponent(String(value ?? "")));
-    return (Array.isArray(parsedValue?.entries) ? parsedValue.entries : [])
-      .filter((entry) => Array.isArray(entry) && entry.length >= 2)
-      .map(([key, entryValue]) => [String(key ?? ""), String(entryValue ?? "")]);
-  } catch {
-    return [];
-  }
+  return decodeFormStatePayload(value).entries;
 }
 
 export function splitFormStateCookieValue(value) {
@@ -81,9 +91,13 @@ export function readChunkedFormStateCookie(cookieStore, baseName) {
   return chunks.join("");
 }
 
-export function readFormStateEntriesFromCookies(cookieStore, key) {
+export function readFormStateFromCookies(cookieStore, key) {
   const baseName = getFormStateCookieName(key);
-  return decodeFormStateEntries(readChunkedFormStateCookie(cookieStore, baseName));
+  return decodeFormStatePayload(readChunkedFormStateCookie(cookieStore, baseName));
+}
+
+export function readFormStateEntriesFromCookies(cookieStore, key) {
+  return readFormStateFromCookies(cookieStore, key).entries;
 }
 
 export function buildSavedParamAccess(entries, searchParams) {

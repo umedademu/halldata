@@ -12,7 +12,10 @@ import {
   readRouteSegment,
 } from "../../../../../../lib/data";
 import { parseEventFilters } from "../../../../../../lib/event-filters";
-import { listHuntScoreLogicOptions } from "../../../../../../lib/hunt-score";
+import {
+  getDefaultHuntScoreLogicKey,
+  listHuntScoreLogicOptions,
+} from "../../../../../../lib/hunt-score";
 import {
   decodeHuntScoreLogicCookieValue,
   getHuntScoreLogicCookieName,
@@ -26,10 +29,11 @@ import { normalizeSettingEstimateMode } from "../../../../../../lib/setting-esti
 
 export const dynamic = "force-dynamic";
 
-async function readStoredHuntScoreLogicKey(storeId) {
+async function readStoredHuntScoreLogicKey(storeId, defaultLogicKey = "") {
   const cookieStore = await cookies();
   return decodeHuntScoreLogicCookieValue(
     cookieStore.get(getHuntScoreLogicCookieName(storeId))?.value ?? "",
+    defaultLogicKey,
   );
 }
 
@@ -71,7 +75,9 @@ export default async function HuntScoreVerificationPage({ params, searchParams }
   const resolvedSearchParams = await searchParams;
   const storeId = resolvedParams.storeId;
   const machineName = readRouteSegment(resolvedParams.machineName);
-  const huntScoreLogicKey = await readStoredHuntScoreLogicKey(storeId);
+  const storeIdentity = await getStoreIdentity(storeId).catch(() => null);
+  const storeDefaultLogicKey = getDefaultHuntScoreLogicKey(storeIdentity?.storeName ?? "");
+  const huntScoreLogicKey = await readStoredHuntScoreLogicKey(storeId, storeDefaultLogicKey);
   const initialPeriodOptions = await readStoredMachineComparisonPeriodOptions();
   const differenceMode = normalizeDifferenceMode(
     readSingleSearchParam(resolvedSearchParams?.differenceMode),
@@ -181,6 +187,7 @@ export default async function HuntScoreVerificationPage({ params, searchParams }
             <HuntScoreLogicSelector
               storeId={detail.store.id}
               selectedLogicKey={detail.huntScoreLogic.key}
+              defaultLogicKey={getDefaultHuntScoreLogicKey(detail.store.storeName)}
               options={listHuntScoreLogicOptions()}
             />
           ) : null}
