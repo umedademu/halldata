@@ -3,11 +3,9 @@ import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 
 import { Breadcrumbs } from "../../../../components/breadcrumbs";
-import {
-  AllMachineFilterButtons,
-  MachineFilterCategoryButton,
-} from "../../../../components/hunt-machine-filter-tools";
+import { HuntRankingDateField } from "../../../../components/hunt-ranking-date-field";
 import { HuntRankingFormStateSync } from "../../../../components/hunt-ranking-form-state-sync";
+import { HuntRankingMachineSelector } from "../../../../components/hunt-ranking-machine-selector";
 import { HuntRankingTable } from "../../../../components/hunt-ranking-table";
 import {
   HuntScoreLogicSingleSelect,
@@ -42,7 +40,6 @@ import {
 } from "../../../../lib/machine-evaluation";
 import {
   expandHuntMachineCombinedGroupSelection,
-  groupHuntMachineOptions,
   isHuntJugglerMachine,
   selectionIncludesAimJugglerHuntMachineGroup,
   selectionIncludesHanabiHuntMachineGroup,
@@ -415,6 +412,8 @@ export default async function HuntAnalysisPage({ params, searchParams }) {
             machineEvaluationSettings,
             beamHikariNeoSpatialSelection:
               beamHikariNeoSpatialSelectionEnabled,
+            requestedDate,
+            skipBacktestDetail: true,
           },
           huntScoreLogicKey,
         );
@@ -453,6 +452,15 @@ export default async function HuntAnalysisPage({ params, searchParams }) {
     Array.isArray(detail.availableMachineNames) && detail.availableMachineNames.length > 0
       ? detail.availableMachineNames
       : detail.rankingGroups.map((group) => group.machineName);
+  const allMachineOptions =
+    Array.isArray(detail.allMachineOptions) && detail.allMachineOptions.length > 0
+      ? detail.allMachineOptions
+      : availableMachineNames.map((machineName) => ({
+          name: machineName,
+          slotCount: detail.machineSlotCounts?.[machineName] ?? null,
+          latestDate: detail.storeLatestDate ?? detail.selectedDate ?? null,
+          earliestDate: null,
+        }));
   const rankingDateOptions =
     Array.isArray(detail.rankingDateOptions) && detail.rankingDateOptions.length > 0
       ? detail.rankingDateOptions
@@ -460,6 +468,10 @@ export default async function HuntAnalysisPage({ params, searchParams }) {
           date,
           nextBusinessDate: date === detail.selectedDate ? detail.nextBusinessDate : null,
         }));
+  const formattedRankingDateOptions = rankingDateOptions.map((option) => ({
+    date: option.date,
+    label: formatRankingDateOption(option.date, option.nextBusinessDate),
+  }));
   const availableMachineNameSet = new Set(availableMachineNames);
   const hasAimJugglerGroupOption = AIM_JUGGLER_MACHINE_NAMES.some((machineName) =>
     availableMachineNameSet.has(machineName),
@@ -483,15 +495,6 @@ export default async function HuntAnalysisPage({ params, searchParams }) {
     detail.huntScoreLogics?.length > 0
       ? detail.huntScoreLogics.map((logic) => logic.name).join(" + ")
       : detail.huntScoreLogic?.name ?? "狙い度";
-  const machineOptions = availableMachineNames.map((machineName) => ({
-    name: machineName,
-    checked: selectedMachineNameSet.has(machineName),
-    slotCount: detail.machineSlotCounts?.[machineName] ?? null,
-  }));
-  const machineOptionGroups = groupHuntMachineOptions(machineOptions, {
-    combineAimJuggler,
-    combineHanabi,
-  });
   const huntScoreLogicOptions = listHuntScoreLogicOptions();
   const visibleRankingGroups = applyMachineEvaluationRankingMode(
     buildVisibleRankingGroups(
@@ -582,7 +585,7 @@ export default async function HuntAnalysisPage({ params, searchParams }) {
         </div>
       </section>
 
-      {availableMachineNames.length > 0 ? (
+      {allMachineOptions.length > 0 || availableMachineNames.length > 0 ? (
         <>
           <section className="filterPanel">
             <div>
@@ -600,27 +603,11 @@ export default async function HuntAnalysisPage({ params, searchParams }) {
               <input type="hidden" name="machineTouched" value="1" />
               <div className="filterConditionBox rankingConditionBox">
                 <p className="filterConditionBoxTitle">集計条件</p>
-                <div className="rankingDateGrid">
-                  <label className="storeReserveField">
-                    <span>狙い度の日</span>
-                    {resultRequested && rankingDateOptions.length > 0 ? (
-                      <select name="date" defaultValue={detail.selectedDate ?? ""} className="storeReserveInput">
-                        {rankingDateOptions.map((option) => (
-                          <option key={option.date} value={option.date}>
-                            {formatRankingDateOption(option.date, option.nextBusinessDate)}
-                          </option>
-                        ))}
-                      </select>
-                    ) : (
-                      <input
-                        type="date"
-                        name="date"
-                        defaultValue={detail.selectedDate ?? ""}
-                        className="storeReserveInput"
-                      />
-                    )}
-                  </label>
-                </div>
+                <HuntRankingDateField
+                  initialDate={detail.selectedDate ?? ""}
+                  rankingDateOptions={formattedRankingDateOptions}
+                  showQuickSelect={resultRequested}
+                />
               </div>
               <div className="filterConditionBox rankingConditionBox">
                 <p className="filterConditionBoxTitle">差枚基準</p>
@@ -700,56 +687,16 @@ export default async function HuntAnalysisPage({ params, searchParams }) {
                 <p className="filterConditionBoxTitle">日別評価</p>
                 <MachineEvaluationDayModeOptions value={machineEvaluationDayMode} />
               </div>
-              <div className="filterConditionBox rankingConditionBoxWide">
-                <p className="filterConditionBoxTitle">表示機種</p>
-                {machineOptions.length > 0 ? (
-                  <div className="backtestBlock rankingCustomMachineFilter">
-                    <AllMachineFilterButtons enableSlotCountSelection />
-                    <div className="machineFilterGroups">
-                      {machineOptionGroups.map((group) => (
-                        <div key={group.key} className="machineFilterGroup">
-                          <p className="machineFilterGroupLabel">{group.label}</p>
-                          <div className="machineGroupToggleRow">
-                            <MachineFilterCategoryButton
-                              category={group.key}
-                              label={`${group.label}のみ選択`}
-                            />
-                            <MachineFilterCategoryButton
-                              category={group.key}
-                              label={`${group.label}のみ解除`}
-                              action="clear"
-                            />
-                          </div>
-                          <div className="metricToggleRow">
-                            {group.options.map((machine) => (
-                              <label
-                                key={machine.name}
-                                className={`metricToggleChip ${
-                                  machine.checked ? "metricToggleChipActive" : ""
-                                }`}
-                                title={machine.name}
-                              >
-                                <input
-                                  type="checkbox"
-                                  name="machine"
-                                  value={machine.name}
-                                  defaultChecked={machine.checked}
-                                  data-machine-filter-option="1"
-                                  data-machine-category={machine.category}
-                                  data-machine-slot-count={machine.slotCount ?? ""}
-                                  data-machine-combined-group-key={machine.combinedGroupKey ?? ""}
-                                  data-machine-combined-role={machine.combinedRole ?? ""}
-                                />
-                                <span>{machine.optionLabel}</span>
-                              </label>
-                            ))}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                ) : null}
-              </div>
+              <HuntRankingMachineSelector
+                formId={HUNT_RANKING_FORM_ID}
+                allMachineOptions={allMachineOptions}
+                storeLatestDate={detail.storeLatestDate ?? null}
+                initialDate={detail.selectedDate ?? ""}
+                initialSelectedMachineNames={[...selectedMachineNameSet]}
+                initialCombineAimJuggler={combineAimJuggler}
+                initialCombineHanabi={combineHanabi}
+                enableSlotCountSelection
+              />
               <div className="backtestButtonRow">
                 <button type="submit" className="storeReserveButton backtestPrimaryButton">
                   表示する

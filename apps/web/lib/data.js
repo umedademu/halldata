@@ -3,7 +3,10 @@ import { cache } from "react";
 import { createHash, createHmac } from "node:crypto";
 
 import { withEffectiveBonusCounts } from "./bonus-counts";
-import { filterMachinesForBacktestPeriod } from "./backtest-machine-period";
+import {
+  filterMachinesForBacktestPeriod,
+  filterMachinesForTargetDate,
+} from "./backtest-machine-period";
 import { createEventFilters } from "./event-filters";
 import {
   buildHuntScoreBacktestDetail,
@@ -1225,6 +1228,7 @@ function buildHuntScoreRankingDetailMemoryCacheKey({
       combineAimJuggler: normalizeEnabledOption(machineOptions?.combineAimJuggler, false),
       combineHanabi: normalizeEnabledOption(machineOptions?.combineHanabi, false),
       expectedRbOnly: machineOptions?.expectedRbOnly === true,
+      fallbackToPreviousDate: machineOptions?.fallbackToPreviousDate === true,
       targetDateOnly: machineOptions?.targetDateOnly === true,
       beamHikariNeoSpatialSelectionEnabled:
         normalizeBeamHikariNeoSpatialSelectionEnabled(
@@ -2308,6 +2312,15 @@ function readStaticStoreMachineNamesForPeriod(staticStore, options = {}) {
     return readStaticStoreMachineNames(staticStore);
   }
 
+  if (options?.targetDateOnly === true || normalizeDateInput(options?.targetDate)) {
+    return filterMachinesForTargetDate(machines, {
+      targetDate: options?.targetDate ?? options?.requestedDate,
+      fallbackLatestDate: normalizeDateInput(staticStore?.summary?.latestDate),
+      recentWindowDays: HUNT_SCORE_ACTIVE_MACHINE_WINDOW_DAYS,
+      clampToStoreLatest: options?.fallbackToPreviousDate === true,
+    }).map((machine) => machine.machineName);
+  }
+
   return filterMachinesForBacktestPeriod(machines, {
     periodMode: options?.periodMode,
     startDate: options?.startDate,
@@ -3011,7 +3024,14 @@ function buildInitialHuntScoreDetail(staticStore, backtestOptions = {}, huntScor
   }
 
   const storeDetail = buildStaticStoreDetail(staticStore);
-  const storeMachineNames = readStaticStoreRecentMachineNames(staticStore);
+  const normalizedRequestedDate = normalizeDateInput(backtestOptions?.requestedDate);
+  const storeMachineNames = normalizedRequestedDate
+    ? readStaticStoreMachineNamesForPeriod(staticStore, {
+        targetDate: normalizedRequestedDate,
+        targetDateOnly: true,
+        fallbackToPreviousDate: backtestOptions?.fallbackToPreviousDate === true,
+      })
+    : readStaticStoreRecentMachineNames(staticStore);
   const backtestStoreMachineNames = backtestOptions?.skipBacktestDetail
     ? storeMachineNames
     : readStaticStoreMachineNamesForBacktest(staticStore, backtestOptions);
@@ -3027,9 +3047,10 @@ function buildInitialHuntScoreDetail(staticStore, backtestOptions = {}, huntScor
     storeMachineNames,
   );
   const machineSlotCounts = buildStaticStoreMachineSlotCounts(staticStore);
-  const allMachineOptions = backtestOptions?.skipBacktestDetail
-    ? null
-    : buildStaticStoreTargetMachinePeriodOptions(staticStore, machineSlotCounts);
+  const allMachineOptions = buildStaticStoreTargetMachinePeriodOptions(
+    staticStore,
+    machineSlotCounts,
+  );
   const storeLatestDate = readStaticStoreLatestDate(staticStore);
   const machineEvaluationSettings = buildStoreMachineEvaluationSettings(
     store.storeName,
@@ -3065,11 +3086,13 @@ function buildInitialHuntScoreDetail(staticStore, backtestOptions = {}, huntScor
       storeUrl: store.storeUrl,
     },
     availableMachineNames: machineNames,
+    allMachineOptions,
+    storeLatestDate,
     machineEvaluationSettings,
     rankingDates: [],
     rankingDateOptions: [],
-    selectedDate: storeDetail.summary.latestDate,
-    requestedDate: "",
+    selectedDate: normalizedRequestedDate ?? storeDetail.summary.latestDate,
+    requestedDate: normalizedRequestedDate ?? "",
     limit: DEFAULT_HUNT_RANKING_LIMIT,
     predictionDate: null,
     nextBusinessDate: null,
@@ -4006,6 +4029,8 @@ export const getHuntScoreRankingDetail = cache(async function getHuntScoreRankin
       storeUrl: store.store_url,
     },
     availableMachineNames,
+    allMachineOptions: snapshotDetail.allMachineOptions ?? [],
+    storeLatestDate: snapshotDetail.storeLatestDate ?? null,
     rankingDateOptions,
     rankingDates,
     selectedDate,
@@ -4210,9 +4235,17 @@ async function getHuntScoreSnapshotsForStore(
           .filter(Boolean),
       ),
     ];
+    const displayStoreMachineNames =
+      targetDateOnly && selectedDate && selectedDate !== normalizeDateInput(requestedDate)
+        ? readStaticStoreMachineNamesForPeriod(staticStore, {
+            targetDate: selectedDate,
+            targetDateOnly: true,
+            fallbackToPreviousDate: machineOptions?.fallbackToPreviousDate === true,
+          })
+        : storeMachineNames;
     const detailAvailableMachineNames = listHuntScoreTargetMachineNamesForStoreMachines(
       staticIdentity.storeName,
-      [...new Set([...storeMachineNames, ...snapshotMachineNames])],
+      [...new Set([...displayStoreMachineNames, ...snapshotMachineNames])],
     );
     const machineSlotCounts = buildStaticStoreMachineSlotCounts(staticStore);
     const allMachineOptions = buildStaticStoreTargetMachinePeriodOptions(

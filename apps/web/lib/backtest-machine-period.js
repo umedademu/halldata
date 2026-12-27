@@ -109,6 +109,133 @@ export function filterMachinesForBacktestPeriod(machines, options = {}) {
     .map((machine) => machine.raw);
 }
 
+export function resolveTargetDateActiveRange(options = {}) {
+  const requestedDate = normalizeBacktestDateInput(
+    options?.targetDate ?? options?.requestedDate,
+  );
+  if (!requestedDate) {
+    return null;
+  }
+
+  const storeLatestDate = normalizeBacktestDateInput(
+    options?.storeLatestDate ?? options?.fallbackLatestDate,
+  );
+  const targetDate =
+    options?.clampToStoreLatest === true && storeLatestDate && requestedDate > storeLatestDate
+      ? storeLatestDate
+      : requestedDate;
+  const recentWindowDays = Math.max(
+    1,
+    Math.trunc(Number(options?.recentWindowDays) || DEFAULT_BACKTEST_ACTIVE_MACHINE_WINDOW_DAYS),
+  );
+  const activeStartDate = shiftBacktestDateInput(targetDate, -(recentWindowDays - 1));
+  if (!activeStartDate) {
+    return null;
+  }
+
+  return {
+    targetDate,
+    activeStartDate,
+  };
+}
+
+export function filterMachinesForTargetDate(machines, options = {}) {
+  const normalizedMachines = (Array.isArray(machines) ? machines : [])
+    .map((machine) => ({
+      raw: machine,
+      machineName: readMachineEntryName(machine),
+      latestDate: normalizeBacktestDateInput(machine?.latestDate),
+      earliestDate: normalizeBacktestDateInput(machine?.earliestDate),
+      isRecentActive:
+        typeof machine?.isRecentActive === "boolean" ? machine.isRecentActive : null,
+    }))
+    .filter((machine) => machine.machineName);
+
+  const derivedStoreLatestDate =
+    normalizedMachines.reduce((currentLatestDate, machine) => {
+      if (!machine.latestDate) {
+        return currentLatestDate;
+      }
+      if (!currentLatestDate || machine.latestDate > currentLatestDate) {
+        return machine.latestDate;
+      }
+      return currentLatestDate;
+    }, null) ?? normalizeBacktestDateInput(options?.fallbackLatestDate);
+
+  const targetRange = resolveTargetDateActiveRange({
+    ...options,
+    storeLatestDate: options?.storeLatestDate ?? derivedStoreLatestDate,
+  });
+
+  if (targetRange) {
+    return normalizedMachines
+      .filter((machine) => {
+        if (!machine.latestDate) {
+          return false;
+        }
+        if (machine.latestDate < targetRange.activeStartDate) {
+          return false;
+        }
+        if (machine.earliestDate && machine.earliestDate > targetRange.targetDate) {
+          return false;
+        }
+        return true;
+      })
+      .map((machine) => machine.raw);
+  }
+
+  return filterMachinesForBacktestPeriod(machines, {
+    periodMode: "recent",
+    fallbackLatestDate: options?.fallbackLatestDate,
+    recentWindowDays: options?.recentWindowDays,
+  });
+}
+
+export function aggregateCrossStoreTargetDateMachines(storeMachineEntries, options = {}) {
+  const machineMap = new Map();
+  const clampToStoreLatest = options?.clampToStoreLatest !== false;
+
+  for (const storeEntry of Array.isArray(storeMachineEntries) ? storeMachineEntries : []) {
+    const rawMachines = Array.isArray(storeEntry?.machines) ? storeEntry.machines : [];
+    const activeMachines =
+      storeEntry?.staticAlwaysVisible === true
+        ? rawMachines
+        : filterMachinesForTargetDate(rawMachines, {
+            targetDate: options?.targetDate ?? options?.requestedDate,
+            storeLatestDate: storeEntry?.storeLatestDate,
+            fallbackLatestDate: storeEntry?.storeLatestDate,
+            recentWindowDays: options?.recentWindowDays,
+            clampToStoreLatest,
+          });
+    const seenMachineNamesInStore = new Set();
+
+    for (const machine of activeMachines) {
+      const name = readMachineEntryName(machine);
+      if (!name || seenMachineNamesInStore.has(name)) {
+        continue;
+      }
+      seenMachineNamesInStore.add(name);
+
+      if (!machineMap.has(name)) {
+        machineMap.set(name, {
+          name,
+          slotCount: 0,
+          storeCount: 0,
+        });
+      }
+
+      const aggregated = machineMap.get(name);
+      const slotCount = Number(machine?.slotCount);
+      if (Number.isFinite(slotCount) && slotCount > 0) {
+        aggregated.slotCount += slotCount;
+      }
+      aggregated.storeCount += 1;
+    }
+  }
+
+  return [...machineMap.values()];
+}
+
 export function resolveNextSelectedMachineNamesOnPeriodChange({
   previousVisibleNames = [],
   nextVisibleNames = [],

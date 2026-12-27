@@ -2,10 +2,7 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 
 import { CrossStoreHuntRankingFormStateSync } from "../../components/cross-store-hunt-ranking-form-state-sync";
-import {
-  AllMachineFilterButtons,
-  MachineFilterCategoryButton,
-} from "../../components/hunt-machine-filter-tools";
+import { CrossStoreHuntRankingMachineSelector } from "../../components/cross-store-hunt-ranking-machine-selector";
 import { HuntRankingTable } from "../../components/hunt-ranking-table";
 import { NativeGetForm } from "../../components/native-get-form";
 import { ResultDisplayStateSync } from "../../components/result-display-state-sync";
@@ -244,6 +241,46 @@ function buildJugglerMachineOptions(details, requestedMachineNames, machineTouch
     });
 }
 
+function buildCrossStoreJugglerMachineEntries(details) {
+  return (Array.isArray(details) ? details : [])
+    .filter((detail) => detail?.store?.id)
+    .map((detail) => {
+      const hasAllMachineOptions =
+        Array.isArray(detail?.allMachineOptions) && detail.allMachineOptions.length > 0;
+      if (hasAllMachineOptions) {
+        return {
+          storeId: String(detail.store.id),
+          storeLatestDate: detail.storeLatestDate ?? detail.selectedDate ?? null,
+          staticAlwaysVisible: false,
+          machines: detail.allMachineOptions
+            .filter((machine) => isHuntJugglerMachine(machine?.name))
+            .map((machine) => ({
+              name: String(machine.name ?? "").trim(),
+              slotCount: readSlotCount(detail, machine.name) || Number(machine.slotCount || 0),
+              latestDate: machine.latestDate ?? null,
+              earliestDate: machine.earliestDate ?? null,
+            }))
+            .filter((machine) => machine.name),
+        };
+      }
+
+      return {
+        storeId: String(detail.store.id),
+        storeLatestDate: detail.storeLatestDate ?? detail.selectedDate ?? null,
+        staticAlwaysVisible: true,
+        machines: (Array.isArray(detail?.availableMachineNames) ? detail.availableMachineNames : [])
+          .map((name) => String(name ?? "").trim())
+          .filter((name) => name && isHuntJugglerMachine(name))
+          .map((name) => ({
+            name,
+            slotCount: readSlotCount(detail, name),
+            latestDate: null,
+            earliestDate: null,
+          })),
+      };
+    });
+}
+
 function compareRankingRows(left, right) {
   return (
     Number(right.huntScore ?? 0) - Number(left.huntScore ?? 0) ||
@@ -385,6 +422,7 @@ async function readCrossStoreInitialDetail({
   storeSettings,
   differenceMode,
   settingEstimateMode,
+  requestedDate = "",
 }) {
   try {
     return await getHuntScoreInitialPageDetail(
@@ -392,12 +430,14 @@ async function readCrossStoreInitialDetail({
       buildStoreRequestOptions(storeSettings, {
         differenceMode,
         settingEstimateMode,
+        requestedDate,
+        fallbackToPreviousDate: true,
         skipBacktestDetail: true,
       }),
       storeSettings?.huntScoreLogicKey ?? "",
     );
   } catch (error) {
-    logCrossStoreReadFailure("initial", store, "", error);
+    logCrossStoreReadFailure("initial", store, requestedDate, error);
     return null;
   }
 }
@@ -407,6 +447,7 @@ async function readCrossStoreInitialDetails({
   storeSettingsById,
   differenceMode,
   settingEstimateMode,
+  requestedDate = "",
 }) {
   return (
     await Promise.all(
@@ -416,6 +457,7 @@ async function readCrossStoreInitialDetails({
           storeSettings: storeSettingsById.get(store.id),
           differenceMode,
           settingEstimateMode,
+          requestedDate,
         }),
       ),
     )
@@ -536,16 +578,24 @@ export default async function StoreCrossHuntRankingPage({ searchParams }) {
           storeSettingsById,
           differenceMode,
           settingEstimateMode,
+          requestedDate,
         });
   const machineOptions = buildJugglerMachineOptions(
     initialDetails,
     requestedMachineNames,
     machineTouched,
   );
+  const storeMachineEntries = buildCrossStoreJugglerMachineEntries(initialDetails);
   const selectedMachineNames = machineOptions
     .filter((machine) => machine.checked)
     .map((machine) => machine.name);
   const selectedDate = String(requestedDate || readLatestInitialDate(initialDetails)).trim();
+  const machineSelectorStateKey = JSON.stringify({
+    storeSelectionSource,
+    selectedStoreIds: [...selectedStoreIds].sort(),
+    selectedDate,
+    selectedMachineNames: [...selectedMachineNames].sort(),
+  });
   const resultEntries =
     resultRequested && selectedDate
       ? await Promise.all(
@@ -785,59 +835,13 @@ export default async function StoreCrossHuntRankingPage({ searchParams }) {
             <SettingEstimateModeOptions value={settingEstimateMode} />
           </div>
 
-          <div className="filterConditionBox rankingConditionBoxWide">
-            <p className="filterConditionBoxTitle">表示機種</p>
-            {machineOptions.length > 0 ? (
-              <div className="backtestBlock rankingCustomMachineFilter">
-                <AllMachineFilterButtons />
-                <div className="machineFilterGroups">
-                  <div className="machineFilterGroup">
-                    <p className="machineFilterGroupLabel">ジャグ系</p>
-                    <div className="machineGroupToggleRow">
-                      <MachineFilterCategoryButton category="juggler" label="ジャグ系のみ選択" />
-                      <MachineFilterCategoryButton
-                        category="juggler"
-                        label="ジャグ系のみ解除"
-                        action="clear"
-                      />
-                    </div>
-                    <div className="metricToggleRow">
-                      {machineOptions.map((machine) => (
-                        <label
-                          key={machine.name}
-                          className={`metricToggleChip ${
-                            machine.checked ? "metricToggleChipActive" : ""
-                          }`}
-                          title={machine.name}
-                        >
-                          <input
-                            type="checkbox"
-                            name="machine"
-                            value={machine.name}
-                            defaultChecked={machine.checked}
-                            data-machine-filter-option="1"
-                            data-machine-category="juggler"
-                            data-machine-slot-count={machine.slotCount}
-                          />
-                          <span>
-                            {machine.shortName}（{formatNumber(machine.storeCount)}店
-                            {machine.slotCount > 0
-                              ? `/${formatNumber(machine.slotCount)}台`
-                              : ""}
-                            ）
-                          </span>
-                        </label>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ) : (
-              <p className="filterPanelStatus">
-                選択店舗に狙い度対象のジャグラー系機種がありません。
-              </p>
-            )}
-          </div>
+          <CrossStoreHuntRankingMachineSelector
+            key={machineSelectorStateKey}
+            formId={FORM_ID}
+            storeMachineEntries={storeMachineEntries}
+            initialDate={selectedDate}
+            initialSelectedMachineNames={selectedMachineNames}
+          />
 
           <div className="backtestButtonRow">
             <button type="submit" className="storeReserveButton backtestPrimaryButton">

@@ -2,9 +2,12 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
+  aggregateCrossStoreTargetDateMachines,
   filterMachinesForBacktestPeriod,
+  filterMachinesForTargetDate,
   resolveBacktestPeriodDateRange,
   resolveNextSelectedMachineNamesOnPeriodChange,
+  resolveTargetDateActiveRange,
 } from "../lib/backtest-machine-period.js";
 
 const SAMPLE_MACHINES = [
@@ -162,5 +165,170 @@ test("期間切替時に直前が全選択状態なら新しい期間も全選�
       selectedNames: [],
     }),
     [],
+  );
+});
+
+test("狙い度ランキングで最新日を指定した時は直近7日以内の現役機種だけを返す", () => {
+  const result = filterMachinesForTargetDate(SAMPLE_MACHINES, {
+    targetDate: "2026-12-26",
+  });
+
+  assert.deepEqual(
+    result.map((machine) => machine.name),
+    ["ファンキージャグラー２ＫＴ"],
+  );
+});
+
+test("狙い度ランキングで過去日を指定した時はその時期の設置機種を返し、撤去済みと未導入を除外する", () => {
+  const sepResult = filterMachinesForTargetDate(SAMPLE_MACHINES, {
+    targetDate: "2026-09-17",
+  });
+  assert.deepEqual(
+    sepResult.map((machine) => machine.name),
+    [
+      "ファンキージャグラー２ＫＴ",
+      "ネオアイムジャグラーEX",
+      "マイジャグラーV",
+      "8月新台機種",
+      "最古日未記録機種",
+    ],
+  );
+
+  const julResult = filterMachinesForTargetDate(SAMPLE_MACHINES, {
+    targetDate: "2026-07-15",
+  });
+  assert.deepEqual(
+    julResult.map((machine) => machine.name),
+    [
+      "ファンキージャグラー２ＫＴ",
+      "ネオアイムジャグラーEX",
+      "マイジャグラーV",
+      "最古日未記録機種",
+    ],
+  );
+
+  const junResult = filterMachinesForTargetDate(SAMPLE_MACHINES, {
+    targetDate: "2026-06-10",
+  });
+  assert.deepEqual(
+    junResult.map((machine) => machine.name),
+    [
+      "ファンキージャグラー２ＫＴ",
+      "ネオアイムジャグラーEX",
+      "マイジャグラーV",
+      "6月撤去機種",
+      "最古日未記録機種",
+    ],
+  );
+});
+
+test("狙い度ランキングで1日欠損した現役機種は7日以内の許容範囲として残し、日付未指定時は直近7日へ戻す", () => {
+  const machinesWithOneDayGap = [
+    {
+      name: "ファンキージャグラー２ＫＴ",
+      earliestDate: "2025-01-01",
+      latestDate: "2026-12-26",
+    },
+    {
+      name: "前日のみ記録機種",
+      earliestDate: "2025-01-01",
+      latestDate: "2026-12-25",
+    },
+    {
+      name: "古い撤去機種",
+      earliestDate: "2025-01-01",
+      latestDate: "2026-09-17",
+    },
+  ];
+
+  assert.deepEqual(
+    filterMachinesForTargetDate(machinesWithOneDayGap, {
+      targetDate: "2026-12-26",
+    }).map((machine) => machine.name),
+    ["ファンキージャグラー２ＫＴ", "前日のみ記録機種"],
+  );
+
+  assert.deepEqual(
+    filterMachinesForTargetDate(machinesWithOneDayGap, {
+      targetDate: "",
+    }).map((machine) => machine.name),
+    ["ファンキージャグラー２ＫＴ", "前日のみ記録機種"],
+  );
+});
+
+test("店舗横断狙い度ランキングでは各店舗の最新日を超えた指定日を店舗最新日へ丸めて集計し、過去日ではその時期の機種へ切り替える", () => {
+  assert.deepEqual(
+    resolveTargetDateActiveRange({
+      targetDate: "2026-12-26",
+      storeLatestDate: "2026-12-10",
+      clampToStoreLatest: true,
+    }),
+    {
+      targetDate: "2026-12-10",
+      activeStartDate: "2026-12-04",
+    },
+  );
+
+  const storeEntries = [
+    {
+      storeId: "store-kasuga",
+      storeLatestDate: "2026-12-26",
+      staticAlwaysVisible: false,
+      machines: [
+        {
+          name: "ファンキージャグラー２ＫＴ",
+          slotCount: 10,
+          earliestDate: "2025-01-01",
+          latestDate: "2026-12-26",
+        },
+        {
+          name: "ネオアイムジャグラーEX",
+          slotCount: 29,
+          earliestDate: "2025-10-01",
+          latestDate: "2026-09-17",
+        },
+        {
+          name: "6月撤去ジャグラー",
+          slotCount: 6,
+          earliestDate: "2025-01-01",
+          latestDate: "2026-06-15",
+        },
+      ],
+    },
+    {
+      storeId: "store-other",
+      storeLatestDate: "2026-12-10",
+      staticAlwaysVisible: false,
+      machines: [
+        {
+          name: "ネオアイムジャグラーEX",
+          slotCount: 20,
+          earliestDate: "2025-10-01",
+          latestDate: "2026-12-10",
+        },
+      ],
+    },
+  ];
+
+  assert.deepEqual(
+    aggregateCrossStoreTargetDateMachines(storeEntries, {
+      targetDate: "2026-12-26",
+      clampToStoreLatest: true,
+    }),
+    [
+      { name: "ファンキージャグラー２ＫＴ", slotCount: 10, storeCount: 1 },
+      { name: "ネオアイムジャグラーEX", slotCount: 20, storeCount: 1 },
+    ],
+  );
+
+  assert.deepEqual(
+    aggregateCrossStoreTargetDateMachines(storeEntries, {
+      targetDate: "2026-09-17",
+      clampToStoreLatest: true,
+    }),
+    [
+      { name: "ファンキージャグラー２ＫＴ", slotCount: 10, storeCount: 1 },
+      { name: "ネオアイムジャグラーEX", slotCount: 49, storeCount: 2 },
+    ],
   );
 });
