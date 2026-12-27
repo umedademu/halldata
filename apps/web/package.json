@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "test": "node --test",
-    "precompute:backtest": "node scripts/precompute-backtest-snapshots.mjs --all-stores"
+    "precompute:backtest": "node scripts/precompute-backtest-snapshots.mjs --all-stores",
+    "precompute:machine-index": "node scripts/precompute-backtest-snapshots.mjs --build-machine-index"
   },
   "dependencies": {
     "next": "^16.2.3",

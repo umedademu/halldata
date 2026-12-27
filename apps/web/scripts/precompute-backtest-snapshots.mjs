@@ -14,6 +14,12 @@ import {
   normalizeRawRecordsForPrecompute,
 } from "../lib/backtest-precompute.js";
 import {
+  CROSS_STORE_MACHINE_INDEX_PATH,
+  buildCrossStoreMachineIndexRecord,
+  isCrossStoreMachineIndexRecordFresh,
+  mergeCrossStoreMachineIndexPayload,
+} from "../lib/cross-store-machine-index.js";
+import {
   buildHuntScoreSnapshots,
   isHuntScoreTargetStore,
   listHuntScoreSourceMachineNamesForStoreMachines,
@@ -193,11 +199,15 @@ function buildR2Client(settings) {
       }
       return response.json();
     },
-    async writeJson(relativePath, payload) {
+    async writeJson(relativePath, payload, writeOptions = {}) {
       const body = Buffer.from(JSON.stringify(payload), "utf8");
-      const response = await requestWithRetry("PUT", relativePath, body, {
+      const headers = {
         "content-type": "application/json; charset=utf-8",
-      });
+      };
+      if (writeOptions?.cacheControl) {
+        headers["cache-control"] = String(writeOptions.cacheControl);
+      }
+      const response = await requestWithRetry("PUT", relativePath, body, headers);
       if (!response.ok) {
         throw new Error(`R2 write failed (${response.status}): ${relativePath}`);
       }
@@ -513,7 +523,65 @@ async function loadTargetMachineRecordsForStaticStore(storage, staticStore) {
   return [...inlineRecords, ...recordGroups.flat()];
 }
 
-async function processStoreFromStorage(storage, storeEntry, options) {
+async function buildCrossStoreMachineIndexFromStorage(storage, targets, options, preloadedStoresById = new Map()) {
+  const existingIndex = options.force ? null : await storage.readJson(CROSS_STORE_MACHINE_INDEX_PATH);
+  const existingStoresMap =
+    existingIndex?.stores && typeof existingIndex.stores === "object"
+      ? existingIndex.stores
+      : {};
+  const updatedRecords = {};
+  let freshCount = 0;
+  let fetchedCount = 0;
+  let failedCount = 0;
+
+  await runWithConcurrency(targets, Math.max(options.concurrency, 8), async (entry) => {
+    const storeId = String(entry?.id ?? "").trim();
+    if (!storeId) {
+      return;
+    }
+    const existingRecord = existingStoresMap[storeId];
+    if (!options.force && existingRecord && isCrossStoreMachineIndexRecordFresh(existingRecord, entry)) {
+      freshCount += 1;
+      return;
+    }
+    try {
+      const staticStore =
+        preloadedStoresById.get(storeId) ??
+        (await storage.readJson(String(entry?.dataFile ?? "").trim() || `stores/${storeId}.json`));
+      if (!staticStore || !staticStore.store) {
+        return;
+      }
+      const record = buildCrossStoreMachineIndexRecord(staticStore, entry);
+      if (record) {
+        updatedRecords[storeId] = record;
+        fetchedCount += 1;
+      }
+    } catch {
+      failedCount += 1;
+    }
+  });
+
+  const mergedPayload = mergeCrossStoreMachineIndexPayload(existingIndex, updatedRecords);
+  let bytes = Buffer.byteLength(JSON.stringify(mergedPayload), "utf8");
+  const updatedCount = Object.keys(updatedRecords).length;
+  if (!options.dryRun && (updatedCount > 0 || !existingIndex)) {
+    bytes = await storage.writeJson(CROSS_STORE_MACHINE_INDEX_PATH, mergedPayload, {
+      cacheControl: "no-store",
+    });
+  }
+
+  return {
+    path: CROSS_STORE_MACHINE_INDEX_PATH,
+    totalStores: Object.keys(mergedPayload.stores).length,
+    freshStores: freshCount,
+    updatedStores: updatedCount,
+    fetchedStores: fetchedCount,
+    failedStores: failedCount,
+    sizeKB: Math.round(bytes / 1024),
+  };
+}
+
+async function processStoreFromStorage(storage, storeEntry, options, loadedStoreSink = null) {
   const dataFile = String(storeEntry?.dataFile ?? "").trim() || `stores/${storeEntry.id}.json`;
   const staticStore = await storage.readJson(dataFile);
   if (!staticStore || !staticStore.store) {
@@ -521,6 +589,9 @@ async function processStoreFromStorage(storage, storeEntry, options) {
   }
 
   const storeId = String(staticStore.store.id ?? "").trim();
+  if (loadedStoreSink && storeId) {
+    loadedStoreSink.set(storeId, staticStore);
+  }
   const storeName = String(staticStore.store.storeName ?? "").trim();
   if (!storeId || !storeName || !isHuntScoreTargetStore(storeName)) {
     return { status: "skipped", reason: "not-target-store" };
@@ -617,6 +688,7 @@ function parseCliArgs(argv) {
     stdin: false,
     stdout: false,
     allStores: false,
+    buildMachineIndex: false,
     storeId: "",
     storeName: "",
     destination: "r2",
@@ -636,6 +708,7 @@ function parseCliArgs(argv) {
     if (arg === "--stdin") options.stdin = true;
     else if (arg === "--stdout") options.stdout = true;
     else if (arg === "--all-stores") options.allStores = true;
+    else if (arg === "--build-machine-index") options.buildMachineIndex = true;
     else if (arg === "--force") options.force = true;
     else if (arg === "--dry-run") options.dryRun = true;
     else if (arg === "--store-id") options.storeId = String(argv[++i] ?? "").trim();
@@ -750,15 +823,29 @@ async function main() {
     }
   }
 
+  if (options.buildMachineIndex && !options.allStores && !options.storeId) {
+    const indexSummary = await buildCrossStoreMachineIndexFromStorage(storage, targets, options);
+    const elapsedSec = ((performance.now() - startedAt) / 1000).toFixed(1);
+    console.log(
+      JSON.stringify({
+        machineIndex: indexSummary,
+        dryRun: options.dryRun,
+        elapsedSec: Number(elapsedSec),
+      }),
+    );
+    return;
+  }
+
   let updatedCount = 0;
   let skippedCount = 0;
   let failedCount = 0;
   let totalFiles = 0;
   let totalBytes = 0;
+  const loadedStoresById = new Map();
 
   await runWithConcurrency(targets, options.concurrency, async (entry, idx) => {
     try {
-      const result = await processStoreFromStorage(storage, entry, options);
+      const result = await processStoreFromStorage(storage, entry, options, loadedStoresById);
       if (result.status === "updated") {
         updatedCount += 1;
         totalFiles += result.fileCount;
@@ -779,6 +866,19 @@ async function main() {
     }
   });
 
+  let machineIndexSummary = null;
+  if (
+    options.buildMachineIndex ||
+    (options.allStores && !options.storeName && options.limit === 0)
+  ) {
+    machineIndexSummary = await buildCrossStoreMachineIndexFromStorage(
+      storage,
+      targets,
+      options,
+      loadedStoresById,
+    );
+  }
+
   const elapsedSec = ((performance.now() - startedAt) / 1000).toFixed(1);
   console.log(
     JSON.stringify({
@@ -788,6 +888,7 @@ async function main() {
       failedStores: failedCount,
       filesWritten: totalFiles,
       totalKB: Math.round(totalBytes / 1024),
+      machineIndex: machineIndexSummary,
       elapsedSec: Number(elapsedSec),
     }),
   );

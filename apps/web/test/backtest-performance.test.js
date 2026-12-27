@@ -26,6 +26,18 @@ import {
   buildStaticStoreEntryCacheKey,
   createTtlLruCache,
 } from "../lib/server-memory-cache.js";
+import {
+  CROSS_STORE_MACHINE_INDEX_VERSION,
+  buildCrossStoreMachineIndexRecord,
+  buildLightweightStaticStoreFromIndexRecord,
+  isCrossStoreMachineIndexRecordFresh,
+  mergeCrossStoreMachineIndexPayload,
+} from "../lib/cross-store-machine-index.js";
+import {
+  canFilterCrossStoreRowsOnClient,
+  filterAndRankCrossStoreBacktestRows,
+  parseCrossStoreOptionsFromFormData,
+} from "../lib/cross-store-backtest-client.js";
 import { computePrecomputedFilesForStore } from "../scripts/precompute-backtest-snapshots.mjs";
 import {
   canReaggregateBacktestOnClient,
@@ -993,4 +1005,376 @@ test("ボーナス加算と機種カテゴリ判定の高速化は再呼び出�
   assert.equal(isHuntJugglerMachine("マイジャグラーＶ"), true);
   assert.equal(isHuntJugglerMachine("L北斗の拳"), false);
   assert.equal(getHuntMachineCategory("新ハナビ"), "hanabi");
+});
+
+test("店舗横断用の軽量機種インデックスは鮮度判定・軽量復元・差分マージを正しく行う", () => {
+  const storeEntry = {
+    id: "store-alpha",
+    storeName: "テスト店舗A",
+    storeUrl: "https://example.test/a",
+    prefectureName: "福岡県",
+    areaName: "福岡市",
+    latestDate: "2026-10-15",
+    recordCount: 12345,
+    machineCount: 2,
+    closedDateCount: 1,
+    dataFile: "stores/store-alpha.json",
+  };
+  const staticStore = {
+    store: {
+      id: "store-alpha",
+      storeName: "テスト店舗A",
+      storeUrl: "https://example.test/a",
+      prefectureName: "福岡県",
+      areaName: "福岡市",
+    },
+    summary: {
+      latestDate: "2026-10-15",
+      recordCount: 12345,
+      machineCount: 2,
+      closedDateCount: 1,
+    },
+    machines: [
+      {
+        machineName: "マイジャグラーV",
+        earliestDate: "2026-01-01",
+        latestDate: "2026-10-15",
+        slotCount: 18,
+        dataFile: "stores/store-alpha/machines/myjug.json",
+      },
+      {
+        machineName: "ネオアイムジャグラーEX",
+        earliestDate: "2026-05-01",
+        latestDate: "2026-10-15",
+        slotCount: 24,
+        dataFile: "stores/store-alpha/machines/neoim.json",
+      },
+    ],
+  };
+
+  const record = buildCrossStoreMachineIndexRecord(staticStore, storeEntry);
+  assert.ok(record);
+  assert.equal(isCrossStoreMachineIndexRecordFresh(record, storeEntry), true);
+
+  // 最新日・件数・機種数・店休日数・店舗名のいずれかが変わったら即座に再取得対象になる
+  assert.equal(isCrossStoreMachineIndexRecordFresh(record, { ...storeEntry, latestDate: "2026-10-16" }), false);
+  assert.equal(isCrossStoreMachineIndexRecordFresh(record, { ...storeEntry, recordCount: 12346 }), false);
+  assert.equal(isCrossStoreMachineIndexRecordFresh(record, { ...storeEntry, machineCount: 3 }), false);
+  assert.equal(isCrossStoreMachineIndexRecordFresh(record, { ...storeEntry, closedDateCount: 2 }), false);
+  assert.equal(isCrossStoreMachineIndexRecordFresh(record, { ...storeEntry, storeName: "テスト店舗A改" }), false);
+
+  const lightweight = buildLightweightStaticStoreFromIndexRecord(storeEntry, record);
+  assert.equal(lightweight._fromCrossStoreMachineIndex, true);
+  assert.equal(lightweight.store.id, "store-alpha");
+  assert.equal(lightweight.store.prefectureName, "福岡県");
+  assert.equal(lightweight.summary.latestDate, "2026-10-15");
+  assert.deepEqual(
+    lightweight.machines.map((m) => ({
+      machineName: m.machineName,
+      earliestDate: m.earliestDate,
+      latestDate: m.latestDate,
+      slotCount: m.slotCount,
+      dataFile: m.dataFile,
+    })),
+    [
+      {
+        machineName: "マイジャグラーV",
+        earliestDate: "2026-01-01",
+        latestDate: "2026-10-15",
+        slotCount: 18,
+        dataFile: "",
+      },
+      {
+        machineName: "ネオアイムジャグラーEX",
+        earliestDate: "2026-05-01",
+        latestDate: "2026-10-15",
+        slotCount: 24,
+        dataFile: "",
+      },
+    ],
+  );
+
+  const merged = mergeCrossStoreMachineIndexPayload(
+    { version: CROSS_STORE_MACHINE_INDEX_VERSION, stores: { "store-old": { v: "x", n: "旧", l: null, m: [] } } },
+    { "store-alpha": record },
+  );
+  assert.equal(merged.version, CROSS_STORE_MACHINE_INDEX_VERSION);
+  assert.ok(merged.stores["store-old"]);
+  assert.ok(Array.isArray(merged.names));
+  assert.ok(Array.isArray(merged.dates));
+  // 辞書圧縮された状態から元と完全一致で復元でき、再マージしても壊れない
+  const restoredFromMerged = buildLightweightStaticStoreFromIndexRecord(
+    storeEntry,
+    merged.stores["store-alpha"],
+    merged,
+  );
+  assert.deepEqual(restoredFromMerged.machines, lightweight.machines);
+  const reMerged = mergeCrossStoreMachineIndexPayload(merged, {});
+  const restoredAfterReMerge = buildLightweightStaticStoreFromIndexRecord(
+    storeEntry,
+    reMerged.stores["store-alpha"],
+    reMerged,
+  );
+  assert.deepEqual(restoredAfterReMerge.machines, lightweight.machines);
+});
+
+test("店舗横断バックテストのブラウザ内即時再集計は判定・絞込・順位付けを厳密に行う", () => {
+  const loadedScope = {
+    hasClientRows: true,
+    huntScoreLogicKeys: ["apark"],
+    periodMode: "recent",
+    recentDays: 30,
+    startDate: null,
+    endDate: null,
+    availableMachineNames: ["マイジャグラーV", "ゴーゴージャグラー３", "SアイムジャグラーＥＸ", "ネオアイムジャグラーEX"],
+    selectedMachineNames: ["マイジャグラーV", "SアイムジャグラーＥＸ", "ネオアイムジャグラーEX"],
+    combineAimJuggler: true,
+    combineHanabi: true,
+    scoreDifferenceMode: "bonus",
+    differenceMode: "bonus",
+    settingEstimateMode: "bonus",
+    settingDistribution: "show",
+    eventFilters: { dayTails: [], zoro: false, weekdays: [], monthDays: [] },
+    scoreMaxLimit: 100,
+    machineRankMin: 1,
+    machineRankMax: 3,
+    selectedRankMin: null,
+    selectedRankMax: null,
+    scoreMin: 70,
+    scoreMax: null,
+    machineUpperGapMin: null,
+    machineUpperGapMax: null,
+    machineNextGapMin: null,
+    machineNextGapMax: null,
+    selectedUpperGapMin: null,
+    selectedUpperGapMax: null,
+    selectedNextGapMin: null,
+    selectedNextGapMax: null,
+    machineRankRequired: true,
+    selectedRankRequired: true,
+    scoreRequired: true,
+    machineUpperGapRequired: false,
+    machineNextGapRequired: false,
+    selectedUpperGapRequired: false,
+    selectedNextGapRequired: false,
+    loadedMinSlotCount: 10,
+    loadedMaxSlotCount: 100,
+    loadedPrefectures: ["福岡県", "熊本県"],
+    loadedAreaKeys: [],
+    scannedStoreCount: 4,
+    scannedStoreLocations: [
+      ["福岡県", "福岡市"],
+      ["福岡県", "北九州市"],
+      ["熊本県", "熊本市"],
+      ["熊本県", "八代市"],
+    ],
+  };
+
+  const baseFormEntries = [
+    ["logicKey", "apark"],
+    ["periodMode", "recent"],
+    ["recentDays", "30"],
+    ["startDate", ""],
+    ["endDate", ""],
+    ["machineTouched", "1"],
+    ["machine", "アイムジャグラーEX"],
+    ["machine", "マイジャグラーV"],
+    ["scoreDifferenceMode", "bonus"],
+    ["differenceMode", "bonus"],
+    ["settingEstimateMode", "bonus"],
+    ["settingDistribution", "show"],
+    ["machineRankMin", "1"],
+    ["machineRankMax", "3"],
+    ["selectedRankMin", ""],
+    ["selectedRankMax", ""],
+    ["machineRankRequired", "0"],
+    ["machineRankRequired", "1"],
+    ["selectedRankRequired", "0"],
+    ["selectedRankRequired", "1"],
+    ["scoreMin", "70"],
+    ["scoreMax", ""],
+    ["scoreRequired", "0"],
+    ["scoreRequired", "1"],
+    ["machineUpperGapMin", ""],
+    ["machineUpperGapMax", ""],
+    ["machineUpperGapRequired", "0"],
+    ["machineNextGapMin", ""],
+    ["machineNextGapMax", ""],
+    ["machineNextGapRequired", "0"],
+    ["selectedUpperGapMin", ""],
+    ["selectedUpperGapMax", ""],
+    ["selectedUpperGapRequired", "0"],
+    ["selectedNextGapMin", ""],
+    ["selectedNextGapMax", ""],
+    ["selectedNextGapRequired", "0"],
+    ["prefecture", "福岡県"],
+    ["prefecture", "熊本県"],
+    ["minActualRows", "10"],
+    ["minMatchedDateCount", "3"],
+    ["minSlotCount", "10"],
+    ["maxSlotCount", "100"],
+    ["limit", "100"],
+    ["rankingMetric", "payoutRate"],
+  ];
+
+  const withOverrides = (overrides) => {
+    const map = new Map();
+    for (const [k, v] of baseFormEntries) {
+      if (!map.has(k)) map.set(k, []);
+      map.get(k).push(v);
+    }
+    for (const [k, v] of Object.entries(overrides)) {
+      if (v === null) map.delete(k);
+      else map.set(k, Array.isArray(v) ? v : [v]);
+    }
+    return [...map.entries()].flatMap(([k, vals]) => vals.map((v) => [k, v]));
+  };
+
+  // 即時切替OKケース: 基準切替・件数変更・最低台数/日数変更・設置数狭め・地域狭め・設定分布非表示
+  assert.equal(
+    canFilterCrossStoreRowsOnClient(
+      parseCrossStoreOptionsFromFormData(
+        withOverrides({
+          rankingMetric: "differenceTotal",
+          limit: "20",
+          minActualRows: "25",
+          minMatchedDateCount: "5",
+          minSlotCount: "15",
+          maxSlotCount: "60",
+          prefecture: ["福岡県"],
+          area: ["福岡県 / 福岡市"],
+          settingDistribution: "hide",
+        }),
+      ),
+      loadedScope,
+    ),
+    true,
+  );
+
+  // 即時切替NGケース: 設置数広げ・地域広げ・期間/機種/ロジック/狙い度変更・非表示→表示
+  assert.equal(
+    canFilterCrossStoreRowsOnClient(
+      parseCrossStoreOptionsFromFormData(withOverrides({ minSlotCount: "5" })),
+      loadedScope,
+    ),
+    false,
+  );
+  assert.equal(
+    canFilterCrossStoreRowsOnClient(
+      parseCrossStoreOptionsFromFormData(withOverrides({ maxSlotCount: "" })),
+      loadedScope,
+    ),
+    false,
+  );
+  assert.equal(
+    canFilterCrossStoreRowsOnClient(
+      parseCrossStoreOptionsFromFormData(withOverrides({ prefecture: null })),
+      loadedScope,
+    ),
+    false,
+  );
+  assert.equal(
+    canFilterCrossStoreRowsOnClient(
+      parseCrossStoreOptionsFromFormData(withOverrides({ prefecture: ["東京都"] })),
+      loadedScope,
+    ),
+    false,
+  );
+  assert.equal(
+    canFilterCrossStoreRowsOnClient(
+      parseCrossStoreOptionsFromFormData(withOverrides({ recentDays: "60" })),
+      loadedScope,
+    ),
+    false,
+  );
+  assert.equal(
+    canFilterCrossStoreRowsOnClient(
+      parseCrossStoreOptionsFromFormData(withOverrides({ scoreMin: "80" })),
+      loadedScope,
+    ),
+    false,
+  );
+  assert.equal(
+    canFilterCrossStoreRowsOnClient(
+      parseCrossStoreOptionsFromFormData(withOverrides({ machine: ["マイジャグラーV"] })),
+      loadedScope,
+    ),
+    false,
+  );
+  assert.equal(
+    canFilterCrossStoreRowsOnClient(
+      parseCrossStoreOptionsFromFormData(withOverrides({ settingDistribution: "show" })),
+      { ...loadedScope, settingDistribution: "hide" },
+    ),
+    false,
+  );
+
+  // 実際の絞り込み・並び替え・対象店舗数カウント検証
+  const allRows = [
+    {
+      store: { id: "s1", storeName: "福岡A", prefectureName: "福岡県", areaName: "福岡市" },
+      slotCount: 30,
+      actualRowCount: 40,
+      matchedDateCount: 10,
+      payoutRate: 103.5,
+      differenceTotal: 15000,
+    },
+    {
+      store: { id: "s2", storeName: "北九州B", prefectureName: "福岡県", areaName: "北九州市" },
+      slotCount: 25,
+      actualRowCount: 8,
+      matchedDateCount: 4,
+      payoutRate: 108.0,
+      differenceTotal: 9000,
+    },
+    {
+      store: { id: "s3", storeName: "福岡C", prefectureName: "福岡県", areaName: "福岡市" },
+      slotCount: 50,
+      actualRowCount: 60,
+      matchedDateCount: 12,
+      payoutRate: 102.1,
+      differenceTotal: 32000,
+    },
+    {
+      store: { id: "s4", storeName: "熊本D", prefectureName: "熊本県", areaName: "熊本市" },
+      slotCount: 40,
+      actualRowCount: 30,
+      matchedDateCount: 8,
+      payoutRate: 104.2,
+      differenceTotal: 20000,
+    },
+  ];
+
+  const byDiffInFukuoka = filterAndRankCrossStoreBacktestRows(
+    allRows,
+    parseCrossStoreOptionsFromFormData(
+      withOverrides({
+        prefecture: ["福岡県"],
+        rankingMetric: "differenceTotal",
+        minActualRows: "5",
+        limit: "2",
+      }),
+    ),
+    loadedScope,
+  );
+  assert.equal(byDiffInFukuoka.scannedStoreCount, 2);
+  assert.equal(byDiffInFukuoka.rankedStoreCount, 2);
+  assert.equal(byDiffInFukuoka.rankingMetric, "differenceTotal");
+  assert.deepEqual(
+    byDiffInFukuoka.rows.map((r) => [r.rank, r.store.id]),
+    [
+      [1, "s3"],
+      [2, "s1"],
+    ],
+  );
+
+  // minSlotCount > maxSlotCount は data.js と同じく 0 件になる
+  const invalidSlots = filterAndRankCrossStoreBacktestRows(
+    allRows,
+    parseCrossStoreOptionsFromFormData(
+      withOverrides({ minSlotCount: "60", maxSlotCount: "20" }),
+    ),
+    loadedScope,
+  );
+  assert.equal(invalidSlots.rows.length, 0);
 });

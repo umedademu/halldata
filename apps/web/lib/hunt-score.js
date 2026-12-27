@@ -13525,9 +13525,9 @@ function calculateWindowMetrics(
 
   for (const windowRow of windowRows) {
     const differenceValue = windowRow.differenceValue;
-    const games = readNumber(windowRow.row?.games_count) ?? 0;
-    const bbCount = readEffectiveBbCount(windowRow.row) ?? 0;
-    const rbCount = readEffectiveRbCount(windowRow.row) ?? 0;
+    const games = windowRow[WINDOW_ROW_GAMES_SYMBOL] ?? readNumber(windowRow.row?.games_count) ?? 0;
+    const bbCount = windowRow[WINDOW_ROW_BB_COUNT_SYMBOL] ?? readEffectiveBbCount(windowRow.row) ?? 0;
+    const rbCount = windowRow[WINDOW_ROW_RB_COUNT_SYMBOL] ?? readEffectiveRbCount(windowRow.row) ?? 0;
     const settingAverage = getSettingEstimateAverage(settingDefinitionCache, windowRow.row, config).average;
     netTotal += differenceValue;
     gamesTotal += games;

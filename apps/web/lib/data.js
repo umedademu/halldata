@@ -25,6 +25,15 @@ import {
   buildStaticStoreEntryCacheKey,
   getSharedMemoryCache,
 } from "./server-memory-cache";
+import { compareCrossStoreBacktestRows } from "./cross-store-backtest-client";
+import {
+  CROSS_STORE_MACHINE_INDEX_PATH,
+  CROSS_STORE_MACHINE_INDEX_VERSION,
+  buildCrossStoreMachineIndexRecord,
+  buildLightweightStaticStoreFromIndexRecord,
+  isCrossStoreMachineIndexRecordFresh,
+  mergeCrossStoreMachineIndexPayload,
+} from "./cross-store-machine-index";
 import {
   buildHuntScoreBacktestDetail,
   calculateBacktestScoreFilterMax,
@@ -123,6 +132,7 @@ const HUNT_SCORE_ACTIVE_MACHINE_WINDOW_DAYS = 7;
 const MACHINE_DETAIL_HUNT_SCORE_LOOKBACK_DAYS = 90;
 const HUNT_SCORE_RANKING_DETAIL_MEMORY_CACHE_TTL_MS = 5 * 60 * 1000;
 const STATIC_WEB_DATA_INDEX_MEMORY_CACHE_TTL_MS = 15 * 1000;
+const CROSS_STORE_MACHINE_INDEX_MEMORY_CACHE_TTL_MS = 30 * 1000;
 const STATIC_STORE_MEMORY_CACHE_TTL_MS = 5 * 60 * 1000;
 const STATIC_STORE_MEMORY_CACHE_MAX_ENTRIES = 500;
 const PRECOMPUTED_BACKTEST_MEMORY_CACHE_TTL_MS = 5 * 60 * 1000;
@@ -5180,31 +5190,91 @@ function sortHuntScoreMachineNamesWithDefaults(machineNames) {
   return [...defaultNames, ...otherNames];
 }
 
+async function readCrossStoreMachineIndex() {
+  const indexCache = getSharedMemoryCache("crossStoreMachineIndex", {
+    maxEntries: 2,
+    ttlMs: CROSS_STORE_MACHINE_INDEX_MEMORY_CACHE_TTL_MS,
+  });
+  const cachedIndex = indexCache.get(CROSS_STORE_MACHINE_INDEX_PATH);
+  if (cachedIndex !== undefined) {
+    return cachedIndex;
+  }
+
+  try {
+    const payload = await readStaticWebDataPayload(CROSS_STORE_MACHINE_INDEX_PATH);
+    if (
+      payload &&
+      payload.version === CROSS_STORE_MACHINE_INDEX_VERSION &&
+      payload.stores &&
+      typeof payload.stores === "object"
+    ) {
+      indexCache.set(CROSS_STORE_MACHINE_INDEX_PATH, payload);
+      return payload;
+    }
+  } catch {
+    // 機種インデックス未作成または読込失敗時は各店舗JSONから取得します。
+  }
+  return null;
+}
+
 async function listCrossStoreBacktestMachinePeriodDetail(storeEntries, options = {}) {
   const staticStoreByEntry = new Map();
+  const indexStaticStoreByEntry = new Map();
+  const existingMachineIndex = await readCrossStoreMachineIndex();
+  const indexStoresMap =
+    existingMachineIndex?.stores && typeof existingMachineIndex.stores === "object"
+      ? existingMachineIndex.stores
+      : {};
+  const updatedIndexRecords = {};
+
   const storeMachineResults = await mapWithConcurrency(
     storeEntries,
     CROSS_STORE_BACKTEST_CONCURRENCY,
     async (storeEntry) => {
       try {
-        const staticStore = await readStaticStoreByEntry(storeEntry);
-        if (!staticStore) {
-          return null;
+        const storeId = String(storeEntry?.id ?? "").trim();
+        const existingRecord = storeId ? indexStoresMap[storeId] : null;
+        let workingStore = null;
+
+        if (existingRecord && isCrossStoreMachineIndexRecordFresh(existingRecord, storeEntry)) {
+          workingStore = buildLightweightStaticStoreFromIndexRecord(
+            storeEntry,
+            existingRecord,
+            existingMachineIndex,
+          );
+          if (workingStore) {
+            indexStaticStoreByEntry.set(storeEntry, workingStore);
+          }
         }
-        staticStoreByEntry.set(storeEntry, staticStore);
-        const store = readStaticStoreIdentity(staticStore);
+
+        if (!workingStore) {
+          const staticStore = await readStaticStoreByEntry(storeEntry);
+          if (!staticStore) {
+            return null;
+          }
+          workingStore = staticStore;
+          staticStoreByEntry.set(storeEntry, staticStore);
+          if (storeId) {
+            const freshRecord = buildCrossStoreMachineIndexRecord(staticStore, storeEntry);
+            if (freshRecord) {
+              updatedIndexRecords[storeId] = freshRecord;
+            }
+          }
+        }
+
+        const store = readStaticStoreIdentity(workingStore);
         if (!isHuntScoreTargetStore(store.storeName)) {
           return null;
         }
         const recentMachineNames = listHuntScoreTargetMachineNamesForStoreMachines(
           store.storeName,
-          readStaticStoreRecentMachineNames(staticStore),
+          readStaticStoreRecentMachineNames(workingStore),
         );
         const periodMachineNames = listHuntScoreTargetMachineNamesForStoreMachines(
           store.storeName,
-          readStaticStoreMachineNamesForPeriod(staticStore, options),
+          readStaticStoreMachineNamesForPeriod(workingStore, options),
         );
-        const targetMachineOptions = buildStaticStoreTargetMachinePeriodOptions(staticStore);
+        const targetMachineOptions = buildStaticStoreTargetMachinePeriodOptions(workingStore);
         return {
           recentMachineNames,
           periodMachineNames,
@@ -5215,6 +5285,21 @@ async function listCrossStoreBacktestMachinePeriodDetail(storeEntries, options =
       }
     },
   );
+
+  if (Object.keys(updatedIndexRecords).length > 0) {
+    const mergedIndex = mergeCrossStoreMachineIndexPayload(
+      existingMachineIndex,
+      updatedIndexRecords,
+    );
+    const indexCache = getSharedMemoryCache("crossStoreMachineIndex", {
+      maxEntries: 2,
+      ttlMs: CROSS_STORE_MACHINE_INDEX_MEMORY_CACHE_TTL_MS,
+    });
+    indexCache.set(CROSS_STORE_MACHINE_INDEX_PATH, mergedIndex);
+    void writeJsonToR2(CROSS_STORE_MACHINE_INDEX_PATH, mergedIndex, {
+      cacheControl: "no-store",
+    }).catch(() => {});
+  }
 
   const recentNameSet = new Set();
   const periodNameSet = new Set();
@@ -5265,6 +5350,7 @@ async function listCrossStoreBacktestMachinePeriodDetail(storeEntries, options =
     periodMachineNames,
     allMachineOptions,
     staticStoreByEntry,
+    indexStaticStoreByEntry,
   };
 }
 
@@ -5523,24 +5609,6 @@ function buildCrossStoreBacktestRow(store, backtest, slotCount) {
   };
 }
 
-function compareCrossStoreBacktestRows(left, right, rankingMetric) {
-  if (rankingMetric === "differenceTotal") {
-    return (
-      Number(right.differenceTotal ?? 0) - Number(left.differenceTotal ?? 0) ||
-      Number(right.payoutRate ?? 0) - Number(left.payoutRate ?? 0) ||
-      Number(right.actualRowCount ?? 0) - Number(left.actualRowCount ?? 0) ||
-      left.store.storeName.localeCompare(right.store.storeName, "ja")
-    );
-  }
-
-  return (
-    Number(right.payoutRate ?? 0) - Number(left.payoutRate ?? 0) ||
-    Number(right.actualRowCount ?? 0) - Number(left.actualRowCount ?? 0) ||
-    Number(right.differenceTotal ?? 0) - Number(left.differenceTotal ?? 0) ||
-    left.store.storeName.localeCompare(right.store.storeName, "ja")
-  );
-}
-
 function buildCrossStoreSnapshotTargetDateRange(targetRows, storeRows, backtestOptions) {
   if (backtestOptions.periodMode === "range") {
     let startDate = backtestOptions.startDate;
@@ -5611,8 +5679,35 @@ async function buildCrossStoreBacktestRowFromEntry(
   storeEntry,
   backtestOptions,
   preloadedStaticStore = null,
+  indexStaticStore = null,
 ) {
   try {
+    const sourceRequestMachineNames = expandCombinedMachineNamesForOptions(
+      backtestOptions.selectedMachineNames,
+      backtestOptions,
+    );
+    if (!preloadedStaticStore && indexStaticStore) {
+      const preliminaryStore = readStaticStoreIdentity(indexStaticStore);
+      if (
+        !preliminaryStore.id ||
+        !preliminaryStore.storeName ||
+        !isHuntScoreTargetStore(preliminaryStore.storeName)
+      ) {
+        return null;
+      }
+      const preliminarySlotCount = calculateStaticStoreSlotCountForMachineNames(
+        indexStaticStore,
+        sourceRequestMachineNames,
+        backtestOptions,
+      );
+      if (
+        preliminarySlotCount <= 0 ||
+        !slotCountMatchesCrossStoreRange(preliminarySlotCount, backtestOptions)
+      ) {
+        return null;
+      }
+    }
+
     const staticStore = preloadedStaticStore ?? (await readStaticStoreByEntry(storeEntry));
     if (!staticStore) {
       return null;
@@ -5623,10 +5718,6 @@ async function buildCrossStoreBacktestRowFromEntry(
       return null;
     }
 
-    const sourceRequestMachineNames = expandCombinedMachineNamesForOptions(
-      backtestOptions.selectedMachineNames,
-      backtestOptions,
-    );
     const slotCount = calculateStaticStoreSlotCountForMachineNames(
       staticStore,
       sourceRequestMachineNames,
@@ -5789,8 +5880,7 @@ async function buildCrossStoreBacktestRowFromEntry(
     const payoutRate = readNumber(backtest.total?.payoutRate);
     if (
       backtest.selectedMachineNames.length === 0 ||
-      backtest.actualRowCount < backtestOptions.minActualRows ||
-      backtest.matchedDateCount < backtestOptions.minMatchedDateCount ||
+      backtest.actualRowCount <= 0 ||
       !Number.isFinite(payoutRate)
     ) {
       return null;
@@ -5809,11 +5899,16 @@ export async function getCrossStoreBacktestDetail(options = {}) {
   const storeEntries = allStoreEntries.filter((storeEntry) =>
     storeEntryMatchesCrossStoreLocation(storeEntry, locationDetail),
   );
-  const { periodMachineNames, allMachineOptions, staticStoreByEntry } =
-    await listCrossStoreBacktestMachinePeriodDetail(storeEntries, options);
+  const {
+    periodMachineNames,
+    allMachineOptions,
+    staticStoreByEntry,
+    indexStaticStoreByEntry,
+  } = await listCrossStoreBacktestMachinePeriodDetail(storeEntries, options);
   const backtestOptions = buildCrossStoreBacktestOptions(options, periodMachineNames);
   const huntScoreLogics = backtestOptions.huntScoreLogics;
   const huntScoreLogic = huntScoreLogics[0] ?? getHuntScoreLogicDetail("", "");
+  let allEvaluatedRows = [];
   let rows = [];
 
   if (options?.resultRequested) {
@@ -5825,10 +5920,16 @@ export async function getCrossStoreBacktestDetail(options = {}) {
           storeEntry,
           backtestOptions,
           staticStoreByEntry.get(storeEntry) ?? null,
+          indexStaticStoreByEntry.get(storeEntry) ?? null,
         ),
     );
-    rows = evaluatedRows
-      .filter(Boolean)
+    allEvaluatedRows = evaluatedRows.filter(Boolean);
+    rows = allEvaluatedRows
+      .filter(
+        (row) =>
+          Number(row.actualRowCount ?? 0) >= backtestOptions.minActualRows &&
+          Number(row.matchedDateCount ?? 0) >= backtestOptions.minMatchedDateCount,
+      )
       .sort((left, right) =>
         compareCrossStoreBacktestRows(left, right, backtestOptions.rankingMetric),
       )
@@ -5838,6 +5939,57 @@ export async function getCrossStoreBacktestDetail(options = {}) {
         rank: index + 1,
       }));
   }
+
+  const loadedCrossStoreScope = options?.resultRequested
+    ? {
+        hasClientRows: true,
+        huntScoreLogicKeys: backtestOptions.huntScoreLogicKeys,
+        periodMode: backtestOptions.periodMode,
+        recentDays: backtestOptions.recentDays,
+        startDate: backtestOptions.startDate,
+        endDate: backtestOptions.endDate,
+        availableMachineNames: periodMachineNames,
+        selectedMachineNames: backtestOptions.selectedMachineNames,
+        combineAimJuggler: backtestOptions.combineAimJuggler,
+        combineHanabi: backtestOptions.combineHanabi,
+        scoreDifferenceMode: backtestOptions.scoreDifferenceMode,
+        differenceMode: backtestOptions.differenceMode,
+        settingEstimateMode: backtestOptions.settingEstimateMode,
+        settingDistribution: backtestOptions.settingDistribution,
+        eventFilters: backtestOptions.eventFilters,
+        scoreMaxLimit: backtestOptions.scoreMaxLimit,
+        machineRankMin: backtestOptions.machineRankMin,
+        machineRankMax: backtestOptions.machineRankMax,
+        selectedRankMin: backtestOptions.selectedRankMin,
+        selectedRankMax: backtestOptions.selectedRankMax,
+        scoreMin: backtestOptions.scoreMin,
+        scoreMax: backtestOptions.scoreMax,
+        machineUpperGapMin: backtestOptions.machineUpperGapMin,
+        machineUpperGapMax: backtestOptions.machineUpperGapMax,
+        machineNextGapMin: backtestOptions.machineNextGapMin,
+        machineNextGapMax: backtestOptions.machineNextGapMax,
+        selectedUpperGapMin: backtestOptions.selectedUpperGapMin,
+        selectedUpperGapMax: backtestOptions.selectedUpperGapMax,
+        selectedNextGapMin: backtestOptions.selectedNextGapMin,
+        selectedNextGapMax: backtestOptions.selectedNextGapMax,
+        machineRankRequired: backtestOptions.machineRankRequired,
+        selectedRankRequired: backtestOptions.selectedRankRequired,
+        scoreRequired: backtestOptions.scoreRequired,
+        machineUpperGapRequired: backtestOptions.machineUpperGapRequired,
+        machineNextGapRequired: backtestOptions.machineNextGapRequired,
+        selectedUpperGapRequired: backtestOptions.selectedUpperGapRequired,
+        selectedNextGapRequired: backtestOptions.selectedNextGapRequired,
+        loadedMinSlotCount: backtestOptions.minSlotCount,
+        loadedMaxSlotCount: backtestOptions.maxSlotCount,
+        loadedPrefectures: locationDetail.selectedPrefectures,
+        loadedAreaKeys: locationDetail.selectedAreaKeys,
+        scannedStoreCount: storeEntries.length,
+        scannedStoreLocations: storeEntries.map((storeEntry) => {
+          const id = readStaticStoreEntryIdentity(storeEntry);
+          return [id.prefectureName, id.areaName];
+        }),
+      }
+    : null;
 
   return {
     dataSource: "json",
@@ -5904,6 +6056,8 @@ export async function getCrossStoreBacktestDetail(options = {}) {
     scannedStoreCount: storeEntries.length,
     rankedStoreCount: rows.length,
     rows,
+    allEvaluatedRows,
+    loadedCrossStoreScope,
   };
 }
 

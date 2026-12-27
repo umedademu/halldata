@@ -1,31 +1,15 @@
 import Link from "next/link";
-import { Fragment } from "react";
 
 import { CrossStoreBacktestFormStateSync } from "../../components/cross-store-backtest-form-state-sync";
-import { ExpandableTableRowsController } from "../../components/expandable-table-rows-controller";
+import { CrossStoreBacktestResultsSection } from "../../components/cross-store-backtest-results-section";
 import { HuntBacktestMachineSelector } from "../../components/hunt-backtest-machine-selector";
 import { HuntScoreLogicMultiSelect } from "../../components/hunt-score-logic-selector";
 import { NativeGetForm } from "../../components/native-get-form";
 import { ResultUrlTools } from "../../components/result-url-tools";
 import { SpecialDayFilterSettings } from "../../components/special-day-filter-settings";
-import { SortableTableController } from "../../components/sortable-table-controller";
-import { SortableTableHeader } from "../../components/sortable-table-header";
-import { StoreFavoriteButton } from "../../components/store-favorite-button";
-import { TableCopyButton } from "../../components/table-copy-button";
 import { getCrossStoreBacktestDetail } from "../../lib/data";
-import {
-  formatAverageGames,
-  formatDecimal,
-  formatNumber,
-  formatPeriod,
-  formatPercent,
-  formatSignedNumber,
-} from "../../lib/format";
-import {
-  formatSettingEstimateScore,
-  getSettingEstimateHighlightClass,
-  SETTING_ESTIMATE_MODE_OPTIONS,
-} from "../../lib/setting-estimates";
+import { formatNumber } from "../../lib/format";
+import { SETTING_ESTIMATE_MODE_OPTIONS } from "../../lib/setting-estimates";
 
 export const dynamic = "force-dynamic";
 export const metadata = {
@@ -66,39 +50,6 @@ function readOptionalSearchParam(searchParams, key) {
   return Object.hasOwn(searchParams ?? {}, key)
     ? readSingleSearchParam(searchParams?.[key])
     : undefined;
-}
-
-function formatAverageDifference(value) {
-  return Number.isFinite(value) ? formatSignedNumber(Math.round(value)) : "-";
-}
-
-function readProbabilitySortValue(value) {
-  const match = /^1\/(\d+(?:\.\d+)?)$/u.exec(String(value ?? "").trim());
-  return match ? Number(match[1]) : "";
-}
-
-function formatBacktestGrapeDenominator(value) {
-  return Number.isFinite(value) ? value.toFixed(2) : "-";
-}
-
-function readSortNumber(value) {
-  return Number.isFinite(value) ? value : "";
-}
-
-function BacktestMetricCell({ sortValue, children, title }) {
-  return (
-    <td data-sort-value={sortValue} title={title || undefined}>
-      {children}
-    </td>
-  );
-}
-
-function formatBonusCountTitle(label, value) {
-  return `${label}: ${formatNumber(value)}`;
-}
-
-function hasNonmatchingSummary(summary) {
-  return Number(summary?.actualRowCount ?? 0) > 0;
 }
 
 function ScopedConditionRow({
@@ -243,226 +194,6 @@ function SettingDistributionOptions({ value }) {
         </label>
       ))}
     </div>
-  );
-}
-
-function CrossStoreNonmatchingRow({
-  parentKey,
-  summary,
-  showGrapeColumn = false,
-  showSettingDistribution = true,
-}) {
-  if (!hasNonmatchingSummary(summary)) {
-    return null;
-  }
-
-  return (
-    <tr
-      className="backtestNonmatchingRow"
-      data-expand-detail-row="1"
-      data-expand-parent-key={parentKey}
-      hidden
-    >
-      <td data-sort-value="">-</td>
-      <th className="directoryNameCell" data-sort-value="非該当台">非該当台</th>
-      <td data-sort-value="">-</td>
-      <BacktestMetricCell sortValue={readSortNumber(summary.payoutRate)}>{formatPercent(summary.payoutRate)}</BacktestMetricCell>
-      <BacktestMetricCell sortValue={readSortNumber(summary.averageDifference)}>{formatAverageDifference(summary.averageDifference)}</BacktestMetricCell>
-      <BacktestMetricCell sortValue={summary.differenceTotal}>{formatSignedNumber(summary.differenceTotal)}</BacktestMetricCell>
-      <BacktestMetricCell sortValue={summary.gamesTotal}>{formatNumber(summary.gamesTotal)}</BacktestMetricCell>
-      <BacktestMetricCell sortValue={readSortNumber(summary.averageGames)}>{formatAverageGames(summary.averageGames)}</BacktestMetricCell>
-      <BacktestMetricCell sortValue={readSortNumber(summary.averageSetting)}>{formatSettingEstimateScore(summary.averageSetting)}</BacktestMetricCell>
-      {showSettingDistribution ? (
-        <>
-          <BacktestMetricCell sortValue={readSortNumber(summary.setting35PlusRate)}>{formatPercent(summary.setting35PlusRate)}</BacktestMetricCell>
-          <BacktestMetricCell sortValue={readSortNumber(summary.setting4PlusRate)}>{formatPercent(summary.setting4PlusRate)}</BacktestMetricCell>
-          <BacktestMetricCell sortValue={readSortNumber(summary.setting45PlusRate)}>{formatPercent(summary.setting45PlusRate)}</BacktestMetricCell>
-          <BacktestMetricCell sortValue={readSortNumber(summary.setting5PlusRate)}>{formatPercent(summary.setting5PlusRate)}</BacktestMetricCell>
-        </>
-      ) : null}
-      <BacktestMetricCell sortValue={summary.actualRowCount}>{formatNumber(summary.actualRowCount)}</BacktestMetricCell>
-      <BacktestMetricCell sortValue={readSortNumber(summary.winRate)}>{formatPercent(summary.winRate)}</BacktestMetricCell>
-      <td data-sort-value="">-</td>
-      <td data-sort-value="">-</td>
-      <td data-sort-value="">-</td>
-      <td data-sort-value="">-</td>
-      <BacktestMetricCell sortValue={readSortNumber(summary.averageHuntScore)}>{formatDecimal(summary.averageHuntScore)}</BacktestMetricCell>
-      <BacktestMetricCell sortValue={readSortNumber(summary.averageUpperGap)}>{formatDecimal(summary.averageUpperGap)}</BacktestMetricCell>
-      <BacktestMetricCell sortValue={readSortNumber(summary.averageNextGap)}>{formatDecimal(summary.averageNextGap)}</BacktestMetricCell>
-      <BacktestMetricCell sortValue={readProbabilitySortValue(summary.bbProbability)} title={formatBonusCountTitle("BB", summary.bbTotal)}>{summary.bbProbability ?? "-"}</BacktestMetricCell>
-      <BacktestMetricCell sortValue={readProbabilitySortValue(summary.rbProbability)} title={formatBonusCountTitle("RB", summary.rbTotal)}>{summary.rbProbability ?? "-"}</BacktestMetricCell>
-      <BacktestMetricCell sortValue={readProbabilitySortValue(summary.combinedProbability)}>{summary.combinedProbability ?? "-"}</BacktestMetricCell>
-      {showGrapeColumn ? (
-        <BacktestMetricCell sortValue={readSortNumber(summary.grapeDenominator)}>{formatBacktestGrapeDenominator(summary.grapeDenominator)}</BacktestMetricCell>
-      ) : null}
-    </tr>
-  );
-}
-
-function formatCrossStoreRankingMetricLabel(rankingMetric) {
-  return rankingMetric === "differenceTotal" ? "合計差枚" : "平均機械割";
-}
-
-function StoreRankingTable({
-  rows,
-  rankingMetric,
-  showGrapeColumn = false,
-  showSettingDistribution = true,
-}) {
-  const tableId = "cross-store-backtest-results";
-  const rankingMetricLabel = formatCrossStoreRankingMetricLabel(rankingMetric);
-  const settingDistributionColumnCount = showSettingDistribution ? 4 : 0;
-
-  return (
-    <section className="tablePanel directoryPanel">
-      <SortableTableController tableId={tableId} />
-      <ExpandableTableRowsController tableId={tableId} />
-      <div className="tablePanelHeader">
-        <div>
-          <p className="sectionLabel">{rankingMetricLabel}ランキング</p>
-          <h2 className="tablePanelTitle">店舗横断バックテスト結果</h2>
-        </div>
-        <TableCopyButton tableId={tableId} />
-      </div>
-      <div className="tableScroller directoryScroller">
-        <table id={tableId} className="directoryTable huntCompactTable backtestResultTable crossStoreBacktestResultTable" data-sortable-table="1">
-          <thead>
-            <tr>
-              <SortableTableHeader columnIndex={0} initialDirection="asc">
-                順位
-              </SortableTableHeader>
-              <SortableTableHeader
-                columnIndex={1}
-                type="text"
-                initialDirection="asc"
-                className="directoryNameHeader"
-              >
-                店舗名
-              </SortableTableHeader>
-              <SortableTableHeader columnIndex={2} type="text" initialDirection="asc">
-                地域
-              </SortableTableHeader>
-              <SortableTableHeader columnIndex={3}>平均機械割</SortableTableHeader>
-              <SortableTableHeader columnIndex={4}>平均差枚</SortableTableHeader>
-              <SortableTableHeader columnIndex={5}>合計差枚</SortableTableHeader>
-              <SortableTableHeader columnIndex={6}>合計G数</SortableTableHeader>
-              <SortableTableHeader columnIndex={7}>平均G</SortableTableHeader>
-              <SortableTableHeader columnIndex={8}>平均設定</SortableTableHeader>
-              {showSettingDistribution ? (
-                <>
-                  <SortableTableHeader columnIndex={9}>推定3.5+</SortableTableHeader>
-                  <SortableTableHeader columnIndex={10}>推定4.0+</SortableTableHeader>
-                  <SortableTableHeader columnIndex={11}>推定4.5+</SortableTableHeader>
-                  <SortableTableHeader columnIndex={12}>推定5.0+</SortableTableHeader>
-                </>
-              ) : null}
-              <SortableTableHeader columnIndex={9 + settingDistributionColumnCount}>集計数</SortableTableHeader>
-              <SortableTableHeader columnIndex={10 + settingDistributionColumnCount}>勝率</SortableTableHeader>
-              <SortableTableHeader columnIndex={11 + settingDistributionColumnCount}>対象日数</SortableTableHeader>
-              <SortableTableHeader columnIndex={12 + settingDistributionColumnCount}>集計日数</SortableTableHeader>
-              <SortableTableHeader columnIndex={13 + settingDistributionColumnCount}>対象機種</SortableTableHeader>
-              <SortableTableHeader columnIndex={14 + settingDistributionColumnCount}>設置数</SortableTableHeader>
-              <SortableTableHeader columnIndex={15 + settingDistributionColumnCount}>狙い度</SortableTableHeader>
-              <SortableTableHeader columnIndex={16 + settingDistributionColumnCount}>上差(同)</SortableTableHeader>
-              <SortableTableHeader columnIndex={17 + settingDistributionColumnCount}>下差(同)</SortableTableHeader>
-              <SortableTableHeader columnIndex={18 + settingDistributionColumnCount} initialDirection="asc">
-                BB率
-              </SortableTableHeader>
-              <SortableTableHeader columnIndex={19 + settingDistributionColumnCount} initialDirection="asc">
-                RB率
-              </SortableTableHeader>
-              <SortableTableHeader columnIndex={20 + settingDistributionColumnCount} initialDirection="asc">
-                合成
-              </SortableTableHeader>
-              {showGrapeColumn ? (
-                <SortableTableHeader columnIndex={21 + settingDistributionColumnCount} initialDirection="asc">
-                  ブドウ
-                </SortableTableHeader>
-              ) : null}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row) => {
-              const nonmatchingSummary = row.nonmatchingSummary;
-              const rowKey = `${tableId}:store:${row.store.id}`;
-              return (
-              <Fragment key={row.store.id}>
-              <tr
-                className={getSettingEstimateHighlightClass(row.averageSetting)}
-                data-expand-row-key={rowKey}
-              >
-                <td data-sort-value={row.rank}>{formatNumber(row.rank)}</td>
-                <th className="directoryNameCell" data-sort-value={row.store.storeName}>
-                  <span className="storeNameWithFavorite">
-                    {hasNonmatchingSummary(nonmatchingSummary) ? (
-                      <span className="backtestExpandIndicator" aria-hidden="true">＋</span>
-                    ) : null}
-                    <StoreFavoriteButton
-                      store={{ id: row.store.id, storeName: row.store.storeName }}
-                      compact
-                    />
-                    <Link href={`/stores/${row.store.id}`}>{row.store.storeName}</Link>
-                  </span>
-                </th>
-                <td
-                  data-sort-value={
-                    [row.store.prefectureName, row.store.areaName].filter(Boolean).join(" / ") ||
-                    ""
-                  }
-                >
-                  {[row.store.prefectureName, row.store.areaName].filter(Boolean).join(" / ") ||
-                    "-"}
-                </td>
-                <BacktestMetricCell sortValue={readSortNumber(row.payoutRate)} nonmatchingSummary={nonmatchingSummary} nonmatchingLabel="平均機械割" nonmatchingValue={formatPercent(nonmatchingSummary?.payoutRate)}>{formatPercent(row.payoutRate)}</BacktestMetricCell>
-                <BacktestMetricCell sortValue={readSortNumber(row.averageDifference)} nonmatchingSummary={nonmatchingSummary} nonmatchingLabel="平均差枚" nonmatchingValue={formatAverageDifference(nonmatchingSummary?.averageDifference)}>{formatAverageDifference(row.averageDifference)}</BacktestMetricCell>
-                <BacktestMetricCell sortValue={row.differenceTotal} nonmatchingSummary={nonmatchingSummary} nonmatchingLabel="合計差枚" nonmatchingValue={formatSignedNumber(nonmatchingSummary?.differenceTotal)}>{formatSignedNumber(row.differenceTotal)}</BacktestMetricCell>
-                <BacktestMetricCell sortValue={row.gamesTotal} nonmatchingSummary={nonmatchingSummary} nonmatchingLabel="合計G数" nonmatchingValue={formatNumber(nonmatchingSummary?.gamesTotal)}>{formatNumber(row.gamesTotal)}</BacktestMetricCell>
-                <BacktestMetricCell sortValue={readSortNumber(row.averageGames)} nonmatchingSummary={nonmatchingSummary} nonmatchingLabel="平均G" nonmatchingValue={formatAverageGames(nonmatchingSummary?.averageGames)}>{formatAverageGames(row.averageGames)}</BacktestMetricCell>
-                <BacktestMetricCell sortValue={readSortNumber(row.averageSetting)} nonmatchingSummary={nonmatchingSummary} nonmatchingLabel="平均設定" nonmatchingValue={formatSettingEstimateScore(nonmatchingSummary?.averageSetting)}>{formatSettingEstimateScore(row.averageSetting)}</BacktestMetricCell>
-                {showSettingDistribution ? (
-                  <>
-                    <BacktestMetricCell sortValue={readSortNumber(row.setting35PlusRate)} nonmatchingSummary={nonmatchingSummary} nonmatchingLabel="推定3.5+" nonmatchingValue={formatPercent(nonmatchingSummary?.setting35PlusRate)}>{formatPercent(row.setting35PlusRate)}</BacktestMetricCell>
-                    <BacktestMetricCell sortValue={readSortNumber(row.setting4PlusRate)} nonmatchingSummary={nonmatchingSummary} nonmatchingLabel="推定4.0+" nonmatchingValue={formatPercent(nonmatchingSummary?.setting4PlusRate)}>{formatPercent(row.setting4PlusRate)}</BacktestMetricCell>
-                    <BacktestMetricCell sortValue={readSortNumber(row.setting45PlusRate)} nonmatchingSummary={nonmatchingSummary} nonmatchingLabel="推定4.5+" nonmatchingValue={formatPercent(nonmatchingSummary?.setting45PlusRate)}>{formatPercent(row.setting45PlusRate)}</BacktestMetricCell>
-                    <BacktestMetricCell sortValue={readSortNumber(row.setting5PlusRate)} nonmatchingSummary={nonmatchingSummary} nonmatchingLabel="推定5.0+" nonmatchingValue={formatPercent(nonmatchingSummary?.setting5PlusRate)}>{formatPercent(row.setting5PlusRate)}</BacktestMetricCell>
-                  </>
-                ) : null}
-                <BacktestMetricCell sortValue={row.actualRowCount} nonmatchingSummary={nonmatchingSummary} nonmatchingLabel="集計数" nonmatchingValue={formatNumber(nonmatchingSummary?.actualRowCount)}>{formatNumber(row.actualRowCount)}</BacktestMetricCell>
-                <BacktestMetricCell sortValue={readSortNumber(row.winRate)} nonmatchingSummary={nonmatchingSummary} nonmatchingLabel="勝率" nonmatchingValue={formatPercent(nonmatchingSummary?.winRate)}>{formatPercent(row.winRate)}</BacktestMetricCell>
-                <td data-sort-value={row.targetDateCount}>{formatNumber(row.targetDateCount)}</td>
-                <td data-sort-value={row.matchedDateCount}>
-                  {formatNumber(row.matchedDateCount)}
-                </td>
-                <td
-                  title={row.selectedMachineNames.join("、")}
-                  data-sort-value={row.selectedMachineCount}
-                >
-                  {formatNumber(row.selectedMachineCount)}
-                </td>
-                <td data-sort-value={row.slotCount}>{formatNumber(row.slotCount)}</td>
-                <BacktestMetricCell sortValue={readSortNumber(row.averageHuntScore)} nonmatchingSummary={nonmatchingSummary} nonmatchingLabel="狙い度" nonmatchingValue={formatDecimal(nonmatchingSummary?.averageHuntScore)}>{formatDecimal(row.averageHuntScore)}</BacktestMetricCell>
-                <BacktestMetricCell sortValue={readSortNumber(row.averageUpperGap)} nonmatchingSummary={nonmatchingSummary} nonmatchingLabel="上差(同)" nonmatchingValue={formatDecimal(nonmatchingSummary?.averageUpperGap)}>{formatDecimal(row.averageUpperGap)}</BacktestMetricCell>
-                <BacktestMetricCell sortValue={readSortNumber(row.averageNextGap)} nonmatchingSummary={nonmatchingSummary} nonmatchingLabel="下差(同)" nonmatchingValue={formatDecimal(nonmatchingSummary?.averageNextGap)}>{formatDecimal(row.averageNextGap)}</BacktestMetricCell>
-                <BacktestMetricCell sortValue={readProbabilitySortValue(row.bbProbability)} title={formatBonusCountTitle("BB", row.bbTotal)} nonmatchingSummary={nonmatchingSummary} nonmatchingLabel="BB率" nonmatchingValue={nonmatchingSummary?.bbProbability ?? "-"}>{row.bbProbability ?? "-"}</BacktestMetricCell>
-                <BacktestMetricCell sortValue={readProbabilitySortValue(row.rbProbability)} title={formatBonusCountTitle("RB", row.rbTotal)} nonmatchingSummary={nonmatchingSummary} nonmatchingLabel="RB率" nonmatchingValue={nonmatchingSummary?.rbProbability ?? "-"}>{row.rbProbability ?? "-"}</BacktestMetricCell>
-                <BacktestMetricCell sortValue={readProbabilitySortValue(row.combinedProbability)} nonmatchingSummary={nonmatchingSummary} nonmatchingLabel="合成" nonmatchingValue={nonmatchingSummary?.combinedProbability ?? "-"}>{row.combinedProbability ?? "-"}</BacktestMetricCell>
-                {showGrapeColumn ? (
-                  <BacktestMetricCell sortValue={readSortNumber(row.grapeDenominator)} nonmatchingSummary={nonmatchingSummary} nonmatchingLabel="ブドウ" nonmatchingValue={formatBacktestGrapeDenominator(nonmatchingSummary?.grapeDenominator)}>{formatBacktestGrapeDenominator(row.grapeDenominator)}</BacktestMetricCell>
-                ) : null}
-              </tr>
-              <CrossStoreNonmatchingRow
-                parentKey={rowKey}
-                summary={nonmatchingSummary}
-                showGrapeColumn={showGrapeColumn}
-                showSettingDistribution={showSettingDistribution}
-              />
-              </Fragment>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-    </section>
   );
 }
 
@@ -995,58 +726,21 @@ export default async function CrossStoreBacktestPage({ searchParams }) {
 
       <ResultUrlTools active={resultRequested} />
 
-      {resultRequested ? (
-        detail.rows.length > 0 ? (
-          <>
-            <section className="cardsGrid summaryStrip">
-              <article className="summaryCard">
-                <p className="metaLabel">狙い度期間</p>
-                <strong className="metaValue">
-                  {formatPeriod(detail.startDate, detail.endDate)}
-                </strong>
-              </article>
-              <article className="summaryCard">
-                <p className="metaLabel">対象店舗</p>
-                <strong className="metaValue">{formatNumber(detail.scannedStoreCount)}店</strong>
-              </article>
-              <article className="summaryCard">
-                <p className="metaLabel">ランキング対象</p>
-                <strong className="metaValue">{formatNumber(detail.rankedStoreCount)}店</strong>
-              </article>
-              <article className="summaryCard">
-                <p className="metaLabel">表示件数</p>
-                <strong className="metaValue">{formatNumber(detail.rows.length)}件</strong>
-              </article>
-              <article className="summaryCard">
-                <p className="metaLabel">ランキング基準</p>
-                <strong className="metaValue">
-                  {formatCrossStoreRankingMetricLabel(detail.rankingMetric)}
-                </strong>
-              </article>
-              <article className="summaryCard">
-                <p className="metaLabel">対象機種</p>
-                <strong className="metaValue">{formatNumber(detail.selectedMachineNames.length)}機種</strong>
-              </article>
-            </section>
-            <StoreRankingTable
-              rows={detail.rows}
-              rankingMetric={detail.rankingMetric}
-              showGrapeColumn={detail.showGrapeColumn}
-              showSettingDistribution={detail.showSettingDistribution}
-            />
-          </>
-        ) : (
-          <section className="statusPanel">
-            <h2>条件に合う店舗がありません</h2>
-            <p>機種、期間、狙い度条件、最低集計台数を見直してください。</p>
-          </section>
-        )
-      ) : (
-        <section className="statusPanel">
-          <h2>バックテスト結果はまだ表示していません</h2>
-          <p>条件を選ぶと、全店舗を同じ条件で集計して選択した基準で並べます。</p>
-        </section>
-      )}
+      <CrossStoreBacktestResultsSection
+        formId={CROSS_STORE_BACKTEST_FORM_ID}
+        resultRequested={resultRequested}
+        startDate={detail.startDate}
+        endDate={detail.endDate}
+        selectedMachineCount={detail.selectedMachineNames.length}
+        showGrapeColumn={detail.showGrapeColumn}
+        initialRows={detail.rows}
+        initialScannedStoreCount={detail.scannedStoreCount}
+        initialRankedStoreCount={detail.rankedStoreCount}
+        initialRankingMetric={detail.rankingMetric}
+        initialShowSettingDistribution={detail.showSettingDistribution}
+        allEvaluatedRows={resultRequested ? detail.allEvaluatedRows : null}
+        loadedScope={resultRequested ? detail.loadedCrossStoreScope : null}
+      />
     </main>
   );
 }
