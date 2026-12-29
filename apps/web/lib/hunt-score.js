@@ -97,6 +97,14 @@ import {
   calculateWonderlandMinamigaokaCHuntScore,
 } from "./store-common-logics/wonderland-minamigaoka-c.js";
 import {
+  WONDERLAND_MINAMIGAOKA_D_LOGIC_KEY,
+  WONDERLAND_MINAMIGAOKA_D_LOGIC_NAME,
+  WONDERLAND_MINAMIGAOKA_D_WINDOW_DAYS,
+  WONDERLAND_MINAMIGAOKA_D_HISTORY_WINDOW_DAYS,
+  buildWonderlandMinamigaokaDScoreByDate,
+  calculateWonderlandMinamigaokaDHuntScore,
+} from "./store-common-logics/wonderland-minamigaoka-d.js";
+import {
   HINODE_ONOJO_E_HISTORY_WINDOW_DAYS,
   HINODE_ONOJO_E_LOGIC_KEY,
   HINODE_ONOJO_E_LOGIC_NAME,
@@ -105,6 +113,14 @@ import {
   buildHinodeOnojoEMetrics,
   calculateHinodeOnojoEHuntScore,
 } from "./store-common-logics/hinode-onojo-e.js";
+import {
+  HINODE_ONOJO_F_HISTORY_WINDOW_DAYS,
+  HINODE_ONOJO_F_LOGIC_KEY,
+  HINODE_ONOJO_F_LOGIC_NAME,
+  HINODE_ONOJO_F_WINDOW_DAYS,
+  buildHinodeOnojoFScoreByDate,
+  calculateHinodeOnojoFHuntScore,
+} from "./store-common-logics/hinode-onojo-f.js";
 import {
   ARAE_PLAZA_HISTORY_WINDOW_DAYS,
   ARAE_PLAZA_LOGIC_KEY,
@@ -1186,6 +1202,13 @@ const HUNT_SCORE_LOGIC_DEFINITIONS = [
     scoreCalculator: calculateWonderlandMinamigaokaCHuntScore,
   },
   {
+    key: WONDERLAND_MINAMIGAOKA_D_LOGIC_KEY,
+    name: WONDERLAND_MINAMIGAOKA_D_LOGIC_NAME,
+    windowDays: WONDERLAND_MINAMIGAOKA_D_WINDOW_DAYS,
+    historyWindowDays: WONDERLAND_MINAMIGAOKA_D_HISTORY_WINDOW_DAYS,
+    scoreCalculator: calculateWonderlandMinamigaokaDHuntScore,
+  },
+  {
     key: "wonderland-sue-a",
     name: "ワンダーランド須恵式A",
     windowDays: 7,
@@ -1235,6 +1258,13 @@ const HUNT_SCORE_LOGIC_DEFINITIONS = [
     windowDays: HINODE_ONOJO_E_WINDOW_DAYS,
     historyWindowDays: HINODE_ONOJO_E_HISTORY_WINDOW_DAYS,
     scoreCalculator: calculateHinodeOnojoEHuntScore,
+  },
+  {
+    key: HINODE_ONOJO_F_LOGIC_KEY,
+    name: HINODE_ONOJO_F_LOGIC_NAME,
+    windowDays: HINODE_ONOJO_F_WINDOW_DAYS,
+    historyWindowDays: HINODE_ONOJO_F_HISTORY_WINDOW_DAYS,
+    scoreCalculator: calculateHinodeOnojoFHuntScore,
   },
   {
     key: ARAE_PLAZA_LOGIC_KEY,
@@ -1370,7 +1400,7 @@ const HUNT_SCORE_STORE_CONFIGS = [
     key: "hinode-onojo",
     storeNames: ["HINODE大野城店", "HINODE大野城"],
     targetMachines: HINODE_ONOJO_TARGET_MACHINES,
-    defaultLogicKey: HINODE_ONOJO_E_LOGIC_KEY,
+    defaultLogicKey: HINODE_ONOJO_F_LOGIC_KEY,
     machineHighContentRules: {
       "ネオアイムジャグラーEX": "hinode-onojo-neo-aim",
       "ネオアイムジャグラーＥＸ": "hinode-onojo-neo-aim",
@@ -2283,7 +2313,7 @@ const HUNT_SCORE_STORE_CONFIGS = [
       "ワンダーランド南ケ丘",
     ],
     targetMachines: WONDERLAND_MINAMIGAOKA_TARGET_MACHINES,
-    defaultLogicKey: WONDERLAND_MINAMIGAOKA_C_LOGIC_KEY,
+    defaultLogicKey: WONDERLAND_MINAMIGAOKA_D_LOGIC_KEY,
     resetHistoryGapDays: 14,
     resetHistoryGapExcludedMachines: [
       "ネオアイムジャグラーEX",
@@ -16099,6 +16129,10 @@ function buildSnapshotRowsForDate(
       snapshotOptions?.slotMarumitsuOhashiCMachineBaselinesByDate?.get(baseDate) ?? null,
     hinodeOnojoEMachineBaselines:
       snapshotOptions?.hinodeOnojoEMachineBaselinesByDate?.get(baseDate) ?? null,
+    wonderlandMinamigaokaDScoreByCandidateKey:
+      snapshotOptions?.wonderlandMinamigaokaDScoreByDate?.get(baseDate) ?? null,
+    hinodeOnojoFScoreByCandidateKey:
+      snapshotOptions?.hinodeOnojoFScoreByDate?.get(baseDate) ?? null,
     araePlazaScoreByCandidateKey:
       snapshotOptions?.araePlazaScoreByDate?.get(baseDate) ?? null,
     nakagawaKingScoreByCandidateKey:
@@ -16150,7 +16184,8 @@ function buildSnapshotRowsForDate(
           (config.logicKey === "amuse-asakusa" ||
             config.logicKey === APARK_KASUGA_V3_LOGIC_KEY ||
             config.logicKey === MJ_ARENA_HOSHIGUMA_LOGIC_KEY ||
-            config.logicKey === ARAE_PLAZA_LOGIC_KEY) &&
+            config.logicKey === ARAE_PLAZA_LOGIC_KEY ||
+            config.logicKey === WONDERLAND_MINAMIGAOKA_D_LOGIC_KEY) &&
           Number.isFinite(rawHuntScore)
             ? rawHuntScore
             : huntScore,
@@ -16414,6 +16449,30 @@ export function buildHuntScoreSnapshots(
           readRawRowEffectiveRbCount,
         })
       : null;
+  const wonderlandMinamigaokaDScoreByDate =
+    config.logicKey === WONDERLAND_MINAMIGAOKA_D_LOGIC_KEY
+      ? buildWonderlandMinamigaokaDScoreByDate(businessDates, dateIndexes, rowsByDate, config, {
+          normalizeMachineName: (machineName) => normalizeHuntScoreMachineName(machineName, config),
+          readDifferenceValue: (row, machineName) =>
+            readHuntScoreDifferenceValue(row, config.differenceMode, machineName),
+          hasMeaningfulResult,
+          readEffectiveBbCount: readRawRowEffectiveBbCount,
+          readEffectiveRbCount: readRawRowEffectiveRbCount,
+        })
+      : null;
+  const hinodeOnojoFScoreByDate =
+    config.logicKey === HINODE_ONOJO_F_LOGIC_KEY
+      ? buildHinodeOnojoFScoreByDate(businessDates, dateIndexes, rowsByDate, config, {
+          normalizeMachineName: (machineName) => normalizeHuntScoreMachineName(machineName, config),
+          readSelectedDifferenceValue: (row, machineName) =>
+            selectDifferenceValue(row, config.differenceMode, machineName),
+          readBonusDifferenceValue: (row, machineName) =>
+            selectDifferenceValue(row, "bonus", machineName),
+          hasMeaningfulResult,
+          readEffectiveBbCount: readRawRowEffectiveBbCount,
+          readEffectiveRbCount: readRawRowEffectiveRbCount,
+        })
+      : null;
 
   const araePlazaScoreByDate =
     config.logicKey === ARAE_PLAZA_LOGIC_KEY
@@ -16467,7 +16526,9 @@ export function buildHuntScoreSnapshots(
           mjArenaHoshigumaMachineBaselinesByDate,
           slotMarumitsuOhashiCMachineBaselinesByDate,
           wonderlandMinamigaokaCMachineBaselinesByDate,
+          wonderlandMinamigaokaDScoreByDate,
           hinodeOnojoEMachineBaselinesByDate,
+          hinodeOnojoFScoreByDate,
           araePlazaScoreByDate,
           nakagawaKingScoreByDate,
           superHollywood1120ScoreByDate,

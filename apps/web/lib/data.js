@@ -140,6 +140,7 @@ const PRECOMPUTED_BACKTEST_MEMORY_CACHE_MAX_ENTRIES = 180;
 const PRECOMPUTED_BACKTEST_MEMORY_CACHE_MAX_ROWS = 1_500_000;
 const MINREPO_PLACEHOLDER_DIFFERENCE_ABS_MAX = 1;
 const MINREPO_PLACEHOLDER_DIFFERENCE_MIN_RECORDS = 4;
+const MINREPO_PLACEHOLDER_DIFFERENCE_MIN_DAILY_RECORDS = 2;
 const STORE_DAY_STATUS_CLOSED = "closed";
 const DEFAULT_CROSS_STORE_MACHINE_NAMES = [
   "SアイムジャグラーＥＸ",
@@ -1499,8 +1500,18 @@ function isPlaceholderDifferenceValue(value) {
   );
 }
 
-function buildMinrepoPlaceholderJugglerMachineSet(rows) {
+function detailRecordHasActivePlay(row) {
+  const effectiveRecord = withEffectiveBonusCounts(row);
+  return (
+    (readNumber(effectiveRecord?.games_count) ?? 0) > 0 ||
+    (readNumber(effectiveRecord?.bb_count) ?? 0) > 0 ||
+    (readNumber(effectiveRecord?.rb_count) ?? 0) > 0
+  );
+}
+
+function buildMinrepoPlaceholderJugglerTargets(rows) {
   const statsByMachineName = new Map();
+  const statsByMachineDate = new Map();
 
   for (const row of Array.isArray(rows) ? rows : []) {
     const machineName = canonicalMachineName(row?.machine_name);
@@ -1513,19 +1524,45 @@ function buildMinrepoPlaceholderJugglerMachineSet(rows) {
       continue;
     }
 
-    const stats = statsByMachineName.get(machineName) ?? {
+    const isPlaceholder = isPlaceholderDifferenceValue(differenceValue);
+    const hasMeaningful = detailRecordHasMeaningfulNonDifferenceResult(row);
+    const hasActivePlay = detailRecordHasActivePlay(row);
+
+    const machineStats = statsByMachineName.get(machineName) ?? {
       finiteCount: 0,
       placeholderCount: 0,
       meaningfulCount: 0,
     };
-    stats.finiteCount += 1;
-    if (isPlaceholderDifferenceValue(differenceValue)) {
-      stats.placeholderCount += 1;
+    machineStats.finiteCount += 1;
+    if (isPlaceholder) {
+      machineStats.placeholderCount += 1;
     }
-    if (detailRecordHasMeaningfulNonDifferenceResult(row)) {
-      stats.meaningfulCount += 1;
+    if (hasMeaningful) {
+      machineStats.meaningfulCount += 1;
     }
-    statsByMachineName.set(machineName, stats);
+    statsByMachineName.set(machineName, machineStats);
+
+    const targetDate = String(row?.target_date ?? "").trim();
+    if (targetDate) {
+      const dayKey = `${machineName}\u0000${targetDate}`;
+      const dayStats = statsByMachineDate.get(dayKey) ?? {
+        finiteCount: 0,
+        placeholderCount: 0,
+        meaningfulCount: 0,
+        activePlayCount: 0,
+      };
+      dayStats.finiteCount += 1;
+      if (isPlaceholder) {
+        dayStats.placeholderCount += 1;
+      }
+      if (hasMeaningful) {
+        dayStats.meaningfulCount += 1;
+      }
+      if (hasActivePlay) {
+        dayStats.activePlayCount += 1;
+      }
+      statsByMachineDate.set(dayKey, dayStats);
+    }
   }
 
   const machineNames = new Set();
@@ -1539,12 +1576,26 @@ function buildMinrepoPlaceholderJugglerMachineSet(rows) {
     }
   }
 
-  return machineNames;
+  const machineDates = new Set();
+  for (const [dayKey, stats] of statsByMachineDate.entries()) {
+    if (
+      stats.finiteCount >= MINREPO_PLACEHOLDER_DIFFERENCE_MIN_DAILY_RECORDS &&
+      stats.finiteCount === stats.placeholderCount &&
+      stats.meaningfulCount > 0 &&
+      stats.activePlayCount > 0
+    ) {
+      machineDates.add(dayKey);
+    }
+  }
+
+  return { machineNames, machineDates };
 }
 
 function clearDifferenceDerivedJugglerFields(row) {
+  const rawDifferenceValue = readNumber(row?.raw_difference_value ?? row?.difference_value);
   return {
     ...row,
+    raw_difference_value: Number.isFinite(rawDifferenceValue) ? rawDifferenceValue : null,
     difference_value: null,
     estimated_grape_count: null,
     estimated_grape_denominator: null,
@@ -1559,17 +1610,22 @@ function clearDifferenceDerivedJugglerFields(row) {
   };
 }
 
-function applyMinrepoPlaceholderJugglerFallback(rows) {
-  const targetMachineNames = buildMinrepoPlaceholderJugglerMachineSet(rows);
-  if (targetMachineNames.size === 0) {
+export function applyMinrepoPlaceholderJugglerFallback(rows) {
+  const { machineNames, machineDates } = buildMinrepoPlaceholderJugglerTargets(rows);
+  if (machineNames.size === 0 && machineDates.size === 0) {
     return rows;
   }
 
   return rows.map((row) => {
     const machineName = canonicalMachineName(row?.machine_name);
-    return targetMachineNames.has(machineName) && isMinrepoDifferenceRecord(row)
-      ? clearDifferenceDerivedJugglerFields(row)
-      : row;
+    if (!machineName || !isMinrepoDifferenceRecord(row)) {
+      return row;
+    }
+    const targetDate = String(row?.target_date ?? "").trim();
+    const isTarget =
+      machineNames.has(machineName) ||
+      (targetDate && machineDates.has(`${machineName}\u0000${targetDate}`));
+    return isTarget ? clearDifferenceDerivedJugglerFields(row) : row;
   });
 }
 
@@ -1589,6 +1645,7 @@ function buildRawRowsFromMachineDailyDetailRows(rows) {
         machine_name: machineName,
         target_date: targetDate,
         slot_number: String(slotNumber ?? "").trim(),
+        raw_difference_value: readNumber(record?.raw_difference_value),
         difference_value: record?.difference_value ?? null,
         bonus_difference_value: record?.bonus_difference_value ?? null,
         games_count: record?.games_count ?? null,
@@ -2601,6 +2658,7 @@ function readStaticStoreRecords(staticStore, dateRange = null) {
       machine_name: String(record.machine_name ?? "").trim(),
       target_date: String(record.target_date ?? "").trim(),
       slot_number: String(record.slot_number ?? "").trim(),
+      raw_difference_value: readNumber(record.raw_difference_value),
       difference_value: readNumber(record.difference_value),
       bonus_difference_value: readNumber(record.bonus_difference_value),
       games_count: readNumber(record.games_count),

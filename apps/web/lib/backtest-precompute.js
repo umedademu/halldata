@@ -17,7 +17,7 @@ import {
 } from "./machine-difference.js";
 import { normalizeSettingEstimateMode } from "./setting-estimates.js";
 
-export const HUNT_SCORE_CACHE_VERSION = 10;
+export const HUNT_SCORE_CACHE_VERSION = 11;
 export const PRECOMPUTED_BACKTEST_SNAPSHOT_VERSION = 1;
 export const DEFAULT_PRECOMPUTED_BACKTEST_DAYS = 90;
 export const PRECOMPUTED_BACKTEST_MAX_ROWS = 250000;
@@ -25,6 +25,7 @@ export const MACHINE_EVALUATION_PRECOMPUTE_VERSION = 1;
 
 const MINREPO_PLACEHOLDER_DIFFERENCE_ABS_MAX = 1;
 const MINREPO_PLACEHOLDER_DIFFERENCE_MIN_RECORDS = 4;
+const MINREPO_PLACEHOLDER_DIFFERENCE_MIN_DAILY_RECORDS = 2;
 const SCORE_EPSILON = 0.000000001;
 
 function readFiniteNumber(value) {
@@ -190,8 +191,18 @@ function isPlaceholderDifferenceValue(value) {
   );
 }
 
+function detailRecordHasActivePlay(row) {
+  const effectiveRecord = withEffectiveBonusCounts(row);
+  return (
+    (readFiniteNumber(effectiveRecord?.games_count) ?? 0) > 0 ||
+    (readFiniteNumber(effectiveRecord?.bb_count) ?? 0) > 0 ||
+    (readFiniteNumber(effectiveRecord?.rb_count) ?? 0) > 0
+  );
+}
+
 function applyMinrepoPlaceholderJugglerFallback(rows) {
   const statsByMachineName = new Map();
+  const statsByMachineDate = new Map();
   for (const row of Array.isArray(rows) ? rows : []) {
     const machineName = canonicalMachineName(row?.machine_name);
     if (!machineName || !isHuntJugglerMachine(machineName) || !isMinrepoDifferenceRecord(row)) {
@@ -201,19 +212,45 @@ function applyMinrepoPlaceholderJugglerFallback(rows) {
     if (!Number.isFinite(differenceValue)) {
       continue;
     }
+    const isPlaceholder = isPlaceholderDifferenceValue(differenceValue);
+    const hasMeaningful = detailRecordHasMeaningfulNonDifferenceResult(row);
+    const hasActivePlay = detailRecordHasActivePlay(row);
+
     const stats = statsByMachineName.get(machineName) ?? {
       finiteCount: 0,
       placeholderCount: 0,
       meaningfulCount: 0,
     };
     stats.finiteCount += 1;
-    if (isPlaceholderDifferenceValue(differenceValue)) {
+    if (isPlaceholder) {
       stats.placeholderCount += 1;
     }
-    if (detailRecordHasMeaningfulNonDifferenceResult(row)) {
+    if (hasMeaningful) {
       stats.meaningfulCount += 1;
     }
     statsByMachineName.set(machineName, stats);
+
+    const targetDate = String(row?.target_date ?? "").trim();
+    if (targetDate) {
+      const dayKey = `${machineName}\u0000${targetDate}`;
+      const dayStats = statsByMachineDate.get(dayKey) ?? {
+        finiteCount: 0,
+        placeholderCount: 0,
+        meaningfulCount: 0,
+        activePlayCount: 0,
+      };
+      dayStats.finiteCount += 1;
+      if (isPlaceholder) {
+        dayStats.placeholderCount += 1;
+      }
+      if (hasMeaningful) {
+        dayStats.meaningfulCount += 1;
+      }
+      if (hasActivePlay) {
+        dayStats.activePlayCount += 1;
+      }
+      statsByMachineDate.set(dayKey, dayStats);
+    }
   }
 
   const placeholderMachines = new Set();
@@ -226,17 +263,39 @@ function applyMinrepoPlaceholderJugglerFallback(rows) {
       placeholderMachines.add(machineName);
     }
   }
-  if (placeholderMachines.size === 0) {
+
+  const placeholderMachineDates = new Set();
+  for (const [dayKey, stats] of statsByMachineDate.entries()) {
+    if (
+      stats.finiteCount >= MINREPO_PLACEHOLDER_DIFFERENCE_MIN_DAILY_RECORDS &&
+      stats.finiteCount === stats.placeholderCount &&
+      stats.meaningfulCount > 0 &&
+      stats.activePlayCount > 0
+    ) {
+      placeholderMachineDates.add(dayKey);
+    }
+  }
+
+  if (placeholderMachines.size === 0 && placeholderMachineDates.size === 0) {
     return rows;
   }
 
   return rows.map((row) => {
     const machineName = canonicalMachineName(row?.machine_name);
-    if (!placeholderMachines.has(machineName) || !isMinrepoDifferenceRecord(row)) {
+    if (!machineName || !isMinrepoDifferenceRecord(row)) {
       return row;
     }
+    const targetDate = String(row?.target_date ?? "").trim();
+    const isTarget =
+      placeholderMachines.has(machineName) ||
+      (targetDate && placeholderMachineDates.has(`${machineName}\u0000${targetDate}`));
+    if (!isTarget) {
+      return row;
+    }
+    const rawDifferenceValue = readFiniteNumber(row?.raw_difference_value ?? row?.difference_value);
     return {
       ...row,
+      raw_difference_value: Number.isFinite(rawDifferenceValue) ? rawDifferenceValue : null,
       difference_value: null,
       estimated_grape_count: null,
       estimated_grape_denominator: null,
@@ -260,6 +319,7 @@ export function normalizeRawRecordsForPrecompute(records, storeId = null) {
         machine_name: String(record?.machine_name ?? "").trim(),
         target_date: String(record?.target_date ?? "").trim(),
         slot_number: String(record?.slot_number ?? "").trim(),
+        raw_difference_value: readFiniteNumber(record?.raw_difference_value),
         difference_value: readFiniteNumber(record?.difference_value),
         bonus_difference_value: readFiniteNumber(record?.bonus_difference_value),
         games_count: readFiniteNumber(record?.games_count),

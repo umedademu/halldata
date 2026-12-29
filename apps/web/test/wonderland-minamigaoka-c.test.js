@@ -25,10 +25,10 @@ function addUtcDays(isoDate, days) {
   return new Date(ms).toISOString().slice(0, 10);
 }
 
-test("ワンダーランド南ヶ丘店の既定共通ロジックが ワンダーランド南ヶ丘式C に設定され既存A・Bも維持されている", () => {
-  assert.equal(getDefaultHuntScoreLogicKey("ワンダーランド南ヶ丘店"), "wonderland-minamigaoka-c");
-  assert.equal(getDefaultHuntScoreLogicKey("ワンダーランド南ヶ丘"), "wonderland-minamigaoka-c");
-  assert.equal(getDefaultHuntScoreLogicKey("ワンダーランド南が丘店"), "wonderland-minamigaoka-c");
+test("ワンダーランド南ヶ丘式Cが選択肢として維持されており既定はワンダーランド南ヶ丘式Dへ引き継がれている", () => {
+  assert.equal(getDefaultHuntScoreLogicKey("ワンダーランド南ヶ丘店"), "wonderland-minamigaoka-d");
+  assert.equal(getDefaultHuntScoreLogicKey("ワンダーランド南ヶ丘"), "wonderland-minamigaoka-d");
+  assert.equal(getDefaultHuntScoreLogicKey("ワンダーランド南が丘店"), "wonderland-minamigaoka-d");
 
   const detail = getHuntScoreLogicDetail("wonderland-minamigaoka-c");
   assert.equal(detail.key, "wonderland-minamigaoka-c");
@@ -40,6 +40,11 @@ test("ワンダーランド南ヶ丘店の既定共通ロジックが ワンダ�
   assert.ok(
     options.some(
       (option) => option.key === "wonderland-minamigaoka-c" && option.name === "ワンダーランド南ヶ丘式C",
+    ),
+  );
+  assert.ok(
+    options.some(
+      (option) => option.key === "wonderland-minamigaoka-d" && option.name === "ワンダーランド南ヶ丘式D",
     ),
   );
   assert.ok(options.some((option) => option.key === "wonderland-minamigaoka-a"));
@@ -93,11 +98,18 @@ test("ワンダーランド南ヶ丘式Cはジャグラー系の7本柱・0G除�
   }
 
   const targetDate = addUtcDays(startDate, 24);
-  const snapsBonusFalse = buildHuntScoreSnapshots(rows, rows, "ワンダーランド南ヶ丘店", "", "minrepo", {
-    targetDate,
-    settingEstimateMode: "bonus",
-    includeMachineEvaluationMetrics: false,
-  });
+  const snapsBonusFalse = buildHuntScoreSnapshots(
+    rows,
+    rows,
+    "ワンダーランド南ヶ丘店",
+    "wonderland-minamigaoka-c",
+    "minrepo",
+    {
+      targetDate,
+      settingEstimateMode: "bonus",
+      includeMachineEvaluationMetrics: false,
+    },
+  );
   const snapsGrapeTrue = buildHuntScoreSnapshots(
     rows,
     rows,

@@ -21,9 +21,9 @@ function createRow(machineName, targetDate, slotNumber, { diff, games, bb, rb })
   };
 }
 
-test("HINODE大野城店の既定共通ロジックが HINODE大野城式E に設定され既存ロジックも維持されている", () => {
-  assert.equal(getDefaultHuntScoreLogicKey("HINODE大野城店"), "hinode-onojo-e");
-  assert.equal(getDefaultHuntScoreLogicKey("HINODE大野城"), "hinode-onojo-e");
+test("HINODE大野城式Eが選択肢として維持されており既定はHINODE大野城式Fへ引き継がれている", () => {
+  assert.equal(getDefaultHuntScoreLogicKey("HINODE大野城店"), "hinode-onojo-f");
+  assert.equal(getDefaultHuntScoreLogicKey("HINODE大野城"), "hinode-onojo-f");
 
   const detail = getHuntScoreLogicDetail("hinode-onojo-e", "HINODE大野城店");
   assert.equal(detail.key, "hinode-onojo-e");
@@ -39,6 +39,7 @@ test("HINODE大野城店の既定共通ロジックが HINODE大野城式E に�
     "hinode-onojo-c",
     "hinode-onojo-d",
     "hinode-onojo-e",
+    "hinode-onojo-f",
   ]) {
     assert.ok(options.some((option) => option.key === key), `missing option: ${key}`);
   }
