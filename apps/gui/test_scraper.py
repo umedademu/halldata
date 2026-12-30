@@ -10884,5 +10884,112 @@ class MinRepoScraperTests(unittest.TestCase):
             )
 
 
+class AllMachinesPageFetchTest(unittest.TestCase):
+    SAMPLE_ALL_HTML = """
+    <html>
+      <body>
+        <h1>12/28(月) テスト店舗</h1>
+        <h2>全台データ一覧</h2>
+        <table>
+          <tr>
+            <th>機種</th><th>台番</th><th>差枚</th><th>G数</th><th>出率</th><th>BB</th><th>RB</th><th>合成</th>
+          </tr>
+          <tr class="avg_row">
+            <td>平均</td><td>-</td><td>+100</td><td>3,000</td><td>101.1%</td><td>10</td><td>10</td><td>1/150</td>
+          </tr>
+          <tr>
+            <td>ネオアイムジャグラーEX</td><td>701</td><td>+1,200</td><td>5,000</td><td>108.0%</td><td>22</td><td>18</td><td>1/125</td>
+          </tr>
+          <tr>
+            <td>ネオアイムジャグラーEX</td><td>702</td><td>-300</td><td>3,200</td><td>96.9%</td><td>10</td><td>9</td><td>1/168</td>
+          </tr>
+          <tr>
+            <td>マイジャグラーVI</td><td>716</td><td>+500</td><td>4,000</td><td>104.2%</td><td>16</td><td>14</td><td>1/133</td>
+          </tr>
+          <tr>
+            <td>マイジャグラーVI</td><td>717</td><td>-200</td><td>3,500</td><td>98.1%</td><td>11</td><td>12</td><td>1/152</td>
+          </tr>
+          <tr>
+            <td>スマスロモンキーターンV</td><td>817</td><td>+2,558</td><td>2,102</td><td>140.6%</td><td>0</td><td>3</td><td>1/700</td>
+          </tr>
+          <tr>
+            <td>スマスロモンキーターンV</td><td>818</td><td>-710</td><td>885</td><td>73.3%</td><td>0</td><td>2</td><td>1/442</td>
+          </tr>
+          <tr>
+            <td>1台バラエティ機</td><td>901</td><td>+100</td><td>500</td><td>106.7%</td><td>1</td><td>1</td><td>1/250</td>
+          </tr>
+        </table>
+      </body>
+    </html>
+    """
+
+    def test_build_all_machines_url_prefers_link_from_date_soup_and_falls_back(self) -> None:
+        scraper = MinRepoScraper()
+        date_soup = BeautifulSoup(find_html("日付別ページ"), "html.parser")
+        resolved = scraper.build_all_machines_url("https://min-repo.com/3028962/", date_soup)
+        self.assertEqual(resolved, "https://min-repo.com/3028962/?kishu=all")
+
+        fallback = scraper.build_all_machines_url("https://min-repo.com/3556366/")
+        self.assertEqual(fallback, "https://min-repo.com/3556366/?kishu=all")
+
+    def test_fetch_all_machines_from_all_page_splits_filters_and_persists_compatibly(self) -> None:
+        scraper = MinRepoScraper()
+        from minrepo_scraper import MachineHistoryContext
+
+        context = MachineHistoryContext(
+            store_name="テスト店舗",
+            store_url="https://min-repo.com/tag/test/",
+            start_date="2026-12-28",
+            end_date="2026-12-28",
+            date_pages=[StoreDatePage(target_date="2026-12-28", date_url="https://min-repo.com/3556366/")],
+        )
+
+        with mock.patch.object(scraper, "fetch_html", return_value=self.SAMPLE_ALL_HTML) as fetch_mock:
+            result = scraper.fetch_all_machines_from_all_page_for_date_page(
+                context=context,
+                date_page=context.date_pages[0],
+                exclude_machine_names=["マイジャグラーVI"],
+                min_machine_slot_count=2,
+                require_bonus_columns=True,
+                skip_targets={("2026-12-28", normalize_text("スマスロモンキーターンV"))},
+            )
+
+        fetch_mock.assert_called_once_with(
+            "https://min-repo.com/3556366/?kishu=all",
+            referer="https://min-repo.com/3556366/",
+        )
+        self.assertEqual([ds.machine_name for ds in result.datasets], ["ネオアイムジャグラーEX"])
+        self.assertEqual(result.skipped_targets, [("2026-12-28", "スマスロモンキーターンV")])
+        ds = result.datasets[0]
+        self.assertEqual(ds.columns, ["台番", "差枚", "G数", "出率", "BB", "RB", "合成"])
+        self.assertEqual(len(ds.rows), 2)
+
+        records = build_machine_daily_records(result)
+        self.assertEqual(len(records), 2)
+        self.assertEqual(records[0]["slot_number"], "701")
+        self.assertEqual(records[0]["difference_value"], 1200)
+        self.assertEqual(records[0]["games_count"], 5000)
+        self.assertEqual(records[0]["bb_count"], 22)
+        self.assertEqual(records[0]["rb_count"], 18)
+        self.assertEqual(records[0]["data_source"], DATA_SOURCE_MINREPO)
+
+    def test_extract_all_machines_tables_raises_when_bonus_columns_missing(self) -> None:
+        scraper = MinRepoScraper()
+        no_bonus_html = """
+        <html><body><table>
+          <tr><th>機種</th><th>台番</th><th>差枚</th><th>G数</th><th>出率</th></tr>
+          <tr><td>ネオアイムジャグラーEX</td><td>701</td><td>+100</td><td>1,000</td><td>103.3%</td></tr>
+        </table></body></html>
+        """
+        soup = BeautifulSoup(no_bonus_html, "html.parser")
+        with self.assertRaisesRegex(ScraperError, "BB/RB"):
+            scraper.extract_all_machines_tables(soup, require_bonus_columns=True)
+
+        # Without require_bonus_columns, it succeeds cleanly
+        grouped = scraper.extract_all_machines_tables(soup, require_bonus_columns=False)
+        self.assertEqual(len(grouped), 1)
+        self.assertEqual(grouped[0][0], "ネオアイムジャグラーEX")
+
+
 if __name__ == "__main__":
     unittest.main()

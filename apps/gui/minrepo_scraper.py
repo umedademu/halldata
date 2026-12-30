@@ -8,7 +8,7 @@ import unicodedata
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import Callable, List
-from urllib.parse import urljoin
+from urllib.parse import parse_qsl, urlencode, urljoin, urlsplit, urlunsplit
 
 import requests
 from bs4 import BeautifulSoup, Tag
@@ -606,6 +606,104 @@ class MinRepoScraper:
             skipped_targets=skipped_targets_for_day,
         )
 
+    def fetch_all_machines_from_all_page_for_date_page(
+        self,
+        context: MachineHistoryContext,
+        date_page: StoreDatePage,
+        *,
+        target_machine_names: List[str] | None = None,
+        exclude_machine_names: List[str] | None = None,
+        min_machine_slot_count: int = 1,
+        require_bonus_columns: bool = True,
+        skip_targets: set[tuple[str, str]] | None = None,
+        date_soup: BeautifulSoup | None = None,
+        step_callback: Callable[[str], None] | None = None,
+        date_index: int | None = None,
+        total_dates: int | None = None,
+        dataset_callback: Callable[[MachineHistoryResult], None] | None = None,
+    ) -> MachineHistoryResult:
+        """全台データ一覧ページ（?kishu=all）から1日1回のアクセスで全機種分を一括取得する。"""
+        all_url = self.build_all_machines_url(date_page.date_url, date_soup)
+        day_prefix = ""
+        if date_index is not None and total_dates is not None:
+            day_prefix = f"{date_index}/{total_dates}日目 "
+
+        if step_callback is not None:
+            step_callback(f"{day_prefix}全台データ一覧を一括取得中")
+
+        all_html = self.fetch_html(all_url, referer=date_page.date_url)
+        all_soup = BeautifulSoup(all_html, "html.parser")
+        grouped_tables = self.extract_all_machines_tables(
+            all_soup,
+            require_bonus_columns=require_bonus_columns,
+        )
+
+        target_name_keys = (
+            {normalize_text(name) for name in target_machine_names if normalize_text(name)}
+            if target_machine_names is not None
+            else None
+        )
+        exclude_name_keys = (
+            {normalize_text(name) for name in exclude_machine_names if normalize_text(name)}
+            if exclude_machine_names is not None
+            else set()
+        )
+        normalized_skip_targets = skip_targets or set()
+        min_slots = max(1, int(min_machine_slot_count))
+
+        datasets: List[MachineDataset] = []
+        skipped_targets_for_day: List[tuple[str, str]] = []
+
+        for machine_name, columns, rows in grouped_tables:
+            normalized_name = normalize_text(machine_name)
+            if not normalized_name:
+                continue
+            if normalized_name in exclude_name_keys:
+                continue
+            if target_name_keys is not None and normalized_name not in target_name_keys:
+                continue
+            if len(rows) < min_slots:
+                continue
+            if (date_page.target_date, normalized_name) in normalized_skip_targets:
+                skipped_targets_for_day.append((date_page.target_date, machine_name))
+                continue
+
+            dataset = MachineDataset(
+                store_name=context.store_name,
+                store_url=context.store_url,
+                target_date=date_page.target_date,
+                date_url=date_page.date_url,
+                machine_name=machine_name,
+                machine_url=all_url,
+                columns=columns,
+                rows=rows,
+            )
+            datasets.append(dataset)
+            if dataset_callback is not None:
+                dataset_callback(
+                    MachineHistoryResult(
+                        store_name=context.store_name,
+                        store_url=context.store_url,
+                        start_date=date_page.target_date,
+                        end_date=date_page.target_date,
+                        date_pages=[date_page],
+                        datasets=[dataset],
+                    )
+                )
+
+        if step_callback is not None:
+            step_callback(f"{date_page.target_date} の全台データ一覧から {len(datasets)}機種を抽出")
+
+        return MachineHistoryResult(
+            store_name=context.store_name,
+            store_url=context.store_url,
+            start_date=date_page.target_date,
+            end_date=date_page.target_date,
+            date_pages=[date_page],
+            datasets=datasets,
+            skipped_targets=skipped_targets_for_day,
+        )
+
     def fetch_machine_datasets(
         self,
         machine_list: MachineListResult,
@@ -1012,6 +1110,124 @@ class MinRepoScraper:
             return "-", "-", "-", "-"
 
         return cells[1], cells[2], cells[3], cells[4]
+
+    def build_all_machines_url(
+        self,
+        date_url: str,
+        date_soup: BeautifulSoup | None = None,
+    ) -> str:
+        if date_soup is not None:
+            for link in date_soup.find_all("a", href=True):
+                href = str(link.get("href") or "").strip()
+                if not href:
+                    continue
+                resolved = urljoin(date_url, href)
+                query_pairs = dict(parse_qsl(urlsplit(resolved).query))
+                if query_pairs.get("kishu") == "all":
+                    return resolved
+
+        parsed = urlsplit(date_url)
+        query_items = [(k, v) for k, v in parse_qsl(parsed.query) if k != "kishu"]
+        query_items.append(("kishu", "all"))
+        return urlunsplit((parsed.scheme, parsed.netloc, parsed.path, urlencode(query_items), ""))
+
+    def extract_all_machines_tables(
+        self,
+        soup: BeautifulSoup,
+        *,
+        require_bonus_columns: bool = False,
+    ) -> list[tuple[str, List[str], List[List[str]]]]:
+        table = self._find_all_machines_data_table(soup)
+        header_row = table.find("tr")
+        if not header_row:
+            raise ScraperError("全台データ一覧テーブルのヘッダーが見つかりませんでした。")
+
+        columns = [cell.get_text(strip=True) for cell in header_row.find_all(["th", "td"])]
+        machine_col_index = next(
+            (idx for idx, col in enumerate(columns) if col in {"機種", "機種名"}),
+            None,
+        )
+        slot_col_index = next(
+            (idx for idx, col in enumerate(columns) if col == "台番"),
+            None,
+        )
+        if machine_col_index is None or slot_col_index is None:
+            raise ScraperError("全台データ一覧テーブルに必要な機種列または台番列がありません。")
+
+        bb_col_index = next((idx for idx, col in enumerate(columns) if col.upper() in {"BB", "BIG"}), None)
+        rb_col_index = next((idx for idx, col in enumerate(columns) if col.upper() in {"RB", "REG"}), None)
+        diff_col_index = next((idx for idx, col in enumerate(columns) if col == "差枚"), None)
+        if require_bonus_columns and (bb_col_index is None or rb_col_index is None):
+            raise ScraperError("全台データ一覧テーブルにBB/RB列がありません。")
+
+        output_columns = [col for idx, col in enumerate(columns) if idx != machine_col_index]
+        grouped_rows: dict[str, list[List[str]]] = {}
+        display_names: dict[str, str] = {}
+        has_non_empty_bonus = False
+
+        for row in table.find_all("tr")[1:]:
+            if "avg_row" in (row.get("class") or []):
+                continue
+
+            raw_cells = row.find_all("td")
+            values = [
+                cell.get_text(" ", strip=True) if idx == machine_col_index else cell.get_text(strip=True)
+                for idx, cell in enumerate(raw_cells)
+            ]
+            if not values or len(values) != len(columns):
+                continue
+
+            first_cell = values[0].strip()
+            if first_cell in {"平均", "合計"}:
+                continue
+
+            machine_name = values[machine_col_index].strip()
+            slot_value = values[slot_col_index].strip()
+            if not machine_name or machine_name in {"平均", "合計"} or not slot_value or slot_value in {"平均", "合計"}:
+                continue
+
+            if bb_col_index is not None and rb_col_index is not None:
+                bb_text = values[bb_col_index].strip()
+                rb_text = values[rb_col_index].strip()
+                if (bb_text and bb_text not in {"-", "―", "－"}) or (rb_text and rb_text not in {"-", "―", "－"}):
+                    has_non_empty_bonus = True
+
+            normalized_name = normalize_text(machine_name)
+            if not normalized_name:
+                continue
+
+            if normalized_name not in grouped_rows:
+                grouped_rows[normalized_name] = []
+                display_names[normalized_name] = machine_name
+            row_out: List[str] = []
+            for idx, val in enumerate(values):
+                if idx == machine_col_index:
+                    continue
+                if idx == diff_col_index:
+                    val = val.lstrip("+＋").strip()
+                row_out.append(val)
+            grouped_rows[normalized_name].append(row_out)
+
+        if not grouped_rows:
+            raise ScraperError("全台データ一覧テーブルから台データを抽出できませんでした。")
+
+        if require_bonus_columns and not has_non_empty_bonus:
+            raise ScraperError("全台データ一覧テーブルのBB/RB列が空でした。")
+
+        return [
+            (display_names[key], list(output_columns), rows)
+            for key, rows in grouped_rows.items()
+        ]
+
+    def _find_all_machines_data_table(self, soup: BeautifulSoup) -> Tag:
+        for table in soup.find_all("table"):
+            header_row = table.find("tr")
+            if not header_row:
+                continue
+            headers = {cell.get_text(strip=True) for cell in header_row.find_all(["th", "td"])}
+            if ({"機種", "台番", "差枚", "G数"} <= headers) or ({"機種名", "台番", "差枚", "G数"} <= headers):
+                return table
+        raise ScraperError("全台データ一覧テーブルが見つかりませんでした。")
 
     def extract_machine_table(self, soup: BeautifulSoup) -> tuple[List[str], List[List[str]]]:
         table = self._find_machine_data_table(soup)
