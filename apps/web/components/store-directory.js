@@ -23,7 +23,6 @@ import {
 
 const REGION_ORDER_MODE_STORAGE_KEY = "halldata-store-region-order-mode";
 const HOME_REGION_STORAGE_KEY = "halldata-home-region-key";
-const HOME_ADDRESS_REGIONS_STORAGE_KEY = "halldata-home-address-region-keys";
 const MY_HALL_ORDER_MODE_STORAGE_KEY = "halldata-my-hall-order-mode";
 const REGION_ORDER_NORMAL = "normal";
 const REGION_ORDER_NEAR_HOME = "near-home";
@@ -47,12 +46,6 @@ function buildRegionKey(prefectureName, areaName) {
   ].join(REGION_KEY_SEPARATOR);
 }
 
-const PRESET_HOME_REGION_KEYS = [
-  buildRegionKey("自宅", "住所1"),
-  buildRegionKey("自宅", "住所2"),
-  buildRegionKey("自宅", "住所3"),
-];
-
 function parseRegionKey(regionKey) {
   const [prefectureName = "", areaName = ""] = String(regionKey ?? "").split(REGION_KEY_SEPARATOR);
   return { prefectureName, areaName };
@@ -61,6 +54,19 @@ function parseRegionKey(regionKey) {
 function formatRegionLabel(prefectureName, areaName) {
   return [prefectureName, areaName].filter(Boolean).join(" / ") || "地域未設定";
 }
+
+const PRESET_HOME_ADDRESS_OPTIONS = listKnownRegionOptions()
+  .filter((option) => option.prefectureName === "自宅")
+  .map((option) => {
+    const prefectureName = normalizeGroupName(option.prefectureName, "");
+    const areaName = normalizeGroupName(option.areaName, "");
+    return {
+      key: buildRegionKey(prefectureName, areaName),
+      label: normalizeGroupName(option.label, formatRegionLabel(prefectureName, areaName)),
+    };
+  });
+
+const DEFAULT_HOME_REGION_KEY = PRESET_HOME_ADDRESS_OPTIONS[0]?.key ?? "";
 
 function readStoredText(key, fallbackValue = "") {
   if (typeof window === "undefined") {
@@ -98,36 +104,12 @@ function normalizeRegionKey(value) {
   return regionKey;
 }
 
-function normalizeRegionKeys(values) {
-  if (!Array.isArray(values)) {
-    return [];
+function resolvePresetHomeRegionKey(value) {
+  const regionKey = normalizeRegionKey(value);
+  if (PRESET_HOME_ADDRESS_OPTIONS.some((option) => option.key === regionKey)) {
+    return regionKey;
   }
-  return [...new Set(values.map(normalizeRegionKey).filter(Boolean))];
-}
-
-function readStoredRegionKeys(key) {
-  if (typeof window === "undefined") {
-    return [];
-  }
-
-  try {
-    return normalizeRegionKeys(JSON.parse(window.localStorage.getItem(key) || "[]"));
-  } catch {
-    window.localStorage.removeItem(key);
-    return [];
-  }
-}
-
-function saveStoredRegionKeys(key, regionKeys) {
-  if (typeof window === "undefined") {
-    return;
-  }
-
-  try {
-    window.localStorage.setItem(key, JSON.stringify(normalizeRegionKeys(regionKeys)));
-  } catch {
-    // 端末保存が使えない環境では、画面上の選択だけを使います。
-  }
+  return DEFAULT_HOME_REGION_KEY;
 }
 
 function reorderStoreIds(storeIds, sourceStoreId, targetStoreId) {
@@ -253,46 +235,6 @@ function buildNearbyStoreRegions(stores, homeRegionKey) {
     });
 }
 
-function buildHomeRegionOptions(stores) {
-  const optionMap = new Map();
-
-  for (const option of listKnownRegionOptions()) {
-    const prefectureName = normalizeGroupName(option.prefectureName, "");
-    const areaName = normalizeGroupName(option.areaName, "");
-    const key = buildRegionKey(prefectureName, areaName);
-    optionMap.set(key, {
-      key,
-      prefectureName,
-      areaName,
-      label: normalizeGroupName(option.label, formatRegionLabel(prefectureName, areaName)),
-    });
-  }
-
-  for (const region of buildStoreRegions(stores)) {
-    optionMap.set(region.key, {
-      key: region.key,
-      prefectureName: region.prefectureName,
-      areaName: region.areaName,
-      label: region.label,
-    });
-  }
-
-  return [...optionMap.values()].sort(compareRegionNames);
-}
-
-function buildRegionOptionMap(options) {
-  return new Map(options.map((option) => [option.key, option]));
-}
-
-function readRegionOptionLabel(regionKey, optionMap) {
-  const option = optionMap.get(regionKey);
-  if (option) {
-    return option.label;
-  }
-  const region = parseRegionKey(regionKey);
-  return formatRegionLabel(region.prefectureName, region.areaName);
-}
-
 function formatDistance(distanceKm) {
   if (typeof distanceKm !== "number" || !Number.isFinite(distanceKm)) {
     return "";
@@ -370,9 +312,7 @@ function StoreListItem({
 export function StoreDirectory({ completeStores, pendingStores }) {
   const [query, setQuery] = useState("");
   const [regionOrderMode, setRegionOrderMode] = useState(REGION_ORDER_NORMAL);
-  const [homeRegionKey, setHomeRegionKey] = useState("");
-  const [homeAddressRegionKeys, setHomeAddressRegionKeys] = useState([]);
-  const [homeAddressDraftKey, setHomeAddressDraftKey] = useState("");
+  const [homeRegionKey, setHomeRegionKey] = useState(DEFAULT_HOME_REGION_KEY);
   const [myHallOrderMode, setMyHallOrderMode] = useState(MY_HALL_ORDER_SAVED);
   const [myHallStoreIds, setMyHallStoreIds] = useState([]);
   const [draggedMyHallStoreId, setDraggedMyHallStoreId] = useState("");
@@ -435,23 +375,6 @@ export function StoreDirectory({ completeStores, pendingStores }) {
     () => buildNearbyStoreRegions(otherFilteredStores, homeRegionKey),
     [homeRegionKey, otherFilteredStores],
   );
-  const homeRegionOptions = useMemo(() => buildHomeRegionOptions(completeStores), [completeStores]);
-  const addableHomeRegionOptions = useMemo(
-    () => homeRegionOptions.filter((option) => !homeAddressRegionKeys.includes(option.key)),
-    [homeAddressRegionKeys, homeRegionOptions],
-  );
-  const homeRegionOptionMap = useMemo(
-    () => buildRegionOptionMap(homeRegionOptions),
-    [homeRegionOptions],
-  );
-  const homeAddressOptions = useMemo(
-    () =>
-      homeAddressRegionKeys.map((regionKey) => ({
-        key: regionKey,
-        label: readRegionOptionLabel(regionKey, homeRegionOptionMap),
-      })),
-    [homeAddressRegionKeys, homeRegionOptionMap],
-  );
   const isNearbyRegionOrder = regionOrderMode === REGION_ORDER_NEAR_HOME && Boolean(homeRegionKey);
   const isMyHallNearbyOrder = myHallOrderMode === MY_HALL_ORDER_NEAR_HOME && Boolean(homeRegionKey);
   const shouldOpenMatchedRegions = Boolean(normalizedQuery);
@@ -477,13 +400,8 @@ export function StoreDirectory({ completeStores, pendingStores }) {
         MY_HALL_ORDER_MODE_STORAGE_KEY,
         MY_HALL_ORDER_SAVED,
       );
-      const savedHomeRegionKey = normalizeRegionKey(readStoredText(HOME_REGION_STORAGE_KEY, ""));
-      const nextHomeRegionKey = savedHomeRegionKey || PRESET_HOME_REGION_KEYS[0];
-      const savedAddressRegionKeys = normalizeRegionKeys([
-        ...PRESET_HOME_REGION_KEYS,
-        ...readStoredRegionKeys(HOME_ADDRESS_REGIONS_STORAGE_KEY),
-        nextHomeRegionKey,
-      ]);
+      const savedHomeRegionKey = readStoredText(HOME_REGION_STORAGE_KEY, "");
+      const nextHomeRegionKey = resolvePresetHomeRegionKey(savedHomeRegionKey);
       setRegionOrderMode(
         savedRegionOrderMode === REGION_ORDER_NEAR_HOME
           ? REGION_ORDER_NEAR_HOME
@@ -495,9 +413,9 @@ export function StoreDirectory({ completeStores, pendingStores }) {
           : MY_HALL_ORDER_SAVED,
       );
       setHomeRegionKey(nextHomeRegionKey);
-      setHomeAddressRegionKeys(savedAddressRegionKeys);
-      saveStoredText(HOME_REGION_STORAGE_KEY, nextHomeRegionKey);
-      saveStoredRegionKeys(HOME_ADDRESS_REGIONS_STORAGE_KEY, savedAddressRegionKeys);
+      if (savedHomeRegionKey !== nextHomeRegionKey) {
+        saveStoredText(HOME_REGION_STORAGE_KEY, nextHomeRegionKey);
+      }
     };
 
     syncMyHallStoreIds();
@@ -513,17 +431,6 @@ export function StoreDirectory({ completeStores, pendingStores }) {
     };
   }, []);
 
-  useEffect(() => {
-    if (
-      homeAddressDraftKey &&
-      addableHomeRegionOptions.some((option) => option.key === homeAddressDraftKey)
-    ) {
-      return;
-    }
-
-    setHomeAddressDraftKey(addableHomeRegionOptions[0]?.key ?? "");
-  }, [addableHomeRegionOptions, homeAddressDraftKey]);
-
   const handleRegionOrderModeChange = (event) => {
     const nextMode =
       event.target.value === REGION_ORDER_NEAR_HOME ? REGION_ORDER_NEAR_HOME : REGION_ORDER_NORMAL;
@@ -538,58 +445,10 @@ export function StoreDirectory({ completeStores, pendingStores }) {
     saveStoredText(MY_HALL_ORDER_MODE_STORAGE_KEY, nextMode);
   };
 
-  const setActiveHomeRegion = (regionKey) => {
-    const nextHomeRegionKey = normalizeRegionKey(regionKey);
+  const handleHomeRegionChange = (event) => {
+    const nextHomeRegionKey = resolvePresetHomeRegionKey(event.target.value);
     setHomeRegionKey(nextHomeRegionKey);
     saveStoredText(HOME_REGION_STORAGE_KEY, nextHomeRegionKey);
-  };
-
-  const handleHomeRegionChange = (event) => {
-    setActiveHomeRegion(event.target.value);
-  };
-
-  const handleHomeAddressDraftChange = (event) => {
-    setHomeAddressDraftKey(normalizeRegionKey(event.target.value));
-  };
-
-  const handleAddHomeAddress = () => {
-    if (!homeAddressDraftKey) {
-      return;
-    }
-
-    const nextAddressRegionKeys = normalizeRegionKeys([
-      ...homeAddressRegionKeys,
-      homeAddressDraftKey,
-    ]);
-    setHomeAddressRegionKeys(nextAddressRegionKeys);
-    saveStoredRegionKeys(HOME_ADDRESS_REGIONS_STORAGE_KEY, nextAddressRegionKeys);
-
-    if (!homeRegionKey) {
-      setHomeRegionKey(homeAddressDraftKey);
-      saveStoredText(HOME_REGION_STORAGE_KEY, homeAddressDraftKey);
-    }
-  };
-
-  const handleRemoveHomeAddress = (regionKey) => {
-    const normalizedRegionKey = normalizeRegionKey(regionKey);
-    if (!normalizedRegionKey) {
-      return;
-    }
-    if (PRESET_HOME_REGION_KEYS.includes(normalizedRegionKey)) {
-      return;
-    }
-
-    const nextAddressRegionKeys = homeAddressRegionKeys.filter(
-      (homeAddressRegionKey) => homeAddressRegionKey !== normalizedRegionKey,
-    );
-    setHomeAddressRegionKeys(nextAddressRegionKeys);
-    saveStoredRegionKeys(HOME_ADDRESS_REGIONS_STORAGE_KEY, nextAddressRegionKeys);
-
-    if (homeRegionKey === normalizedRegionKey) {
-      const nextHomeRegionKey = nextAddressRegionKeys[0] || "";
-      setHomeRegionKey(nextHomeRegionKey);
-      saveStoredText(HOME_REGION_STORAGE_KEY, nextHomeRegionKey);
-    }
   };
 
   const handleToggleMyHall = (store) => {
@@ -687,136 +546,138 @@ export function StoreDirectory({ completeStores, pendingStores }) {
             </div>
             <span className="myHallCount">{myHallStores.length}店舗</span>
           </div>
-          {myHallStores.length > 0 ? (
-            <>
-              <div className="myHallControlRow">
-                <fieldset className="myHallOrderField">
-                  <legend>マイホールの並び</legend>
-                  <div className="myHallOrderOptions">
-                    <label
-                      className={[
-                        "myHallOrderOption",
-                        myHallOrderMode === MY_HALL_ORDER_SAVED ? "myHallOrderOptionActive" : "",
-                      ]
-                        .filter(Boolean)
-                        .join(" ")}
-                    >
-                      <input
-                        className="myHallOrderRadio"
-                        type="radio"
-                        name="myHallOrderMode"
-                        value={MY_HALL_ORDER_SAVED}
-                        checked={myHallOrderMode === MY_HALL_ORDER_SAVED}
-                        onChange={handleMyHallOrderModeChange}
-                      />
-                      <span>保存順</span>
-                    </label>
-                    <label
-                      className={[
-                        "myHallOrderOption",
-                        myHallOrderMode === MY_HALL_ORDER_NEAR_HOME
-                          ? "myHallOrderOptionActive"
-                          : "",
-                      ]
-                        .filter(Boolean)
-                        .join(" ")}
-                    >
-                      <input
-                        className="myHallOrderRadio"
-                        type="radio"
-                        name="myHallOrderMode"
-                        value={MY_HALL_ORDER_NEAR_HOME}
-                        checked={myHallOrderMode === MY_HALL_ORDER_NEAR_HOME}
-                        onChange={handleMyHallOrderModeChange}
-                      />
-                      <span>近い順</span>
-                    </label>
-                  </div>
-                </fieldset>
-                <label className="storeRegionControlField">
-                  <span>使用する住所</span>
-                  <select
-                    className="storeRegionControlSelect"
-                    value={homeRegionKey}
-                    onChange={handleHomeRegionChange}
-                    disabled={homeAddressOptions.length === 0}
+          <div className="myHallControlRow">
+            {myHallStores.length > 0 ? (
+              <fieldset className="myHallOrderField">
+                <legend>マイホールの並び</legend>
+                <div className="myHallOrderOptions">
+                  <label
+                    className={[
+                      "myHallOrderOption",
+                      myHallOrderMode === MY_HALL_ORDER_SAVED ? "myHallOrderOptionActive" : "",
+                    ]
+                      .filter(Boolean)
+                      .join(" ")}
                   >
-                    <option value="">未選択</option>
-                    {homeAddressOptions.map((option) => (
-                      <option key={option.key} value={option.key}>
-                        {option.label}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              </div>
-              {isMyHallNearbyOrder ? (
-                <ul className="myHallList myHallNearbyList">
-                  {myHallNearbyStoreItems.map(({ store, metaText }) => (
-                    <li key={store.id} className="myHallItem">
-                      <StoreListItem
-                        store={store}
-                        isFavorite={myHallStoreIdSet.has(normalizeStoreId(store.id))}
-                        onToggle={handleToggleMyHall}
-                        compact
-                        metaText={metaText}
-                      />
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <div className="myHallGroupList">
-                  {myHallStoreGroups.map((group) => (
-                    <section className="myHallGroup" key={group.key}>
-                      <div className="storeSubsectionHeader">
-                        <p className="storeSubsectionTitle">{group.label}</p>
-                        <span>{group.storeCount}店舗</span>
-                      </div>
-                      <ul className="myHallList">
-                        {group.stores.map((store) => {
-                          const storeId = normalizeStoreId(store.id);
-                          const isReorderable = group.stores.length > 1;
-                          const itemClassName = [
-                            "myHallItem",
-                            isReorderable ? "myHallItemReorderable" : "",
-                            draggedMyHallStoreId === storeId ? "myHallItemDragging" : "",
-                            dragOverMyHallStoreId === storeId && draggedMyHallStoreId !== storeId
-                              ? "myHallItemDragOver"
-                              : "",
-                          ]
-                            .filter(Boolean)
-                            .join(" ");
-
-                          return (
-                            <li
-                              key={store.id}
-                              className={itemClassName}
-                              data-my-hall-store-id={storeId}
-                              onPointerDown={
-                                isReorderable
-                                  ? (event) => handleMyHallPointerDown(event, store)
-                                  : undefined
-                              }
-                              onPointerMove={isReorderable ? handleMyHallPointerMove : undefined}
-                              onPointerUp={isReorderable ? handleMyHallPointerEnd : undefined}
-                              onPointerCancel={isReorderable ? handleMyHallPointerEnd : undefined}
-                            >
-                              <StoreListItem
-                                store={store}
-                                isFavorite={myHallStoreIdSet.has(normalizeStoreId(store.id))}
-                                onToggle={handleToggleMyHall}
-                                compact
-                                reorderable={isReorderable}
-                              />
-                            </li>
-                          );
-                        })}
-                      </ul>
-                    </section>
-                  ))}
+                    <input
+                      className="myHallOrderRadio"
+                      type="radio"
+                      name="myHallOrderMode"
+                      value={MY_HALL_ORDER_SAVED}
+                      checked={myHallOrderMode === MY_HALL_ORDER_SAVED}
+                      onChange={handleMyHallOrderModeChange}
+                    />
+                    <span>保存順</span>
+                  </label>
+                  <label
+                    className={[
+                      "myHallOrderOption",
+                      myHallOrderMode === MY_HALL_ORDER_NEAR_HOME
+                        ? "myHallOrderOptionActive"
+                        : "",
+                    ]
+                      .filter(Boolean)
+                      .join(" ")}
+                  >
+                    <input
+                      className="myHallOrderRadio"
+                      type="radio"
+                      name="myHallOrderMode"
+                      value={MY_HALL_ORDER_NEAR_HOME}
+                      checked={myHallOrderMode === MY_HALL_ORDER_NEAR_HOME}
+                      onChange={handleMyHallOrderModeChange}
+                    />
+                    <span>近い順</span>
+                  </label>
                 </div>
-              )}
-            </>
+              </fieldset>
+            ) : null}
+            <label className="storeRegionControlField">
+              <span>使用する住所</span>
+              <select
+                className="storeRegionControlSelect"
+                value={homeRegionKey}
+                onChange={handleHomeRegionChange}
+                disabled={PRESET_HOME_ADDRESS_OPTIONS.length === 0}
+              >
+                {PRESET_HOME_ADDRESS_OPTIONS.length === 0 ? (
+                  <option value="">未選択</option>
+                ) : null}
+                {PRESET_HOME_ADDRESS_OPTIONS.map((option) => (
+                  <option key={option.key} value={option.key}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          {myHallStores.length > 0 ? (
+            isMyHallNearbyOrder ? (
+              <ul className="myHallList myHallNearbyList">
+                {myHallNearbyStoreItems.map(({ store, metaText }) => (
+                  <li key={store.id} className="myHallItem">
+                    <StoreListItem
+                      store={store}
+                      isFavorite={myHallStoreIdSet.has(normalizeStoreId(store.id))}
+                      onToggle={handleToggleMyHall}
+                      compact
+                      metaText={metaText}
+                    />
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <div className="myHallGroupList">
+                {myHallStoreGroups.map((group) => (
+                  <section className="myHallGroup" key={group.key}>
+                    <div className="storeSubsectionHeader">
+                      <p className="storeSubsectionTitle">{group.label}</p>
+                      <span>{group.storeCount}店舗</span>
+                    </div>
+                    <ul className="myHallList">
+                      {group.stores.map((store) => {
+                        const storeId = normalizeStoreId(store.id);
+                        const isReorderable = group.stores.length > 1;
+                        const itemClassName = [
+                          "myHallItem",
+                          isReorderable ? "myHallItemReorderable" : "",
+                          draggedMyHallStoreId === storeId ? "myHallItemDragging" : "",
+                          dragOverMyHallStoreId === storeId && draggedMyHallStoreId !== storeId
+                            ? "myHallItemDragOver"
+                            : "",
+                        ]
+                          .filter(Boolean)
+                          .join(" ");
+
+                        return (
+                          <li
+                            key={store.id}
+                            className={itemClassName}
+                            data-my-hall-store-id={storeId}
+                            onPointerDown={
+                              isReorderable
+                                ? (event) => handleMyHallPointerDown(event, store)
+                                : undefined
+                            }
+                            onPointerMove={isReorderable ? handleMyHallPointerMove : undefined}
+                            onPointerUp={isReorderable ? handleMyHallPointerEnd : undefined}
+                            onPointerCancel={isReorderable ? handleMyHallPointerEnd : undefined}
+                          >
+                            <StoreListItem
+                              store={store}
+                              isFavorite={myHallStoreIdSet.has(normalizeStoreId(store.id))}
+                              onToggle={handleToggleMyHall}
+                              compact
+                              reorderable={isReorderable}
+                            />
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </section>
+                ))}
+              </div>
+            )
           ) : (
             <p className="myHallEmpty">店舗一覧の星を押すと、ここに店舗を固定できます。</p>
           )}
@@ -837,25 +698,25 @@ export function StoreDirectory({ completeStores, pendingStores }) {
             </div>
             <span className="storeResultCount">{otherFilteredStores.length}店舗</span>
           </div>
-          <div className="storeSearchRow">
-            <label className="storeSearchField">
-              <span>店舗名検索</span>
-              <input
-                className="storeSearchInput"
-                type="search"
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder="店舗名を入力"
-              />
-            </label>
-            {query ? (
-              <button className="storeSearchClear" type="button" onClick={() => setQuery("")}>
-                消す
-              </button>
-            ) : null}
-          </div>
-          <div className="storeRegionControlRow">
-            <label className="storeRegionControlField">
+          <div className="storeDirectoryControlRow">
+            <div className="storeSearchGroup">
+              <label className="storeSearchField">
+                <span>店舗名検索</span>
+                <input
+                  className="storeSearchInput"
+                  type="search"
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  placeholder="店舗名を入力"
+                />
+              </label>
+              {query ? (
+                <button className="storeSearchClear" type="button" onClick={() => setQuery("")}>
+                  消す
+                </button>
+              ) : null}
+            </div>
+            <label className="storeRegionControlField storeDirectoryRegionOrderField">
               <span>地域の並び</span>
               <select
                 className="storeRegionControlSelect"
@@ -866,81 +727,6 @@ export function StoreDirectory({ completeStores, pendingStores }) {
                 <option value={REGION_ORDER_NEAR_HOME}>選択住所から近い順</option>
               </select>
             </label>
-            <label className="storeRegionControlField">
-              <span>選択中の住所</span>
-              <select
-                className="storeRegionControlSelect"
-                value={homeRegionKey}
-                onChange={handleHomeRegionChange}
-                disabled={homeAddressOptions.length === 0}
-              >
-                <option value="">未選択</option>
-                {homeAddressOptions.map((option) => (
-                  <option key={option.key} value={option.key}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="storeRegionControlField storeRegionAddField">
-              <span>追加する住所</span>
-              <select
-                className="storeRegionControlSelect"
-                value={homeAddressDraftKey}
-                onChange={handleHomeAddressDraftChange}
-                disabled={addableHomeRegionOptions.length === 0}
-              >
-                {addableHomeRegionOptions.length > 0 ? (
-                  addableHomeRegionOptions.map((option) => (
-                    <option key={option.key} value={option.key}>
-                      {option.label}
-                    </option>
-                  ))
-                ) : (
-                  <option value="">追加できる住所はありません</option>
-                )}
-              </select>
-            </label>
-            <button
-              className="storeSearchClear homeAddressAddButton"
-              type="button"
-              onClick={handleAddHomeAddress}
-              disabled={!homeAddressDraftKey || homeAddressRegionKeys.includes(homeAddressDraftKey)}
-            >
-              追加
-            </button>
-          </div>
-          <div className="homeAddressList">
-            <span className="homeAddressListLabel">登録住所</span>
-            {homeAddressOptions.length > 0 ? (
-              homeAddressOptions.map((option) => (
-                <span
-                  className={[
-                    "homeAddressChip",
-                    option.key === homeRegionKey ? "homeAddressChipActive" : "",
-                  ]
-                    .filter(Boolean)
-                    .join(" ")}
-                  key={option.key}
-                >
-                  <button type="button" onClick={() => setActiveHomeRegion(option.key)}>
-                    {option.label}
-                  </button>
-                  {PRESET_HOME_REGION_KEYS.includes(option.key) ? null : (
-                    <button
-                      className="homeAddressRemoveButton"
-                      type="button"
-                      onClick={() => handleRemoveHomeAddress(option.key)}
-                      aria-label={`${option.label}を削除`}
-                    >
-                      削除
-                    </button>
-                  )}
-                </span>
-              ))
-            ) : (
-              <span className="homeAddressEmpty">住所を追加してください。</span>
-            )}
           </div>
           {favoriteFilteredStores.length > 0 ? (
             <div className="storeFavoriteMatches">
