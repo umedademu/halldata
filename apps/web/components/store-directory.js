@@ -25,7 +25,6 @@ import {
   TOKYO_STORES_SHOWN,
   TOKYO_STORES_VISIBILITY_CHANGE_EVENT,
   filterVisibleStoresByTokyoVisibility,
-  normalizeTokyoStoresVisibility,
   readSavedTokyoStoresVisibility,
   saveTokyoStoresVisibility,
 } from "../lib/tokyo-store-visibility";
@@ -478,8 +477,9 @@ export function StoreDirectory({ completeStores, pendingStores }) {
     saveStoredText(MY_HALL_ORDER_MODE_STORAGE_KEY, nextMode);
   };
 
-  const handleTokyoStoresVisibilityChange = (event) => {
-    const nextVisibility = normalizeTokyoStoresVisibility(event.target.value);
+  const handleToggleTokyoStoresVisibility = () => {
+    const nextVisibility =
+      tokyoStoresVisibility === TOKYO_STORES_SHOWN ? TOKYO_STORES_HIDDEN : TOKYO_STORES_SHOWN;
     setTokyoStoresVisibility(nextVisibility);
     saveTokyoStoresVisibility(nextVisibility);
   };
@@ -586,61 +586,14 @@ export function StoreDirectory({ completeStores, pendingStores }) {
             <span className="myHallCount">{myHallStores.length}店舗</span>
           </div>
           <div className="myHallControlRow">
-            <div className="myHallControlLeft">
-              {myHallStores.length > 0 ? (
-                <fieldset className="myHallOrderField">
-                  <legend>マイホールの並び</legend>
-                  <div className="myHallOrderOptions">
-                    <label
-                      className={[
-                        "myHallOrderOption",
-                        myHallOrderMode === MY_HALL_ORDER_SAVED ? "myHallOrderOptionActive" : "",
-                      ]
-                        .filter(Boolean)
-                        .join(" ")}
-                    >
-                      <input
-                        className="myHallOrderRadio"
-                        type="radio"
-                        name="myHallOrderMode"
-                        value={MY_HALL_ORDER_SAVED}
-                        checked={myHallOrderMode === MY_HALL_ORDER_SAVED}
-                        onChange={handleMyHallOrderModeChange}
-                      />
-                      <span>保存順</span>
-                    </label>
-                    <label
-                      className={[
-                        "myHallOrderOption",
-                        myHallOrderMode === MY_HALL_ORDER_NEAR_HOME
-                          ? "myHallOrderOptionActive"
-                          : "",
-                      ]
-                        .filter(Boolean)
-                        .join(" ")}
-                    >
-                      <input
-                        className="myHallOrderRadio"
-                        type="radio"
-                        name="myHallOrderMode"
-                        value={MY_HALL_ORDER_NEAR_HOME}
-                        checked={myHallOrderMode === MY_HALL_ORDER_NEAR_HOME}
-                        onChange={handleMyHallOrderModeChange}
-                      />
-                      <span>近い順</span>
-                    </label>
-                  </div>
-                </fieldset>
-              ) : null}
+            {myHallStores.length > 0 ? (
               <fieldset className="myHallOrderField">
-                <legend>東京の店舗</legend>
+                <legend>マイホールの並び</legend>
                 <div className="myHallOrderOptions">
                   <label
                     className={[
                       "myHallOrderOption",
-                      tokyoStoresVisibility === TOKYO_STORES_HIDDEN
-                        ? "myHallOrderOptionActive"
-                        : "",
+                      myHallOrderMode === MY_HALL_ORDER_SAVED ? "myHallOrderOptionActive" : "",
                     ]
                       .filter(Boolean)
                       .join(" ")}
@@ -648,17 +601,17 @@ export function StoreDirectory({ completeStores, pendingStores }) {
                     <input
                       className="myHallOrderRadio"
                       type="radio"
-                      name="tokyoStoresVisibility"
-                      value={TOKYO_STORES_HIDDEN}
-                      checked={tokyoStoresVisibility === TOKYO_STORES_HIDDEN}
-                      onChange={handleTokyoStoresVisibilityChange}
+                      name="myHallOrderMode"
+                      value={MY_HALL_ORDER_SAVED}
+                      checked={myHallOrderMode === MY_HALL_ORDER_SAVED}
+                      onChange={handleMyHallOrderModeChange}
                     />
-                    <span>非表示</span>
+                    <span>保存順</span>
                   </label>
                   <label
                     className={[
                       "myHallOrderOption",
-                      tokyoStoresVisibility === TOKYO_STORES_SHOWN
+                      myHallOrderMode === MY_HALL_ORDER_NEAR_HOME
                         ? "myHallOrderOptionActive"
                         : "",
                     ]
@@ -668,16 +621,16 @@ export function StoreDirectory({ completeStores, pendingStores }) {
                     <input
                       className="myHallOrderRadio"
                       type="radio"
-                      name="tokyoStoresVisibility"
-                      value={TOKYO_STORES_SHOWN}
-                      checked={tokyoStoresVisibility === TOKYO_STORES_SHOWN}
-                      onChange={handleTokyoStoresVisibilityChange}
+                      name="myHallOrderMode"
+                      value={MY_HALL_ORDER_NEAR_HOME}
+                      checked={myHallOrderMode === MY_HALL_ORDER_NEAR_HOME}
+                      onChange={handleMyHallOrderModeChange}
                     />
-                    <span>表示</span>
+                    <span>近い順</span>
                   </label>
                 </div>
               </fieldset>
-            </div>
+            ) : null}
             <label className="storeRegionControlField">
               <span>使用する住所</span>
               <select
@@ -909,6 +862,18 @@ export function StoreDirectory({ completeStores, pendingStores }) {
               ))}
             </div>
           )}
+          <div className="storeDirectoryFooter">
+            <button
+              type="button"
+              className="tokyoStoreToggleButton"
+              aria-pressed={tokyoStoresVisibility === TOKYO_STORES_SHOWN}
+              onClick={handleToggleTokyoStoresVisibility}
+            >
+              {tokyoStoresVisibility === TOKYO_STORES_SHOWN
+                ? "東京の店舗を非表示にする"
+                : "東京の店舗を表示する"}
+            </button>
+          </div>
         </section>
       )}
 

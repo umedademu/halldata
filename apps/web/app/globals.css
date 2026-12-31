@@ -1161,18 +1161,9 @@ a {
   gap: 10px;
 }
 
-.myHallControlLeft {
-  display: flex;
-  flex: 1 1 16rem;
-  flex-wrap: wrap;
-  align-items: end;
-  gap: 10px 16px;
-  min-width: 0;
-}
-
 .myHallOrderField {
   display: grid;
-  flex: 0 1 auto;
+  flex: 1 1 16rem;
   min-width: 0;
   min-inline-size: 0;
   gap: 7px;
@@ -1337,6 +1328,33 @@ a {
   font-family: var(--font-body);
   font-size: 1rem;
   font-weight: 800;
+}
+
+.storeDirectoryFooter {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 8px;
+  border-top: 1px solid rgba(15, 23, 42, 0.06);
+}
+
+.tokyoStoreToggleButton {
+  padding: 5px 10px;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: color 0.12s ease, border-color 0.12s ease, background-color 0.12s ease;
+}
+
+.tokyoStoreToggleButton:hover {
+  border-color: rgba(15, 23, 42, 0.24);
+  background: rgba(15, 23, 42, 0.03);
+  color: var(--text);
 }
 
 .emptyListPanel {
