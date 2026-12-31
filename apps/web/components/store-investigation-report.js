@@ -7,6 +7,7 @@ import {
   extractPrimaryRbMetric,
   hasMechanicalPayoutMetric,
   isJugglerReportLabel,
+  resolveMachineReportGrade,
   stripDiffAndWinRateFromTableText,
 } from "../lib/store-reports/format-helpers";
 
@@ -192,7 +193,7 @@ function JugglerAuditCell({ text }) {
   );
 }
 
-function DaySectionContent({ section, showStanceColumn = false }) {
+function DaySectionContent({ section, showStanceColumn = false, statusBadge = "" }) {
   if (!section) {
     return null;
   }
@@ -304,55 +305,63 @@ function DaySectionContent({ section, showStanceColumn = false }) {
                           <th>{machineBaseColumnLabel}</th>
                           <th>{machineNextColumnLabel}</th>
                           <th>{machineRecentColumnLabel}</th>
+                          <th>評価</th>
                         </tr>
                       </thead>
                       <tbody>
-                        {group.machines.map((machine) => (
-                          <tr key={machine.name}>
-                            <td className="storeReportNameCell">
-                              <div className="storeReportMachineNameWrap">
-                                <span className="storeReportMachineName">{machine.name}</span>
-                                {showStanceColumn && machine.stance ? (
-                                  <span
-                                    className={`storeReportPill storeReportPillCompact ${getPillToneClass(machine.stanceTone)}`}
-                                  >
-                                    {machine.stance}
-                                  </span>
-                                ) : null}
-                                {machine.note ? (
-                                  <span className="storeReportMachineNote">{machine.note}</span>
-                                ) : null}
-                              </div>
-                            </td>
-                            <td className="storeReportUnitsCell">{machine.units}</td>
-                            <td>
-                              <MetricCell
-                                payout={machine.basePayout}
-                                samples={machine.baseSamples}
-                                detail={machine.baseDetail}
-                                emphasizeRb={emphasizeRb}
-                              />
-                            </td>
-                            <td>
-                              <MetricCell
-                                payout={machine.nextPayout}
-                                samples={machine.nextSamples}
-                                detail={machine.nextDetail}
-                                subNote={machine.daySplit ?? ""}
-                                highlightSmallSample={Boolean(machine.hasSmallSampleWarning)}
-                                emphasizeRb={emphasizeRb}
-                              />
-                            </td>
-                            <td>
-                              <MetricCell
-                                payout={machine.recentPayout}
-                                samples={machine.recentSamples}
-                                detail={machine.recentDetail}
-                                emphasizeRb={emphasizeRb}
-                              />
-                            </td>
-                          </tr>
-                        ))}
+                        {group.machines.map((machine) => {
+                          const machineGrade = resolveMachineReportGrade(machine, {
+                            groupTitle: group.groupTitle,
+                            isNormalDay: showStanceColumn,
+                            statusBadge,
+                          });
+                          return (
+                            <tr key={machine.name}>
+                              <td className="storeReportNameCell">
+                                <div className="storeReportMachineNameWrap">
+                                  <span className="storeReportMachineName">{machine.name}</span>
+                                  {machine.note ? (
+                                    <span className="storeReportMachineNote">{machine.note}</span>
+                                  ) : null}
+                                </div>
+                              </td>
+                              <td className="storeReportUnitsCell">{machine.units}</td>
+                              <td>
+                                <MetricCell
+                                  payout={machine.basePayout}
+                                  samples={machine.baseSamples}
+                                  detail={machine.baseDetail}
+                                  emphasizeRb={emphasizeRb}
+                                />
+                              </td>
+                              <td>
+                                <MetricCell
+                                  payout={machine.nextPayout}
+                                  samples={machine.nextSamples}
+                                  detail={machine.nextDetail}
+                                  subNote={machine.daySplit ?? ""}
+                                  highlightSmallSample={Boolean(machine.hasSmallSampleWarning)}
+                                  emphasizeRb={emphasizeRb}
+                                />
+                              </td>
+                              <td>
+                                <MetricCell
+                                  payout={machine.recentPayout}
+                                  samples={machine.recentSamples}
+                                  detail={machine.recentDetail}
+                                  emphasizeRb={emphasizeRb}
+                                />
+                              </td>
+                              <td className="storeReportGradeCell">
+                                <span
+                                  className={`storeReportPill ${getPillToneClass(machineGrade.tone)}`}
+                                >
+                                  {machineGrade.grade}
+                                </span>
+                              </td>
+                            </tr>
+                          );
+                        })}
                       </tbody>
                     </table>
                   </div>
@@ -561,16 +570,30 @@ export function StoreInvestigationReport({ report }) {
 
         <div role="tabpanel">
           {activeTab === "event" ? (
-            <DaySectionContent section={report.eventDaySection} />
+            <DaySectionContent
+              section={report.eventDaySection}
+              statusBadge={report.statusBadge}
+            />
           ) : activeTab === "normal" ? (
-            <DaySectionContent section={report.normalDaySection} showStanceColumn />
+            <DaySectionContent
+              section={report.normalDaySection}
+              showStanceColumn
+              statusBadge={report.statusBadge}
+            />
           ) : activeTab === "verification" ? (
             <VerificationContent verification={report.verificationSection} />
           ) : (
             <div className="storeReportAllStack">
-              <DaySectionContent section={report.eventDaySection} />
+              <DaySectionContent
+                section={report.eventDaySection}
+                statusBadge={report.statusBadge}
+              />
               <hr className="storeReportSectionDivider" />
-              <DaySectionContent section={report.normalDaySection} showStanceColumn />
+              <DaySectionContent
+                section={report.normalDaySection}
+                showStanceColumn
+                statusBadge={report.statusBadge}
+              />
               <hr className="storeReportSectionDivider" />
               <VerificationContent verification={report.verificationSection} />
             </div>

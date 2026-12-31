@@ -10,6 +10,7 @@ import {
   hasMechanicalPayoutMetric as hasMechanicalPayoutMetricFromHelpers,
   isJugglerReportLabel as isJugglerReportLabelFromHelpers,
   parseRbDenominator as parseRbDenominatorFromHelpers,
+  resolveMachineReportGrade as resolveMachineReportGradeFromHelpers,
   stripDiffAndWinRateFromTableText as stripDiffAndWinRateFromTableTextFromHelpers,
 } from "../lib/store-reports/format-helpers.js";
 import {
@@ -21,6 +22,7 @@ import {
   isJugglerReportLabel,
   listStoreInvestigationReports,
   parseRbDenominator,
+  resolveMachineReportGrade,
   stripDiffAndWinRateFromTableText,
 } from "../lib/store-reports/index.js";
 
@@ -349,6 +351,7 @@ test("クライアントコンポーネントは format-helpers のみ参照し�
   assert.equal(parseRbDenominator, parseRbDenominatorFromHelpers);
   assert.equal(classifyJugglerRbTone, classifyJugglerRbToneFromHelpers);
   assert.equal(hasMechanicalPayoutMetric, hasMechanicalPayoutMetricFromHelpers);
+  assert.equal(resolveMachineReportGrade, resolveMachineReportGradeFromHelpers);
   assert.equal(stripDiffAndWinRateFromTableText, stripDiffAndWinRateFromTableTextFromHelpers);
 });
 
@@ -610,6 +613,93 @@ test("表セル表示用の整形関数で差枚と勝率がきれいに除去�
           }
         }
       }
+    }
+  }
+});
+
+test("全28店舗の個別機種テーブルの全行に一貫した評価バッジが算出され、直近失速・少数参考・見送り店舗も正しく判定される", () => {
+  const VALID_TONES = new Set(["strong", "good", "neutral", "caution"]);
+  const componentSource = fs.readFileSync(
+    path.join(WEB_ROOT, "components", "store-investigation-report.js"),
+    "utf8",
+  );
+  assert.match(componentSource, /resolveMachineReportGrade/);
+  assert.equal((componentSource.match(/<th>評価<\/th>/g) ?? []).length, 2);
+
+  for (const report of listStoreInvestigationReports()) {
+    const label = `${report.storeName}(${report.storeId})`;
+    for (const [sectionKey, isNormalDay] of [
+      ["eventDaySection", false],
+      ["normalDaySection", true],
+    ]) {
+      for (const group of report[sectionKey].machineGroups) {
+        for (const machine of group.machines) {
+          const evaluated = resolveMachineReportGrade(machine, {
+            groupTitle: group.groupTitle,
+            isNormalDay,
+            statusBadge: report.statusBadge,
+          });
+          assert.ok(evaluated.grade, `${label}.${sectionKey}.${machine.name}: 評価が空`);
+          assert.equal(
+            VALID_TONES.has(evaluated.tone),
+            true,
+            `${label}.${sectionKey}.${machine.name}: 不正なtone -> ${evaluated.tone}`,
+          );
+        }
+      }
+    }
+  }
+
+  // ワンダーランド南ヶ丘店の代表ケース検証
+  const minamigaoka = getStoreInvestigationReport("store-065aa3087019");
+  const findEventMachine = (name) => {
+    for (const group of minamigaoka.eventDaySection.machineGroups) {
+      const hit = group.machines.find((m) => m.name === name);
+      if (hit) return { machine: hit, groupTitle: group.groupTitle };
+    }
+    return null;
+  };
+
+  const myJug = findEventMachine("マイジャグラーV");
+  assert.equal(
+    resolveMachineReportGrade(myJug.machine, {
+      groupTitle: myJug.groupTitle,
+      isNormalDay: false,
+      statusBadge: minamigaoka.statusBadge,
+    }).grade,
+    "S（最優先）",
+  );
+
+  const godEater = findEventMachine("スマスロ ゴッドイーター リザレクション");
+  assert.equal(
+    resolveMachineReportGrade(godEater.machine, {
+      groupTitle: godEater.groupTitle,
+      isNormalDay: false,
+      statusBadge: minamigaoka.statusBadge,
+    }).grade,
+    "C（直近失速・慎重）",
+  );
+
+  const okiGold = findEventMachine("沖ドキ！GOLD-30");
+  assert.equal(
+    resolveMachineReportGrade(okiGold.machine, {
+      groupTitle: okiGold.groupTitle,
+      isNormalDay: false,
+      statusBadge: minamigaoka.statusBadge,
+    }).grade,
+    "A（主力）",
+  );
+
+  // 見送り店舗は S/A にならないこと
+  const king2 = getStoreInvestigationReport("store-ffbf859589b1");
+  for (const group of king2.eventDaySection.machineGroups) {
+    for (const machine of group.machines) {
+      const evaluated = resolveMachineReportGrade(machine, {
+        groupTitle: group.groupTitle,
+        isNormalDay: false,
+        statusBadge: king2.statusBadge,
+      });
+      assert.doesNotMatch(evaluated.grade, /^[SA]（/);
     }
   }
 });

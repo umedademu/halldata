@@ -158,3 +158,213 @@ export function stripDiffAndWinRateFromTableText(
   }
   return out;
 }
+
+function parsePercentageMetric(text) {
+  const match = String(text ?? "")
+    .trim()
+    .match(/^(-?\d+(?:\.\d+)?)%$/);
+  return match ? Number(match[1]) : Number.NaN;
+}
+
+function hasPrimarySmallSample(samplesText) {
+  const source = String(samplesText ?? "");
+  if (/少数参考|単日参考/.test(source)) {
+    return true;
+  }
+  const match = source.match(/(?:^|[・（(])(\d+)件/);
+  return Boolean(match && Number(match[1]) < 10);
+}
+
+export function resolveMachineReportGrade(
+  machine,
+  { groupTitle = "", isNormalDay = false, statusBadge = "" } = {},
+) {
+  if (machine?.grade) {
+    return {
+      grade: String(machine.grade),
+      tone: machine.gradeTone || "neutral",
+    };
+  }
+
+  const isJuggler = isJugglerReportLabel(groupTitle);
+  const pBase = parsePercentageMetric(machine?.basePayout);
+  const pNext = parsePercentageMetric(machine?.nextPayout);
+  const pRecent = parsePercentageMetric(machine?.recentPayout);
+  const primary = Number.isFinite(pNext) ? pNext : pBase;
+  const primarySamples = Number.isFinite(pNext) ? machine?.nextSamples : machine?.baseSamples;
+
+  const nextSamples = String(machine?.nextSamples ?? "");
+  const baseSamples = String(machine?.baseSamples ?? "");
+  const recentSamples = String(machine?.recentSamples ?? "");
+  const nextPayoutText = String(machine?.nextPayout ?? "");
+  const note = String(machine?.note ?? "");
+  const stance = String(machine?.stance ?? "").trim();
+  const stanceTone = String(machine?.stanceTone ?? "").trim();
+
+  const isSmallSample = hasPrimarySmallSample(primarySamples);
+
+  if (statusBadge === "見送り推奨") {
+    if (stance) {
+      return { grade: `D（${stance}）`, tone: "caution" };
+    }
+    const winMatch = nextPayoutText.match(/勝率(\d+(?:\.\d+)?)%/);
+    if (!isNormalDay && winMatch && Number(winMatch[1]) >= 65) {
+      return { grade: "C（参考・店舗見送り）", tone: "neutral" };
+    }
+    return { grade: "D（見送り）", tone: "caution" };
+  }
+
+  const isGroupPureAvoid =
+    /(?:見送り枠|見送り確定|完全見送り|回避枠|戦力外|原則見送り)/.test(groupTitle) &&
+    !/現行主力|主力＋|注目スマスロ/.test(groupTitle);
+
+  const isUnavailable =
+    /評価保留|算出不可|実差枚なし|判定保留/.test(nextPayoutText) ||
+    /0件（導入初日|実0日/.test(`${nextSamples} ${baseSamples} ${recentSamples}`);
+
+  const isExplicitAvoid =
+    /見送り|対象外|隔離|撤退|回避/.test(`${nextPayoutText} ${nextSamples}`) ||
+    (!isNormalDay &&
+      /(?:（見送り枠）|明確に見送り|回収エリアのため見送り|返済対象外のため見送り|見送り対象|見送り確定|完全見送り対象|最大\d+点キャップ隔離)/.test(
+        note,
+      ));
+
+  const recentCollapsed = Number.isFinite(pRecent) && pRecent < 99.5;
+  const rbDenom = isJuggler
+    ? parseRbDenominator(
+        extractPrimaryRbMetric(machine?.nextDetail || machine?.baseDetail || "").rbText,
+      )
+    : Number.NaN;
+
+  const computeNumericRank = () => {
+    if (!Number.isFinite(primary)) {
+      return null;
+    }
+    if (isJuggler) {
+      if (primary >= 103.0 && !recentCollapsed && (!Number.isFinite(pRecent) || pRecent >= 101.0)) {
+        return "S";
+      }
+      if (
+        primary >= 102.5 &&
+        Number.isFinite(pRecent) &&
+        pRecent >= 102.5 &&
+        Number.isFinite(rbDenom) &&
+        rbDenom <= 300
+      ) {
+        return "S";
+      }
+      if (primary >= 101.8 && !recentCollapsed && (!Number.isFinite(pRecent) || pRecent >= 100.0)) {
+        return "A";
+      }
+      if (primary >= 100.8 && !recentCollapsed) {
+        return "B";
+      }
+      if (primary >= 100.0 || (primary >= 100.8 && recentCollapsed)) {
+        return "C";
+      }
+      return "D";
+    }
+
+    if (primary >= 105.0 && !recentCollapsed && (!Number.isFinite(pRecent) || pRecent >= 102.0)) {
+      return "S";
+    }
+    if (primary >= 104.0 && Number.isFinite(pRecent) && pRecent >= 104.0) {
+      return "S";
+    }
+    if (primary >= 102.8 && !recentCollapsed && (!Number.isFinite(pRecent) || pRecent >= 100.5)) {
+      return "A";
+    }
+    if (primary >= 101.2 && !recentCollapsed) {
+      return "B";
+    }
+    if (primary >= 100.0 || (primary >= 101.2 && recentCollapsed)) {
+      return "C";
+    }
+    return "D";
+  };
+
+  if (isNormalDay && stance) {
+    if (/保留|再蓄積待ち|再取得待ち/.test(stance)) {
+      return { grade: `保留（${stance}）`, tone: stanceTone || "neutral" };
+    }
+    if (stanceTone === "caution" || /見送り|回避|専用|撤退/.test(stance)) {
+      const rank = stanceTone === "neutral" ? "C" : "D";
+      return { grade: `${rank}（${stance}）`, tone: stanceTone || "caution" };
+    }
+    if (isUnavailable && !Number.isFinite(primary)) {
+      const rank = stanceTone === "strong" ? "A" : stanceTone === "good" ? "B" : "保留";
+      return { grade: `${rank}（${stance}）`, tone: stanceTone || "neutral" };
+    }
+
+    let rank =
+      computeNumericRank() ||
+      (stanceTone === "strong" ? "S" : stanceTone === "good" ? "A" : "C");
+    if (isSmallSample && (rank === "S" || rank === "A")) {
+      rank = "B";
+    }
+    if (stanceTone === "strong" && (rank === "B" || rank === "C")) {
+      rank = "A";
+    }
+    if (stanceTone === "neutral" && (rank === "S" || rank === "A")) {
+      rank = "C";
+    }
+    if (stanceTone === "good" && rank === "D") {
+      rank = "C";
+    }
+    const tone =
+      stanceTone ||
+      (rank === "S" ? "strong" : rank === "A" || rank === "B" ? "good" : rank === "C" ? "neutral" : "caution");
+    return { grade: `${rank}（${stance}）`, tone };
+  }
+
+  if (isExplicitAvoid) {
+    return { grade: "D（見送り）", tone: "caution" };
+  }
+  if (isUnavailable) {
+    return { grade: "保留（データ不足）", tone: "neutral" };
+  }
+  if (isGroupPureAvoid) {
+    if (Number.isFinite(primary) && primary >= 101.5 && !recentCollapsed) {
+      return { grade: "C（参考・見送り枠）", tone: "neutral" };
+    }
+    return { grade: "D（見送り）", tone: "caution" };
+  }
+  if (!Number.isFinite(primary)) {
+    return { grade: "保留（参考）", tone: "neutral" };
+  }
+
+  let rank = computeNumericRank();
+  if (isSmallSample) {
+    if (rank === "D") {
+      return { grade: "D（見送り・少数）", tone: "caution" };
+    }
+    if (rank === "S" || rank === "A" || rank === "B") {
+      return { grade: "B（少数参考）", tone: "neutral" };
+    }
+    return { grade: "C（少数参考）", tone: "neutral" };
+  }
+
+  if (/様子見|優先度低|慎重|降格/.test(note) && (rank === "S" || rank === "A")) {
+    rank = recentCollapsed ? "C" : "B";
+  }
+
+  if (rank === "S") {
+    return { grade: "S（最優先）", tone: "strong" };
+  }
+  if (rank === "A") {
+    return {
+      grade: "A（主力）",
+      tone: primary >= (isJuggler ? 102.5 : 104.0) ? "strong" : "good",
+    };
+  }
+  if (rank === "B") {
+    return { grade: "B（候補）", tone: "good" };
+  }
+  if (rank === "C") {
+    if (recentCollapsed && primary >= (isJuggler ? 101.5 : 102.0)) {
+      return { grade: "C（直近失速・慎重）", tone: "neutral" };
+    }
+    return { grade: "C（慎重）", tone: "neutral" };
+  }
+  return { grade: "D（見送り）", tone: "caution" };
+}

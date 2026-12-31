@@ -33,6 +33,7 @@ export {
   hasMechanicalPayoutMetric,
   isJugglerReportLabel,
   parseRbDenominator,
+  resolveMachineReportGrade,
   stripDiffAndWinRateFromTableText,
 } from "./format-helpers.js";
 
