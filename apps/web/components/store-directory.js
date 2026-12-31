@@ -699,6 +699,17 @@ export function StoreDirectory({ completeStores, pendingStores }) {
             <span className="storeResultCount">{otherFilteredStores.length}店舗</span>
           </div>
           <div className="storeDirectoryControlRow">
+            <label className="storeRegionControlField storeDirectoryRegionOrderField">
+              <span>地域の並び</span>
+              <select
+                className="storeRegionControlSelect"
+                value={regionOrderMode}
+                onChange={handleRegionOrderModeChange}
+              >
+                <option value={REGION_ORDER_NORMAL}>通常の地域順</option>
+                <option value={REGION_ORDER_NEAR_HOME}>選択住所から近い順</option>
+              </select>
+            </label>
             <div className="storeSearchGroup">
               <label className="storeSearchField">
                 <span>店舗名検索</span>
@@ -716,17 +727,6 @@ export function StoreDirectory({ completeStores, pendingStores }) {
                 </button>
               ) : null}
             </div>
-            <label className="storeRegionControlField storeDirectoryRegionOrderField">
-              <span>地域の並び</span>
-              <select
-                className="storeRegionControlSelect"
-                value={regionOrderMode}
-                onChange={handleRegionOrderModeChange}
-              >
-                <option value={REGION_ORDER_NORMAL}>通常の地域順</option>
-                <option value={REGION_ORDER_NEAR_HOME}>選択住所から近い順</option>
-              </select>
-            </label>
           </div>
           {favoriteFilteredStores.length > 0 ? (
             <div className="storeFavoriteMatches">

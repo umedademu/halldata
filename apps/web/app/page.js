@@ -33,15 +33,6 @@ export default async function StoresPage({ searchParams }) {
 
     return (
       <main className="pageStack homePage">
-        <section className="heroPanel homeHero">
-          <div className="heroCopy">
-            <h1 className="pageTitle pageTitleCompact">店舗を選ぶ</h1>
-            <p className="leadText">
-              店舗名で絞り込み、必要な店舗の機種一覧へ進めます。
-            </p>
-          </div>
-        </section>
-
         <StoreDirectory completeStores={completeStores} pendingStores={pendingStores} />
 
         <section className="tablePanel storeReservePanel">
@@ -65,11 +56,6 @@ export default async function StoresPage({ searchParams }) {
   } catch (error) {
     return (
       <main className="pageStack">
-        <section className="heroPanel">
-          <div className="heroCopy">
-            <h1 className="pageTitle pageTitleCompact">店舗を選ぶ</h1>
-          </div>
-        </section>
         <section className="statusPanel">
           <h2>店舗一覧を読み込めませんでした</h2>
           <p>{error instanceof Error ? error.message : "設定を確認してください。"}</p>

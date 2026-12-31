@@ -1094,10 +1094,6 @@ a {
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
 }
 
-.homeHero {
-  gap: 18px;
-}
-
 .storeDirectoryPanel {
   display: grid;
   gap: 14px;
@@ -1265,7 +1261,7 @@ a {
 
 .storeSearchGroup {
   display: flex;
-  flex: 2 1 18rem;
+  flex: 1 1 16rem;
   align-items: end;
   gap: 8px;
   min-width: 0;
@@ -1318,7 +1314,7 @@ a {
 }
 
 .storeDirectoryRegionOrderField {
-  flex: 1 1 14rem;
+  flex: 1 1 16rem;
 }
 
 .storeRegionControlSelect {
