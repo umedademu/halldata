@@ -3786,3 +3786,535 @@ a {
   }
 
 }
+
+/* 店舗調査レポート */
+.storeRowLinkWithBadge {
+  display: grid;
+  align-content: center;
+  gap: 2px;
+  text-decoration: none;
+}
+
+.storeRowNameLine {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.storeReportBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border: 1px solid rgba(37, 99, 165, 0.28);
+  border-radius: 999px;
+  background: rgba(37, 99, 165, 0.08);
+  color: var(--accent-strong);
+  font-size: 0.7rem;
+  font-weight: 900;
+  line-height: 1.3;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.storeReportPanel {
+  display: grid;
+  gap: 16px;
+}
+
+.storeReportHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.storeReportHeaderMain {
+  display: grid;
+  gap: 6px;
+}
+
+.storeReportLabelRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+
+.storeReportTitle {
+  margin: 0;
+}
+
+.storeReportMetaLine {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.84rem;
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+.storeReportLocationLine {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.storeReportPill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 900;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.storeReportPillCompact {
+  padding: 2px 7px;
+  font-size: 0.68rem;
+}
+
+.storeReportPillTest {
+  border: 1px solid rgba(37, 99, 165, 0.28);
+  background: rgba(37, 99, 165, 0.08);
+  color: var(--accent-strong);
+}
+
+.storeReportPillStrong {
+  border: 1px solid rgba(13, 125, 87, 0.28);
+  background: rgba(13, 125, 87, 0.1);
+  color: #0b6647;
+}
+
+.storeReportPillGood {
+  border: 1px solid rgba(37, 99, 165, 0.26);
+  background: rgba(37, 99, 165, 0.09);
+  color: var(--accent-strong);
+}
+
+.storeReportPillCaution {
+  border: 1px solid rgba(180, 83, 9, 0.28);
+  background: rgba(254, 243, 199, 0.82);
+  color: #92400e;
+}
+
+.storeReportPillNeutral {
+  border: 1px solid rgba(15, 23, 42, 0.16);
+  background: rgba(15, 23, 42, 0.05);
+  color: var(--muted);
+}
+
+.storeReportCardGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.storeReportSummaryCard {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #f9fafb;
+}
+
+.storeReportCardEyebrow {
+  margin: 0;
+  color: var(--accent-strong);
+  font-size: 0.76rem;
+  font-weight: 900;
+  line-height: 1.3;
+}
+
+.storeReportCardHeadline {
+  margin: 0;
+  color: var(--text);
+  font-size: 0.98rem;
+  font-weight: 900;
+  line-height: 1.45;
+}
+
+.storeReportCardHighlight {
+  margin: 0;
+  padding: 6px 9px;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.09);
+  color: var(--text);
+  font-size: 0.82rem;
+  font-weight: 900;
+  line-height: 1.5;
+}
+
+.storeReportCardBullets {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+  padding-left: 1.15rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+.storeReportNotice {
+  margin: 0;
+  padding: 10px 13px;
+  border: 1px solid rgba(37, 99, 165, 0.22);
+  border-radius: 10px;
+  background: rgba(37, 99, 165, 0.06);
+  color: var(--text);
+  font-size: 0.82rem;
+  font-weight: 750;
+  line-height: 1.6;
+}
+
+.storeReportToggleRow {
+  display: flex;
+}
+
+.storeReportToggleButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 2.85rem;
+  padding: 10px 16px;
+  border: 1px solid rgba(37, 99, 165, 0.3);
+  border-radius: 10px;
+  background: rgba(37, 99, 165, 0.08);
+  color: var(--accent-strong);
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 900;
+  text-align: left;
+  cursor: pointer;
+}
+
+.storeReportToggleButton:hover {
+  background: rgba(37, 99, 165, 0.14);
+}
+
+.storeReportToggleIcon {
+  flex: 0 0 auto;
+  font-size: 0.8rem;
+}
+
+.storeReportDetailContainer {
+  display: grid;
+  gap: 16px;
+  padding-top: 4px;
+  border-top: 1px solid var(--line);
+}
+
+.storeReportTabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.storeReportTabButton {
+  min-height: 2.4rem;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #f9fafb;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.storeReportTabButton:hover {
+  border-color: rgba(37, 99, 165, 0.32);
+  color: var(--accent-strong);
+}
+
+.storeReportTabButtonActive {
+  border-color: rgba(37, 99, 165, 0.45);
+  background: rgba(37, 99, 165, 0.12);
+  color: var(--accent-strong);
+}
+
+.storeReportTabBody {
+  display: grid;
+  gap: 18px;
+}
+
+.storeReportSectionIntro {
+  display: grid;
+  gap: 8px;
+}
+
+.storeReportSubHeading {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 900;
+  line-height: 1.45;
+}
+
+.storeReportSectionSubtitle {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.84rem;
+  font-weight: 750;
+  line-height: 1.6;
+}
+
+.storeReportChipList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.storeReportChip {
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #f9fafb;
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 850;
+  line-height: 1.4;
+}
+
+.storeReportSubBlock {
+  display: grid;
+  gap: 10px;
+}
+
+.storeReportBlockTitle {
+  margin: 0;
+  font-size: 0.94rem;
+  font-weight: 900;
+  line-height: 1.4;
+}
+
+.storeReportGroupStack {
+  display: grid;
+  gap: 14px;
+}
+
+.storeReportMachineGroup {
+  display: grid;
+  gap: 6px;
+}
+
+.storeReportGroupTitle {
+  margin: 0;
+  color: var(--accent-strong);
+  font-size: 0.86rem;
+  font-weight: 900;
+  line-height: 1.4;
+}
+
+.storeReportTable {
+  min-width: 720px;
+  width: 100%;
+}
+
+.storeReportTable th,
+.storeReportTable td {
+  vertical-align: top;
+  padding: 10px 11px;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  white-space: normal;
+}
+
+.storeReportTotalRow td {
+  background: rgba(37, 99, 165, 0.05);
+  font-weight: 850;
+}
+
+.storeReportNameCell {
+  min-width: 10.5rem;
+  font-weight: 900;
+  color: var(--text);
+}
+
+.storeReportMachineNameWrap {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+}
+
+.storeReportMachineName {
+  font-weight: 900;
+  color: var(--text);
+}
+
+.storeReportMachineNote {
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 750;
+  line-height: 1.45;
+}
+
+.storeReportUnitsCell {
+  white-space: nowrap;
+  text-align: right;
+  font-weight: 850;
+  color: var(--muted);
+}
+
+.storeReportTextCell {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.storeReportGradeCell {
+  white-space: nowrap;
+}
+
+.storeReportMetricCell {
+  display: grid;
+  gap: 2px;
+  min-width: 10.5rem;
+}
+
+.storeReportMetricHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 7px;
+}
+
+.storeReportMetricValue {
+  font-size: 0.92rem;
+  font-weight: 950;
+}
+
+.storeReportMetricStrong {
+  color: #0b6647;
+}
+
+.storeReportMetricPositive {
+  color: var(--positive);
+}
+
+.storeReportMetricNegative {
+  color: var(--negative);
+}
+
+.storeReportMetricNeutral {
+  color: var(--text);
+}
+
+.storeReportMetricSample {
+  color: var(--muted);
+  font-size: 0.73rem;
+  font-weight: 800;
+}
+
+.storeReportMetricDetail {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 750;
+  line-height: 1.45;
+}
+
+.storeReportMetricSubNote {
+  margin: 2px 0 0;
+  padding-top: 3px;
+  border-top: 1px dashed rgba(15, 23, 42, 0.12);
+  color: var(--text);
+  font-size: 0.73rem;
+  font-weight: 800;
+  line-height: 1.45;
+}
+
+.storeReportMetricSubNoteWarning {
+  color: #92400e;
+}
+
+.storeReportBulletList {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 1.2rem;
+  color: var(--text);
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.65;
+}
+
+.storeReportTraitGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.storeReportTraitCard {
+  display: grid;
+  gap: 6px;
+  padding: 13px 15px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #f9fafb;
+}
+
+.storeReportTraitCard h4 {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 900;
+  line-height: 1.45;
+}
+
+.storeReportTraitCard p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+@media (max-width: 920px) {
+  .storeReportCardGrid,
+  .storeReportTraitGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .storeReportSummaryCard {
+    padding: 12px 13px;
+  }
+
+  .storeReportToggleButton {
+    padding: 10px 12px;
+    font-size: 0.86rem;
+  }
+
+  .storeReportTabButton {
+    flex: 1 1 auto;
+    text-align: center;
+    padding: 8px 10px;
+    font-size: 0.8rem;
+  }
+
+  .storeReportTable {
+    min-width: 640px;
+  }
+
+  .storeReportTable th,
+  .storeReportTable td {
+    padding: 8px 9px;
+    font-size: 0.78rem;
+  }
+}

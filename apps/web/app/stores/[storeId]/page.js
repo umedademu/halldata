@@ -6,7 +6,9 @@ import { Breadcrumbs } from "../../../components/breadcrumbs";
 import { HuntScoreLogicSelector } from "../../../components/hunt-score-logic-selector";
 import { MachineDirectoryTable } from "../../../components/machine-evaluation-settings";
 import { StoreFavoriteButton } from "../../../components/store-favorite-button";
+import { StoreInvestigationReport } from "../../../components/store-investigation-report";
 import { getStoreDetail, getStoreIdentity } from "../../../lib/data";
+import { getStoreInvestigationReport } from "../../../lib/store-reports";
 import {
   getDefaultHuntScoreLogicKey,
   getHuntScoreLogicDetail,
@@ -88,6 +90,7 @@ export default async function StoreDetailPage({ params }) {
   }
 
   const { store, machines } = storeDetail;
+  const storeInvestigationReport = getStoreInvestigationReport(store);
   const hasHuntScoreAnalysis = isHuntScoreTargetStore(store.storeName);
   const storeDefaultLogicKey = getDefaultHuntScoreLogicKey(store.storeName);
   const huntScoreLogic = hasHuntScoreAnalysis
@@ -150,6 +153,10 @@ export default async function StoreDetailPage({ params }) {
           ) : null}
         </div>
       </section>
+
+      {storeInvestigationReport ? (
+        <StoreInvestigationReport report={storeInvestigationReport} />
+      ) : null}
 
       {machines.length === 0 ? (
         <section className="statusPanel">

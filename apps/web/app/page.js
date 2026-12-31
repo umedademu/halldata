@@ -1,5 +1,6 @@
 import { StoreDirectory } from "../components/store-directory";
 import { getStoreList } from "../lib/data";
+import { hasStoreInvestigationReport } from "../lib/store-reports";
 
 export const dynamic = "force-dynamic";
 export const metadata = {
@@ -28,7 +29,12 @@ export default async function StoresPage({ searchParams }) {
     const resolvedSearchParams = searchParams ? await searchParams : {};
     const registrationNotice = buildRegistrationNotice(resolvedSearchParams);
     const stores = await getStoreList();
-    const completeStores = stores.filter((store) => !store.isPendingRegistration);
+    const completeStores = stores
+      .filter((store) => !store.isPendingRegistration)
+      .map((store) => ({
+        ...store,
+        hasInvestigationReport: hasStoreInvestigationReport(store),
+      }));
     const pendingStores = stores.filter((store) => store.isPendingRegistration);
 
     return (
