@@ -86,6 +86,7 @@ test("全店舗で古いCookieやv2保存Cookieが残っていても常に各店
     ["ワンダーランド百年橋店", "wonderland-hyakunebashi"],
     ["ワンダーランド須恵店", "wonderland-sue-c"],
     ["ワンダーランド小郡三沢店", "wonderland-ogori-misawa"],
+    ["ワンダーランド1188福岡東店", "wonderland-1188-fukuokahigashi-v1"],
     ["MJアリーナ志免店", "mj-arena-shime"],
     ["ビームヒカリ", "beam-hikari-store-common-v2"],
     ["メガビーム朝倉999", "mega-beam-asakura-a"],
@@ -100,7 +101,7 @@ test("全店舗で古いCookieやv2保存Cookieが残っていても常に各店
     ["未登録テスト店舗", "apark"],
   ];
 
-  assert.equal(MIGRATED_STORE_DEFAULT_LOGIC_KEYS.size, 30);
+  assert.equal(MIGRATED_STORE_DEFAULT_LOGIC_KEYS.size, 31);
 
   for (const [storeName, expectedDefaultKey] of testStores) {
     const actualDefaultKey = getDefaultHuntScoreLogicKey(storeName);

@@ -232,6 +232,14 @@ import {
   calculateWonderlandMinamigaokaDHuntScore,
 } from "./store-common-logics/wonderland-minamigaoka-d.js";
 import {
+  WONDERLAND_1188_FUKUOKAHIGASHI_HISTORY_WINDOW_DAYS,
+  WONDERLAND_1188_FUKUOKAHIGASHI_LOGIC_KEY,
+  WONDERLAND_1188_FUKUOKAHIGASHI_LOGIC_NAME,
+  WONDERLAND_1188_FUKUOKAHIGASHI_WINDOW_DAYS,
+  buildWonderland1188FukuokahigashiMetrics,
+  calculateWonderland1188FukuokahigashiHuntScore,
+} from "./store-common-logics/wonderland-1188-fukuokahigashi-v1.js";
+import {
   HINODE_ONOJO_E_HISTORY_WINDOW_DAYS,
   HINODE_ONOJO_E_LOGIC_KEY,
   HINODE_ONOJO_E_LOGIC_NAME,
@@ -1601,6 +1609,13 @@ const HUNT_SCORE_LOGIC_DEFINITIONS = [
     windowDays: WONDERLAND_HYAKUNEBASHI_WINDOW_DAYS,
     historyWindowDays: WONDERLAND_HYAKUNEBASHI_HISTORY_WINDOW_DAYS,
     scoreCalculator: calculateWonderlandHyakunebashiHuntScore,
+  },
+  {
+    key: WONDERLAND_1188_FUKUOKAHIGASHI_LOGIC_KEY,
+    name: WONDERLAND_1188_FUKUOKAHIGASHI_LOGIC_NAME,
+    windowDays: WONDERLAND_1188_FUKUOKAHIGASHI_WINDOW_DAYS,
+    historyWindowDays: WONDERLAND_1188_FUKUOKAHIGASHI_HISTORY_WINDOW_DAYS,
+    scoreCalculator: calculateWonderland1188FukuokahigashiHuntScore,
   },
   {
     key: "wonderland-sue-a",
@@ -3104,6 +3119,18 @@ const HUNT_SCORE_STORE_CONFIGS = [
     storeNames: ["プラザ博多", "プラザ博多店", "PLAZA博多", "ＰＬＡＺＡ博多"],
     targetMachines: APARK_KASUGA_TARGET_MACHINES,
     defaultLogicKey: PLAZA_HAKATA_V3_LOGIC_KEY,
+    resetHistoryGapDays: 14,
+  },
+  {
+    key: "wonderland-1188-fukuokahigashi",
+    storeNames: [
+      "ワンダーランド1188福岡東店",
+      "ワンダーランド1188福岡東",
+      "ワンダーランド１１８８福岡東店",
+      "ワンダーランド１１８８福岡東",
+    ],
+    targetMachines: APARK_KASUGA_TARGET_MACHINES,
+    defaultLogicKey: WONDERLAND_1188_FUKUOKAHIGASHI_LOGIC_KEY,
     resetHistoryGapDays: 14,
   },
   {
@@ -14776,6 +14803,8 @@ function calculateWindowMetrics(
     config?.logicKey === WONDERLAND_OGORI_MISAWA_LOGIC_KEY;
   const needsMjArenaShimeMetrics =
     config?.logicKey === MJ_ARENA_SHIME_LOGIC_KEY;
+  const needsWonderland1188FukuokahigashiMetrics =
+    config?.logicKey === WONDERLAND_1188_FUKUOKAHIGASHI_LOGIC_KEY;
 
   let targetRangeHistoryRowCount = 0;
   let recentSevenHighSettingCandidateCount = 0;
@@ -15166,6 +15195,13 @@ function calculateWindowMetrics(
         readWindowField,
       )
     : null;
+  const wonderland1188Fukuokahigashi = needsWonderland1188FukuokahigashiMetrics
+    ? buildWonderland1188FukuokahigashiMetrics(
+        historyWindowRows,
+        currentMachineName,
+        readWindowField,
+      )
+    : null;
 
   if (!includeMachineEvaluationMetrics) {
     return {
@@ -15290,6 +15326,7 @@ function calculateWindowMetrics(
       hinodeOnojoE,
       wonderlandOgoriMisawa,
       mjArenaShime,
+      wonderland1188Fukuokahigashi,
       bbTotal,
       rbTotal,
       amuseAsakusaRbSetting7,
@@ -16489,6 +16526,7 @@ function calculateWindowMetrics(
     slotMarumitsuOhashiC,
     wonderlandMinamigaokaC,
     hinodeOnojoE,
+    wonderland1188Fukuokahigashi,
     bbTotal,
     rbTotal,
     amuseAsakusaRbSetting7,
@@ -16881,7 +16919,8 @@ function buildSnapshotRowsForDate(
             config.logicKey === PLAZA_HONTEN_II_LOGIC_KEY ||
             config.logicKey === TAMAYA_OHASHI_V2_LOGIC_KEY ||
             config.logicKey === MJ_ARENA_SHIME_LOGIC_KEY ||
-            config.logicKey === PLAZA3_V2_LOGIC_KEY) &&
+            config.logicKey === PLAZA3_V2_LOGIC_KEY ||
+            config.logicKey === WONDERLAND_1188_FUKUOKAHIGASHI_LOGIC_KEY) &&
           Number.isFinite(rawHuntScore)
             ? rawHuntScore
             : huntScore,
