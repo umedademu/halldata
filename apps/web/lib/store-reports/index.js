@@ -3,6 +3,7 @@ import { APARK_KASUGA_REPORT } from "./apark-kasuga.js";
 import { APARK_YAKATABARU_REPORT } from "./apark-yakatabaru.js";
 import { BEAM_HIKARI_REPORT } from "./beam-hikari.js";
 import { ESPACE_KUKO_REPORT } from "./espace-kuko.js";
+import { GION_1_1_REPORT } from "./gion-1-1.js";
 import { HINODE_ONOJO_REPORT } from "./hinode-onojo.js";
 import { HINODE_SHIME_REPORT } from "./hinode-shime.js";
 import { KING2_REPORT } from "./king2.js";
@@ -138,6 +139,7 @@ const RAW_STORE_INVESTIGATION_REPORTS = [
   PLAZA_HAKATA_REPORT,
   WONDERLAND_1188_FUKUOKAHIGASHI_REPORT,
   HAKATA_123_REPORT,
+  GION_1_1_REPORT,
 ];
 
 const STORE_INVESTIGATION_REPORTS = RAW_STORE_INVESTIGATION_REPORTS.map(withRank2Supplement);

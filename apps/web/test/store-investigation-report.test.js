@@ -60,6 +60,7 @@ const EXPECTED_STORES = [
   { storeId: "store-98040575ede7", storeName: "プラザ博多" },
   { storeId: "store-9f58635068ff", storeName: "ワンダーランド1188福岡東店" },
   { storeId: "store-0e08d2ca9864", storeName: "123博多店" },
+  { storeId: "store-0786001981b3", storeName: "GION 1・1" },
 ];
 
 const NUMERIC_PAYOUT_PATTERN = /^-?\d+(?:\.\d+)?%$/;
@@ -72,9 +73,9 @@ function assertUniqueKeys(values, contextLabel) {
   }
 }
 
-test("調査完了済みの全30店舗の調査レポートが重複なく登録され、ID・店舗名のどちらでも取得できる", () => {
+test("調査完了済みの全31店舗の調査レポートが重複なく登録され、ID・店舗名のどちらでも取得できる", () => {
   const reports = listStoreInvestigationReports();
-  assert.equal(reports.length, 30);
+  assert.equal(reports.length, 31);
 
   const ids = reports.map((report) => report.storeId);
   const names = reports.map((report) => report.storeName);
@@ -102,7 +103,7 @@ test("調査完了済みの全30店舗の調査レポートが重複なく登録
   assert.equal(getStoreInvestigationReport(null), null);
 });
 
-test("各店舗のステータス区分（専用方式反映済み23・反映済み更新停止3・更新待ち2・見送り推奨2）が正しく反映されている", () => {
+test("各店舗のステータス区分（専用方式反映済み23・反映済み更新停止4・更新待ち2・見送り推奨2）が正しく反映されている", () => {
   const reports = listStoreInvestigationReports();
   const countByBadge = new Map();
   for (const report of reports) {
@@ -110,7 +111,7 @@ test("各店舗のステータス区分（専用方式反映済み23・反映済
   }
 
   assert.equal(countByBadge.get("専用方式反映済み"), 23);
-  assert.equal(countByBadge.get("反映済み・更新停止中"), 3);
+  assert.equal(countByBadge.get("反映済み・更新停止中"), 4);
   assert.equal(countByBadge.get("条件付き有望・更新待ち"), 2);
   assert.equal(countByBadge.get("見送り推奨"), 2);
 
@@ -124,6 +125,7 @@ test("各店舗のステータス区分（専用方式反映済み23・反映済
   assert.equal(getStoreInvestigationReport("store-319288762256")?.statusBadge, "反映済み・更新停止中");
   assert.equal(getStoreInvestigationReport("store-d7d4f813ea38")?.statusBadge, "反映済み・更新停止中");
   assert.equal(getStoreInvestigationReport("store-e079c6ec074a")?.statusBadge, "反映済み・更新停止中");
+  assert.equal(getStoreInvestigationReport("store-0786001981b3")?.statusBadge, "反映済み・更新停止中");
 
   assert.equal(getStoreInvestigationReport("store-91954c875a6a")?.statusBadge, "条件付き有望・更新待ち");
   assert.equal(getStoreInvestigationReport("store-d5fb2d273a83")?.statusBadge, "条件付き有望・更新待ち");
@@ -134,12 +136,12 @@ test("各店舗のステータス区分（専用方式反映済み23・反映済
   assert.equal(getStoreInvestigationReport("store-88004ce89cd0")?.verdictTone, "caution");
 });
 
-test("全30店舗レポートの表見出し・本文から旧切替前提・未反映表現・内部ロジック名が排除されている", () => {
+test("全31店舗レポートの表見出し・本文から旧切替前提・未反映表現・内部ロジック名が排除されている", () => {
   const forbiddenPatterns = [
     /現行専用式|現行式[A-Z0-9]|次期新方式|次期式|検証候補式|既定ロジック|既定の汎用|店舗既定|現行既定|反映予定|本実装候補/,
     /比較・併用|切り替え可能/,
-    /\b(?:apark|apark-v\d+|wonderland-[a-z0-9-]+|hinode-[a-z-]+|beam-hikari[a-z0-9-]*|tamaya-[a-z0-9-]+|mj-[a-z0-9-]+|plaza[a-z0-9-]*|slot-[a-z0-9-]+|super-hollywood[a-z0-9-]*|nakagawa-[a-z0-9-]+|king2-[a-z0-9-]+|espace-[a-z0-9-]+|mega-beam[a-z0-9-]*|123-hakata(?:-[a-z0-9]+)?|CHIKU_JUG_v\d+|SH1120式|O-Interior|S-Rebound|WebME|BH_JUG|BH_AT)\b/,
-    /Aパーク春日式|南ヶ丘式|HINODE大野城式|玉屋雑餉隈式|MJアリーナ井尻式|MJアリーナ板付式|MJアリーナ志免式|MJアリーナ空港式|ワンダーランド須恵式|ワンダーランド百年橋式|ワンダーランド小郡三沢式|ワンダーランド1188福岡東式|プラザ本店式|プラザ本店II式|プラザ3式|プラザ博多式|玉屋555大橋店式|スロットまるみつ大橋式|Aパーク屋形原式|SLOT玉屋222中尾式|メガビーム朝倉式|HINODE志免式|Eスペース600空港式|那珂川キング本店式|那珂川ゴールデンラッキー式|ビームヒカリ式|スーパーハリウッド1120式|123博多式/,
+    /\b(?:apark|apark-v\d+|wonderland-[a-z0-9-]+|hinode-[a-z-]+|beam-hikari[a-z0-9-]*|tamaya-[a-z0-9-]+|mj-[a-z0-9-]+|plaza[a-z0-9-]*|slot-[a-z0-9-]+|super-hollywood[a-z0-9-]*|nakagawa-[a-z0-9-]+|king2-[a-z0-9-]+|espace-[a-z0-9-]+|mega-beam[a-z0-9-]*|123-hakata(?:-[a-z0-9]+)?|gion-1-1(?:-[a-z0-9]+)?|CHIKU_JUG_v\d+|SH1120式|O-Interior|S-Rebound|WebME|BH_JUG|BH_AT)\b/,
+    /Aパーク春日式|南ヶ丘式|HINODE大野城式|玉屋雑餉隈式|MJアリーナ井尻式|MJアリーナ板付式|MJアリーナ志免式|MJアリーナ空港式|ワンダーランド須恵式|ワンダーランド百年橋式|ワンダーランド小郡三沢式|ワンダーランド1188福岡東式|プラザ本店式|プラザ本店II式|プラザ3式|プラザ博多式|玉屋555大橋店式|スロットまるみつ大橋式|Aパーク屋形原式|SLOT玉屋222中尾式|メガビーム朝倉式|HINODE志免式|Eスペース600空港式|那珂川キング本店式|那珂川ゴールデンラッキー式|ビームヒカリ式|スーパーハリウッド1120式|123博多式|GION\s*1・1式/,
   ];
 
   for (const report of listStoreInvestigationReports()) {
@@ -162,7 +164,7 @@ test("全30店舗レポートの表見出し・本文から旧切替前提・未
   }
 });
 
-test("全30店舗レポートの必須構成・サンプル件数・RB確率・少数参考・一意キーが網羅されている", () => {
+test("全31店舗レポートの必須構成・サンプル件数・RB確率・少数参考・一意キーが網羅されている", () => {
   const reports = listStoreInvestigationReports();
 
   for (const report of reports) {
@@ -508,7 +510,62 @@ test("123博多店レポートは実態特定日（3のつく日）・通常日�
   assert.equal(myVEvent?.recentRank2?.smallSample, true);
 });
 
-test("全30店舗レポートの表見出しに具体的な日付期間が入り、セル内の重複する期間括弧が除去されている", () => {
+test("GION 1・1レポートは更新停止保守枠・特定日（1のつく日）・通常日とも主力32機種・RB確率・少数参考・2位成績を網羅している", () => {
+  const report = getStoreInvestigationReport("store-0786001981b3");
+  assert.ok(report);
+  assert.equal(report.storeName, "GION 1・1");
+  assert.equal(report.statusBadge, "反映済み・更新停止中");
+  assert.match(report.logicStatusNotice, /2025年10月29日.*更新が停止中/);
+  assert.match(report.logicStatusNotice, /14暦日超の空白リセット/);
+  assert.match(report.logicStatusNotice, /SアイムジャグラーEX.*6台/);
+  assert.doesNotMatch(report.eventDaySection.machineRecentColumnLabel, /全日/);
+  assert.doesNotMatch(report.normalDaySection.machineRecentColumnLabel, /全日/);
+
+  for (const section of [report.eventDaySection, report.normalDaySection]) {
+    for (const row of section.categoryRows) {
+      assert.ok(row.nextRank2?.payout, `${row.category}: nextRank2`);
+      assert.ok(row.recentRank2?.payout, `${row.category}: recentRank2`);
+    }
+
+    const allMachines = section.machineGroups.flatMap((group) => group.machines);
+    assert.equal(allMachines.length, 32);
+
+    const rbRequiredGroups = section.machineGroups.filter(
+      (group) => !group.groupTitle.includes("スマスロ・AT"),
+    );
+    assert.equal(rbRequiredGroups.length, 3);
+    for (const group of rbRequiredGroups) {
+      for (const machine of group.machines) {
+        assert.match(machine.baseDetail, /RB 1\//);
+        if (NUMERIC_PAYOUT_PATTERN.test(machine.nextPayout)) {
+          assert.match(machine.nextDetail, /RB 1\//);
+          assert.match(machine.recentDetail, /RB 1\//);
+          assert.match(machine.nextRank2.detail, /RB 1\//);
+          assert.match(machine.recentRank2.detail, /RB 1\//);
+        }
+      }
+    }
+    for (const machine of allMachines) {
+      assert.ok(machine.nextRank2?.payout, `${machine.name}: nextRank2`);
+      assert.ok(machine.recentRank2?.payout, `${machine.name}: recentRank2`);
+    }
+  }
+
+  const eventMachines = report.eventDaySection.machineGroups.flatMap((group) => group.machines);
+  const tokyoRev = eventMachines.find((machine) => machine.name === "スマスロ 東京リベンジャーズ");
+  assert.ok(tokyoRev);
+  assert.match(tokyoRev.nextSamples, /少数参考/);
+  assert.equal(tokyoRev.hasSmallSampleWarning, true);
+  assert.equal(tokyoRev.nextRank2.smallSample, true);
+
+  const shakeEvent = eventMachines.find((machine) => machine.name === "SHAKE BONUS TRIGGER");
+  assert.ok(shakeEvent);
+  assert.match(shakeEvent.baseSamples, /単日参考/);
+  assert.equal(shakeEvent.hasSmallSampleWarning, true);
+  assert.equal(shakeEvent.nextRank2.smallSample, true);
+});
+
+test("全31店舗レポートの表見出しに具体的な日付期間が入り、セル内の重複する期間括弧が除去されている", () => {
   const DATE_RANGE_PATTERN = /\d{2}\/\d{2}\/\d{2}〜\d{2}\/\d{2}\/\d{2}/;
   const VAGUE_HEADER_PATTERN = /(全期間|直近新規|直近後半|新規期|既存期|期間別)/;
   const REDUNDANT_SAMPLE_PATTERN =
@@ -586,7 +643,7 @@ test("全30店舗レポートの表見出しに具体的な日付期間が入り
   }
 });
 
-test("全30店舗レポートの表は店舗共通ロジック結果のみに統一され、旧ロジック比較・機種別評価注記が含まれない", () => {
+test("全31店舗レポートの表は店舗共通ロジック結果のみに統一され、旧ロジック比較・機種別評価注記が含まれない", () => {
   const TABLE_FORBIDDEN_LOGIC_PATTERN =
     /旧機種別|機種別|従来の専用|従来の汎用|従来(?:の)?ロジック|従来(?:方式|案|比)|対従来|旧方式|旧ロジック|旧専用|対旧|汎用方式|汎用ロジック|専用案|初回空間版|揺さぶり|過学習|統合済み|一本化済み|解除済み|整理済み|維持済み|併用|店舗共通評価|店舗専用ロジック|専用ロジック基準|完全継承/;
 
@@ -712,7 +769,7 @@ test("表セル表示用の整形関数で差枚と勝率がきれいに除去�
   }
 });
 
-test("全30店舗の個別機種テーブルの全行に一貫した評価バッジが算出され、直近失速・少数参考・見送り店舗も正しく判定される", () => {
+test("全31店舗の個別機種テーブルの全行に一貫した評価バッジが算出され、直近失速・少数参考・見送り店舗も正しく判定される", () => {
   const VALID_TONES = new Set(["strong", "good", "neutral", "caution"]);
   const componentSource = fs.readFileSync(
     path.join(WEB_ROOT, "components", "store-investigation-report.js"),
@@ -799,7 +856,7 @@ test("全30店舗の個別機種テーブルの全行に一貫した評価バッ
   }
 });
 
-test("全30店舗の個別機種テーブルは例外なく1機種1行になっており、複数機種の一括り・合算行が存在しない", () => {
+test("全31店舗の個別機種テーブルは例外なく1機種1行になっており、複数機種の一括り・合算行が存在しない", () => {
   const BUNDLED_MACHINE_NAME_PATTERN =
     /[／\/]|合算|他[^\s]*機種|\d+機種|複数|まとめ|一括|その他/;
   const BUNDLED_MACHINE_UNITS_PATTERN = /^計\d+台|主力\d+機種/;
@@ -873,7 +930,7 @@ test("上部メニューの5つ目に「調査レポート」が追加され、�
   assert.doesNotMatch(directorySource, /from\s+["']\.\.\/lib\/store-reports/);
 });
 
-test("狙い台1位の列がある全28店舗の調査レポートに2位の台のバックテスト結果が正しく結合され、件数・RB確率・少数参考・整形ルールを満たしている", () => {
+test("狙い台1位の列がある全29店舗の調査レポートに2位の台のバックテスト結果が正しく結合され、件数・RB確率・少数参考・整形ルールを満たしている", () => {
   const SKIPPED_NO_RANK_COLUMN_STORES = new Set([
     "store-ffbf859589b1", // キング2（見送り推奨・狙い台列なし）
     "store-88004ce89cd0", // 那珂川キング本店（見送り推奨・狙い台列なし）
@@ -1013,7 +1070,7 @@ test("狙い台1位の列がある全28店舗の調査レポートに2位の台�
     coveredStoreCount++;
   }
 
-  assert.equal(coveredStoreCount, 28);
+  assert.equal(coveredStoreCount, 29);
   assert.ok(totalCategoryNextRank2 >= 240);
   assert.ok(totalMachineNextRank2 >= 1000);
   assert.ok(totalMachineRecentRank2 >= 900);

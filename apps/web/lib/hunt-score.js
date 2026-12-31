@@ -343,6 +343,14 @@ import {
   buildEspace600KukoScoreByDate,
   calculateEspace600KukoHuntScore,
 } from "./store-common-logics/espace-600-kuko.js";
+import {
+  GION_1_1_V1_HISTORY_WINDOW_DAYS,
+  GION_1_1_V1_LOGIC_KEY,
+  GION_1_1_V1_LOGIC_NAME,
+  GION_1_1_V1_WINDOW_DAYS,
+  buildGion11V1ScoreByDate,
+  calculateGion11V1HuntScore,
+} from "./store-common-logics/gion-1-1-v1.js";
 
 const HUNT_SCORE_EPSILON = 0.000000001;
 const DEFAULT_HUNT_SCORE_WINDOW_DAYS = 7;
@@ -555,6 +563,57 @@ const OTHER_TARGET_MACHINES = [
     name: "パチスロ　ディスクアップ２",
     aliases: ["パチスロ ディスクアップ2", "パチスロ ディスクアップ２", "ディスクアップ2", "ディスクアップ２"],
   },
+  {
+    name: "LBパチスロ ヱヴァンゲリヲン～約束の扉～",
+    aliases: [
+      "LBパチスロヱヴァンゲリヲン～約束の扉～",
+      "Lパチスロ ヱヴァンゲリヲン～約束の扉～",
+      "LBヱヴァンゲリヲン～約束の扉～",
+    ],
+  },
+  { name: "L主役は銭形5", aliases: ["L 主役は銭形5", "L主役は銭形５", "スマスロ主役は銭形5"] },
+  { name: "スマスロ ドルアーガの塔", aliases: ["スマスロドルアーガの塔", "LBドルアーガの塔"] },
+  {
+    name: "L少女☆歌劇 レヴュースタァライト -The SLOT-",
+    aliases: ["L少女☆歌劇レヴュースタァライト -The SLOT-"],
+  },
+  { name: "Lダーリン・イン・ザ・フランキス", aliases: ["L ダーリン・イン・ザ・フランキス"] },
+  { name: "パチスロ 転生したら剣でした", aliases: ["パチスロ転生したら剣でした", "L転生したら剣でした"] },
+  { name: "L荒野のコトブキ飛行隊", aliases: ["L 荒野のコトブキ飛行隊"] },
+  {
+    name: "L戦国乙女４　戦乱に閃く炯眼の軍師",
+    aliases: [
+      "L戦国乙女4 戦乱に閃く炯眼の軍師",
+      "L戦国乙女４ 戦乱に閃く炯眼の軍師",
+      "L戦国乙女4",
+      "L戦国乙女４",
+    ],
+  },
+  { name: "L咲-Saki-頂上決戦", aliases: ["L 咲-Saki-頂上決戦"] },
+  {
+    name: "Lラブ嬢3～Wご指名はいかがですか?～",
+    aliases: ["Lラブ嬢3～Wご指名はいかがですか？～", "Lラブ嬢３～Wご指名はいかがですか?～"],
+  },
+  { name: "Lアズールレーン THE ANIMATION", aliases: ["L アズールレーン THE ANIMATION"] },
+  {
+    name: "L ToLOVEるダークネス TRANCE ver.8.7",
+    aliases: ["LToLOVEるダークネス TRANCE ver.8.7"],
+  },
+  {
+    name: "スマスロ痛いのは嫌なので防御力に極振りしたいと思います。",
+    aliases: ["スマスロ 痛いのは嫌なので防御力に極振りしたいと思います。"],
+  },
+  { name: "スマスロ 七つの魔剣が支配する", aliases: ["スマスロ七つの魔剣が支配する"] },
+  { name: "スマスロ バイオハザード5", aliases: ["スマスロバイオハザード5", "スマスロ バイオハザード５"] },
+  {
+    name: "この素晴らしい世界に祝福を！",
+    aliases: ["この素晴らしい世界に祝福を!", "パチスロ この素晴らしい世界に祝福を！"],
+  },
+  {
+    name: "Lゴジラ対エヴァンゲリオン",
+    aliases: ["L ゴジラ対エヴァンゲリオン", "Lパチスロ ゴジラ対エヴァンゲリオン"],
+  },
+  { name: "Lにゃんこ大戦争 超神速", aliases: ["L にゃんこ大戦争 超神速"] },
 ];
 
 const OKIDOKI_TARGET_MACHINES = [
@@ -1794,6 +1853,13 @@ const HUNT_SCORE_LOGIC_DEFINITIONS = [
     windowDays: ESPACE_600_KUKO_WINDOW_DAYS,
     historyWindowDays: ESPACE_600_KUKO_HISTORY_WINDOW_DAYS,
     scoreCalculator: calculateEspace600KukoHuntScore,
+  },
+  {
+    key: GION_1_1_V1_LOGIC_KEY,
+    name: GION_1_1_V1_LOGIC_NAME,
+    windowDays: GION_1_1_V1_WINDOW_DAYS,
+    historyWindowDays: GION_1_1_V1_HISTORY_WINDOW_DAYS,
+    scoreCalculator: calculateGion11V1HuntScore,
   },
 ];
 
@@ -3154,6 +3220,21 @@ const HUNT_SCORE_STORE_CONFIGS = [
     storeNames: ["荒江プラザ", "荒江プラザ店", "PLAZA荒江", "ＰＬＡＺＡ荒江"],
     targetMachines: APARK_KASUGA_TARGET_MACHINES,
     defaultLogicKey: ARAE_PLAZA_LOGIC_KEY,
+  },
+  {
+    key: "gion-1-1",
+    storeNames: [
+      "GION 1・1",
+      "GION1・1",
+      "GION 1.1",
+      "GION1.1",
+      "ＧＩＯＮ １・１",
+      "ＧＩＯＮ１・１",
+      "祇園1・1",
+    ],
+    targetMachines: APARK_KASUGA_TARGET_MACHINES,
+    defaultLogicKey: GION_1_1_V1_LOGIC_KEY,
+    resetHistoryGapDays: 14,
   },
 ];
 
@@ -16889,6 +16970,8 @@ function buildSnapshotRowsForDate(
       snapshotOptions?.hinodeShimeScoreByDate?.get(baseDate) ?? null,
     espace600KukoScoreByCandidateKey:
       snapshotOptions?.espace600KukoScoreByDate?.get(baseDate) ?? null,
+    gion11V1ScoreByCandidateKey:
+      snapshotOptions?.gion11V1ScoreByDate?.get(baseDate) ?? null,
     get machineActiveSlotCountByName() {
       if (machineActiveSlotCountByName === null) {
         machineActiveSlotCountByName = buildMachineActiveSlotCountMap(dateRows, config);
@@ -16948,7 +17031,8 @@ function buildSnapshotRowsForDate(
             config.logicKey === MJ_ARENA_SHIME_LOGIC_KEY ||
             config.logicKey === PLAZA3_V2_LOGIC_KEY ||
             config.logicKey === WONDERLAND_1188_FUKUOKAHIGASHI_LOGIC_KEY ||
-            config.logicKey === HAKATA_123_V2_LOGIC_KEY) &&
+            config.logicKey === HAKATA_123_V2_LOGIC_KEY ||
+            config.logicKey === GION_1_1_V1_LOGIC_KEY) &&
           Number.isFinite(rawHuntScore)
             ? rawHuntScore
             : huntScore,
@@ -17490,6 +17574,14 @@ export function buildHuntScoreSnapshots(
             readHuntScoreDifferenceValue(row, config.differenceMode, machineName),
         })
       : null;
+  const gion11V1ScoreByDate =
+    config.logicKey === GION_1_1_V1_LOGIC_KEY
+      ? buildGion11V1ScoreByDate(businessDates, dateIndexes, rowsByDate, config, {
+          normalizeMachineName: (machineName) => normalizeHuntScoreMachineName(machineName, config),
+          readDifferenceValue: (row, machineName) =>
+            readHuntScoreDifferenceValue(row, config.differenceMode, machineName),
+        })
+      : null;
 
   return dateIndexes
     .map((dateIndex) =>
@@ -17535,6 +17627,7 @@ export function buildHuntScoreSnapshots(
           plaza3V2ScoreByDate,
           hinodeShimeScoreByDate,
           espace600KukoScoreByDate,
+          gion11V1ScoreByDate,
         },
       ),
     )

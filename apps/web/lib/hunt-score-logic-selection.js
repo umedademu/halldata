@@ -40,6 +40,7 @@ export const MIGRATED_STORE_DEFAULT_LOGIC_KEYS = new Set([
   "super-hollywood-1120",
   "mzas-ozasa",
   "espace-600-kuko",
+  "gion-1-1-v1",
 ]);
 
 export function getHuntScoreLogicCookieName(storeId) {
