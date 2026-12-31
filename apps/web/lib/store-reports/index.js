@@ -29,8 +29,10 @@ import { WONDERLAND_SUE_REPORT } from "./wonderland-sue.js";
 export {
   classifyJugglerRbTone,
   extractPrimaryRbMetric,
+  hasMechanicalPayoutMetric,
   isJugglerReportLabel,
   parseRbDenominator,
+  stripDiffAndWinRateFromTableText,
 } from "./format-helpers.js";
 
 function normalizeStoreText(value) {

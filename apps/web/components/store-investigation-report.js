@@ -5,7 +5,9 @@ import { useState } from "react";
 import {
   classifyJugglerRbTone,
   extractPrimaryRbMetric,
+  hasMechanicalPayoutMetric,
   isJugglerReportLabel,
+  stripDiffAndWinRateFromTableText,
 } from "../lib/store-reports/format-helpers";
 
 function buildDetailTabs(report) {
@@ -88,6 +90,16 @@ function MetricCell({
   const extracted = emphasizeRb
     ? extractPrimaryRbMetric(detail)
     : { rbText: "", remainingDetail: detail };
+  const preserveDetailWinRate = !hasMechanicalPayoutMetric(payout, detail);
+  const cleanedDetail = stripDiffAndWinRateFromTableText(extracted.remainingDetail, {
+    preserveWinRate: preserveDetailWinRate,
+    unwrapOuterParens: true,
+  });
+  const cleanedSubNote = subNote
+    ? stripDiffAndWinRateFromTableText(subNote, {
+        preserveWinRate: !hasMechanicalPayoutMetric(payout, subNote),
+      })
+    : "";
 
   return (
     <div
@@ -106,10 +118,8 @@ function MetricCell({
         ) : null}
         {samples ? <span className="storeReportMetricSample">{samples}</span> : null}
       </div>
-      {extracted.remainingDetail ? (
-        <p className="storeReportMetricDetail">{extracted.remainingDetail}</p>
-      ) : null}
-      {subNote ? (
+      {cleanedDetail ? <p className="storeReportMetricDetail">{cleanedDetail}</p> : null}
+      {cleanedSubNote ? (
         <p
           className={
             highlightSmallSample
@@ -117,7 +127,7 @@ function MetricCell({
               : "storeReportMetricSubNote"
           }
         >
-          {subNote}
+          {cleanedSubNote}
         </p>
       ) : null}
     </div>
@@ -130,6 +140,10 @@ function JugglerAuditCell({ text }) {
   if (payoutWithParen) {
     const [, payoutText, innerText] = payoutWithParen;
     const extracted = extractPrimaryRbMetric(innerText);
+    const cleanedRemaining = stripDiffAndWinRateFromTableText(extracted.remainingDetail, {
+      preserveWinRate: false,
+      unwrapOuterParens: true,
+    });
     if (extracted.rbText) {
       return (
         <div className="storeReportMetricCell storeReportMetricCellWithRb">
@@ -141,8 +155,8 @@ function JugglerAuditCell({ text }) {
               {extracted.rbText}
             </span>
           </div>
-          {extracted.remainingDetail ? (
-            <p className="storeReportMetricDetail">{extracted.remainingDetail}</p>
+          {cleanedRemaining ? (
+            <p className="storeReportMetricDetail">{cleanedRemaining}</p>
           ) : null}
         </div>
       );
@@ -151,6 +165,10 @@ function JugglerAuditCell({ text }) {
 
   const standaloneRb = extractPrimaryRbMetric(source);
   if (standaloneRb.rbText && !/^(-?\d+(?:\.\d+)?%)/.test(source)) {
+    const cleanedRemaining = stripDiffAndWinRateFromTableText(standaloneRb.remainingDetail, {
+      preserveWinRate: !hasMechanicalPayoutMetric("", source),
+      unwrapOuterParens: true,
+    });
     return (
       <div className="storeReportMetricCell storeReportMetricCellWithRb">
         <div className="storeReportMetricHead">
@@ -158,14 +176,20 @@ function JugglerAuditCell({ text }) {
             {standaloneRb.rbText}
           </span>
         </div>
-        {standaloneRb.remainingDetail ? (
-          <p className="storeReportMetricDetail">{standaloneRb.remainingDetail}</p>
+        {cleanedRemaining ? (
+          <p className="storeReportMetricDetail">{cleanedRemaining}</p>
         ) : null}
       </div>
     );
   }
 
-  return <span className="storeReportTextCell">{source}</span>;
+  return (
+    <span className="storeReportTextCell">
+      {stripDiffAndWinRateFromTableText(source, {
+        preserveWinRate: !hasMechanicalPayoutMetric("", source),
+      })}
+    </span>
+  );
 }
 
 function DaySectionContent({ section, showStanceColumn = false }) {
@@ -243,7 +267,11 @@ function DaySectionContent({ section, showStanceColumn = false }) {
                           emphasizeRb={emphasizeRb}
                         />
                       </td>
-                      <td className="storeReportTextCell">{row.recentDetail}</td>
+                      <td className="storeReportTextCell">
+                        {stripDiffAndWinRateFromTableText(row.recentDetail, {
+                          preserveWinRate: !hasMechanicalPayoutMetric("", row.recentDetail),
+                        })}
+                      </td>
                       <td className="storeReportGradeCell">
                         <span className={`storeReportPill ${getPillToneClass(row.gradeTone)}`}>
                           {row.grade}
@@ -377,22 +405,44 @@ function VerificationContent({ verification }) {
                 </tr>
               </thead>
               <tbody>
-                {auditRows.map((row) => (
-                  <tr key={row.label}>
-                    <td className="storeReportNameCell">{row.label}</td>
-                    <td className="storeReportTextCell">{row.overall ?? row.all67Old ?? "—"}</td>
-                    <td className="storeReportTextCell">{row.main ?? row.main18All ?? "—"}</td>
-                    <td className="storeReportTextCell">{row.periodSplit ?? row.oldVsNew ?? "—"}</td>
-                    <td>
-                      <JugglerAuditCell text={row.jugglerRb} />
-                    </td>
-                    <td className="storeReportGradeCell">
-                      <span className={`storeReportPill ${getPillToneClass(row.verdictTone)}`}>
-                        {row.verdict}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
+                {auditRows.map((row) => {
+                  const overallText = row.overall ?? row.all67Old ?? "—";
+                  const mainText = row.main ?? row.main18All ?? "—";
+                  const periodSplitText = row.periodSplit ?? row.oldVsNew ?? "—";
+                  const rowHasPayout =
+                    hasMechanicalPayoutMetric("", overallText) ||
+                    hasMechanicalPayoutMetric("", mainText) ||
+                    hasMechanicalPayoutMetric("", row.jugglerRb);
+                  return (
+                    <tr key={row.label}>
+                      <td className="storeReportNameCell">{row.label}</td>
+                      <td className="storeReportTextCell">
+                        {stripDiffAndWinRateFromTableText(overallText, {
+                          preserveWinRate: !rowHasPayout,
+                        })}
+                      </td>
+                      <td className="storeReportTextCell">
+                        {stripDiffAndWinRateFromTableText(mainText, {
+                          preserveWinRate: !rowHasPayout,
+                        })}
+                      </td>
+                      <td className="storeReportTextCell">
+                        {stripDiffAndWinRateFromTableText(periodSplitText, {
+                          preserveWinRate:
+                            !rowHasPayout && !hasMechanicalPayoutMetric("", periodSplitText),
+                        })}
+                      </td>
+                      <td>
+                        <JugglerAuditCell text={row.jugglerRb} />
+                      </td>
+                      <td className="storeReportGradeCell">
+                        <span className={`storeReportPill ${getPillToneClass(row.verdictTone)}`}>
+                          {row.verdict}
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

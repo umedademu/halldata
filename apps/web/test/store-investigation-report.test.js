@@ -7,17 +7,21 @@ import { fileURLToPath } from "node:url";
 import {
   classifyJugglerRbTone as classifyJugglerRbToneFromHelpers,
   extractPrimaryRbMetric as extractPrimaryRbMetricFromHelpers,
+  hasMechanicalPayoutMetric as hasMechanicalPayoutMetricFromHelpers,
   isJugglerReportLabel as isJugglerReportLabelFromHelpers,
   parseRbDenominator as parseRbDenominatorFromHelpers,
+  stripDiffAndWinRateFromTableText as stripDiffAndWinRateFromTableTextFromHelpers,
 } from "../lib/store-reports/format-helpers.js";
 import {
   classifyJugglerRbTone,
   extractPrimaryRbMetric,
   getStoreInvestigationReport,
+  hasMechanicalPayoutMetric,
   hasStoreInvestigationReport,
   isJugglerReportLabel,
   listStoreInvestigationReports,
   parseRbDenominator,
+  stripDiffAndWinRateFromTableText,
 } from "../lib/store-reports/index.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -342,6 +346,8 @@ test("クライアントコンポーネントは format-helpers のみ参照し�
   assert.equal(extractPrimaryRbMetric, extractPrimaryRbMetricFromHelpers);
   assert.equal(parseRbDenominator, parseRbDenominatorFromHelpers);
   assert.equal(classifyJugglerRbTone, classifyJugglerRbToneFromHelpers);
+  assert.equal(hasMechanicalPayoutMetric, hasMechanicalPayoutMetricFromHelpers);
+  assert.equal(stripDiffAndWinRateFromTableText, stripDiffAndWinRateFromTableTextFromHelpers);
 });
 
 test("ジャグラーシリーズのみRB確率強調の対象になり、抽出と色分け判定が正しく動く", () => {
@@ -445,6 +451,85 @@ test("全27店舗レポートの表見出しに具体的な日付期間が入り
         VAGUE_HEADER_PATTERN,
         `${label}.verificationSection.auditColumns.${colKey} に曖昧な期間表現が残っています: ${colLabel}`,
       );
+    }
+  }
+});
+
+test("表セル表示用の整形関数で差枚と勝率がきれいに除去され、符号期など機械割がないセルだけ勝率が残る", () => {
+  assert.equal(
+    stripDiffAndWinRateFromTableText("+454.6枚・勝率47.0%", { unwrapOuterParens: true }),
+    "",
+  );
+  assert.equal(
+    stripDiffAndWinRateFromTableText(
+      "+731.4枚・勝率54.2%（同期間ベース 103.19%［240台］）",
+      { unwrapOuterParens: true },
+    ),
+    "同期間ベース 103.19%［240台］",
+  );
+  assert.equal(
+    stripDiffAndWinRateFromTableText(
+      "+609.8枚・勝率61.1%・RB 1/331.8（同期間ベース 103.12%［36台］）",
+      { unwrapOuterParens: true },
+    ),
+    "RB 1/331.8（同期間ベース 103.12%［36台］）",
+  );
+  assert.equal(
+    stripDiffAndWinRateFromTableText("勝率36.5%（全台36.2%）", {
+      preserveWinRate: true,
+      unwrapOuterParens: true,
+    }),
+    "勝率36.5%（全台36.2%）",
+  );
+  assert.equal(
+    stripDiffAndWinRateFromTableText(
+      "25H2 100.81% → 26H1 100.54% → Q4符号期 勝率40.5%（5日 ※少数参考）",
+      { preserveWinRate: false },
+    ),
+    "25H2 100.81% → 26H1 100.54% → Q4符号期 勝率40.5%（5日 ※少数参考）",
+  );
+
+  for (const report of listStoreInvestigationReports()) {
+    const label = `${report.storeName}(${report.storeId})`;
+    for (const sectionKey of ["eventDaySection", "normalDaySection"]) {
+      const section = report[sectionKey];
+      for (const group of section.machineGroups) {
+        const emphasizeRb = isJugglerReportLabel(group.groupTitle);
+        for (const machine of group.machines) {
+          for (const [payoutKey, detailKey] of [
+            ["basePayout", "baseDetail"],
+            ["nextPayout", "nextDetail"],
+            ["recentPayout", "recentDetail"],
+          ]) {
+            const detail = machine[detailKey] ?? "";
+            const extracted = emphasizeRb
+              ? extractPrimaryRbMetric(detail)
+              : { rbText: "", remainingDetail: detail };
+            const preserveWinRate = !hasMechanicalPayoutMetric(machine[payoutKey], detail);
+            const cleaned = stripDiffAndWinRateFromTableText(extracted.remainingDetail, {
+              preserveWinRate,
+              unwrapOuterParens: true,
+            });
+            assert.doesNotMatch(
+              cleaned,
+              /[+＋\-−±]?\d[\d,]*(?:\.\d+)?枚/,
+              `${label}.${sectionKey}.${machine.name}.${detailKey} に差枚が残っています: ${cleaned}`,
+            );
+            if (!preserveWinRate && !/符号期/.test(cleaned)) {
+              assert.doesNotMatch(
+                cleaned,
+                /勝率\s*[:：]?\s*\d+(?:\.\d+)?%/,
+                `${label}.${sectionKey}.${machine.name}.${detailKey} に勝率が残っています: ${cleaned}`,
+              );
+            }
+            assert.doesNotMatch(
+              cleaned,
+              /^[・、／]|・・|（\s*）/,
+              `${label}.${sectionKey}.${machine.name}.${detailKey} に不自然な記号が残っています: ${cleaned}`,
+            );
+          }
+        }
+      }
     }
   }
 });

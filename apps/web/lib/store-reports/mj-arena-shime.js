@@ -857,7 +857,7 @@ export const MJ_ARENA_SHIME_REPORT = {
     auditColumns: {
       label: "日区分・候補日",
       overall: "主力18機種（25/04/21〜26/12/28）",
-      main: "平均G数・差枚・勝率",
+      main: "平均G数・備考",
       periodSplit: "前半 vs 26/09/16〜26/12/28",
       jugglerRb: "ジャグラー7（RB確率）",
       verdict: "判定",

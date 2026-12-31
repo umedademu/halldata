@@ -1506,7 +1506,7 @@ export const PLAZA_HONTEN_2_REPORT = {
     eventDayAuditTitle: "特定日・隠れ甘日・回収日の全量検証（589評価営業日）",
     auditColumns: {
       label: "日種別（サンプル日数・台数）",
-      overall: "全分野ベース（平均差枚）",
+      overall: "全分野ベース",
       main: "主力AT・沖スロ・その他A",
       periodSplit: "26/09/03〜26/12/28・安定性",
       jugglerRb: "ジャグラー（RB確率）",
