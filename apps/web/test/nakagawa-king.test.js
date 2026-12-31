@@ -31,11 +31,11 @@ function buildConsecutiveDates(startDate, count) {
   );
 }
 
-test("那珂川キング本店の既定共通ロジックが 那珂川キング本店式 に設定され、既存Aパーク春日式も残っている", () => {
-  assert.equal(getDefaultHuntScoreLogicKey("那珂川キング本店"), "nakagawa-king");
-  assert.equal(getDefaultHuntScoreLogicKey("那珂川キング"), "nakagawa-king");
-  assert.equal(getDefaultHuntScoreLogicKey("キング本店"), "nakagawa-king");
-  assert.equal(getDefaultHuntScoreLogicKey("キング本店那珂川"), "nakagawa-king");
+test("那珂川キング本店式は定義として保持しつつ見送り確定に伴い既定適用を解除している", () => {
+  assert.equal(getDefaultHuntScoreLogicKey("那珂川キング本店"), "apark");
+  assert.equal(getDefaultHuntScoreLogicKey("那珂川キング"), "apark");
+  assert.equal(getDefaultHuntScoreLogicKey("キング本店"), "apark");
+  assert.equal(getDefaultHuntScoreLogicKey("キング本店那珂川"), "apark");
 
   const detail = getHuntScoreLogicDetail("nakagawa-king");
   assert.equal(detail.key, "nakagawa-king");
@@ -117,7 +117,7 @@ test("那珂川キング本店式はジャグラー系の5本柱（深沈み・�
     rows,
     rows,
     "那珂川キング本店",
-    "",
+    "nakagawa-king",
     "minrepo",
     {
       targetDate,

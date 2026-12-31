@@ -21,10 +21,10 @@ function createRow(machineName, targetDate, slotNumber, { diff, games, bb, rb, e
   };
 }
 
-test("プラザ3の既定共通ロジックが プラザ3式 に設定され既存ロジックも保持されている", () => {
-  assert.equal(getDefaultHuntScoreLogicKey("プラザ3"), "plaza3");
-  assert.equal(getDefaultHuntScoreLogicKey("プラザ３"), "plaza3");
-  assert.equal(getDefaultHuntScoreLogicKey("PLAZA3"), "plaza3");
+test("プラザ3式が選択肢として維持されており既定はプラザ3式v2へ引き継がれている", () => {
+  assert.equal(getDefaultHuntScoreLogicKey("プラザ3"), "plaza3-v2");
+  assert.equal(getDefaultHuntScoreLogicKey("プラザ３"), "plaza3-v2");
+  assert.equal(getDefaultHuntScoreLogicKey("PLAZA3"), "plaza3-v2");
 
   const detail = getHuntScoreLogicDetail("plaza3");
   assert.equal(detail.key, "plaza3");
@@ -121,7 +121,7 @@ test("プラザ3式はジャグラー系の5本柱を正しく計算し設定推
     );
   }
 
-  const snapsBonusFalse = buildHuntScoreSnapshots(rows, rows, "プラザ3", "", "minrepo", {
+  const snapsBonusFalse = buildHuntScoreSnapshots(rows, rows, "プラザ3", "plaza3", "minrepo", {
     targetDate: "2026-06-06",
     settingEstimateMode: "bonus",
     includeMachineEvaluationMetrics: false,

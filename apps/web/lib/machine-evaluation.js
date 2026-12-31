@@ -15982,12 +15982,6 @@ function getDefaultSetting(definition, storeName) {
     defaultLogic = findLogicDefinition(definition, "mj-kurume-neo-aim");
   } else if (isMjArenaItazukeStore(storeName) && definition.machineKey === "neo-aim") {
     defaultLogic = findLogicDefinition(definition, MJ_ITAZUKE_NEO_AIM_LOGIC_KEY);
-  } else if (isMegaBeamAsakuraStore(storeName) && definition.machineKey === "neo-aim") {
-    defaultLogic = findLogicDefinition(definition, "mega-beam-asakura-neo-aim");
-  } else if (isNakagawaKingStore(storeName) && definition.machineKey === "neo-aim") {
-    defaultLogic = findLogicDefinition(definition, "nakagawa-king-neo-aim");
-  } else if (isKing2Store(storeName) && definition.machineKey === "neo-aim") {
-    defaultLogic = findLogicDefinition(definition, "king2-neo-aim");
   } else if (isWonderland1188TachiaraiStore(storeName) && definition.machineKey === "neo-aim") {
     defaultLogic = findLogicDefinition(definition, "wonderland-1188-tachiarai-neo-aim");
   } else if (isMillionTobuNerimaStore(storeName) && definition.machineKey === "neo-aim") {
@@ -16160,14 +16154,8 @@ function getDefaultSetting(definition, storeName) {
     defaultLogic = findLogicDefinition(definition, "beam-hikari-monkey");
   } else if (isBeamHikariStore(storeName) && definition.machineKey === "hokuto-tensei") {
     defaultLogic = findLogicDefinition(definition, "beam-hikari-hokuto-tensei");
-  } else if (isAparkYakatabaruStore(storeName) && definition.machineKey === "neo-aim") {
-    defaultLogic = findLogicDefinition(definition, "apark-yakatabaru-neo-aim");
   } else if (isAparkYakatabaruStore(storeName) && definition.machineKey === "my") {
     defaultLogic = findLogicDefinition(definition, "apark-yakatabaru-my");
-  } else if (isAparkYakatabaruStore(storeName) && definition.machineKey === "funky") {
-    defaultLogic = findLogicDefinition(definition, "apark-yakatabaru-funky");
-  } else if (isAparkYakatabaruStore(storeName) && definition.machineKey === "happy") {
-    defaultLogic = findLogicDefinition(definition, "apark-yakatabaru-happy");
   } else if (isAparkYakatabaruStore(storeName) && definition.machineKey === "ultra-miracle") {
     defaultLogic = findLogicDefinition(definition, "apark-yakatabaru-ultra-miracle");
   } else if (isAparkKasugaStore(storeName) && definition.machineKey === "funky") {

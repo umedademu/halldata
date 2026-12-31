@@ -105,11 +105,15 @@ const HUNT_BACKTEST_DEFAULT_EVENT_FILTERS = {
   },
   "A-PARK屋形原": {
     dayTails: [0],
-    weekdays: [0, 6],
   },
   "Aパーク屋形原店": {
     dayTails: [0],
-    weekdays: [0, 6],
+  },
+  "SLOT玉屋222中尾": {
+    dayTails: [2],
+  },
+  "玉屋中尾店": {
+    dayTails: [2],
   },
 };
 const DEFAULT_HUNT_RANKING_LIMIT = 30;

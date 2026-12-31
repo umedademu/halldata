@@ -20,9 +20,9 @@ function createRow(machineName, targetDate, slotNumber, { diff, games, bb, rb })
   };
 }
 
-test("A-PARK屋形原の既定共通ロジックが Aパーク屋形原式C に設定されている", () => {
-  assert.equal(getDefaultHuntScoreLogicKey("A-PARK屋形原"), "apark-yakatabaru-c");
-  assert.equal(getDefaultHuntScoreLogicKey("Aパーク屋形原店"), "apark-yakatabaru-c");
+test("Aパーク屋形原式Cが選択肢として維持されており既定はAパーク屋形原式Dへ引き継がれている", () => {
+  assert.equal(getDefaultHuntScoreLogicKey("A-PARK屋形原"), "apark-yakatabaru-d");
+  assert.equal(getDefaultHuntScoreLogicKey("Aパーク屋形原店"), "apark-yakatabaru-d");
 
   const detail = getHuntScoreLogicDetail("apark-yakatabaru-c");
   assert.equal(detail.key, "apark-yakatabaru-c");
@@ -57,7 +57,7 @@ test("Aパーク屋形原式Cはジャグラー系の連敗急落・稼働余力
   rows.push(createRow("ネオアイムジャグラーEX", dates[4], 502, { diff: 600, games: 6000, bb: 24, rb: 22 }));
   rows.push(createRow("ネオアイムジャグラーEX", dates[5], 502, { diff: 1500, games: 6000, bb: 25, rb: 27 }));
 
-  const snapsBonus = buildHuntScoreSnapshots(rows, rows, "A-PARK屋形原", "", "minrepo", {
+  const snapsBonus = buildHuntScoreSnapshots(rows, rows, "A-PARK屋形原", "apark-yakatabaru-c", "minrepo", {
     targetDate: "2026-06-06",
     settingEstimateMode: "bonus",
     includeMachineEvaluationMetrics: false,

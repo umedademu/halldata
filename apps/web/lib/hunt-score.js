@@ -272,6 +272,54 @@ import {
   MZAS_OZASA_WINDOW_DAYS,
   calculateMzasOzasaHuntScore,
 } from "./store-common-logics/mzas-ozasa.js";
+import {
+  APARK_YAKATABARU_D_HISTORY_WINDOW_DAYS,
+  APARK_YAKATABARU_D_LOGIC_KEY,
+  APARK_YAKATABARU_D_LOGIC_NAME,
+  APARK_YAKATABARU_D_WINDOW_DAYS,
+  buildAparkYakatabaruDScoreByDate,
+  calculateAparkYakatabaruDHuntScore,
+} from "./store-common-logics/apark-yakatabaru-d.js";
+import {
+  TAMAYA_222_NAKAO_HISTORY_WINDOW_DAYS,
+  TAMAYA_222_NAKAO_LOGIC_KEY,
+  TAMAYA_222_NAKAO_LOGIC_NAME,
+  TAMAYA_222_NAKAO_WINDOW_DAYS,
+  buildTamaya222NakaoScoreByDate,
+  calculateTamaya222NakaoHuntScore,
+} from "./store-common-logics/tamaya-222-nakao.js";
+import {
+  MEGA_BEAM_ASAKURA_A_HISTORY_WINDOW_DAYS,
+  MEGA_BEAM_ASAKURA_A_LOGIC_KEY,
+  MEGA_BEAM_ASAKURA_A_LOGIC_NAME,
+  MEGA_BEAM_ASAKURA_A_WINDOW_DAYS,
+  buildMegaBeamAsakuraAScoreByDate,
+  calculateMegaBeamAsakuraAHuntScore,
+} from "./store-common-logics/mega-beam-asakura-a.js";
+import {
+  PLAZA3_V2_HISTORY_WINDOW_DAYS,
+  PLAZA3_V2_LOGIC_KEY,
+  PLAZA3_V2_LOGIC_NAME,
+  PLAZA3_V2_WINDOW_DAYS,
+  buildPlaza3V2ScoreByDate,
+  calculatePlaza3V2HuntScore,
+} from "./store-common-logics/plaza3-v2.js";
+import {
+  HINODE_SHIME_HISTORY_WINDOW_DAYS,
+  HINODE_SHIME_LOGIC_KEY,
+  HINODE_SHIME_LOGIC_NAME,
+  HINODE_SHIME_WINDOW_DAYS,
+  buildHinodeShimeScoreByDate,
+  calculateHinodeShimeHuntScore,
+} from "./store-common-logics/hinode-shime.js";
+import {
+  ESPACE_600_KUKO_HISTORY_WINDOW_DAYS,
+  ESPACE_600_KUKO_LOGIC_KEY,
+  ESPACE_600_KUKO_LOGIC_NAME,
+  ESPACE_600_KUKO_WINDOW_DAYS,
+  buildEspace600KukoScoreByDate,
+  calculateEspace600KukoHuntScore,
+} from "./store-common-logics/espace-600-kuko.js";
 
 const HUNT_SCORE_EPSILON = 0.000000001;
 const DEFAULT_HUNT_SCORE_WINDOW_DAYS = 7;
@@ -476,6 +524,14 @@ const OTHER_TARGET_MACHINES = [
   { name: "スロット ワールドダイスター", aliases: ["スロットワールドダイスター"] },
   { name: "スマスロ快盗天使ツインエンジェル2", aliases: ["スマスロ 快盗天使ツインエンジェル2"] },
   { name: "スマスロ スーパーブラックジャック", aliases: ["スマスロスーパーブラックジャック"] },
+  {
+    name: "パチスロ　ケロット４",
+    aliases: ["パチスロ ケロット4", "パチスロ ケロット４", "ケロット4", "ケロット４"],
+  },
+  {
+    name: "パチスロ　ディスクアップ２",
+    aliases: ["パチスロ ディスクアップ2", "パチスロ ディスクアップ２", "ディスクアップ2", "ディスクアップ２"],
+  },
 ];
 
 const OKIDOKI_TARGET_MACHINES = [
@@ -490,6 +546,7 @@ const OKIDOKI_TARGET_MACHINES = [
   { name: "沖ドキ！DUO", aliases: ["沖ドキ！DUO-30", "沖ドキ!DUO", "沖ドキ!DUO-30"] },
   { name: "沖ドキ！２-30", aliases: ["沖ドキ!2-30", "沖ドキ！2-30"] },
   { name: "チバリヨ2", aliases: ["チバリヨ２", "チバリヨ2-30"] },
+  { name: "ヤバチバ", aliases: [] },
 ];
 
 const APARK_KASUGA_TARGET_MACHINES = [
@@ -1652,6 +1709,48 @@ const HUNT_SCORE_LOGIC_DEFINITIONS = [
     historyWindowDays: MJ_ARENA_SHIME_HISTORY_WINDOW_DAYS,
     scoreCalculator: calculateMjArenaShimeHuntScore,
   },
+  {
+    key: APARK_YAKATABARU_D_LOGIC_KEY,
+    name: APARK_YAKATABARU_D_LOGIC_NAME,
+    windowDays: APARK_YAKATABARU_D_WINDOW_DAYS,
+    historyWindowDays: APARK_YAKATABARU_D_HISTORY_WINDOW_DAYS,
+    scoreCalculator: calculateAparkYakatabaruDHuntScore,
+  },
+  {
+    key: TAMAYA_222_NAKAO_LOGIC_KEY,
+    name: TAMAYA_222_NAKAO_LOGIC_NAME,
+    windowDays: TAMAYA_222_NAKAO_WINDOW_DAYS,
+    historyWindowDays: TAMAYA_222_NAKAO_HISTORY_WINDOW_DAYS,
+    scoreCalculator: calculateTamaya222NakaoHuntScore,
+  },
+  {
+    key: MEGA_BEAM_ASAKURA_A_LOGIC_KEY,
+    name: MEGA_BEAM_ASAKURA_A_LOGIC_NAME,
+    windowDays: MEGA_BEAM_ASAKURA_A_WINDOW_DAYS,
+    historyWindowDays: MEGA_BEAM_ASAKURA_A_HISTORY_WINDOW_DAYS,
+    scoreCalculator: calculateMegaBeamAsakuraAHuntScore,
+  },
+  {
+    key: PLAZA3_V2_LOGIC_KEY,
+    name: PLAZA3_V2_LOGIC_NAME,
+    windowDays: PLAZA3_V2_WINDOW_DAYS,
+    historyWindowDays: PLAZA3_V2_HISTORY_WINDOW_DAYS,
+    scoreCalculator: calculatePlaza3V2HuntScore,
+  },
+  {
+    key: HINODE_SHIME_LOGIC_KEY,
+    name: HINODE_SHIME_LOGIC_NAME,
+    windowDays: HINODE_SHIME_WINDOW_DAYS,
+    historyWindowDays: HINODE_SHIME_HISTORY_WINDOW_DAYS,
+    scoreCalculator: calculateHinodeShimeHuntScore,
+  },
+  {
+    key: ESPACE_600_KUKO_LOGIC_KEY,
+    name: ESPACE_600_KUKO_LOGIC_NAME,
+    windowDays: ESPACE_600_KUKO_WINDOW_DAYS,
+    historyWindowDays: ESPACE_600_KUKO_HISTORY_WINDOW_DAYS,
+    scoreCalculator: calculateEspace600KukoHuntScore,
+  },
 ];
 
 const DEFAULT_HUNT_SCORE_STORE_CONFIG = {
@@ -1719,8 +1818,9 @@ const HUNT_SCORE_STORE_CONFIGS = [
   {
     key: "apark-yakatabaru",
     storeNames: ["A-PARK屋形原", "A-PARK屋形原店", "Aパーク屋形原", "Aパーク屋形原店"],
-    targetMachines: APARK_YAKATABARU_TARGET_MACHINES,
-    defaultLogicKey: APARK_YAKATABARU_C_LOGIC_KEY,
+    targetMachines: APARK_KASUGA_TARGET_MACHINES,
+    defaultLogicKey: APARK_YAKATABARU_D_LOGIC_KEY,
+    resetHistoryGapDays: 10,
     machineHighContentRules: {
       "ネオアイムジャグラーEX": "apark-yakatabaru-neo-aim",
       "ネオアイムジャグラーＥＸ": "apark-yakatabaru-neo-aim",
@@ -2596,8 +2696,9 @@ const HUNT_SCORE_STORE_CONFIGS = [
   {
     key: "mega-beam-asakura",
     storeNames: ["メガビーム朝倉999", "メガビーム朝倉999店", "メガビーム朝倉９９９", "メガビーム朝倉９９９店"],
-    targetMachines: MEGA_BEAM_ASAKURA_TARGET_MACHINES,
-    defaultLogicKey: "apark",
+    targetMachines: APARK_KASUGA_TARGET_MACHINES,
+    defaultLogicKey: MEGA_BEAM_ASAKURA_A_LOGIC_KEY,
+    resetHistoryGapDays: 10,
     machineHighContentRules: {
       "ネオアイムジャグラーEX": "mega-beam-asakura-neo-aim",
       "ネオアイムジャグラーＥＸ": "mega-beam-asakura-neo-aim",
@@ -2607,7 +2708,7 @@ const HUNT_SCORE_STORE_CONFIGS = [
     key: "nakagawa-king",
     storeNames: ["那珂川キング本店", "那珂川キング", "キング本店", "キング本店那珂川"],
     targetMachines: NAKAGAWA_KING_TARGET_MACHINES,
-    defaultLogicKey: NAKAGAWA_KING_LOGIC_KEY,
+    defaultLogicKey: "apark",
     machineHighContentRules: {
       "ネオアイムジャグラーEX": "nakagawa-king-neo-aim",
       "ネオアイムジャグラーＥＸ": "nakagawa-king-neo-aim",
@@ -2936,11 +3037,53 @@ const HUNT_SCORE_STORE_CONFIGS = [
     key: "plaza3",
     storeNames: ["プラザ3", "プラザ３", "PLAZA3", "ＰＬＡＺＡ３"],
     targetMachines: APARK_KASUGA_TARGET_MACHINES,
-    defaultLogicKey: PLAZA3_LOGIC_KEY,
+    defaultLogicKey: PLAZA3_V2_LOGIC_KEY,
+    resetHistoryGapDays: 10,
     machineHighContentRules: {
       "ネオアイムジャグラーEX": "plaza3-neo-aim",
       "ネオアイムジャグラーＥＸ": "plaza3-neo-aim",
     },
+  },
+  {
+    key: "tamaya-222-nakao",
+    storeNames: [
+      "SLOT玉屋222中尾",
+      "SLOT玉屋222中尾店",
+      "玉屋中尾店",
+      "玉屋中尾",
+      "玉屋222中尾",
+      "玉屋222中尾店",
+    ],
+    targetMachines: APARK_KASUGA_TARGET_MACHINES,
+    defaultLogicKey: TAMAYA_222_NAKAO_LOGIC_KEY,
+    resetHistoryGapDays: 10,
+  },
+  {
+    key: "hinode-shime",
+    storeNames: [
+      "HINODE志免店",
+      "HINODE志免",
+      "ＨＩＮＯＤＥ志免店",
+      "ＨＩＮＯＤＥ志免",
+      "ヒノデ志免店",
+      "ヒノデ志免",
+    ],
+    targetMachines: APARK_KASUGA_TARGET_MACHINES,
+    defaultLogicKey: HINODE_SHIME_LOGIC_KEY,
+    resetHistoryGapDays: 14,
+  },
+  {
+    key: "espace-600-kuko",
+    storeNames: [
+      "Eスペース600空港店",
+      "Eスペース600空港",
+      "Ｅスペース６００空港店",
+      "Eスペース福岡東店",
+      "Eスペース福岡東",
+    ],
+    targetMachines: APARK_KASUGA_TARGET_MACHINES,
+    defaultLogicKey: ESPACE_600_KUKO_LOGIC_KEY,
+    resetHistoryGapDays: 14,
   },
   {
     key: "plaza-hakata",
@@ -16654,6 +16797,18 @@ function buildSnapshotRowsForDate(
       snapshotOptions?.nakagawaKingScoreByDate?.get(baseDate) ?? null,
     superHollywood1120ScoreByCandidateKey:
       snapshotOptions?.superHollywood1120ScoreByDate?.get(baseDate) ?? null,
+    aparkYakatabaruDScoreByCandidateKey:
+      snapshotOptions?.aparkYakatabaruDScoreByDate?.get(baseDate) ?? null,
+    tamaya222NakaoScoreByCandidateKey:
+      snapshotOptions?.tamaya222NakaoScoreByDate?.get(baseDate) ?? null,
+    megaBeamAsakuraAScoreByCandidateKey:
+      snapshotOptions?.megaBeamAsakuraAScoreByDate?.get(baseDate) ?? null,
+    plaza3V2ScoreByCandidateKey:
+      snapshotOptions?.plaza3V2ScoreByDate?.get(baseDate) ?? null,
+    hinodeShimeScoreByCandidateKey:
+      snapshotOptions?.hinodeShimeScoreByDate?.get(baseDate) ?? null,
+    espace600KukoScoreByCandidateKey:
+      snapshotOptions?.espace600KukoScoreByDate?.get(baseDate) ?? null,
     get machineActiveSlotCountByName() {
       if (machineActiveSlotCountByName === null) {
         machineActiveSlotCountByName = buildMachineActiveSlotCountMap(dateRows, config);
@@ -16710,7 +16865,8 @@ function buildSnapshotRowsForDate(
             config.logicKey === PLAZA_HONTEN_LOGIC_KEY ||
             config.logicKey === PLAZA_HONTEN_II_LOGIC_KEY ||
             config.logicKey === TAMAYA_OHASHI_V2_LOGIC_KEY ||
-            config.logicKey === MJ_ARENA_SHIME_LOGIC_KEY) &&
+            config.logicKey === MJ_ARENA_SHIME_LOGIC_KEY ||
+            config.logicKey === PLAZA3_V2_LOGIC_KEY) &&
           Number.isFinite(rawHuntScore)
             ? rawHuntScore
             : huntScore,
@@ -17190,6 +17346,68 @@ export function buildHuntScoreSnapshots(
           readEffectiveRbCount: readRawRowEffectiveRbCount,
         })
       : null;
+  const aparkYakatabaruDScoreByDate =
+    config.logicKey === APARK_YAKATABARU_D_LOGIC_KEY
+      ? buildAparkYakatabaruDScoreByDate(businessDates, dateIndexes, rowsByDate, config, {
+          normalizeMachineName: (machineName) => normalizeHuntScoreMachineName(machineName, config),
+          readDifferenceValue: (row, machineName) =>
+            selectDifferenceValue(row, config.differenceMode, machineName),
+          readEffectiveBbCount: readRawRowEffectiveBbCount,
+          readEffectiveRbCount: readRawRowEffectiveRbCount,
+        })
+      : null;
+  const tamaya222NakaoScoreByDate =
+    config.logicKey === TAMAYA_222_NAKAO_LOGIC_KEY
+      ? buildTamaya222NakaoScoreByDate(businessDates, dateIndexes, rowsByDate, config, {
+          normalizeMachineName: (machineName) => normalizeHuntScoreMachineName(machineName, config),
+          readDifferenceValue: (row, machineName) =>
+            readHuntScoreDifferenceValue(row, config.differenceMode, machineName),
+          readEffectiveBbCount: readRawRowEffectiveBbCount,
+          readEffectiveRbCount: readRawRowEffectiveRbCount,
+        })
+      : null;
+  const megaBeamAsakuraAScoreByDate =
+    config.logicKey === MEGA_BEAM_ASAKURA_A_LOGIC_KEY
+      ? buildMegaBeamAsakuraAScoreByDate(businessDates, dateIndexes, rowsByDate, config, {
+          normalizeMachineName: (machineName) => normalizeHuntScoreMachineName(machineName, config),
+          readSelectedDifferenceValue: (row, machineName) =>
+            selectDifferenceValue(row, config.differenceMode, machineName),
+          readBonusDifferenceValue: (row, machineName) =>
+            selectDifferenceValue(row, "bonus", machineName),
+          readEffectiveBbCount: readRawRowEffectiveBbCount,
+          readEffectiveRbCount: readRawRowEffectiveRbCount,
+        })
+      : null;
+  const plaza3V2ScoreByDate =
+    config.logicKey === PLAZA3_V2_LOGIC_KEY
+      ? buildPlaza3V2ScoreByDate(businessDates, dateIndexes, rowsByDate, config, {
+          normalizeMachineName: (machineName) => normalizeHuntScoreMachineName(machineName, config),
+          readDifferenceValue: (row, machineName) =>
+            selectDifferenceValue(row, config.differenceMode, machineName),
+          readEffectiveBbCount: readRawRowEffectiveBbCount,
+          readEffectiveRbCount: readRawRowEffectiveRbCount,
+        })
+      : null;
+  const hinodeShimeScoreByDate =
+    config.logicKey === HINODE_SHIME_LOGIC_KEY
+      ? buildHinodeShimeScoreByDate(businessDates, dateIndexes, rowsByDate, config, {
+          normalizeMachineName: (machineName) => normalizeHuntScoreMachineName(machineName, config),
+          readSelectedDifferenceValue: (row, machineName) =>
+            selectDifferenceValue(row, config.differenceMode, machineName),
+          readBonusDifferenceValue: (row, machineName) =>
+            selectDifferenceValue(row, "bonus", machineName),
+          readEffectiveBbCount: readRawRowEffectiveBbCount,
+          readEffectiveRbCount: readRawRowEffectiveRbCount,
+        })
+      : null;
+  const espace600KukoScoreByDate =
+    config.logicKey === ESPACE_600_KUKO_LOGIC_KEY
+      ? buildEspace600KukoScoreByDate(businessDates, dateIndexes, rowsByDate, config, {
+          normalizeMachineName: (machineName) => normalizeHuntScoreMachineName(machineName, config),
+          readDifferenceValue: (row, machineName) =>
+            readHuntScoreDifferenceValue(row, config.differenceMode, machineName),
+        })
+      : null;
 
   return dateIndexes
     .map((dateIndex) =>
@@ -17229,6 +17447,12 @@ export function buildHuntScoreSnapshots(
           araePlazaScoreByDate,
           nakagawaKingScoreByDate,
           superHollywood1120ScoreByDate,
+          aparkYakatabaruDScoreByDate,
+          tamaya222NakaoScoreByDate,
+          megaBeamAsakuraAScoreByDate,
+          plaza3V2ScoreByDate,
+          hinodeShimeScoreByDate,
+          espace600KukoScoreByDate,
         },
       ),
     )
@@ -17390,7 +17614,12 @@ export function attachHuntScores(
   differenceMode = DEFAULT_DIFFERENCE_MODE,
   settingEstimateMode = undefined,
 ) {
-  const storeConfig = resolveHuntScoreStoreConfig(storeName);
+  const normalizedTargetRows = (Array.isArray(targetRows) ? targetRows : [])
+    .map(withEffectiveBonusCounts);
+  const storeConfig = buildEffectiveHuntScoreStoreConfig(
+    storeName,
+    normalizedTargetRows.map((row) => row?.machine_name),
+  );
   if (!storeConfig) {
     return;
   }

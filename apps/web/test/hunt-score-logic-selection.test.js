@@ -64,38 +64,43 @@ function buildSlotRow({
 
 test("全店舗で古いCookieやv2保存Cookieが残っていても常に各店舗の現行ベスト既定ロジックが強制適用される", () => {
   const testStores = [
-    ["A-PARK屋形原", "apark-yakatabaru-c"],
+    ["A-PARK屋形原", "apark-yakatabaru-d"],
     ["プラザ博多", "plaza-hakata-v2"],
     ["GOGOアリーナ天神", "gogo-v2"],
     ["MJアリーナ干隈店", "mj-arena-hoshiguma"],
     ["MJアリーナ井尻店", "mj-arena-ijiri-d"],
     ["MJアリーナ板付店", "mj-arena-itazuke"],
     ["MJアリーナ空港店", "mj-arena-airport-c"],
-    ["プラザ3", "plaza3"],
+    ["プラザ3", "plaza3-v2"],
     ["Aパーク春日店", "apark-v31"],
     ["スロットまるみつ大橋店", "slot-marumitsu-ohashi-c"],
     ["プラザ天神", "plaza-tenjin"],
     ["プラザ本店", "plaza-honten"],
     ["プラザ本店II", "plaza-honten-ii"],
     ["HINODE大野城店", "hinode-onojo-f"],
+    ["HINODE志免店", "hinode-shime"],
     ["玉屋409雑餉隈", "tamaya-zasshonokuma-v3"],
     ["玉屋555大橋店", "tamaya-ohashi-v2"],
+    ["SLOT玉屋222中尾", "tamaya-222-nakao"],
     ["ワンダーランド南ヶ丘店", "wonderland-minamigaoka-d"],
     ["ワンダーランド百年橋店", "wonderland-hyakunebashi"],
     ["ワンダーランド須恵店", "wonderland-sue-c"],
     ["ワンダーランド小郡三沢店", "wonderland-ogori-misawa"],
     ["MJアリーナ志免店", "mj-arena-shime"],
     ["ビームヒカリ", "beam-hikari-store-common-v2"],
+    ["メガビーム朝倉999", "mega-beam-asakura-a"],
     ["荒江プラザ", "arae-plaza"],
-    ["那珂川キング本店", "nakagawa-king"],
+    ["那珂川キング本店", "apark"],
+    ["キング2", "apark"],
     ["那珂川ゴールデンラッキー", "nakagawa-golden-lucky"],
     ["スーパーハリウッド1120", "super-hollywood-1120"],
     ["エムザス小笹店", "mzas-ozasa"],
+    ["Eスペース600空港店", "espace-600-kuko"],
     ["123博多店", "123-hakata"],
     ["未登録テスト店舗", "apark"],
   ];
 
-  assert.equal(MIGRATED_STORE_DEFAULT_LOGIC_KEYS.size, 27);
+  assert.equal(MIGRATED_STORE_DEFAULT_LOGIC_KEYS.size, 30);
 
   for (const [storeName, expectedDefaultKey] of testStores) {
     const actualDefaultKey = getDefaultHuntScoreLogicKey(storeName);
