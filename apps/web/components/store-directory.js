@@ -287,6 +287,7 @@ function StoreListItem({
     .filter(Boolean)
     .join(" ");
   const normalizedMetaText = String(metaText ?? "").trim();
+  const hasReportMark = Boolean(store?.hasInvestigationReport);
   const linkClassName = [
     "plainStoreLink",
     "storeRowLink",
@@ -294,6 +295,16 @@ function StoreListItem({
   ]
     .filter(Boolean)
     .join(" ");
+  const reportMark = hasReportMark ? (
+    <span
+      className="storeReportEmoji"
+      role="img"
+      aria-label="調査レポートあり"
+      title="調査レポートあり"
+    >
+      📊
+    </span>
+  ) : null;
 
   return (
     <div className={className}>
@@ -306,11 +317,17 @@ function StoreListItem({
       <Link href={`/stores/${store.id}`} className={linkClassName} draggable={false}>
         {normalizedMetaText ? (
           <>
-            <span className="storeRowName">{store.storeName}</span>
+            <span className="storeRowName">
+              {store.storeName}
+              {reportMark}
+            </span>
             <span className="storeRowMeta">{normalizedMetaText}</span>
           </>
         ) : (
-          store.storeName
+          <>
+            {store.storeName}
+            {reportMark}
+          </>
         )}
       </Link>
     </div>
