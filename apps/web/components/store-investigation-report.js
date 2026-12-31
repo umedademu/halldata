@@ -6,6 +6,7 @@ const DETAIL_TABS = [
   { key: "event", label: "特定日（1・6・ゾロ目）" },
   { key: "normal", label: "通常日" },
   { key: "verification", label: "特定日裏取り・特性・注意点" },
+  { key: "all", label: "すべて表示" },
 ];
 
 function parsePayoutNumber(payoutText) {
@@ -272,7 +273,6 @@ function VerificationContent({ verification }) {
 }
 
 export function StoreInvestigationReport({ report }) {
-  const [isExpanded, setIsExpanded] = useState(false);
   const [activeTab, setActiveTab] = useState("event");
 
   if (!report) {
@@ -280,103 +280,83 @@ export function StoreInvestigationReport({ report }) {
   }
 
   return (
-    <section className="tablePanel storeReportPanel" aria-label={`${report.storeName}の店舗調査レポート`}>
-      <div className="storeReportHeader">
-        <div className="storeReportHeaderMain">
-          <div className="storeReportLabelRow">
-            <span className="sectionLabel">店舗調査レポート</span>
-            {report.statusBadge ? (
-              <span className="storeReportPill storeReportPillTest">{report.statusBadge}</span>
-            ) : null}
-            {report.verdictBadge ? (
-              <span className={`storeReportPill ${getPillToneClass(report.verdictTone)}`}>
-                {report.verdictBadge}
-              </span>
-            ) : null}
+    <>
+      <section className="tablePanel storeReportPanel" aria-label={`${report.storeName}の調査サマリー`}>
+        <div className="tablePanelHeader">
+          <div>
+            <p className="sectionLabel">要点まとめ</p>
+            <h2 className="tablePanelTitle">調査サマリー</h2>
           </div>
-          <h2 className="tablePanelTitle storeReportTitle">{report.storeName} 調査サマリー</h2>
-          <p className="storeReportMetaLine">
-            <span>調査日：{report.analyzedDate}時点</span>
-            <span>評価対象：{report.periodSummary}</span>
-          </p>
-          {report.locationSummary ? (
-            <p className="storeReportLocationLine">{report.locationSummary}</p>
-          ) : null}
         </div>
-      </div>
 
-      <div className="storeReportCardGrid">
-        {report.quickCards.map((card) => (
-          <article key={card.id} className="storeReportSummaryCard">
-            <p className="storeReportCardEyebrow">{card.eyebrow}</p>
-            <h3 className="storeReportCardHeadline">{card.headline}</h3>
-            <p className="storeReportCardHighlight">{card.highlight}</p>
-            <ul className="storeReportCardBullets">
-              {card.bullets.map((bullet) => (
-                <li key={bullet}>{bullet}</li>
-              ))}
-            </ul>
-          </article>
-        ))}
-      </div>
+        <div className="storeReportCardGrid">
+          {report.quickCards.map((card) => (
+            <article key={card.id} className="storeReportSummaryCard">
+              <p className="storeReportCardEyebrow">{card.eyebrow}</p>
+              <h3 className="storeReportCardHeadline">{card.headline}</h3>
+              <p className="storeReportCardHighlight">{card.highlight}</p>
+              <ul className="storeReportCardBullets">
+                {card.bullets.map((bullet) => (
+                  <li key={bullet}>{bullet}</li>
+                ))}
+              </ul>
+            </article>
+          ))}
+        </div>
 
-      {report.logicStatusNotice ? (
-        <p className="storeReportNotice">{report.logicStatusNotice}</p>
-      ) : null}
+        {report.logicStatusNotice ? (
+          <p className="storeReportNotice">{report.logicStatusNotice}</p>
+        ) : null}
+      </section>
 
-      <div className="storeReportToggleRow">
-        <button
-          type="button"
-          className="storeReportToggleButton"
-          aria-expanded={isExpanded}
-          onClick={() => setIsExpanded((current) => !current)}
-        >
-          <span>
-            {isExpanded
-              ? "詳しい調査レポートを閉じる"
-              : "詳しい調査レポートを開く（特定日／通常日 主力18機種別成績・検証詳細）"}
-          </span>
-          <span className="storeReportToggleIcon" aria-hidden="true">
-            {isExpanded ? "▲" : "▼"}
-          </span>
-        </button>
-      </div>
-
-      {isExpanded ? (
-        <div className="storeReportDetailContainer">
-          <div className="storeReportTabs" role="tablist" aria-label="調査レポート詳細の切り替え">
-            {DETAIL_TABS.map((tab) => {
-              const isSelected = activeTab === tab.key;
-              return (
-                <button
-                  key={tab.key}
-                  type="button"
-                  role="tab"
-                  aria-selected={isSelected}
-                  className={
-                    isSelected
-                      ? "storeReportTabButton storeReportTabButtonActive"
-                      : "storeReportTabButton"
-                  }
-                  onClick={() => setActiveTab(tab.key)}
-                >
-                  {tab.label}
-                </button>
-              );
-            })}
+      <section className="tablePanel storeReportPanel" aria-label={`${report.storeName}の詳しい調査結果`}>
+        <div className="tablePanelHeader">
+          <div>
+            <p className="sectionLabel">詳細データ</p>
+            <h2 className="tablePanelTitle">特定日・通常日 主力18機種別成績と検証詳細</h2>
           </div>
+        </div>
 
-          <div role="tabpanel">
-            {activeTab === "event" ? (
+        <div className="storeReportTabs" role="tablist" aria-label="調査レポート詳細の切り替え">
+          {DETAIL_TABS.map((tab) => {
+            const isSelected = activeTab === tab.key;
+            return (
+              <button
+                key={tab.key}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                className={
+                  isSelected
+                    ? "storeReportTabButton storeReportTabButtonActive"
+                    : "storeReportTabButton"
+                }
+                onClick={() => setActiveTab(tab.key)}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+
+        <div role="tabpanel">
+          {activeTab === "event" ? (
+            <DaySectionContent section={report.eventDaySection} />
+          ) : activeTab === "normal" ? (
+            <DaySectionContent section={report.normalDaySection} showStanceColumn />
+          ) : activeTab === "verification" ? (
+            <VerificationContent verification={report.verificationSection} />
+          ) : (
+            <div className="storeReportAllStack">
               <DaySectionContent section={report.eventDaySection} />
-            ) : activeTab === "normal" ? (
+              <hr className="storeReportSectionDivider" />
               <DaySectionContent section={report.normalDaySection} showStanceColumn />
-            ) : (
+              <hr className="storeReportSectionDivider" />
               <VerificationContent verification={report.verificationSection} />
-            )}
-          </div>
+            </div>
+          )}
         </div>
-      ) : null}
-    </section>
+      </section>
+    </>
   );
 }

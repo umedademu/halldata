@@ -3835,6 +3835,11 @@ a {
   gap: 6px;
 }
 
+.storeReportHeroMeta {
+  display: grid;
+  gap: 3px;
+}
+
 .storeReportLabelRow {
   display: flex;
   flex-wrap: wrap;
@@ -3978,43 +3983,17 @@ a {
   line-height: 1.6;
 }
 
-.storeReportToggleRow {
-  display: flex;
-}
-
-.storeReportToggleButton {
-  display: inline-flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  width: 100%;
-  min-height: 2.85rem;
-  padding: 10px 16px;
-  border: 1px solid rgba(37, 99, 165, 0.3);
-  border-radius: 10px;
-  background: rgba(37, 99, 165, 0.08);
-  color: var(--accent-strong);
-  font: inherit;
-  font-size: 0.92rem;
-  font-weight: 900;
-  text-align: left;
-  cursor: pointer;
-}
-
-.storeReportToggleButton:hover {
-  background: rgba(37, 99, 165, 0.14);
-}
-
-.storeReportToggleIcon {
-  flex: 0 0 auto;
-  font-size: 0.8rem;
-}
-
-.storeReportDetailContainer {
+.storeReportAllStack {
   display: grid;
-  gap: 16px;
-  padding-top: 4px;
-  border-top: 1px solid var(--line);
+  gap: 24px;
+}
+
+.storeReportSectionDivider {
+  width: 100%;
+  height: 1px;
+  margin: 0;
+  border: 0;
+  background: var(--line);
 }
 
 .storeReportTabs {
@@ -4294,11 +4273,6 @@ a {
 @media (max-width: 640px) {
   .storeReportSummaryCard {
     padding: 12px 13px;
-  }
-
-  .storeReportToggleButton {
-    padding: 10px 12px;
-    font-size: 0.86rem;
   }
 
   .storeReportTabButton {
