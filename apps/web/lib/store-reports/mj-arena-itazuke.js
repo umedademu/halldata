@@ -180,7 +180,6 @@ export const MJ_ARENA_ITAZUKE_REPORT = {
           {
             name: "ネオアイムジャグラーEX",
             units: "21台",
-            note: "※ネオアイム機種別評価は特定日94日104.61%（RB 1/279.3）・上位強条件1位30日105.90%（RB 1/270.5）で最優先維持",
             basePayout: "101.28%",
             baseSamples: "117日・延べ2,457台",
             baseDetail: "+136.8枚・勝率42.8%・RB 1/322.0",
@@ -537,7 +536,7 @@ export const MJ_ARENA_ITAZUKE_REPORT = {
             units: "21台",
             stance: "通常日は慎重",
             stanceTone: "caution",
-            note: "※検証期間外6か月通常日は専用ロジック99.25%・ネオアイム機種別評価99.36%（140日）のため特定日運用推奨",
+            note: "※通常日は99.25%のため特定日運用推奨",
             basePayout: "99.66%",
             baseSamples: "444日・延べ9,318台",
             baseDetail: "-23.3枚・勝率34.0%・RB 1/366.7",

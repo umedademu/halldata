@@ -94,7 +94,7 @@ export const APARK_YAKATABARU_REPORT = {
         baseDetail: "+74.9枚・勝率44.7%・RB 1/343.9（20日単体は 100.85%［20日・988台・RB 1/341.5］）",
         nextPayout: "102.65%",
         nextSamples: "59日・276件",
-        nextDetail: "+472.3枚・勝率57.6%・RB 1/312.6（旧専用ロジック同59日 102.29%を +0.37pt上回る）",
+        nextDetail: "+472.3枚・勝率57.6%・RB 1/312.6",
         recentDetail:
           "0の日ベース 100.46%（10日・531台・RB 1/345.8）／狙い台1位 102.62%（10日・50件・RB 1/317.4）",
         grade: "S+（安定最強柱）",
@@ -122,7 +122,7 @@ export const APARK_YAKATABARU_REPORT = {
         baseDetail: "-47.2枚・勝率45.9%・RB 1/467.9",
         nextPayout: "103.82%",
         nextSamples: "58日・92件",
-        nextDetail: "+357.4枚・勝率50.0%・RB 1/426.8（旧専用ロジック同58日 101.92%を +1.90pt更新）",
+        nextDetail: "+357.4枚・勝率50.0%・RB 1/426.8",
         recentDetail:
           "0の日ベース 100.22%（10日・130台・RB 1/455.6）／狙い台1位 92.77%（10日・20件・全日は 101.96%［196件］）",
         grade: "A+（中短期凹み特化で激変）",
@@ -136,7 +136,7 @@ export const APARK_YAKATABARU_REPORT = {
         baseDetail: "-47.0枚・勝率39.6%・RB 1/396.8",
         nextPayout: "99.57%",
         nextSamples: "30日・57件",
-        nextDetail: "-36.7枚・勝率36.8%・RB 1/381.7（旧専用ロジック同30日 97.78%より +1.79pt改善も回収帯）",
+        nextDetail: "-36.7枚・勝率36.8%・RB 1/381.7（回収帯）",
         recentDetail:
           "0の日ベース 101.15%（10日・50台・RB 1/396.4）／狙い台1位 103.38%（10日・20件・RB 1/372.5）",
         grade: "C（回収帯・ハナビ直近新規期 0の日のみ参考）",
@@ -165,7 +165,6 @@ export const APARK_YAKATABARU_REPORT = {
           {
             name: "ハッピージャグラーＶＩＩＩ",
             units: "6台",
-            note: "※旧機種別評価の割当を解除し専用ロジックへ統合済み（全日1位 103.38%［590件］・直近新規期 103.48%［99件］）",
             basePayout: "100.82%",
             baseSamples: "59日・延べ353台",
             baseDetail: "+114.4枚・勝率45.6%・RB 1/331.3",
@@ -179,7 +178,7 @@ export const APARK_YAKATABARU_REPORT = {
           {
             name: "マイジャグラーV",
             units: "12台",
-            note: "※20→16→12台へ減台（マイVI 8台厳密除外）。減台後も1位103.85%へ上昇。再現確認済みの機種別評価主軸（104.35%［202件］）と併用維持済み",
+            note: "※20→16→12台へ減台（マイVI 8台厳密除外）。減台後も1位103.85%へ上昇",
             basePayout: "100.25%",
             baseSamples: "59日・延べ1,152台",
             baseDetail: "+45.3枚・勝率45.1%・RB 1/345.5",
@@ -193,7 +192,6 @@ export const APARK_YAKATABARU_REPORT = {
           {
             name: "ネオアイムジャグラーEX",
             units: "20台",
-            note: "※旧機種別評価の割当を解除し専用ロジックへ統合済み（全日1位 102.81%［398件］・直近新規期 103.42%［99件］）",
             basePayout: "100.97%",
             baseSamples: "40日・延べ800台",
             baseDetail: "+145.4枚・勝率46.6%・RB 1/332.3",
@@ -207,7 +205,6 @@ export const APARK_YAKATABARU_REPORT = {
           {
             name: "ファンキージャグラー２ＫＴ",
             units: "6台",
-            note: "※旧機種別評価は直近新規期（99件）で 99.77%へ崩壊のため割当解除し専用ロジックへ統合済み",
             basePayout: "100.36%",
             baseSamples: "59日・延べ354台",
             baseDetail: "+55.5枚・勝率44.4%・RB 1/368.8",
@@ -221,7 +218,6 @@ export const APARK_YAKATABARU_REPORT = {
           {
             name: "ウルトラミラクルジャグラー",
             units: "4台",
-            note: "※再現確認済みの機種別評価（主軸104.59%［54件］）も直近新規期で再現のため維持済み",
             basePayout: "99.57%",
             baseSamples: "59日・延べ235台",
             baseDetail: "-50.2枚・勝率35.7%・RB 1/363.5",

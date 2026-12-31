@@ -170,7 +170,7 @@ export const SLOT_MARUMITSU_OHASHI_REPORT = {
           {
             name: "ネオアイムジャグラーEX",
             units: "12台",
-            note: "※12台固定（1017〜1023・1025〜1031の6台×2列）。旧ネオアイム機種別評価は未知21日で98.97%へ崩壊のためすでに解除し、専用ロジックへ一本化済み",
+            note: "※12台固定（1017〜1023・1025〜1031の6台×2列）",
             basePayout: "100.27%",
             baseSamples: "38日・延べ456台",
             baseDetail: "+45.3枚・勝率44.1%・RB 1/359.9",
@@ -404,7 +404,7 @@ export const SLOT_MARUMITSU_OHASHI_REPORT = {
           {
             name: "チバリヨ2",
             units: "3台",
-            note: "※3台固定（106〜108）。回収エリアのため不採用",
+            note: "※3台固定（106〜108）。回収エリアのため見送り",
             basePayout: "100.48%",
             baseSamples: "38日・延べ114台",
             baseDetail: "+43.0枚・勝率25.4%・RB 1/428.0",
@@ -420,7 +420,7 @@ export const SLOT_MARUMITSU_OHASHI_REPORT = {
           {
             name: "スマスロ 沖ドキ!DUO アンコール",
             units: "8台",
-            note: "※11→8台（7/7に3台減台）。回収エリアのため不採用",
+            note: "※11→8台（7/7に3台減台）。回収エリアのため見送り",
             basePayout: "96.92%",
             baseSamples: "38日・延べ394台",
             baseDetail: "-237.2枚・勝率34.0%・RB 1/395.0",
@@ -457,7 +457,7 @@ export const SLOT_MARUMITSU_OHASHI_REPORT = {
           {
             name: "クレアの秘宝伝～はじまりの扉と太陽の石～ボーナストリガーver.",
             units: "2台",
-            note: "※3→2台（7/7に1台減台）。返済対象外のため不採用",
+            note: "※3→2台（7/7に1台減台）。返済対象外のため見送り",
             basePayout: "97.72%",
             baseSamples: "38日・延べ106台",
             baseDetail: "-186.9枚・勝率35.9%・RB 1/385.0",
@@ -606,7 +606,6 @@ export const SLOT_MARUMITSU_OHASHI_REPORT = {
             units: "12台",
             stance: "通常日も主力",
             stanceTone: "strong",
-            note: "※旧ネオアイム機種別評価は未知期間で崩壊したためすでに解除済み。店舗専用ロジックへ一本化して評価",
             basePayout: "99.96%",
             baseSamples: "147日・延べ1,764台",
             baseDetail: "-5.0枚・勝率42.5%・RB 1/378.9",

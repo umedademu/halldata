@@ -217,7 +217,6 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
           {
             name: "ネオアイムジャグラーEX",
             units: "43台",
-            note: "※旧ネオアイム機種別評価は直近新規期で不振のため解除し、店舗専用ロジックへ統合済み",
             basePayout: "100.28%",
             baseSamples: "59日・延べ2,245台",
             baseDetail: "+21.9枚・勝率34.8%・RB 1/342.2",

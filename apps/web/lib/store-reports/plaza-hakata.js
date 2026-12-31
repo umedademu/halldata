@@ -151,7 +151,7 @@ export const PLAZA_HAKATA_REPORT = {
         nextPayout: "107.37%",
         nextSamples: "59日・269件",
         nextDetail: "+1,458.0枚・勝率52.0%（p=0.0005）",
-        recentDetail: "全日1位 101.91%（98日・782件・対旧専用ロジック +1.63pt p=0.0010）",
+        recentDetail: "全日1位 101.91%（98日・782件・p=0.0010）",
         grade: "SS（1位107.37%圧巻）",
         gradeTone: "strong",
       },

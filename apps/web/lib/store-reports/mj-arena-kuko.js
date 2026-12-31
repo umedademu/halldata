@@ -280,7 +280,6 @@ export const MJ_ARENA_KUKO_REPORT = {
           {
             name: "ネオアイムジャグラーEX",
             units: "40台",
-            note: "※失速していた旧ネオアイム機種別評価（新規101.06%［14件］〜102.29%［22件］）から専用ロジックへ一本化済み（新規98日1位 103.33%［98件・RB 1/284.3］で圧勝）",
             basePayout: "100.94%",
             baseSamples: "79日・延べ3,160台",
             baseDetail:

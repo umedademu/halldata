@@ -85,7 +85,7 @@ export const MJ_ARENA_IJIRI_REPORT = {
     ],
     categoryRows: [
       {
-        category: "① ジャグラー現役7機種（従来評価を完全継承）",
+        category: "① ジャグラー現役7機種",
         units: "104台",
         basePayout: "101.41%",
         baseSamples: "131日・延べ13,394台",
@@ -471,7 +471,7 @@ export const MJ_ARENA_IJIRI_REPORT = {
     ],
     categoryRows: [
       {
-        category: "① ジャグラー現役7機種（従来評価を完全継承）",
+        category: "① ジャグラー現役7機種",
         units: "104台",
         basePayout: "99.81%",
         baseSamples: "448日・延べ45,695台",

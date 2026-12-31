@@ -94,7 +94,7 @@ export const HINODE_ONOJO_REPORT = {
         nextSamples: "44日・300件",
         nextDetail: "+405.9枚・勝率55.3%・RB 1/300.3（新規期月末は 104.47%［49件・RB 1/289.9］）",
         recentDetail:
-          "符号期75日（全日）狙い台1位 101.99%（524件・RB 1/311.1・対旧方式 +0.90pt p=0.0002）／月末5日はベース 101.01% ※少数参考",
+          "符号期75日（全日）狙い台1位 101.99%（524件・RB 1/311.1・p=0.0002）／月末5日はベース 101.01% ※少数参考",
         grade: "S+（月末さらに強化）",
         gradeTone: "strong",
       },
@@ -110,7 +110,7 @@ export const HINODE_ONOJO_REPORT = {
         nextDetail:
           "+703.2枚・勝率46.4%（対全台 +3.55pt・p<0.0001／主力コア8月末 103.52%［191件］・中堅7月末 107.58%［97件］）",
         recentDetail:
-          "符号期75日（全日）狙い台1位勝率：全22機種 35.6%（1,314件・全台33.5%）／コア8 38.0%（597件・対旧方式 +5.31pt）",
+          "符号期75日（全日）狙い台1位勝率：全22機種 35.6%（1,314件・全台33.5%）／コア8 38.0%（597件）",
         grade: "S+（月末大爆発帯）",
         gradeTone: "strong",
       },
@@ -259,7 +259,7 @@ export const HINODE_ONOJO_REPORT = {
             nextDetail: "+1,744.6枚・勝率61.1%",
             recentPayout: "実差枚なし",
             recentSamples: "74日・74件",
-            recentDetail: "勝率36.5%（全台36.2%・旧方式 30.1%）",
+            recentDetail: "勝率36.5%（全台36.2%）",
           },
           {
             name: "L真打吉宗",
@@ -354,7 +354,7 @@ export const HINODE_ONOJO_REPORT = {
             nextDetail: "+771.4枚・勝率56.4%",
             recentPayout: "実差枚なし",
             recentSamples: "75日・75件",
-            recentDetail: "勝率36.0%（全台30.6%・旧方式 28.0%）",
+            recentDetail: "勝率36.0%（全台30.6%）",
           },
           {
             name: "L戦国乙女5 業火を穿つ宿焔の双刃",
@@ -380,7 +380,7 @@ export const HINODE_ONOJO_REPORT = {
             nextDetail: "-149.4枚・勝率41.0%（通常日は100.54%［416件］）",
             recentPayout: "実差枚なし",
             recentSamples: "75日・75件",
-            recentDetail: "勝率30.7%（全台33.3%・旧方式 24.0%）",
+            recentDetail: "勝率30.7%（全台33.3%）",
           },
           {
             name: "スマスロ ミリオンゴッド",

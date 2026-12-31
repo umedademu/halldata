@@ -94,7 +94,7 @@ export const SUPER_HOLLYWOOD_1120_REPORT = {
         nextPayout: "103.25%",
         nextSamples: "10日・10件（ネオアイム隠れ本命）",
         nextDetail:
-          "+417.1枚・RB 1/303.1（現行の専用ロジック・角台回避併用105.03%［10件］／全9機種全日1位は100.17%［51日・379件・RB 1/335.4］）",
+          "+417.1枚・RB 1/303.1（角台回避時 105.03%［10件］／全9機種全日1位は100.17%［51日・379件・RB 1/335.4］）",
         recentDetail:
           "第1期実差枚（8機種）隠れ本命ベース 100.14%（23日・延べ2,596台・+18.6枚・RB 1/340.3・p=0.0006）",
         grade: "S（現行確認済みの最有望）",
@@ -175,7 +175,7 @@ export const SUPER_HOLLYWOOD_1120_REPORT = {
             baseSamples: "52日・延べ2,496台（2026全日）",
             baseDetail: "+18.7枚・勝率42.8%・RB 1/344.2（隠れ本命10日ベース 100.86%）",
             nextPayout: "103.25%",
-            nextSamples: "10日・10件（隠れ本命・現行の専用ロジック）",
+            nextSamples: "10日・10件（隠れ本命）",
             nextDetail:
               "+417.1枚・RB 1/303.1（全日51日51件は101.10%・+136.8枚・勝率49.0%・RB 1/298.5・p<0.0002）",
             daySplit:
@@ -194,7 +194,7 @@ export const SUPER_HOLLYWOOD_1120_REPORT = {
             baseSamples: "42日・延べ2,688台（2026全日）",
             baseDetail: "-39.1枚・勝率38.7%・RB 1/346.5（マイVベース100.13%・Sアイムベース100.20%）",
             nextPayout: "100.02%",
-            nextSamples: "41日・328件（現行の専用ロジック全日）",
+            nextSamples: "41日・328件（全日）",
             nextDetail: "+2.5枚・RB 1/342.3（全9機種合算は100.17%［51日・379件・RB 1/335.4・p=0.0228］）",
             daySplit:
               "2026個別抜粋：Sアイム5台 狙い台1位 101.66%（RB 1/336.3）／ ハッピーVIII 16台 狙い台1位 100.90%（RB 1/329.8）",
@@ -212,14 +212,14 @@ export const SUPER_HOLLYWOOD_1120_REPORT = {
             baseDetail:
               "-45.6枚・勝率39.6%・RB 1/346.9（隠れ本命23日・延べ2,596台は100.14%・+18.6枚・RB 1/340.3）",
             nextPayout: "99.71%",
-            nextSamples: "111日・888件（未知期間・現行の専用ロジック全日）",
+            nextSamples: "111日・888件（全日）",
             nextDetail:
               "-34.9枚・勝率40.0%・RB 1/340.5（p=0.0360／Sアイム55台単体は99.89%［111件・RB 1/329.8］）",
             daySplit:
               "Sアイム55台単体：現行の専用ロジック＋角回避 100.01%（111件・RB 1/329.3）／ 別店舗の短期指標 100.55%（111件・RB 1/334.6）",
             recentPayout: "99.74%",
-            recentSamples: "111日・888件（現行の専用ロジック＋角回避）",
-            recentDetail: "RB 1/341.2（対照の従来の汎用方式は98.87%・RB 1/352.7と大きく不発）",
+            recentSamples: "111日・888件（角回避）",
+            recentDetail: "RB 1/341.2",
           },
         ],
       },
@@ -237,7 +237,7 @@ export const SUPER_HOLLYWOOD_1120_REPORT = {
             nextSamples: "111日（スマスロ向けの追加候補・角2優遇）",
             nextDetail: "+100.0枚・前半99.48%／後半101.94%／直近30日100.93%（p=0.0554・200/200重み耐性）",
             daySplit:
-              "全52機種合算（3,038機種日）：ベース 99.10% → スマスロ向けの追加候補 99.84%（p=0.0262）／ 従来の汎用方式 99.83%（p=0.0336）／ 現行の専用ロジック 98.99%",
+              "全52機種合算（3,038機種日）：ベース 99.10% → 検証候補 99.84%（p=0.0262）",
             recentPayout: "実差枚なし",
             recentSamples: "2026年21日・延べ2,583台（13機種）",
             recentDetail:
@@ -345,7 +345,7 @@ export const SUPER_HOLLYWOOD_1120_REPORT = {
         baseDetail:
           "-15.7枚・勝率40.6%・RB 1/345.6",
         nextPayout: "102.14%",
-        nextSamples: "38日・38件（ネオアイム通常日・現行の専用ロジック）",
+        nextSamples: "38日・38件（ネオアイム通常日）",
         nextDetail:
           "+261.0枚・RB 1/289.8（p<0.0002・現行の専用ロジック＋角回避は102.92%［38件］／時代跨ぎ検証モデルも101.76%［38件・RB 1/298.6］）",
         recentDetail:
@@ -374,7 +374,7 @@ export const SUPER_HOLLYWOOD_1120_REPORT = {
         baseDetail: "-46.7枚・勝率43.5%",
         nextPayout: "103.47%",
         nextSamples: "85日・85件（第1期沖ドキG・沖ドキ向けの追加候補）",
-        nextDetail: "内台＋凹み推移が通常日でも高再現（従来の汎用方式は99.02%［85件］）",
+        nextDetail: "内台＋凹み推移が通常日でも高再現",
         recentDetail: "沖ドキG40台は2026年データ0件のため再取得確認が必須。ニューキング4台は差枚0%",
         grade: "A（第1期有望・再取得待ち）",
         gradeTone: "good",
@@ -406,8 +406,8 @@ export const SUPER_HOLLYWOOD_1120_REPORT = {
             baseSamples: "39日（2026年通常日）",
             baseDetail: "RB 1/345.5（全日52日・延べ2,496台 100.15%・RB 1/344.2）",
             nextPayout: "102.14%",
-            nextSamples: "38日・38件（現行の専用ロジック通常日）",
-            nextDetail: "+261.0枚・RB 1/289.8（p<0.0002・角台回避併用で102.92%［38件］）",
+            nextSamples: "38日・38件（通常日）",
+            nextDetail: "+261.0枚・RB 1/289.8（p<0.0002・角台回避で102.92%［38件］）",
             recentPayout: "101.76%",
             recentSamples: "38日・38件（時代跨ぎ検証モデル通常日）",
             recentDetail: "RB 1/298.6（日曜日はジャグ9機種ベース99.39%・RB 1/356.3のため慎重運用）",
@@ -421,7 +421,7 @@ export const SUPER_HOLLYWOOD_1120_REPORT = {
             baseSamples: "42日・延べ2,688台（2026年全日）",
             baseDetail: "-39.1枚・勝率38.7%・RB 1/346.5",
             nextPayout: "100.02%",
-            nextSamples: "41日・328件（現行の専用ロジック全日）",
+            nextSamples: "41日・328件（全日）",
             nextDetail: "+2.5枚・RB 1/342.3（Sアイム5台101.66%［RB 1/336.3］・ハッピーVIII16台100.90%［RB 1/329.8］）",
             recentPayout: "100.12%",
             recentSamples: "41日・328件（時代跨ぎ検証モデル全日）",

@@ -118,7 +118,7 @@ export const NAKAGAWA_GOLDEN_LUCKY_REPORT = {
         baseDetail: "+90.9枚・勝率26.5%（対通常日p=0.0006／±3,000枚クリップ後p=0.0037）",
         nextPayout: "103.54%",
         nextSamples: "28日・401件",
-        nextDetail: "+123.8枚・勝率27.7%（揺さぶり200/200回102%超／既存対応AT8機種は5の日104.53%［169件］）",
+        nextDetail: "+123.8枚・勝率27.7%（主力AT8機種は5の日104.53%［169件］）",
         recentDetail: "直近後半 5の日ベース 102.21%（16日・790台・p=0.0150） vs 登録1/11/21 直近後半 96.38%（18日・884台）",
         grade: "S（5の日強力拡張枠）",
         gradeTone: "strong",

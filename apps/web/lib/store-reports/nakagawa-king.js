@@ -147,7 +147,7 @@ export const NAKAGAWA_KING_REPORT = {
         nextPayout: "勝率38.2%",
         nextSamples: "6日・p=0.0112 ※少数参考",
         nextDetail: "平均2,935G（5の日＝ジャグラー特化）",
-        recentDetail: "直近9か月空白＋実差枚0日＋旧2方式の不適合（解除済み）により見送り確定",
+        recentDetail: "直近9か月空白＋実差枚0日のため見送り確定",
         grade: "見送り推奨",
         gradeTone: "caution",
         isTotal: true,
@@ -160,7 +160,7 @@ export const NAKAGAWA_KING_REPORT = {
           {
             name: "ネオアイムジャグラーEX",
             units: "55台",
-            note: "※5の日は6戦全勝。旧ネオアイム機種別評価は標準表示1位98.78%で解除済み",
+            note: "※5の日は6戦全勝",
             basePayout: "100.52%",
             baseSamples: "6日・延べ330台 ※少数参考",
             baseDetail: "推計+51.9枚・勝率37.4%（329台）・平均3,338G・RB 1/373.4",

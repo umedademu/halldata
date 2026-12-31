@@ -205,7 +205,7 @@ export const WONDERLAND_SUE_REPORT = {
           {
             name: "ネオアイムジャグラーEX",
             units: "40台",
-            note: "※10→40台推移。改修済みのネオアイム機種別評価（3連敗＋周辺2台条件）は全日102.57%（331件・RB 1/284.2・直近新規期 101.87%［96件］）",
+            note: "※10→40台推移",
             basePayout: "100.59%",
             baseSamples: "97日・延べ3,460台",
             baseDetail:
@@ -752,7 +752,6 @@ export const WONDERLAND_SUE_REPORT = {
             units: "40台",
             stance: "通常日も主力",
             stanceTone: "strong",
-            note: "※改修済みのネオアイム機種別評価（3連敗＋周辺2台条件）真通常102.64%",
             basePayout: "100.28%",
             baseSamples: "291日・延べ10,350台",
             baseDetail: "+42.7枚・勝率42.4%・RB 1/342.3",

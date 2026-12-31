@@ -85,7 +85,7 @@ export const APARK_KASUGA_REPORT = {
     ],
     categoryRows: [
       {
-        category: "① ジャグラー全7機種（従来方式を継承）",
+        category: "① ジャグラー全7機種",
         units: "80台",
         basePayout: "100.54%",
         baseSamples: "62日・延べ5,408台",
@@ -106,7 +106,7 @@ export const APARK_KASUGA_REPORT = {
         nextPayout: "104.57%",
         nextSamples: "62日・378件",
         nextDetail: "+840.2枚・勝率49.2%（10日106.59%［130件］・20日104.65%［130件］／最新22機種103.31%［510件］）",
-        recentDetail: "特定日 狙い台1位 106.16%（10日・100件・+925.0枚・対従来 p=0.0456）／ 最新22機種103.18%（174件）",
+        recentDetail: "特定日 狙い台1位 106.16%（10日・100件・+925.0枚・p=0.0456）／ 最新22機種103.18%（174件）",
         grade: "S+（爆発還元枠）",
         gradeTone: "strong",
       },
@@ -158,7 +158,7 @@ export const APARK_KASUGA_REPORT = {
         nextPayout: "103.31%",
         nextSamples: "62日・1,005件",
         nextDetail: "+625.4枚・勝率54.7%・RB 1/361.1（最新41機種102.33%［1,420件］／全114機種101.39%［2,431件］）",
-        recentDetail: "特定日 狙い台1位 104.15%（10日・209件・+694.1枚）／ 有望21全日 102.67%（2,008件・対従来 p=0.0290）",
+        recentDetail: "特定日 狙い台1位 104.15%（10日・209件・+694.1枚）／ 有望21全日 102.67%（2,008件・p=0.0290）",
         grade: "S+（特定日超強力）",
         gradeTone: "strong",
         isTotal: true,
@@ -251,7 +251,6 @@ export const APARK_KASUGA_REPORT = {
           {
             name: "ファンキージャグラー２ＫＴ",
             units: "8台",
-            note: "※機種別評価は希少発火で検証期間外でも 105.64%（19件）のため補助維持として整理済み",
             basePayout: "100.33%",
             baseSamples: "62日・延べ496台",
             baseDetail: "+59.6枚・勝率42.1%・RB 1/367.3",
@@ -337,7 +336,7 @@ export const APARK_KASUGA_REPORT = {
           {
             name: "スマスロモンキーターンV",
             units: "7台",
-            note: "※11/3に12→7台へ減台後は慎重運用（機種別評価は再現確認済み枠として整理済み）",
+            note: "※11/3に12→7台へ減台後は慎重運用",
             basePayout: "101.49%",
             baseSamples: "62日・延べ719台",
             baseDetail: "+225.0枚・勝率42.8%",
@@ -612,7 +611,7 @@ export const APARK_KASUGA_REPORT = {
     ],
     categoryRows: [
       {
-        category: "① ジャグラー全7機種（従来方式を継承）",
+        category: "① ジャグラー全7機種",
         units: "80台",
         basePayout: "100.26%",
         baseSamples: "557日・延べ48,491台",

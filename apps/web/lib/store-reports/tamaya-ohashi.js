@@ -200,7 +200,6 @@ export const TAMAYA_OHASHI_REPORT = {
           {
             name: "ネオアイムジャグラーEX",
             units: "10台",
-            note: "※改修済みのネオアイム機種別評価『弱め本命RB300』は全日102.98%(52日・95件・RB 1/299.6)・5の日106.72%(5日・8件 ※少数参考)で、店舗専用ロジックと二層併用を反映済み",
             basePayout: "100.96%",
             baseSamples: "32日・延べ320台",
             baseDetail: "平均5,280G・RB 1/327.1（ゾロ目ベース 102.63%［10日・100台・RB 1/319.2］）",
@@ -608,16 +607,15 @@ export const TAMAYA_OHASHI_REPORT = {
           {
             name: "ネオアイムジャグラーEX",
             units: "10台",
-            stance: "機種別評価併用で主力",
-            stanceTone: "strong",
-            note: "※通常日も改修済みのネオアイム機種別評価『弱め本命RB300』が102.51%（47日・87件・RB 1/307.0）と圧倒的",
+            stance: "通常は慎重",
+            stanceTone: "neutral",
             basePayout: "99.76%",
             baseSamples: "282日・延べ2,820台",
             baseDetail: "平均3,817G・RB 1/351.2（直近新規期 通常日 99.92%［RB 1/343.5］）",
             nextPayout: "100.05%",
             nextSamples: "281日・281件",
             nextDetail: "+5.6枚・勝率40.6%・RB 1/350.2（+0.29pt）",
-            daySplit: "通常日1位 100.05%（281件）／ ネオアイム機種別評価『弱め本命RB300』通常日 102.51%（47日・87件）",
+            daySplit: "通常日1位 100.05%（281件）",
             recentPayout: "100.25%",
             recentSamples: "99日・99件",
             recentDetail:

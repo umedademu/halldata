@@ -94,9 +94,9 @@ export const TAMAYA_ZASSHONOKUMA_REPORT = {
         nextPayout: "102.89%",
         nextSamples: "120日・321件",
         nextDetail:
-          "+464.2枚・勝率54.2%・RB 1/294.0（4の日 103.30%［163件・RB 1/295.3］／9の日 102.46%［158件・RB 1/292.6］・対従来 102.28%）",
+          "+464.2枚・勝率54.2%・RB 1/294.0（4の日 103.30%［163件・RB 1/295.3］／9の日 102.46%［158件・RB 1/292.6］）",
         recentDetail:
-          "特定日1位 102.79%（23日・69件・+433.5枚・RB 1/302.1・対従来 p=0.0196）／ ベース100.28%（69件）",
+          "特定日1位 102.79%（23日・69件・+433.5枚・RB 1/302.1・p=0.0196）／ ベース100.28%（69件）",
         grade: "S+（鉄板主戦場）",
         gradeTone: "strong",
       },
@@ -151,7 +151,7 @@ export const TAMAYA_ZASSHONOKUMA_REPORT = {
         baseDetail: "+103.4枚・勝率38.4%（ランダム1台 99.92%［120日・3,080件］）",
         nextPayout: "101.20%",
         nextSamples: "120日・3,070件",
-        nextDetail: "+164.0枚・勝率38.3%・RB 1/384.7（対従来 100.62%［3,073件］p=0.0106）",
+        nextDetail: "+164.0枚・勝率38.3%・RB 1/384.7（p=0.0106）",
         recentDetail: "特定日ベース 100.72%（23日・5,275台）／ 特定日1位 100.34%（23日・629件）",
         grade: "S（特定日優良）",
         gradeTone: "strong",
@@ -174,7 +174,7 @@ export const TAMAYA_ZASSHONOKUMA_REPORT = {
             nextDetail: "+674.4枚・勝率55.8%・RB 1/295.5",
             recentPayout: "103.84%",
             recentSamples: "109日・109件",
-            recentDetail: "+574.4枚・勝率56.9%・RB 1/290.7（従来の専用ロジックは102.31%［107件・RB 1/300.7］）",
+            recentDetail: "+574.4枚・勝率56.9%・RB 1/290.7",
           },
           {
             name: "ネオアイムジャグラーEX",
@@ -187,7 +187,7 @@ export const TAMAYA_ZASSHONOKUMA_REPORT = {
             nextDetail: "+453.2枚・勝率60.5%・RB 1/306.0",
             recentPayout: "101.37%",
             recentSamples: "109日・109件",
-            recentDetail: "+160.8枚・勝率47.7%・RB 1/341.4（従来の専用ロジック 99.85%を+1.52pt p=0.0224上回る）",
+            recentDetail: "+160.8枚・勝率47.7%・RB 1/341.4",
           },
           {
             name: "ゴーゴージャグラー３",
@@ -200,7 +200,7 @@ export const TAMAYA_ZASSHONOKUMA_REPORT = {
             nextDetail: "+261.6枚・勝率48.3%・RB 1/284.5",
             recentPayout: "101.49%",
             recentSamples: "108日・108件",
-            recentDetail: "+164.6枚・勝率49.1%・RB 1/297.7（従来の専用ロジックは100.87%［108件］）",
+            recentDetail: "+164.6枚・勝率49.1%・RB 1/297.7",
           },
           {
             name: "ミスタージャグラー",
@@ -328,7 +328,7 @@ export const TAMAYA_ZASSHONOKUMA_REPORT = {
             nextDetail: "+456.6枚・勝率42.4%",
             recentPayout: "102.91%",
             recentSamples: "108日・108件",
-            recentDetail: "+366.9枚・勝率39.8%（従来の専用ロジックは25/04/21〜26/12/26 99.31%［582件］）",
+            recentDetail: "+366.9枚・勝率39.8%",
           },
           {
             name: "Lスマスロ北斗の拳",
@@ -513,7 +513,7 @@ export const TAMAYA_ZASSHONOKUMA_REPORT = {
         nextSamples: "467日・1,249件",
         nextDetail: "+177.1枚・勝率46.4%・RB 1/308.5（対ランダム基準 p<0.0001・従来は101.44%［1,247件］）",
         recentDetail:
-          "通常日1位 102.24%（86日・257件・+264.6枚・RB 1/308.9・対従来 p=0.0038）／ 75点以上（25/04/21〜26/12/26） 101.99%（953件）",
+          "通常日1位 102.24%（86日・257件・+264.6枚・RB 1/308.9・p=0.0038）／ 75点以上（25/04/21〜26/12/26） 101.99%（953件）",
         grade: "A+（毎日戦える）",
         gradeTone: "strong",
       },

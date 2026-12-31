@@ -488,6 +488,53 @@ test("全28店舗レポートの表見出しに具体的な日付期間が入り
   }
 });
 
+test("全28店舗レポートの表は店舗共通ロジック結果のみに統一され、旧ロジック比較・機種別評価注記が含まれない", () => {
+  const TABLE_FORBIDDEN_LOGIC_PATTERN =
+    /旧機種別|機種別|従来の専用|従来の汎用|従来(?:の)?ロジック|従来(?:方式|案|比)|対従来|旧方式|旧ロジック|旧専用|対旧|汎用方式|汎用ロジック|専用案|初回空間版|揺さぶり|過学習|統合済み|一本化済み|解除済み|整理済み|維持済み|併用|店舗共通評価|店舗専用ロジック|専用ロジック基準|完全継承/;
+
+  for (const report of listStoreInvestigationReports()) {
+    const label = `${report.storeName}(${report.storeId})`;
+    for (const sectionKey of ["eventDaySection", "normalDaySection"]) {
+      const section = report[sectionKey];
+      for (const row of section.categoryRows) {
+        for (const field of ["category", "baseSamples", "baseDetail", "nextSamples", "nextDetail", "recentDetail"]) {
+          assert.doesNotMatch(
+            String(row[field] ?? ""),
+            TABLE_FORBIDDEN_LOGIC_PATTERN,
+            `${label}.${sectionKey}.categoryRows.${row.category}.${field} に旧ロジック比較・機種別表記が残っています: ${row[field]}`,
+          );
+        }
+      }
+      for (const group of section.machineGroups) {
+        assert.doesNotMatch(
+          String(group.groupTitle ?? ""),
+          TABLE_FORBIDDEN_LOGIC_PATTERN,
+          `${label}.${sectionKey}.groupTitle に旧ロジック比較・機種別表記が残っています: ${group.groupTitle}`,
+        );
+        for (const machine of group.machines) {
+          for (const field of [
+            "note",
+            "stance",
+            "baseSamples",
+            "baseDetail",
+            "nextSamples",
+            "nextDetail",
+            "daySplit",
+            "recentSamples",
+            "recentDetail",
+          ]) {
+            assert.doesNotMatch(
+              String(machine[field] ?? ""),
+              TABLE_FORBIDDEN_LOGIC_PATTERN,
+              `${label}.${sectionKey}.${machine.name}.${field} に旧ロジック比較・機種別表記が残っています: ${machine[field]}`,
+            );
+          }
+        }
+      }
+    }
+  }
+});
+
 test("表セル表示用の整形関数で差枚と勝率がきれいに除去され、符号期など機械割がないセルだけ勝率が残る", () => {
   assert.equal(
     stripDiffAndWinRateFromTableText("+454.6枚・勝率47.0%", { unwrapOuterParens: true }),
