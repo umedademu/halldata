@@ -15,7 +15,7 @@ export const WONDERLAND_OGORI_MISAWA_REPORT = {
   locationSummary:
     "福岡県小郡市三沢3051-8（太宰府市朱雀1丁目から直線 10.44 km・パチスロ約182〜217台規模・4と9完全欠番）",
   logicStatusNotice:
-    "本レポートの深掘り検証で確定した店舗専用ロジック（2分野自動分岐＋14日空白リセット搭載）と専用店舗設定は、すでにWebアプリの固定ロジックとして反映済みです（各店舗ベストな1本を自動適用）。表中の「狙い台1位（全期間）」は直近新規期を含む全期間の通算成績、右端はそのうち直近新規期のみを切り抜いた成績です。",
+    "本レポートの深掘り検証で確定した店舗専用ロジック（2分野自動分岐＋14日空白リセット搭載）と専用店舗設定は、すでにWebアプリの固定ロジックとして反映済みです（各店舗ベストな1本を自動適用）。表中の「狙い台1位」は直近新規期を含む全期間の通算成績、右端はそのうち直近新規期のみを切り抜いた成績です。",
   quickCards: [
     {
       id: "event-days",
@@ -70,13 +70,13 @@ export const WONDERLAND_OGORI_MISAWA_REPORT = {
     title: "特定日（登録特定日：5のつく日・1/11/21日・月曜 ※純月曜除外の5・1の日も併記）",
     categoryBlockTitle: "4分野別まとめ（全台ベース vs 狙い台1位）",
     unitsColumnLabel: "現行台数",
-    baseColumnLabel: "全台ベース（全期間）",
-    nextColumnLabel: "狙い台1位（全期間）",
-    recentColumnLabel: "直近新規期（抜粋）",
+    baseColumnLabel: "全台ベース（26/02/04〜26/12/28）",
+    nextColumnLabel: "狙い台1位（26/02/04〜26/12/28）",
+    recentColumnLabel: "26/09/18〜26/12/28 抜粋",
     machineBlockTitle: "主力18機種 個別成績",
-    machineBaseColumnLabel: "全台ベース（登録71日）",
-    machineNextColumnLabel: "狙い台1位（全期間）",
-    machineRecentColumnLabel: "直近新規31日 狙い台1位",
+    machineBaseColumnLabel: "全台ベース（26/02/04〜26/12/28・登録71日）",
+    machineNextColumnLabel: "狙い台1位（26/02/04〜26/12/28）",
+    machineRecentColumnLabel: "狙い台1位（26/09/18〜26/12/28・特定日）",
     subtitle:
       "登録特定日71日（5の日24日・1/11/21日23日・純月曜24日）／ ジャグラー5機種 1位 102.11%（71日・355件・RB 1/315.0）、優良コアAT5機種 1位 102.24%（5・1の日単体 103.65%［47日］）",
     highlightChips: [
@@ -98,7 +98,7 @@ export const WONDERLAND_OGORI_MISAWA_REPORT = {
         nextDetail:
           "+275.3枚・勝率46.2%・RB 1/315.0（5・1の日47日は 101.98%［235件・RB 1/313.3］）",
         recentDetail:
-          "直近新規期登録特定日ベース 100.57%（31日・1,643台・RB 1/355.3）／直近新規期 1位 102.40%（31日・155件）",
+          "登録特定日ベース 100.57%（31日・1,643台・RB 1/355.3）／1位 102.40%（31日・155件）",
         grade: "S+（最主力看板柱）",
         gradeTone: "strong",
       },
@@ -114,7 +114,7 @@ export const WONDERLAND_OGORI_MISAWA_REPORT = {
         nextDetail:
           "+25.2枚・勝率35.0%（優良コアAT5は登録71日 102.24%［5・1の日47日 103.65%］／純コアAT4は登録71日 102.76%［5・1の日47日 104.14%］）",
         recentDetail:
-          "直近新規期登録特定日ベース 99.12%（31日・899台）／直近新規期 1位 99.55%（31日・261件・コアAT5は直近新規期全日 103.40%）",
+          "登録特定日ベース 99.12%（31日・899台）／1位 99.55%（31日・261件・コアAT5は全日 103.40%）",
         grade: "A（コアAT5厳選で強力）",
         gradeTone: "good",
       },
@@ -129,7 +129,7 @@ export const WONDERLAND_OGORI_MISAWA_REPORT = {
         nextSamples: "71日・142件",
         nextDetail: "-182.5枚・勝率42.3%・RB 1/504.5",
         recentDetail:
-          "直近新規期登録特定日ベース 98.61%（31日・527台・RB 1/506.6）／直近新規期 1位 97.10%（31日・62件）",
+          "登録特定日ベース 98.61%（31日・527台・RB 1/506.6）／1位 97.10%（31日・62件）",
         grade: "D（完全回収・不採用）",
         gradeTone: "caution",
       },
@@ -143,7 +143,7 @@ export const WONDERLAND_OGORI_MISAWA_REPORT = {
         nextSamples: "71日・113件",
         nextDetail: "-25.5枚・勝率31.9%・RB 1/407.3",
         recentDetail:
-          "直近新規期登録特定日ベース 98.46%（31日・87台・RB 1/386.7）／直近新規期 1位 101.03%（31日・43件）",
+          "登録特定日ベース 98.46%（31日・87台・RB 1/386.7）／1位 101.03%（31日・43件）",
         grade: "C（非主力・見送り）",
         gradeTone: "caution",
       },
@@ -157,7 +157,7 @@ export const WONDERLAND_OGORI_MISAWA_REPORT = {
         nextSamples: "71日・1,162件",
         nextDetail: "+71.3枚・勝率39.0%（ジャグ5＋コアAT5に絞ると大幅上昇）",
         recentDetail:
-          "直近新規期登録特定日ベース 99.96%（31日・3,156台）／直近新規期 1位 100.65%（31日・521件）",
+          "登録特定日ベース 99.96%（31日・3,156台）／1位 100.65%（31日・521件）",
         grade: "A+（機種厳選＋末尾一致で超強力）",
         gradeTone: "strong",
         isTotal: true,
@@ -178,7 +178,7 @@ export const WONDERLAND_OGORI_MISAWA_REPORT = {
             nextDetail: "+310.0枚・勝率50.7%・RB 1/324.1",
             daySplit: "5・1の日（純月曜除外）1位：102.94%（47日・47件・RB 1/313.8）",
             recentPayout: "101.44%",
-            recentSamples: "31日・31件（直近新規期特定日）",
+            recentSamples: "31日・31件",
             recentDetail: "+137.5枚・勝率45.2%・RB 1/372.1",
           },
           {
@@ -193,7 +193,7 @@ export const WONDERLAND_OGORI_MISAWA_REPORT = {
             nextDetail: "+452.7枚・勝率46.5%・RB 1/312.9",
             daySplit: "5・1の日（純月曜除外）1位：102.80%（47日・47件・RB 1/320.2）",
             recentPayout: "104.26%",
-            recentSamples: "31日・31件（直近新規期特定日）",
+            recentSamples: "31日・31件",
             recentDetail: "+777.0枚・勝率51.6%・RB 1/303.3",
           },
           {
@@ -208,7 +208,7 @@ export const WONDERLAND_OGORI_MISAWA_REPORT = {
             nextDetail: "+294.5枚・勝率49.3%・RB 1/318.3",
             daySplit: "5・1の日（純月曜除外）1位：101.65%（47日・47件・RB 1/320.3）",
             recentPayout: "101.73%",
-            recentSamples: "31日・31件（直近新規期特定日）",
+            recentSamples: "31日・31件",
             recentDetail: "+185.5枚・勝率58.1%・RB 1/352.9",
           },
           {
@@ -223,7 +223,7 @@ export const WONDERLAND_OGORI_MISAWA_REPORT = {
             nextDetail: "+182.5枚・勝率40.8%・RB 1/331.5",
             daySplit: "5・1の日（純月曜除外）1位：102.27%（47日・47件・RB 1/318.4）",
             recentPayout: "100.89%",
-            recentSamples: "31日・31件（直近新規期特定日）",
+            recentSamples: "31日・31件",
             recentDetail: "+69.7枚・勝率38.7%・RB 1/416.8",
           },
           {
@@ -238,7 +238,7 @@ export const WONDERLAND_OGORI_MISAWA_REPORT = {
             nextDetail: "+137.0枚・勝率43.7%・RB 1/299.1",
             daySplit: "5・1の日（純月曜除外）1位：100.39%（47日・47件・RB 1/297.9）",
             recentPayout: "102.05%",
-            recentSamples: "31日・31件（直近新規期特定日）",
+            recentSamples: "31日・31件",
             recentDetail: "+361.2枚・勝率45.2%・RB 1/298.7",
           },
         ],
@@ -258,7 +258,7 @@ export const WONDERLAND_OGORI_MISAWA_REPORT = {
             nextDetail: "+814.5枚・勝率51.5%",
             daySplit: "5・1の日（純月曜除外）1位：105.23%（22日・22件）",
             recentPayout: "105.69%",
-            recentSamples: "31日・31件（直近新規期特定日）",
+            recentSamples: "31日・31件",
             recentDetail: "+606.0枚・勝率48.4%",
           },
           {
@@ -273,7 +273,7 @@ export const WONDERLAND_OGORI_MISAWA_REPORT = {
             nextDetail: "+496.3枚・勝率37.5%",
             daySplit: "5・1の日（純月曜除外）1位：106.72%（41日・41件・直近新規期 107.28%［20件］）",
             recentPayout: "105.40%",
-            recentSamples: "26日・26件（直近新規期特定日）",
+            recentSamples: "26日・26件",
             recentDetail: "+432.3枚・勝率34.6%",
           },
           {
@@ -288,7 +288,7 @@ export const WONDERLAND_OGORI_MISAWA_REPORT = {
             nextDetail: "+296.5枚・勝率36.5%",
             daySplit: "5・1の日（純月曜除外）1位：100.93%（36日・36件・直近新規期 88.73%［15件］）",
             recentPayout: "96.15%",
-            recentSamples: "23日・23件（直近新規期特定日）",
+            recentSamples: "23日・23件",
             recentDetail: "-335.7枚・勝率34.8%",
           },
           {
@@ -303,13 +303,13 @@ export const WONDERLAND_OGORI_MISAWA_REPORT = {
             nextDetail: "+16.2枚・勝率32.4%",
             daySplit: "5・1の日（純月曜除外）1位：101.85%（47日・47件・直近新規期 103.10%［20件］）",
             recentPayout: "101.18%",
-            recentSamples: "31日・31件（直近新規期特定日）",
+            recentSamples: "31日・31件",
             recentDetail: "+40.8枚・勝率35.5%",
           },
           {
             name: "スマスロモンキーターンV",
             units: "3台",
-            note: "※優良コアAT5対象（直近新規期通常1位 108.26%［64件］・5・1の日ベース 101.67%［47日・140台］）",
+            note: "※優良コアAT5対象（通常1位 108.26%［64件］・5・1の日ベース 101.67%［47日・140台］）",
             basePayout: "99.98%",
             baseSamples: "延べ211台",
             baseDetail: "-2.0枚・勝率30.3%",
@@ -318,7 +318,7 @@ export const WONDERLAND_OGORI_MISAWA_REPORT = {
             nextDetail: "-85.4枚・勝率26.8%",
             daySplit: "5・1の日（純月曜除外）1位：101.84%（47日・47件）",
             recentPayout: "97.42%",
-            recentSamples: "31日・31件（直近新規期特定日）",
+            recentSamples: "31日・31件",
             recentDetail: "-204.7枚・勝率22.6%",
           },
           {
@@ -333,7 +333,7 @@ export const WONDERLAND_OGORI_MISAWA_REPORT = {
             nextDetail: "-52.6枚・勝率40.0%",
             daySplit: "5・1の日（純月曜除外）1位：99.94%（47日・47件）",
             recentPayout: "94.43%",
-            recentSamples: "31日・31件（直近新規期特定日）",
+            recentSamples: "31日・31件",
             recentDetail: "-229.1枚・勝率41.9%",
           },
           {
@@ -348,7 +348,7 @@ export const WONDERLAND_OGORI_MISAWA_REPORT = {
             nextDetail: "-158.8枚・勝率36.9%",
             daySplit: "5・1の日（純月曜除外）1位：98.07%（45日・45件）",
             recentPayout: "96.17%",
-            recentSamples: "29日・29件（直近新規期特定日）",
+            recentSamples: "29日・29件",
             recentDetail: "-414.6枚・勝率27.6%",
           },
           {
@@ -363,7 +363,7 @@ export const WONDERLAND_OGORI_MISAWA_REPORT = {
             nextDetail: "-260.3枚・勝率29.6%",
             daySplit: "5・1の日（純月曜除外）1位：98.08%（47日・47件・直近新規期 108.61%［20件］）",
             recentPayout: "101.91%",
-            recentSamples: "31日・31件（直近新規期特定日）",
+            recentSamples: "31日・31件",
             recentDetail: "+127.3枚・勝率25.8%",
           },
           {
@@ -378,7 +378,7 @@ export const WONDERLAND_OGORI_MISAWA_REPORT = {
             nextDetail: "-298.3枚・勝率33.3%",
             daySplit: "5・1の日（純月曜除外）1位：91.68%（46日・46件）",
             recentPayout: "91.95%",
-            recentSamples: "28日・28件（直近新規期特定日）",
+            recentSamples: "28日・28件",
             recentDetail: "-376.4枚・勝率32.1%",
           },
         ],
@@ -398,7 +398,7 @@ export const WONDERLAND_OGORI_MISAWA_REPORT = {
             nextDetail: "+58.0枚・勝率40.8%・RB 1/475.1",
             daySplit: "5・1の日（純月曜除外）1位：99.39%（47日・47件・RB 1/508.8）",
             recentPayout: "96.10%",
-            recentSamples: "31日・31件（直近新規期特定日）",
+            recentSamples: "31日・31件",
             recentDetail: "-204.2枚・勝率29.0%・RB 1/551.7",
           },
           {
@@ -413,7 +413,7 @@ export const WONDERLAND_OGORI_MISAWA_REPORT = {
             nextDetail: "-423.0枚・勝率43.7%・RB 1/527.0",
             daySplit: "5・1の日（純月曜除外）1位：94.86%（47日・47件・RB 1/541.9）",
             recentPayout: "97.77%",
-            recentSamples: "31日・31件（直近新規期特定日）",
+            recentSamples: "31日・31件",
             recentDetail: "-176.5枚・勝率51.6%・RB 1/491.9",
           },
         ],
@@ -434,7 +434,7 @@ export const WONDERLAND_OGORI_MISAWA_REPORT = {
             daySplit: "5・1の日（純月曜除外）1位：103.74%（30日・30件・直近新規期 106.63%［9件 ※少数参考］）",
             hasSmallSampleWarning: true,
             recentPayout: "105.41%",
-            recentSamples: "13日・13件（直近新規期特定日）",
+            recentSamples: "13日・13件",
             recentDetail: "+143.3枚・勝率38.5%・RB 1/318.9",
           },
           {
@@ -449,7 +449,7 @@ export const WONDERLAND_OGORI_MISAWA_REPORT = {
             nextDetail: "-164.5枚・勝率25.7%・RB 1/418.9",
             daySplit: "5・1の日（純月曜除外）1位：97.71%（47日・47件・RB 1/411.7）",
             recentPayout: "99.97%",
-            recentSamples: "30日・30件（直近新規期特定日）",
+            recentSamples: "30日・30件",
             recentDetail: "-1.4枚・勝率33.3%・RB 1/420.3",
           },
         ],
@@ -460,13 +460,13 @@ export const WONDERLAND_OGORI_MISAWA_REPORT = {
     title: "通常日（非登録通常日 ※純月曜も実態は通常日扱い）",
     categoryBlockTitle: "4分野別まとめ（全台ベース vs 狙い台1位）",
     unitsColumnLabel: "現行台数",
-    baseColumnLabel: "全台ベース（全期間）",
-    nextColumnLabel: "狙い台1位（全期間）",
-    recentColumnLabel: "直近新規期（抜粋）",
+    baseColumnLabel: "全台ベース（26/02/04〜26/12/28）",
+    nextColumnLabel: "狙い台1位（26/02/04〜26/12/28）",
+    recentColumnLabel: "26/09/18〜26/12/28 抜粋",
     machineBlockTitle: "主力18機種 個別成績",
-    machineBaseColumnLabel: "全台ベース（160日）",
-    machineNextColumnLabel: "狙い台1位（全期間）",
-    machineRecentColumnLabel: "直近新規67日 狙い台1位",
+    machineBaseColumnLabel: "全台ベース（26/02/04〜26/12/28・通常160日）",
+    machineNextColumnLabel: "狙い台1位（26/02/04〜26/12/28）",
+    machineRecentColumnLabel: "狙い台1位（26/09/18〜26/12/28・通常日）",
     subtitle:
       "非登録通常日160日（延べ16,343台・99.99%・-0.9枚）／ ジャグラー5機種 1位 101.49%（158日・790件・RB 1/327.4・p=0.0000）、優良コアAT5機種 1位 102.30%（純コアAT4 101.90%・p=0.0336）",
     highlightChips: [
@@ -486,7 +486,7 @@ export const WONDERLAND_OGORI_MISAWA_REPORT = {
         nextSamples: "158日・790件",
         nextDetail: "+163.9枚・勝率43.3%・RB 1/327.4（Sアイム除く4機種中心）",
         recentDetail:
-          "直近新規期通常ベース 100.39%（68日・3,604台・RB 1/359.1）／直近新規期通常1位 101.97%（67日・335件）",
+          "通常ベース 100.39%（68日・3,604台・RB 1/359.1）／通常1位 101.97%（67日・335件）",
         grade: "S（毎日戦える穴場柱）",
         gradeTone: "strong",
       },
@@ -502,7 +502,7 @@ export const WONDERLAND_OGORI_MISAWA_REPORT = {
         nextDetail:
           "-5.5枚・勝率31.8%（優良コアAT5は 102.30%［158日］／純コアAT4は 101.90%［158日］・p=0.0336）",
         recentDetail:
-          "直近新規期通常ベース 100.28%（68日・1,878台）／直近新規期通常1位 101.41%（67日・540件）",
+          "通常ベース 100.28%（68日・1,878台）／通常1位 101.41%（67日・540件）",
         grade: "A-（北斗・モンキー・カバネリ限定）",
         gradeTone: "good",
       },
@@ -516,7 +516,7 @@ export const WONDERLAND_OGORI_MISAWA_REPORT = {
         nextSamples: "158日・316件",
         nextDetail: "-45.4枚・勝率39.3%・RB 1/505.3",
         recentDetail:
-          "直近新規期通常ベース 99.16%（68日・1,149台・RB 1/499.2）／直近新規期通常1位 99.12%（67日・134件）",
+          "通常ベース 99.16%（68日・1,149台・RB 1/499.2）／通常1位 99.12%（67日・134件）",
         grade: "D（回収エリア・見送り）",
         gradeTone: "caution",
       },
@@ -530,7 +530,7 @@ export const WONDERLAND_OGORI_MISAWA_REPORT = {
         nextSamples: "158日・258件",
         nextDetail: "+41.4枚・勝率38.4%・RB 1/410.1",
         recentDetail:
-          "直近新規期通常ベース 101.27%（68日・193台・RB 1/415.4）／直近新規期通常1位 102.45%（67日・94件）",
+          "通常ベース 101.27%（68日・193台・RB 1/415.4）／通常1位 102.45%（67日・94件）",
         grade: "C（サンダー1台化済・ハナビ低設定圏）",
         gradeTone: "neutral",
       },
@@ -544,7 +544,7 @@ export const WONDERLAND_OGORI_MISAWA_REPORT = {
         nextSamples: "158日・2,526件",
         nextDetail: "+47.3枚・勝率37.0%（ジャグ4＋コアAT5厳選で大幅プラス）",
         recentDetail:
-          "直近新規期通常ベース 100.22%（68日・6,824台）／直近新規期通常1位 101.48%（67日・1,103件）",
+          "通常ベース 100.22%（68日・6,824台）／通常1位 101.48%（67日・1,103件）",
         grade: "A（ジャグ4＋コアAT厳選で戦える）",
         gradeTone: "good",
         isTotal: true,
@@ -566,7 +566,7 @@ export const WONDERLAND_OGORI_MISAWA_REPORT = {
             nextSamples: "158日・158件",
             nextDetail: "+230.4枚・勝率48.7%・RB 1/316.7",
             recentPayout: "102.73%",
-            recentSamples: "67日・67件（直近新規期通常）",
+            recentSamples: "67日・67件",
             recentDetail: "+251.9枚・勝率47.8%・RB 1/318.4",
           },
           {
@@ -574,7 +574,7 @@ export const WONDERLAND_OGORI_MISAWA_REPORT = {
             units: "4台",
             stance: "通常日最優先",
             stanceTone: "strong",
-            note: "※5→4台。直近新規期通常ベース101.18%→1位103.05%と絶好調",
+            note: "※5→4台。通常ベース101.18%→1位103.05%と絶好調",
             basePayout: "100.70%",
             baseSamples: "160日・延べ703台",
             baseDetail: "+102.0枚・勝率40.0%・RB 1/351.7",
@@ -582,7 +582,7 @@ export const WONDERLAND_OGORI_MISAWA_REPORT = {
             nextSamples: "158日・158件",
             nextDetail: "+271.5枚・勝率43.7%・RB 1/326.6",
             recentPayout: "103.05%",
-            recentSamples: "67日・67件（直近新規期通常）",
+            recentSamples: "67日・67件",
             recentDetail: "+539.1枚・勝率46.3%・RB 1/308.1",
           },
           {
@@ -597,7 +597,7 @@ export const WONDERLAND_OGORI_MISAWA_REPORT = {
             nextSamples: "158日・158件",
             nextDetail: "+179.4枚・勝率40.5%・RB 1/314.9",
             recentPayout: "102.03%",
-            recentSamples: "67日・67件（直近新規期通常）",
+            recentSamples: "67日・67件",
             recentDetail: "+317.2枚・勝率44.8%・RB 1/310.6",
           },
           {
@@ -613,7 +613,7 @@ export const WONDERLAND_OGORI_MISAWA_REPORT = {
             nextSamples: "158日・158件",
             nextDetail: "+119.4枚・勝率42.4%・RB 1/342.1",
             recentPayout: "102.15%",
-            recentSamples: "67日・67件（直近新規期通常）",
+            recentSamples: "67日・67件",
             recentDetail: "+214.1枚・勝率43.3%・RB 1/342.8",
           },
           {
@@ -629,7 +629,7 @@ export const WONDERLAND_OGORI_MISAWA_REPORT = {
             nextSamples: "158日・158件",
             nextDetail: "+18.6枚・勝率41.1%・RB 1/350.3",
             recentPayout: "96.97%",
-            recentSamples: "67日・67件（直近新規期通常）",
+            recentSamples: "67日・67件",
             recentDetail: "-175.5枚・勝率25.4%・RB 1/410.3",
           },
         ],
@@ -650,7 +650,7 @@ export const WONDERLAND_OGORI_MISAWA_REPORT = {
             nextSamples: "148日・148件",
             nextDetail: "+142.3枚・勝率36.5%",
             recentPayout: "107.73%",
-            recentSamples: "67日・67件（直近新規期通常）",
+            recentSamples: "67日・67件",
             recentDetail: "+263.0枚・勝率38.8%",
           },
           {
@@ -665,7 +665,7 @@ export const WONDERLAND_OGORI_MISAWA_REPORT = {
             nextSamples: "155日・155件",
             nextDetail: "+232.7枚・勝率40.6%",
             recentPayout: "108.26%",
-            recentSamples: "64日・64件（直近新規期通常）",
+            recentSamples: "64日・64件",
             recentDetail: "+657.4枚・勝率50.0%",
           },
           {
@@ -681,7 +681,7 @@ export const WONDERLAND_OGORI_MISAWA_REPORT = {
             nextSamples: "137日・137件",
             nextDetail: "+51.8枚・勝率28.5%",
             recentPayout: "101.11%",
-            recentSamples: "63日・63件（直近新規期通常）",
+            recentSamples: "63日・63件",
             recentDetail: "+25.8枚・勝率27.0%",
           },
           {
@@ -696,7 +696,7 @@ export const WONDERLAND_OGORI_MISAWA_REPORT = {
             nextSamples: "133日・133件",
             nextDetail: "+131.4枚・勝率39.1%",
             recentPayout: "101.11%",
-            recentSamples: "60日・60件（直近新規期通常）",
+            recentSamples: "60日・60件",
             recentDetail: "+50.4枚・勝率38.3%",
           },
           {
@@ -704,7 +704,7 @@ export const WONDERLAND_OGORI_MISAWA_REPORT = {
             units: "3台",
             stance: "特定日寄り",
             stanceTone: "neutral",
-            note: "※2→3台。直近新規期通常1位は101.82%へ持ち直し",
+            note: "※2→3台。通常1位は101.82%へ持ち直し",
             basePayout: "100.22%",
             baseSamples: "延べ199台",
             baseDetail: "+19.8枚・勝率33.2%",
@@ -712,7 +712,7 @@ export const WONDERLAND_OGORI_MISAWA_REPORT = {
             nextSamples: "71日・71件",
             nextDetail: "-45.7枚・勝率26.8%",
             recentPayout: "101.82%",
-            recentSamples: "62日・62件（直近新規期通常）",
+            recentSamples: "62日・62件",
             recentDetail: "+154.2枚・勝率29.0%",
           },
           {
@@ -727,7 +727,7 @@ export const WONDERLAND_OGORI_MISAWA_REPORT = {
             nextSamples: "130日・130件",
             nextDetail: "-20.1枚・勝率26.9%",
             recentPayout: "93.11%",
-            recentSamples: "56日・56件（直近新規期通常）",
+            recentSamples: "56日・56件",
             recentDetail: "-289.6枚・勝率21.4%",
           },
           {
@@ -742,7 +742,7 @@ export const WONDERLAND_OGORI_MISAWA_REPORT = {
             nextSamples: "158日・158件",
             nextDetail: "-123.8枚・勝率25.3%",
             recentPayout: "97.94%",
-            recentSamples: "67日・67件（直近新規期通常）",
+            recentSamples: "67日・67件",
             recentDetail: "-111.0枚・勝率17.9%",
           },
           {
@@ -757,7 +757,7 @@ export const WONDERLAND_OGORI_MISAWA_REPORT = {
             nextSamples: "130日・130件",
             nextDetail: "-174.8枚・勝率30.8%",
             recentPayout: "97.58%",
-            recentSamples: "56日・56件（直近新規期通常）",
+            recentSamples: "56日・56件",
             recentDetail: "-128.6枚・勝率33.9%",
           },
           {
@@ -772,7 +772,7 @@ export const WONDERLAND_OGORI_MISAWA_REPORT = {
             nextSamples: "100日・100件",
             nextDetail: "-399.6枚・勝率27.0%",
             recentPayout: "99.60%",
-            recentSamples: "45日・45件（直近新規期通常）",
+            recentSamples: "45日・45件",
             recentDetail: "-32.9枚・勝率35.6%",
           },
         ],
@@ -792,7 +792,7 @@ export const WONDERLAND_OGORI_MISAWA_REPORT = {
             nextSamples: "158日・158件",
             nextDetail: "+40.8枚・勝率38.6%・RB 1/461.4",
             recentPayout: "99.76%",
-            recentSamples: "67日・67件（直近新規期通常）",
+            recentSamples: "67日・67件",
             recentDetail: "-13.6枚・勝率37.3%・RB 1/435.6",
           },
           {
@@ -807,7 +807,7 @@ export const WONDERLAND_OGORI_MISAWA_REPORT = {
             nextSamples: "158日・158件",
             nextDetail: "-131.6枚・勝率39.9%・RB 1/544.1",
             recentPayout: "98.66%",
-            recentSamples: "67日・67件（直近新規期通常）",
+            recentSamples: "67日・67件",
             recentDetail: "-104.2枚・勝率38.8%・RB 1/541.2",
           },
         ],
@@ -828,7 +828,7 @@ export const WONDERLAND_OGORI_MISAWA_REPORT = {
             nextSamples: "101日・101件",
             nextDetail: "+142.8枚・勝率41.6%・RB 1/430.8",
             recentPayout: "111.73%",
-            recentSamples: "27日・27件（直近新規期通常）",
+            recentSamples: "27日・27件",
             recentDetail: "+356.6枚・勝率51.9%・RB 1/463.9",
           },
           {
@@ -843,7 +843,7 @@ export const WONDERLAND_OGORI_MISAWA_REPORT = {
             nextSamples: "157日・157件",
             nextDetail: "-23.8枚・勝率36.3%・RB 1/399.5",
             recentPayout: "100.01%",
-            recentSamples: "67日・67件（直近新規期通常）",
+            recentSamples: "67日・67件",
             recentDetail: "+0.7枚・勝率32.8%・RB 1/434.1",
           },
         ],
@@ -854,9 +854,9 @@ export const WONDERLAND_OGORI_MISAWA_REPORT = {
     eventDayAuditTitle: "特定日裏取り（口コミ・登録日 vs 実データ231日）",
     auditColumns: {
       label: "日区分・候補日",
-      overall: "主力18機種ベース（全231日）",
+      overall: "主力18機種（26/02/04〜26/12/28）",
       main: "主力AT 9機種ベース",
-      periodSplit: "前半期 vs 直近新規期",
+      periodSplit: "前半 vs 26/09/18〜26/12/28",
       jugglerRb: "ジャグラー5（RB確率）",
       verdict: "判定",
     },

@@ -15,7 +15,7 @@ export const MJ_ARENA_SHIME_REPORT = {
   locationSummary:
     "福岡県糟屋郡志免町南里1-12-1（太宰府市朱雀1丁目から直線 10.62 km・パチンコ264台／パチスロ209台規模）",
   logicStatusNotice:
-    "本レポートの深掘り検証で確定した店舗専用ロジック（分野別3モード自動分岐［AT相対RB＋角2空間補正含む］＋10暦日超空白リセット＋0G除外）と専用店舗設定は、すでにWebアプリの固定ロジックとして反映済みです（各店舗ベストな1本を自動適用・公式エンジン完全一致）。表中の「狙い台1位（全期間）」は直近新規期を含む全期間の通算成績、右端はそのうち直近新規期のみを切り抜いた成績です。",
+    "本レポートの深掘り検証で確定した店舗専用ロジック（分野別3モード自動分岐［AT相対RB＋角2空間補正含む］＋10暦日超空白リセット＋0G除外）と専用店舗設定は、すでにWebアプリの固定ロジックとして反映済みです（各店舗ベストな1本を自動適用・公式エンジン完全一致）。表中の「狙い台1位」は直近新規期を含む全期間の通算成績、右端はそのうち直近新規期のみを切り抜いた成績です。",
   quickCards: [
     {
       id: "event-days",
@@ -70,13 +70,13 @@ export const MJ_ARENA_SHIME_REPORT = {
     title: "特定日（5のつく日・0のつく日 合算 ※5の日／0の日内訳併記）",
     categoryBlockTitle: "4分野別まとめ（全台ベース vs 狙い台1位）",
     unitsColumnLabel: "最新台数",
-    baseColumnLabel: "全台ベース（全期間）",
-    nextColumnLabel: "狙い台1位（全期間）",
-    recentColumnLabel: "直近新規期（抜粋）",
+    baseColumnLabel: "全台ベース（25/04/21〜26/12/28）",
+    nextColumnLabel: "狙い台1位（25/04/21〜26/12/28）",
+    recentColumnLabel: "26/09/16〜26/12/28 抜粋",
     machineBlockTitle: "主力18機種 個別成績",
-    machineBaseColumnLabel: "全台ベース（0・5の日）",
-    machineNextColumnLabel: "狙い台1位（全期間）",
-    machineRecentColumnLabel: "直近新規20日 狙い台1位",
+    machineBaseColumnLabel: "全台ベース（25/04/21〜26/12/28・0・5の日）",
+    machineNextColumnLabel: "狙い台1位（25/04/21〜26/12/28）",
+    machineRecentColumnLabel: "狙い台1位（26/09/16〜26/12/28・特定日）",
     subtitle:
       "登録特定日116日（5の日59日・0の日57日）／ 主力18機種ベース 101.48%（延べ10,226台・+130.7枚） → 狙い台1位 103.20%（116日・1,573件・+312.2枚・勝率45.9%）",
     highlightChips: [
@@ -98,7 +98,7 @@ export const MJ_ARENA_SHIME_REPORT = {
         nextDetail:
           "+346.6枚・勝率48.5%・RB 1/293.3（5の日 103.60%［58日・359件・RB 1/287.0］／0の日 102.25%［57日・357件・RB 1/303.8］）",
         recentDetail:
-          "直近新規期の特定日ベース 101.41%（20日・1,404台・RB 1/306.4）／直近新規期 狙い台1位 102.60%（20日・140件・RB 1/290.5）",
+          "特定日ベース 101.41%（20日・1,404台・RB 1/306.4）／狙い台1位 102.60%（20日・140件・RB 1/290.5）",
         grade: "S+（5の日鉄板主戦場）",
         gradeTone: "strong",
       },
@@ -114,7 +114,7 @@ export const MJ_ARENA_SHIME_REPORT = {
         nextDetail:
           "+377.1枚・勝率41.7%（5の日 104.47%［59日・260件］／0の日 103.36%［57日・258件］）",
         recentDetail:
-          "直近新規期の特定日ベース 102.24%（20日・565台）／直近新規期 狙い台1位 108.67%（20日・136件・5の日 112.10%［10日・68件］）",
+          "特定日ベース 102.24%（20日・565台）／狙い台1位 108.67%（20日・136件・5の日 112.10%［10日・68件］）",
         grade: "S+（角2＋初当りRB最強）",
         gradeTone: "strong",
       },
@@ -130,7 +130,7 @@ export const MJ_ARENA_SHIME_REPORT = {
         nextDetail:
           "+145.4枚・勝率42.5%・RB 1/433.9（5の日 100.37%［54日・84件］／0の日 104.12%［53日・83件］）",
         recentDetail:
-          "直近新規期の特定日ベース 105.69%（20日・160台・RB 1/365.9）／直近新規期 狙い台1位 111.45%（20日・40件・RB 1/359.7）",
+          "特定日ベース 105.69%（20日・160台・RB 1/365.9）／狙い台1位 111.45%（20日・40件・RB 1/359.7）",
         grade: "S（直近新規期に急伸・短期凹み強力）",
         gradeTone: "strong",
       },
@@ -146,7 +146,7 @@ export const MJ_ARENA_SHIME_REPORT = {
         nextDetail:
           "+135.1枚・勝率50.6%・RB 1/372.6（5の日 103.23%［57日・86件・RB 1/366.2］／0の日 100.58%［57日・86件］）",
         recentDetail:
-          "直近新規期の特定日ベース 103.35%（20日・80台・RB 1/367.2）／直近新規期 狙い台1位 105.41%（20日・40件・RB 1/361.3）",
+          "特定日ベース 103.35%（20日・80台・RB 1/367.2）／狙い台1位 105.41%（20日・40件・RB 1/361.3）",
         grade: "A（5の日スマスロハナビ特に甘め）",
         gradeTone: "good",
       },
@@ -162,7 +162,7 @@ export const MJ_ARENA_SHIME_REPORT = {
         nextDetail:
           "+312.2枚・勝率45.9%（5の日 103.61%［59日・789件］／0の日 102.66%［57日・784件］）",
         recentDetail:
-          "直近新規期の特定日ベース 101.94%（20日・2,209台）／直近新規期 狙い台1位 105.87%（20日・356件）",
+          "特定日ベース 101.94%（20日・2,209台）／狙い台1位 105.87%（20日・356件）",
         grade: "S+（全4分野が特定日プラス）",
         gradeTone: "strong",
         isTotal: true,
@@ -184,7 +184,7 @@ export const MJ_ARENA_SHIME_REPORT = {
             daySplit:
               "5の日 106.93%（33日・33件・RB 1/269.0）／ 0の日 102.26%（34日・34件・RB 1/311.7）",
             recentPayout: "108.90%",
-            recentSamples: "20日・20件（直近新規期・特定日）",
+            recentSamples: "20日・20件",
             recentDetail: "+947.9枚・勝率55.0%・RB 1/274.1",
           },
           {
@@ -199,7 +199,7 @@ export const MJ_ARENA_SHIME_REPORT = {
             daySplit:
               "5の日 105.74%（58日・58件・RB 1/263.6）／ 0の日 101.16%（57日・57件・RB 1/299.5）",
             recentPayout: "100.88%",
-            recentSamples: "20日・20件（直近新規期・特定日）",
+            recentSamples: "20日・20件",
             recentDetail: "+74.8枚・勝率50.0%・RB 1/287.2",
           },
           {
@@ -214,7 +214,7 @@ export const MJ_ARENA_SHIME_REPORT = {
             daySplit:
               "5の日 103.70%（57日・57件・RB 1/322.7）／ 0の日 103.33%（57日・57件・RB 1/325.0）",
             recentPayout: "101.24%",
-            recentSamples: "20日・20件（直近新規期・特定日）",
+            recentSamples: "20日・20件",
             recentDetail: "+125.4枚・勝率40.0%・RB 1/339.1",
           },
           {
@@ -229,7 +229,7 @@ export const MJ_ARENA_SHIME_REPORT = {
             daySplit:
               "5の日 103.22%（37日・37件・RB 1/264.6）／ 0の日 103.68%（38日・38件・RB 1/279.0）",
             recentPayout: "102.48%",
-            recentSamples: "20日・20件（直近新規期・特定日）",
+            recentSamples: "20日・20件",
             recentDetail: "+252.3枚・勝率40.0%・RB 1/285.2",
           },
           {
@@ -244,7 +244,7 @@ export const MJ_ARENA_SHIME_REPORT = {
             daySplit:
               "5の日 102.92%（58日・58件・RB 1/277.3）／ 0の日 101.18%（57日・57件・RB 1/290.5）",
             recentPayout: "100.08%",
-            recentSamples: "20日・20件（直近新規期・特定日）",
+            recentSamples: "20日・20件",
             recentDetail: "+8.1枚・勝率30.0%・RB 1/269.4",
           },
           {
@@ -260,7 +260,7 @@ export const MJ_ARENA_SHIME_REPORT = {
             daySplit:
               "5の日 102.25%（58日・58件・RB 1/302.1）／ 0の日 101.72%（57日・57件・RB 1/334.3）",
             recentPayout: "101.91%",
-            recentSamples: "20日・20件（直近新規期・特定日）",
+            recentSamples: "20日・20件",
             recentDetail: "+167.6枚・勝率50.0%・RB 1/303.1",
           },
           {
@@ -276,7 +276,7 @@ export const MJ_ARENA_SHIME_REPORT = {
             daySplit:
               "5の日 101.38%（58日・58件・RB 1/309.1）／ 0の日 102.32%（57日・57件・RB 1/297.5）",
             recentPayout: "102.14%",
-            recentSamples: "20日・20件（直近新規期・特定日）",
+            recentSamples: "20日・20件",
             recentDetail: "+275.4枚・勝率35.0%・RB 1/288.6",
           },
         ],
@@ -298,7 +298,7 @@ export const MJ_ARENA_SHIME_REPORT = {
               "5の日 122.87%（8日・8件 ※少数参考）／ 0の日 112.69%（8日・8件 ※少数参考）",
             hasSmallSampleWarning: true,
             recentPayout: "117.55%",
-            recentSamples: "16日・16件（直近新規期・特定日）",
+            recentSamples: "16日・16件",
             recentDetail: "+2,193.9枚・勝率56.2%",
           },
           {
@@ -312,7 +312,7 @@ export const MJ_ARENA_SHIME_REPORT = {
             nextDetail: "+1,166.1枚・勝率52.7%",
             daySplit: "5の日 110.65%（27日・27件）／ 0の日 108.49%（28日・28件）",
             recentPayout: "109.88%",
-            recentSamples: "20日・20件（直近新規期・特定日）",
+            recentSamples: "20日・20件",
             recentDetail: "+854.5枚・勝率40.0%",
           },
           {
@@ -326,7 +326,7 @@ export const MJ_ARENA_SHIME_REPORT = {
             nextDetail: "+363.5枚・勝率47.4%",
             daySplit: "5の日 109.82%（59日・59件）／ 0の日 100.90%（57日・57件）",
             recentPayout: "113.37%",
-            recentSamples: "20日・20件（直近新規期・特定日）",
+            recentSamples: "20日・20件",
             recentDetail: "+726.7枚・勝率55.0%",
           },
           {
@@ -340,7 +340,7 @@ export const MJ_ARENA_SHIME_REPORT = {
             nextDetail: "+257.0枚・勝率38.3%",
             daySplit: "5の日 99.96%（58日・58件）／ 0の日 105.91%（57日・57件）",
             recentPayout: "107.14%",
-            recentSamples: "20日・20件（直近新規期・特定日）",
+            recentSamples: "20日・20件",
             recentDetail: "+734.1枚・勝率45.0%",
           },
           {
@@ -354,7 +354,7 @@ export const MJ_ARENA_SHIME_REPORT = {
             nextDetail: "+307.3枚・勝率33.8%",
             daySplit: "5の日 108.73%（32日・32件）／ 0の日 96.28%（33日・33件）",
             recentPayout: "109.89%",
-            recentSamples: "20日・20件（直近新規期・特定日）",
+            recentSamples: "20日・20件",
             recentDetail: "+839.1枚・勝率40.0%",
           },
           {
@@ -369,7 +369,7 @@ export const MJ_ARENA_SHIME_REPORT = {
             nextDetail: "+227.4枚・勝率41.7%",
             daySplit: "5の日 103.16%（18日・18件）／ 0の日 100.87%（18日・18件）",
             recentPayout: "105.91%",
-            recentSamples: "20日・20件（直近新規期・特定日）",
+            recentSamples: "20日・20件",
             recentDetail: "+514.8枚・勝率40.0%",
           },
           {
@@ -383,7 +383,7 @@ export const MJ_ARENA_SHIME_REPORT = {
             nextDetail: "-32.7枚・勝率36.5%",
             daySplit: "5の日 97.13%（58日・58件）／ 0の日 102.57%（57日・57件）",
             recentPayout: "99.86%",
-            recentSamples: "20日・20件（直近新規期・特定日）",
+            recentSamples: "20日・20件",
             recentDetail: "-15.7枚・勝率35.0%",
           },
         ],
@@ -403,7 +403,7 @@ export const MJ_ARENA_SHIME_REPORT = {
             daySplit:
               "5の日 104.73%（30日・30件・RB 1/332.4）／ 0の日 105.12%（30日・30件・RB 1/372.3）",
             recentPayout: "109.75%",
-            recentSamples: "20日・20件（直近新規期・特定日）",
+            recentSamples: "20日・20件",
             recentDetail: "+656.3枚・勝率60.0%・RB 1/334.8",
           },
           {
@@ -419,7 +419,7 @@ export const MJ_ARENA_SHIME_REPORT = {
             daySplit:
               "5の日 97.53%（54日・54件・RB 1/539.3）／ 0の日 103.46%（53日・53件・RB 1/489.2）",
             recentPayout: "113.67%",
-            recentSamples: "20日・20件（直近新規期・特定日）",
+            recentSamples: "20日・20件",
             recentDetail: "+702.8枚・勝率50.0%・RB 1/398.4",
           },
         ],
@@ -439,7 +439,7 @@ export const MJ_ARENA_SHIME_REPORT = {
             daySplit:
               "5の日 105.96%（29日・29件・RB 1/375.8）／ 0の日 100.13%（30日・30件・RB 1/391.8）",
             recentPayout: "106.79%",
-            recentSamples: "20日・20件（直近新規期・特定日）",
+            recentSamples: "20日・20件",
             recentDetail: "+596.1枚・勝率75.0%・RB 1/352.3",
           },
           {
@@ -454,7 +454,7 @@ export const MJ_ARENA_SHIME_REPORT = {
             daySplit:
               "5の日 102.00%（57日・57件・RB 1/362.0）／ 0の日 100.85%（56日・56件・RB 1/373.8）",
             recentPayout: "103.80%",
-            recentSamples: "20日・20件（直近新規期・特定日）",
+            recentSamples: "20日・20件",
             recentDetail: "+286.2枚・勝率50.0%・RB 1/372.2",
           },
         ],
@@ -465,13 +465,13 @@ export const MJ_ARENA_SHIME_REPORT = {
     title: "通常日（0・5のつく日以外 ※2026年7月以降は回収シフト）",
     categoryBlockTitle: "4分野別まとめ（全台ベース vs 狙い台1位）",
     unitsColumnLabel: "最新台数",
-    baseColumnLabel: "全台ベース（全期間）",
-    nextColumnLabel: "狙い台1位（全期間）",
-    recentColumnLabel: "直近新規期（抜粋）",
+    baseColumnLabel: "全台ベース（25/04/21〜26/12/28）",
+    nextColumnLabel: "狙い台1位（25/04/21〜26/12/28）",
+    recentColumnLabel: "26/09/16〜26/12/28 抜粋",
     machineBlockTitle: "主力18機種 個別成績",
-    machineBaseColumnLabel: "全台ベース（457日）",
-    machineNextColumnLabel: "狙い台1位（全期間）",
-    machineRecentColumnLabel: "直近新規78日 狙い台1位",
+    machineBaseColumnLabel: "全台ベース（25/04/21〜26/12/28・通常日）",
+    machineNextColumnLabel: "狙い台1位（25/04/21〜26/12/28）",
+    machineRecentColumnLabel: "狙い台1位（26/09/16〜26/12/28・通常日）",
     subtitle:
       "通常日457日（延べ40,039台・100.20%・直近新規期 99.73%）／ 狙い台1位はAT7 102.43%（2,037件・直近新規期 102.61%［529件］）・沖スロ2 102.23%（659件・直近新規期 103.35%［156件］）が通常日でも強力",
     highlightChips: [
@@ -491,7 +491,7 @@ export const MJ_ARENA_SHIME_REPORT = {
         nextSamples: "455日・2,834件",
         nextDetail: "+72.3枚・勝率39.3%・RB 1/330.9",
         recentDetail:
-          "直近新規期の通常ベース 99.58%（79日・5,549台・RB 1/347.6）／直近新規期 狙い台1位 100.09%（78日・546件・RB 1/332.0）",
+          "通常ベース 99.58%（79日・5,549台・RB 1/347.6）／狙い台1位 100.09%（78日・546件・RB 1/332.0）",
         grade: "C（直近は特定日・店休明け専用推奨）",
         gradeTone: "caution",
       },
@@ -505,7 +505,7 @@ export const MJ_ARENA_SHIME_REPORT = {
         nextSamples: "455日・2,037件",
         nextDetail: "+174.4枚・勝率38.1%（横断1日1台 102.47%［455日］）",
         recentDetail:
-          "直近新規期の通常ベース 99.90%（79日・2,170台）／直近新規期 狙い台1位 102.61%（78日・529件）",
+          "通常ベース 99.90%（79日・2,170台）／狙い台1位 102.61%（78日・529件）",
         grade: "A+（通常日も十分戦える）",
         gradeTone: "strong",
       },
@@ -519,7 +519,7 @@ export const MJ_ARENA_SHIME_REPORT = {
         nextSamples: "422日・659件",
         nextDetail: "+153.9枚・勝率42.6%・RB 1/424.6（横断1日1台 103.16%［直近新規期 104.00%］）",
         recentDetail:
-          "直近新規期の通常ベース 99.99%（79日・632台・RB 1/410.8）／直近新規期 狙い台1位 103.35%（78日・156件・RB 1/409.4）",
+          "通常ベース 99.99%（79日・632台・RB 1/410.8）／狙い台1位 103.35%（78日・156件・RB 1/409.4）",
         grade: "A+（通常日の穴場本命）",
         gradeTone: "strong",
       },
@@ -533,7 +533,7 @@ export const MJ_ARENA_SHIME_REPORT = {
         nextSamples: "455日・692件",
         nextDetail: "+22.1枚・勝率41.2%・RB 1/364.5",
         recentDetail:
-          "直近新規期の通常ベース 100.42%（79日・305台・RB 1/353.1）／直近新規期 狙い台1位 101.15%（78日・156件・RB 1/351.2）",
+          "通常ベース 100.42%（79日・305台・RB 1/353.1）／狙い台1位 101.15%（78日・156件・RB 1/351.2）",
         grade: "B（新ハナビ直近新規期のみ甘め）",
         gradeTone: "neutral",
       },
@@ -547,7 +547,7 @@ export const MJ_ARENA_SHIME_REPORT = {
         nextSamples: "455日・6,222件",
         nextDetail: "+108.8枚・勝率39.5%（AT・沖スロ厳選で大幅上昇）",
         recentDetail:
-          "直近新規期の通常ベース 99.73%（79日・8,656台）／直近新規期 狙い台1位 101.55%（78日・1,387件）",
+          "通常ベース 99.73%（79日・8,656台）／狙い台1位 101.55%（78日・1,387件）",
         grade: "A-（AT・沖スロ厳選で戦える）",
         gradeTone: "good",
         isTotal: true,
@@ -569,7 +569,7 @@ export const MJ_ARENA_SHIME_REPORT = {
             nextSamples: "293日・293件",
             nextDetail: "+145.6枚・勝率42.0%・RB 1/295.0",
             recentPayout: "101.88%",
-            recentSamples: "78日・78件（直近新規期・通常）",
+            recentSamples: "78日・78件",
             recentDetail: "+121.9枚・勝率39.7%・RB 1/297.7",
           },
           {
@@ -584,7 +584,7 @@ export const MJ_ARENA_SHIME_REPORT = {
             nextSamples: "454日・454件",
             nextDetail: "+101.5枚・勝率41.4%・RB 1/327.1",
             recentPayout: "99.05%",
-            recentSamples: "78日・78件（直近新規期・通常）",
+            recentSamples: "78日・78件",
             recentDetail: "-55.8枚・勝率32.1%・RB 1/309.7",
           },
           {
@@ -599,7 +599,7 @@ export const MJ_ARENA_SHIME_REPORT = {
             nextSamples: "455日・455件",
             nextDetail: "+114.2枚・勝率41.1%・RB 1/324.5",
             recentPayout: "100.14%",
-            recentSamples: "78日・78件（直近新規期・通常）",
+            recentSamples: "78日・78件",
             recentDetail: "+9.1枚・勝率37.2%・RB 1/351.5",
           },
           {
@@ -614,7 +614,7 @@ export const MJ_ARENA_SHIME_REPORT = {
             nextSamples: "455日・455件",
             nextDetail: "+68.5枚・勝率38.7%・RB 1/327.5",
             recentPayout: "100.05%",
-            recentSamples: "78日・78件（直近新規期・通常）",
+            recentSamples: "78日・78件",
             recentDetail: "+2.9枚・勝率35.9%・RB 1/331.9",
           },
           {
@@ -629,7 +629,7 @@ export const MJ_ARENA_SHIME_REPORT = {
             nextSamples: "267日・267件",
             nextDetail: "+46.0枚・勝率34.8%・RB 1/305.4",
             recentPayout: "99.67%",
-            recentSamples: "78日・78件（直近新規期・通常）",
+            recentSamples: "78日・78件",
             recentDetail: "-18.3枚・勝率32.1%・RB 1/303.2",
           },
           {
@@ -644,7 +644,7 @@ export const MJ_ARENA_SHIME_REPORT = {
             nextSamples: "455日・455件",
             nextDetail: "+27.2枚・勝率37.6%・RB 1/369.3",
             recentPayout: "97.68%",
-            recentSamples: "78日・78件（直近新規期・通常）",
+            recentSamples: "78日・78件",
             recentDetail: "-129.4枚・勝率32.1%・RB 1/386.3",
           },
           {
@@ -660,7 +660,7 @@ export const MJ_ARENA_SHIME_REPORT = {
             nextSamples: "455日・455件",
             nextDetail: "+18.5枚・勝率38.5%・RB 1/349.3",
             recentPayout: "101.35%",
-            recentSamples: "78日・78件（直近新規期・通常）",
+            recentSamples: "78日・78件",
             recentDetail: "+110.5枚・勝率43.6%・RB 1/355.9",
           },
         ],
@@ -681,7 +681,7 @@ export const MJ_ARENA_SHIME_REPORT = {
             nextSamples: "142日・142件",
             nextDetail: "+374.5枚・勝率43.0%",
             recentPayout: "105.12%",
-            recentSamples: "78日・78件（直近新規期・通常）",
+            recentSamples: "78日・78件",
             recentDetail: "+328.6枚・勝率39.7%",
           },
           {
@@ -697,7 +697,7 @@ export const MJ_ARENA_SHIME_REPORT = {
             nextSamples: "62日・62件",
             nextDetail: "+502.0枚・勝率41.9%",
             recentPayout: "104.44%",
-            recentSamples: "62日・62件（直近新規期・通常）",
+            recentSamples: "62日・62件",
             recentDetail: "+502.0枚・勝率41.9%",
           },
           {
@@ -712,7 +712,7 @@ export const MJ_ARENA_SHIME_REPORT = {
             nextSamples: "455日・455件",
             nextDetail: "+172.3枚・勝率41.1%",
             recentPayout: "107.29%",
-            recentSamples: "78日・78件（直近新規期・通常）",
+            recentSamples: "78日・78件",
             recentDetail: "+357.8枚・勝率35.9%",
           },
           {
@@ -728,7 +728,7 @@ export const MJ_ARENA_SHIME_REPORT = {
             nextSamples: "256日・256件",
             nextDetail: "+239.2枚・勝率33.2%",
             recentPayout: "100.79%",
-            recentSamples: "78日・78件（直近新規期・通常）",
+            recentSamples: "78日・78件",
             recentDetail: "+40.4枚・勝率28.2%",
           },
           {
@@ -744,7 +744,7 @@ export const MJ_ARENA_SHIME_REPORT = {
             nextSamples: "455日・455件",
             nextDetail: "+152.4枚・勝率37.6%",
             recentPayout: "95.67%",
-            recentSamples: "78日・78件（直近新規期・通常）",
+            recentSamples: "78日・78件",
             recentDetail: "-215.4枚・勝率28.2%",
           },
           {
@@ -760,7 +760,7 @@ export const MJ_ARENA_SHIME_REPORT = {
             nextSamples: "454日・454件",
             nextDetail: "+126.2枚・勝率37.4%",
             recentPayout: "100.35%",
-            recentSamples: "78日・78件（直近新規期・通常）",
+            recentSamples: "78日・78件",
             recentDetail: "+25.6枚・勝率34.6%",
           },
           {
@@ -775,7 +775,7 @@ export const MJ_ARENA_SHIME_REPORT = {
             nextSamples: "213日・213件",
             nextDetail: "+21.6枚・勝率36.2%",
             recentPayout: "103.61%",
-            recentSamples: "77日・77件（直近新規期・通常）",
+            recentSamples: "77日・77件",
             recentDetail: "+182.3枚・勝率40.3%",
           },
         ],
@@ -795,7 +795,7 @@ export const MJ_ARENA_SHIME_REPORT = {
             nextSamples: "237日・237件",
             nextDetail: "+227.3枚・勝率42.6%・RB 1/377.7",
             recentPayout: "105.23%",
-            recentSamples: "78日・78件（直近新規期・通常）",
+            recentSamples: "78日・78件",
             recentDetail: "+397.1枚・勝率42.3%・RB 1/377.6",
           },
           {
@@ -810,7 +810,7 @@ export const MJ_ARENA_SHIME_REPORT = {
             nextSamples: "422日・422件",
             nextDetail: "+112.7枚・勝率42.7%・RB 1/460.4",
             recentPayout: "100.83%",
-            recentSamples: "78日・78件（直近新規期・通常）",
+            recentSamples: "78日・78件",
             recentDetail: "+46.7枚・勝率43.6%・RB 1/461.7",
           },
         ],
@@ -830,7 +830,7 @@ export const MJ_ARENA_SHIME_REPORT = {
             nextSamples: "237日・237件",
             nextDetail: "+36.3枚・勝率44.7%・RB 1/378.4",
             recentPayout: "99.19%",
-            recentSamples: "78日・78件（直近新規期・通常）",
+            recentSamples: "78日・78件",
             recentDetail: "-51.6枚・勝率42.3%・RB 1/376.7",
           },
           {
@@ -845,7 +845,7 @@ export const MJ_ARENA_SHIME_REPORT = {
             nextSamples: "455日・455件",
             nextDetail: "+14.7枚・勝率39.3%・RB 1/357.2",
             recentPayout: "103.25%",
-            recentSamples: "78日・78件（直近新規期・通常）",
+            recentSamples: "78日・78件",
             recentDetail: "+193.4枚・勝率48.7%・RB 1/327.6",
           },
         ],
@@ -856,9 +856,9 @@ export const MJ_ARENA_SHIME_REPORT = {
     eventDayAuditTitle: "特定日裏取り（口コミ・登録日 vs 実データ573日）",
     auditColumns: {
       label: "日区分・候補日",
-      overall: "主力18機種ベース（全573日）",
+      overall: "主力18機種（25/04/21〜26/12/28）",
       main: "平均G数・差枚・勝率",
-      periodSplit: "前期 vs 直近新規期",
+      periodSplit: "前半 vs 26/09/16〜26/12/28",
       jugglerRb: "ジャグラー7（RB確率）",
       verdict: "判定",
     },

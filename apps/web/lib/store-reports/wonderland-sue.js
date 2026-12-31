@@ -14,7 +14,7 @@ export const WONDERLAND_SUE_REPORT = {
   locationSummary:
     "福岡県糟屋郡須惠町大字須惠1051-1（太宰府市朱雀1丁目から直線 8.89 km・パチスロ約401台級）",
   logicStatusNotice:
-    "本レポートの深掘り検証で確定した店舗専用ロジック（4分野自動分岐・沖スロ安全隔離／最新49機種全日 101.30%［530日・15,253件］・直近新規期 101.44%［112日・4,360件］）は、すでにWebアプリの固定ロジックとして反映済みです（各店舗ベストな1本を自動適用）。従来のジャグラー4機種限定方式（最新49機種全日 99.79%［530日・15,253件］）からの刷新にあわせ、対象機種の拡張およびネオアイム機種別評価の改修（逆効果な低稼働減点の除去・初期条件の3連敗＋周辺2台条件への整理）も反映済みです。表中の「狙い台1位（全期間）」は直近新規期を含む全期間の通算成績、右端はそのうち直近期間のみを切り抜いた成績です。",
+    "本レポートの深掘り検証で確定した店舗専用ロジック（4分野自動分岐・沖スロ安全隔離／最新49機種全日 101.30%［530日・15,253件］・直近新規期 101.44%［112日・4,360件］）は、すでにWebアプリの固定ロジックとして反映済みです（各店舗ベストな1本を自動適用）。従来のジャグラー4機種限定方式（最新49機種全日 99.79%［530日・15,253件］）からの刷新にあわせ、対象機種の拡張およびネオアイム機種別評価の改修（逆効果な低稼働減点の除去・初期条件の3連敗＋周辺2台条件への整理）も反映済みです。表中の「狙い台1位」は直近新規期を含む全期間の通算成績、右端はそのうち直近期間のみを切り抜いた成績です。",
   quickCards: [
     {
       id: "event-days",
@@ -67,13 +67,13 @@ export const WONDERLAND_SUE_REPORT = {
   eventDaySection: {
     title: "特定日（登録1・8のつく日／隠れ5のつく日併記）",
     categoryBlockTitle: "4分野別まとめ（1・8のつく日 全台ベース vs 狙い台1位）",
-    baseColumnLabel: "全台ベース（全期間）",
-    nextColumnLabel: "狙い台1位（全期間）",
-    recentColumnLabel: "直近新規112日（抜粋）",
+    baseColumnLabel: "全台ベース（25/06/25〜26/12/28）",
+    nextColumnLabel: "狙い台1位（25/06/25〜26/12/28）",
+    recentColumnLabel: "26/09/03〜26/12/28 抜粋",
     machineBlockTitle: "現行主要28機種 個別成績（ジャグ8・主力AT12・沖スロ4・その他A4）",
-    machineBaseColumnLabel: "全台ベース（全期間）",
-    machineNextColumnLabel: "狙い台1位（全期間）",
-    machineRecentColumnLabel: "直近新規112日 狙い台1位",
+    machineBaseColumnLabel: "全台ベース（25/06/25〜26/12/28）",
+    machineNextColumnLabel: "狙い台1位（25/06/25〜26/12/28）",
+    machineRecentColumnLabel: "狙い台1位（26/09/03〜26/12/28・全日）",
     subtitle:
       "登録特定日119日（1のつく日64日・8のつく日55日）／ 最新49機種ベース 100.67%（119日・延べ34,771台・+94.0枚） → 狙い台1位 102.45%（119日・3,401件・+357.3枚・勝率44.9%）※未登録5のつく日（53日）はジャグラー専用最強日",
     highlightChips: [
@@ -95,7 +95,7 @@ export const WONDERLAND_SUE_REPORT = {
         nextDetail:
           "+417.6枚・勝率52.9%・RB 1/315.6（隠れ5の日1位 103.29%［52日・407件・+533.0枚・RB 1/305.1］／8機種横断1日1台 1&8 103.05%［119件］・5の日 104.64%［52件］）",
         recentDetail:
-          "直近新規 1&8ベース 100.96%（24日・延べ3,490台・RB 1/325.1）／1&8 1位 102.61%（24日・192件・RB 1/313.6）／5の日1位 103.51%（12日・96件・RB 1/302.6）",
+          "1&8ベース 100.96%（24日・延べ3,490台・RB 1/325.1）／1&8 1位 102.61%（24日・192件・RB 1/313.6）／5の日1位 103.51%（12日・96件・RB 1/302.6）",
         grade: "S+（5の日・1&8とも最強格）",
         gradeTone: "strong",
       },
@@ -111,7 +111,7 @@ export const WONDERLAND_SUE_REPORT = {
         nextDetail:
           "+858.0枚・勝率47.7%（70点以上 106.57%［479件］・80点以上 107.13%［326件］／AT最新30機種1&8 1位 103.06%［119日・1,640件］）",
         recentDetail:
-          "直近新規 1&8ベース 102.23%（24日・延べ2,505台）／1&8 1位 107.82%（24日・259件・+1,172.2枚）",
+          "1&8ベース 102.23%（24日・延べ2,505台）／1&8 1位 107.82%（24日・259件・+1,172.2枚）",
         grade: "S+（1・8の日爆発主力）",
         gradeTone: "strong",
       },
@@ -127,7 +127,7 @@ export const WONDERLAND_SUE_REPORT = {
         nextDetail:
           "-12.9枚・勝率38.6%・RB 1/439.2（上限54点安全隔離により60点以上・横断1位への混入 0.00%［0/20,227台日］）",
         recentDetail:
-          "直近新規 1&8ベース 99.08%（24日・延べ1,070台・RB 1/459.6）／1&8 1位 100.02%（24日・96件・RB 1/441.6）",
+          "1&8ベース 99.08%（24日・延べ1,070台・RB 1/459.6）／1&8 1位 100.02%（24日・96件・RB 1/441.6）",
         grade: "D（見送り・54点隔離）",
         gradeTone: "caution",
       },
@@ -143,7 +143,7 @@ export const WONDERLAND_SUE_REPORT = {
         nextDetail:
           "+237.4枚・勝率47.7%・RB 1/383.4（60点以上 105.06%［62日・83件・RB 1/375.0］／65点以上 105.45%［49日・64件・RB 1/357.2］）",
         recentDetail:
-          "直近新規 1&8ベース 101.05%（24日・延べ276台・RB 1/372.1）／1&8 1位 101.78%（24日・117件・RB 1/363.3）",
+          "1&8ベース 101.05%（24日・延べ276台・RB 1/372.1）／1&8 1位 101.78%（24日・117件・RB 1/363.3）",
         grade: "A（1・8の日60点以上狙い）",
         gradeTone: "good",
       },
@@ -158,7 +158,7 @@ export const WONDERLAND_SUE_REPORT = {
         nextDetail:
           "+357.3枚・勝率44.9%（70点以上 103.37%［1,465件］・80点以上 103.76%［977件］／横断1日1台 104.22%［119件］）",
         recentDetail:
-          "直近新規 1&8ベース 101.07%（24日・延べ8,371台）／1&8 1位 103.36%（24日・928件・+495.2枚）",
+          "1&8ベース 101.07%（24日・延べ8,371台）／1&8 1位 103.36%（24日・928件・+495.2枚）",
         grade: "S+（特定日超強力）",
         gradeTone: "strong",
         isTotal: true,
@@ -182,8 +182,8 @@ export const WONDERLAND_SUE_REPORT = {
             daySplit:
               "1の日 102.57%（64件）／ 8の日 104.64%（54件）／ 隠れ5の日 104.97%（52件・RB 1/308.9）",
             recentPayout: "104.72%",
-            recentSamples: "112日・112件（直近新規期全日）",
-            recentDetail: "+689.1枚・勝率54.5%・RB 1/305.2（直近新規 1&8日 107.15%［24件］）",
+            recentSamples: "112日・112件",
+            recentDetail: "+689.1枚・勝率54.5%・RB 1/305.2（1&8日 107.15%［24件］）",
           },
           {
             name: "マイジャグラーV",
@@ -199,8 +199,8 @@ export const WONDERLAND_SUE_REPORT = {
             daySplit:
               "1の日 102.69%（64件）／ 8の日 103.50%（55件）／ 隠れ5の日 105.85%（52件・RB 1/284.2）",
             recentPayout: "102.50%",
-            recentSamples: "112日・112件（直近新規期全日）",
-            recentDetail: "+540.4枚・勝率56.2%・RB 1/314.2（直近新規 1&8日 102.10%［24件］）",
+            recentSamples: "112日・112件",
+            recentDetail: "+540.4枚・勝率56.2%・RB 1/314.2（1&8日 102.10%［24件］）",
           },
           {
             name: "ネオアイムジャグラーEX",
@@ -216,8 +216,8 @@ export const WONDERLAND_SUE_REPORT = {
             daySplit:
               "1の日 100.90%（52件）／ 8の日 104.62%（45件）／ 隠れ5の日 104.03%（43件・RB 1/275.5）",
             recentPayout: "100.56%",
-            recentSamples: "112日・112件（直近新規期全日）",
-            recentDetail: "+101.7枚・勝率45.5%・RB 1/305.4（直近新規 1&8日 100.50%［24件］）",
+            recentSamples: "112日・112件",
+            recentDetail: "+101.7枚・勝率45.5%・RB 1/305.4（1&8日 100.50%［24件］）",
           },
           {
             name: "ウルトラミラクルジャグラー",
@@ -232,8 +232,8 @@ export const WONDERLAND_SUE_REPORT = {
             daySplit:
               "1の日 103.42%（64件）／ 8の日 102.81%（54件）／ 隠れ5の日 102.13%（52件・RB 1/351.6）",
             recentPayout: "101.77%",
-            recentSamples: "112日・112件（直近新規期全日）",
-            recentDetail: "+226.2枚・勝率50.9%・RB 1/362.6（直近新規 1&8日 104.29%［24件］）",
+            recentSamples: "112日・112件",
+            recentDetail: "+226.2枚・勝率50.9%・RB 1/362.6（1&8日 104.29%［24件］）",
           },
           {
             name: "SアイムジャグラーＥＸ",
@@ -249,8 +249,8 @@ export const WONDERLAND_SUE_REPORT = {
             daySplit:
               "1の日 101.45%（64件）／ 8の日 103.85%（55件）／ 隠れ5の日 99.42%（52件・RB 1/322.0）",
             recentPayout: "101.16%",
-            recentSamples: "112日・112件（直近新規期全日）",
-            recentDetail: "+150.4枚・勝率46.4%・RB 1/336.3（直近新規 1&8日 101.49%［24件］）",
+            recentSamples: "112日・112件",
+            recentDetail: "+150.4枚・勝率46.4%・RB 1/336.3（1&8日 101.49%［24件］）",
           },
           {
             name: "ジャグラーガールズSS",
@@ -265,8 +265,8 @@ export const WONDERLAND_SUE_REPORT = {
             daySplit:
               "1の日 101.37%（64件）／ 8の日 101.81%（54件）／ 隠れ5の日 102.26%（52件・RB 1/311.0）",
             recentPayout: "101.28%",
-            recentSamples: "112日・112件（直近新規期全日）",
-            recentDetail: "+186.3枚・勝率42.9%・RB 1/302.3（直近新規 1&8日 101.77%［24件］）",
+            recentSamples: "112日・112件",
+            recentDetail: "+186.3枚・勝率42.9%・RB 1/302.3（1&8日 101.77%［24件］）",
           },
           {
             name: "ファンキージャグラー２ＫＴ",
@@ -281,8 +281,8 @@ export const WONDERLAND_SUE_REPORT = {
             daySplit:
               "1の日 101.23%（64件）／ 8の日 101.88%（54件）／ 隠れ5の日 102.09%（52件・RB 1/329.5）",
             recentPayout: "101.17%",
-            recentSamples: "112日・112件（直近新規期全日）",
-            recentDetail: "+183.8枚・勝率46.4%・RB 1/354.8（直近新規 1&8日 101.99%［24件］）",
+            recentSamples: "112日・112件",
+            recentDetail: "+183.8枚・勝率46.4%・RB 1/354.8（1&8日 101.99%［24件］）",
           },
           {
             name: "ゴーゴージャグラー３",
@@ -297,8 +297,8 @@ export const WONDERLAND_SUE_REPORT = {
             daySplit:
               "1の日 101.72%（64件）／ 8の日 100.99%（55件）／ 隠れ5の日 103.72%（52件・RB 1/290.9）",
             recentPayout: "101.48%",
-            recentSamples: "112日・112件（直近新規期全日）",
-            recentDetail: "+242.0枚・勝率49.1%・RB 1/289.6（直近新規 1&8日 101.60%［24件］）",
+            recentSamples: "112日・112件",
+            recentDetail: "+242.0枚・勝率49.1%・RB 1/289.6（1&8日 101.60%［24件］）",
           },
         ],
       },
@@ -316,8 +316,8 @@ export const WONDERLAND_SUE_REPORT = {
             nextDetail: "+1,904.3枚・勝率52.8%",
             daySplit: "1の日 109.62%（28件）／ 8の日 108.57%（25件）／ 5の日 96.82%（25件）",
             recentPayout: "106.98%",
-            recentSamples: "112日・112件（直近新規期全日）",
-            recentDetail: "+1,117.4枚・勝率43.8%（直近新規 1&8日 115.61%［24件］）",
+            recentSamples: "112日・112件",
+            recentDetail: "+1,117.4枚・勝率43.8%（1&8日 115.61%［24件］）",
           },
           {
             name: "スマスロ リコリス・リコイル",
@@ -331,8 +331,8 @@ export const WONDERLAND_SUE_REPORT = {
             nextDetail: "+1,105.9枚・勝率56.5%",
             daySplit: "1の日 113.48%（12件）／ 8の日 103.87%（11件）／ 5の日 102.84%（11件）",
             recentPayout: "102.39%",
-            recentSamples: "105日・105件（直近新規期全日）",
-            recentDetail: "+245.8枚・勝率46.7%（直近新規 1&8日 108.57%［23件］）",
+            recentSamples: "105日・105件",
+            recentDetail: "+245.8枚・勝率46.7%（1&8日 108.57%［23件］）",
           },
           {
             name: "スロット ソードアート・オンラインⅡ",
@@ -345,8 +345,8 @@ export const WONDERLAND_SUE_REPORT = {
             nextDetail: "+1,775.5枚・勝率42.9%",
             daySplit: "1の日 100.41%（23件）／ 8の日 117.75%（19件）／ 5の日 108.65%（20件）",
             recentPayout: "104.39%",
-            recentSamples: "110日・110件（直近新規期全日）",
-            recentDetail: "+727.7枚・勝率40.0%（直近新規 1&8日 117.10%［23件］）",
+            recentSamples: "110日・110件",
+            recentDetail: "+727.7枚・勝率40.0%（1&8日 117.10%［23件］）",
           },
           {
             name: "スマスロ北斗の拳 転生の章2",
@@ -359,8 +359,8 @@ export const WONDERLAND_SUE_REPORT = {
             nextDetail: "+1,268.2枚・勝率44.7%",
             daySplit: "1の日 109.26%（41件）／ 8の日 106.83%（35件）／ 5の日 105.93%（35件）",
             recentPayout: "100.96%",
-            recentSamples: "112日・112件（直近新規期全日）",
-            recentDetail: "+80.1枚・勝率32.1%（直近新規 1&8日 104.74%［24件］）",
+            recentSamples: "112日・112件",
+            recentDetail: "+80.1枚・勝率32.1%（1&8日 104.74%［24件］）",
           },
           {
             name: "L東京喰種",
@@ -374,8 +374,8 @@ export const WONDERLAND_SUE_REPORT = {
             nextDetail: "+1,558.5枚・勝率60.2%",
             daySplit: "1の日 107.75%（64件）／ 8の日 107.29%（54件）／ 5の日 102.36%（52件）",
             recentPayout: "100.32%",
-            recentSamples: "112日・112件（直近新規期全日）",
-            recentDetail: "+45.6枚・勝率41.1%（直近新規 1&8日 104.54%［24件］）",
+            recentSamples: "112日・112件",
+            recentDetail: "+45.6枚・勝率41.1%（1&8日 104.54%［24件］）",
           },
           {
             name: "L真打吉宗",
@@ -388,8 +388,8 @@ export const WONDERLAND_SUE_REPORT = {
             nextDetail: "+1,102.9枚・勝率54.5%",
             daySplit: "1の日 112.53%（30件）／ 8の日 100.97%（25件）／ 5の日 94.43%（26件）",
             recentPayout: "103.85%",
-            recentSamples: "111日・111件（直近新規期全日）",
-            recentDetail: "+424.7枚・勝率38.7%（直近新規 1&8日 111.24%［23件］）",
+            recentSamples: "111日・111件",
+            recentDetail: "+424.7枚・勝率38.7%（1&8日 111.24%［23件］）",
           },
           {
             name: "スマスロモンキーターンV",
@@ -402,8 +402,8 @@ export const WONDERLAND_SUE_REPORT = {
             nextDetail: "+1,078.1枚・勝率55.9%",
             daySplit: "1の日 104.48%（64件）／ 8の日 108.27%（54件）／ 5の日 100.65%（52件）",
             recentPayout: "102.65%",
-            recentSamples: "112日・112件（直近新規期全日）",
-            recentDetail: "+285.6枚・勝率44.6%（直近新規 1&8日 106.13%［24件］）",
+            recentSamples: "112日・112件",
+            recentDetail: "+285.6枚・勝率44.6%（1&8日 106.13%［24件］）",
           },
           {
             name: "スマスロ 甲鉄城のカバネリ 海門決戦",
@@ -416,8 +416,8 @@ export const WONDERLAND_SUE_REPORT = {
             nextDetail: "+593.5枚・勝率46.9%",
             daySplit: "1の日 103.15%（34件）／ 8の日 104.67%（30件）／ 5の日 111.24%（30件）",
             recentPayout: "102.41%",
-            recentSamples: "112日・112件（直近新規期全日）",
-            recentDetail: "+196.0枚・勝率37.5%（直近新規 1&8日 105.83%［24件］）",
+            recentSamples: "112日・112件",
+            recentDetail: "+196.0枚・勝率37.5%（1&8日 105.83%［24件］）",
           },
           {
             name: "L戦国乙女5 業火を穿つ宿焔の双刃",
@@ -430,8 +430,8 @@ export const WONDERLAND_SUE_REPORT = {
             nextDetail: "+272.6枚・勝率32.6%（80点以上全日 104.38%［86件］）",
             daySplit: "1の日 102.44%（23件）／ 8の日 101.02%（20件）／ 5の日 88.56%（20件）",
             recentPayout: "101.63%",
-            recentSamples: "112日・112件（直近新規期全日）",
-            recentDetail: "+173.1枚・勝率33.0%（直近新規 1&8日 104.63%［24件］）",
+            recentSamples: "112日・112件",
+            recentDetail: "+173.1枚・勝率33.0%（1&8日 104.63%［24件］）",
           },
           {
             name: "スマスロ モンスターハンターライズ:サンブレイク",
@@ -447,8 +447,8 @@ export const WONDERLAND_SUE_REPORT = {
               "1の日 106.96%（9件 ※少数参考）／ 8の日 94.81%（9件 ※少数参考）／ 5の日 101.27%（8件 ※少数参考）",
             hasSmallSampleWarning: true,
             recentPayout: "106.56%",
-            recentSamples: "79日・79件（直近新規期全日）",
-            recentDetail: "+716.7枚・勝率44.3%（直近新規 1&8日 101.16%［18件］）",
+            recentSamples: "79日・79件",
+            recentDetail: "+716.7枚・勝率44.3%（1&8日 101.16%［18件］）",
           },
           {
             name: "Lパチスロからくりサーカス",
@@ -462,8 +462,8 @@ export const WONDERLAND_SUE_REPORT = {
             nextDetail: "+110.8枚・勝率39.2%",
             daySplit: "1の日 101.87%（53件）／ 8の日 99.93%（44件）／ 5の日 102.27%（43件）",
             recentPayout: "96.52%",
-            recentSamples: "23日・23件（直近新規期全日）",
-            recentDetail: "-323.4枚・勝率26.1%（直近新規 1&8日 104.78%［4件 ※少数参考］）",
+            recentSamples: "23日・23件",
+            recentDetail: "-323.4枚・勝率26.1%（1&8日 104.78%［4件 ※少数参考］）",
           },
           {
             name: "Lスマスロ北斗の拳",
@@ -477,8 +477,8 @@ export const WONDERLAND_SUE_REPORT = {
             nextDetail: "-199.3枚・勝率37.8%",
             daySplit: "1の日 99.13%（64件）／ 8の日 96.77%（55件）／ 5の日 98.30%（52件）",
             recentPayout: "101.69%",
-            recentSamples: "112日・112件（直近新規期全日）",
-            recentDetail: "+143.2枚・勝率45.5%（直近新規 1&8日 96.22%［24件］・真通常104.17%［76件］）",
+            recentSamples: "112日・112件",
+            recentDetail: "+143.2枚・勝率45.5%（1&8日 96.22%［24件］・真通常104.17%［76件］）",
           },
         ],
       },
@@ -498,8 +498,8 @@ export const WONDERLAND_SUE_REPORT = {
             nextDetail: "+218.9枚・勝率47.9%・RB 1/474.7（参考順位・上限54点隔離）",
             daySplit: "1の日 101.79%（64件）／ 8の日 101.25%（55件）／ 5の日 100.31%（52件）",
             recentPayout: "97.70%",
-            recentSamples: "112日・112件（直近新規期全日）",
-            recentDetail: "-247.9枚・勝率41.1%・RB 1/489.1（直近新規 1&8日 95.58%［24件］）",
+            recentSamples: "112日・112件",
+            recentDetail: "-247.9枚・勝率41.1%・RB 1/489.1（1&8日 95.58%［24件］）",
           },
           {
             name: "沖ドキ！ＢＬＡＣＫ",
@@ -514,8 +514,8 @@ export const WONDERLAND_SUE_REPORT = {
             nextDetail: "-92.2枚・勝率46.5%・RB 1/407.8（参考順位・上限54点隔離）",
             daySplit: "1の日 102.29%（23件）／ 8の日 95.57%（20件）／ 5の日 99.25%（20件）",
             recentPayout: "98.91%",
-            recentSamples: "112日・112件（直近新規期全日）",
-            recentDetail: "-142.6枚・勝率47.3%・RB 1/396.7（直近新規 1&8日 99.01%［24件］）",
+            recentSamples: "112日・112件",
+            recentDetail: "-142.6枚・勝率47.3%・RB 1/396.7（1&8日 99.01%［24件］）",
           },
           {
             name: "チバリヨ2",
@@ -530,8 +530,8 @@ export const WONDERLAND_SUE_REPORT = {
             nextDetail: "+47.2枚・勝率32.2%・RB 1/422.7（参考順位・上限54点隔離）",
             daySplit: "1の日 99.00%（64件）／ 8の日 102.16%（54件）／ 5の日 92.09%（52件）",
             recentPayout: "103.97%",
-            recentSamples: "112日・112件（直近新規期全日）",
-            recentDetail: "+417.6枚・勝率31.2%・RB 1/422.8（直近新規 1&8日 106.19%［24件］）",
+            recentSamples: "112日・112件",
+            recentDetail: "+417.6枚・勝率31.2%・RB 1/422.8（1&8日 106.19%［24件］）",
           },
           {
             name: "ニューキングハナハナ",
@@ -546,8 +546,8 @@ export const WONDERLAND_SUE_REPORT = {
             nextDetail: "-109.2枚・勝率32.9%・RB 1/429.0（参考順位・上限54点隔離）",
             daySplit: "1の日 99.72%（41件）／ 8の日 97.92%（35件）／ 5の日 98.54%（35件）",
             recentPayout: "99.71%",
-            recentSamples: "112日・112件（直近新規期全日）",
-            recentDetail: "-27.8枚・勝率39.3%・RB 1/441.5（直近新規 1&8日 99.91%［24件］）",
+            recentSamples: "112日・112件",
+            recentDetail: "-27.8枚・勝率39.3%・RB 1/441.5（1&8日 99.91%［24件］）",
           },
         ],
       },
@@ -566,8 +566,8 @@ export const WONDERLAND_SUE_REPORT = {
             nextDetail: "+445.6枚・勝率54.7%・RB 1/405.6",
             daySplit: "1の日 103.84%（34件）／ 8の日 102.81%（30件）／ 5の日 100.49%（30件）",
             recentPayout: "101.31%",
-            recentSamples: "112日・112件（直近新規期全日）",
-            recentDetail: "+126.8枚・勝率40.2%・RB 1/400.5（直近新規 1&8日 104.68%［24件］）",
+            recentSamples: "112日・112件",
+            recentDetail: "+126.8枚・勝率40.2%・RB 1/400.5（1&8日 104.68%［24件］）",
           },
           {
             name: "新ハナビ",
@@ -581,8 +581,8 @@ export const WONDERLAND_SUE_REPORT = {
             nextDetail: "+255.9枚・勝率50.0%・RB 1/338.1",
             daySplit: "1の日 101.60%（64件）／ 8の日 102.71%（54件）／ 5の日 101.46%（52件）",
             recentPayout: "101.59%",
-            recentSamples: "112日・112件（直近新規期全日）",
-            recentDetail: "+133.1枚・勝率43.8%・RB 1/357.8（直近新規 1&8日 101.41%［24件］）",
+            recentSamples: "112日・112件",
+            recentDetail: "+133.1枚・勝率43.8%・RB 1/357.8（1&8日 101.41%［24件］）",
           },
           {
             name: "スマスロ ハナビ",
@@ -596,8 +596,8 @@ export const WONDERLAND_SUE_REPORT = {
             nextDetail: "+278.6枚・勝率47.1%・RB 1/364.7",
             daySplit: "1の日 101.33%（37件）／ 8の日 102.35%（33件）／ 5の日 99.73%（33件）",
             recentPayout: "98.67%",
-            recentSamples: "111日・111件（直近新規期全日）",
-            recentDetail: "-147.2枚・勝率35.1%・RB 1/381.7（直近新規 1&8日 102.55%［24件］）",
+            recentSamples: "111日・111件",
+            recentDetail: "-147.2枚・勝率35.1%・RB 1/381.7（1&8日 102.55%［24件］）",
           },
           {
             name: "LBパチスロ ヱヴァンゲリヲン～約束の扉～",
@@ -611,8 +611,8 @@ export const WONDERLAND_SUE_REPORT = {
             nextDetail: "+94.6枚・勝率41.7%・RB 1/502.0",
             daySplit: "1の日 100.79%（63件）／ 8の日 101.11%（52件）／ 5の日 97.02%（51件）",
             recentPayout: "101.61%",
-            recentSamples: "112日・112件（直近新規期全日）",
-            recentDetail: "+118.5枚・勝率44.6%・RB 1/518.0（直近新規 1&8日 100.96%［24件］）",
+            recentSamples: "112日・112件",
+            recentDetail: "+118.5枚・勝率44.6%・RB 1/518.0（1&8日 100.96%［24件］）",
           },
         ],
       },
@@ -621,13 +621,13 @@ export const WONDERLAND_SUE_REPORT = {
   normalDaySection: {
     title: "真通常日（1・5・8のつく日を除く359日）",
     categoryBlockTitle: "4分野別まとめ（真通常日 全台ベース vs 狙い台1位）",
-    baseColumnLabel: "全台ベース（全期間）",
-    nextColumnLabel: "狙い台1位（全期間）",
-    recentColumnLabel: "直近新規112日（抜粋）",
+    baseColumnLabel: "全台ベース（25/06/25〜26/12/28）",
+    nextColumnLabel: "狙い台1位（25/06/25〜26/12/28）",
+    recentColumnLabel: "26/09/03〜26/12/28 抜粋",
     machineBlockTitle: "現行主要28機種 個別成績（真通常日）",
-    machineBaseColumnLabel: "全台ベース（全期間）",
-    machineNextColumnLabel: "狙い台1位（全期間）",
-    machineRecentColumnLabel: "直近新規112日 狙い台1位",
+    machineBaseColumnLabel: "全台ベース（25/06/25〜26/12/28）",
+    machineNextColumnLabel: "狙い台1位（25/06/25〜26/12/28）",
+    machineRecentColumnLabel: "狙い台1位（26/09/03〜26/12/28・全日）",
     subtitle:
       "真通常日359日（全125機種ベース 99.53%［延べ125,806台・-47.5枚］／最新49機種ベース 99.59%［延べ105,263台］ → 狙い台1位 100.81%［359日・10,323件］）。ジャグラーと主力AT厳選は通常日でも十分戦える",
     highlightChips: [
@@ -648,7 +648,7 @@ export const WONDERLAND_SUE_REPORT = {
         nextDetail:
           "+201.7枚・勝率47.1%・RB 1/325.0（主力5機種1位 101.72%／8機種横断1日1台 102.18%［359件］）",
         recentDetail:
-          "直近新規真通常ベース 100.37%（76日・延べ11,030台・RB 1/341.2）／真通常1位 101.23%（76日・608件・RB 1/322.4）",
+          "真通常ベース 100.37%（76日・延べ11,030台・RB 1/341.2）／真通常1位 101.23%（76日・608件・RB 1/322.4）",
         grade: "A+（毎日戦える主力）",
         gradeTone: "strong",
       },
@@ -663,7 +663,7 @@ export const WONDERLAND_SUE_REPORT = {
         nextDetail:
           "+147.4枚・勝率38.4%（コア6機種 101.64%［1,661件］／12機種横断1日1台 103.33%［359件］）",
         recentDetail:
-          "直近新規真通常ベース 98.79%（76日・延べ7,934台）／真通常1位 101.49%（76日・823件・+157.3枚）",
+          "真通常ベース 98.79%（76日・延べ7,934台）／真通常1位 101.49%（76日・823件・+157.3枚）",
         grade: "A-（高スコア厳選で可）",
         gradeTone: "good",
       },
@@ -677,7 +677,7 @@ export const WONDERLAND_SUE_REPORT = {
         nextSamples: "359日・1,114件",
         nextDetail: "+27.4枚・勝率39.0%・RB 1/446.0（上限54点隔離により推奨対象外）",
         recentDetail:
-          "直近新規真通常ベース 98.74%（76日・延べ3,404台・RB 1/463.1）／真通常1位 100.79%（76日・306件・RB 1/424.2）",
+          "真通常ベース 98.74%（76日・延べ3,404台・RB 1/463.1）／真通常1位 100.79%（76日・306件・RB 1/424.2）",
         grade: "D（見送り・54点隔離）",
         gradeTone: "caution",
       },
@@ -692,7 +692,7 @@ export const WONDERLAND_SUE_REPORT = {
         nextSamples: "359日・1,411件",
         nextDetail: "-14.4枚・勝率39.3%・RB 1/395.6（1・8のつく日専用推奨）",
         recentDetail:
-          "直近新規真通常ベース 99.84%（76日・延べ876台・RB 1/407.1）／真通常1位 99.69%（76日・374件・RB 1/404.3）",
+          "真通常ベース 99.84%（76日・延べ876台・RB 1/407.1）／真通常1位 99.69%（76日・374件・RB 1/404.3）",
         grade: "C（新ハナビ除き見送り）",
         gradeTone: "caution",
       },
@@ -706,7 +706,7 @@ export const WONDERLAND_SUE_REPORT = {
         nextSamples: "359日・10,323件",
         nextDetail: "+88.9枚・勝率39.9%（横断1日1台 102.66%［359日・359件］）",
         recentDetail:
-          "直近新規真通常ベース 99.61%（76日・延べ26,605台）／真通常1位 100.84%（76日・2,963件・+90.3枚）",
+          "真通常ベース 99.61%（76日・延べ26,605台）／真通常1位 100.84%（76日・2,963件・+90.3枚）",
         grade: "A-（厳選稼働可）",
         gradeTone: "good",
         isTotal: true,
@@ -729,8 +729,8 @@ export const WONDERLAND_SUE_REPORT = {
             nextSamples: "359日・359件",
             nextDetail: "+475.8枚・勝率58.2%・RB 1/316.3",
             recentPayout: "102.50%",
-            recentSamples: "112日・112件（直近新規期全日）",
-            recentDetail: "+540.4枚・勝率56.2%・RB 1/314.2（直近新規真通常 101.77%［76件］）",
+            recentSamples: "112日・112件",
+            recentDetail: "+540.4枚・勝率56.2%・RB 1/314.2（真通常 101.77%［76件］）",
           },
           {
             name: "ハッピージャグラーＶＩＩＩ",
@@ -744,8 +744,8 @@ export const WONDERLAND_SUE_REPORT = {
             nextSamples: "359日・359件",
             nextDetail: "+279.2枚・勝率44.6%・RB 1/326.8",
             recentPayout: "104.72%",
-            recentSamples: "112日・112件（直近新規期全日）",
-            recentDetail: "+689.1枚・勝率54.5%・RB 1/305.2（直近新規真通常 103.32%［76件］）",
+            recentSamples: "112日・112件",
+            recentDetail: "+689.1枚・勝率54.5%・RB 1/305.2（真通常 103.32%［76件］）",
           },
           {
             name: "ネオアイムジャグラーEX",
@@ -760,8 +760,8 @@ export const WONDERLAND_SUE_REPORT = {
             nextSamples: "290日・290件",
             nextDetail: "+363.2枚・勝率56.2%・RB 1/295.1",
             recentPayout: "100.56%",
-            recentSamples: "112日・112件（直近新規期全日）",
-            recentDetail: "+101.7枚・勝率45.5%・RB 1/305.4（直近新規真通常 99.96%［76件］）",
+            recentSamples: "112日・112件",
+            recentDetail: "+101.7枚・勝率45.5%・RB 1/305.4（真通常 99.96%［76件］）",
           },
           {
             name: "SアイムジャグラーＥＸ",
@@ -775,8 +775,8 @@ export const WONDERLAND_SUE_REPORT = {
             nextSamples: "359日・359件",
             nextDetail: "+185.7枚・勝率49.0%・RB 1/333.4",
             recentPayout: "101.16%",
-            recentSamples: "112日・112件（直近新規期全日）",
-            recentDetail: "+150.4枚・勝率46.4%・RB 1/336.3（直近新規真通常 101.17%［76件］）",
+            recentSamples: "112日・112件",
+            recentDetail: "+150.4枚・勝率46.4%・RB 1/336.3（真通常 101.17%［76件］）",
           },
           {
             name: "ゴーゴージャグラー３",
@@ -790,8 +790,8 @@ export const WONDERLAND_SUE_REPORT = {
             nextSamples: "359日・359件",
             nextDetail: "+170.0枚・勝率43.2%・RB 1/293.0",
             recentPayout: "101.48%",
-            recentSamples: "112日・112件（直近新規期全日）",
-            recentDetail: "+242.0枚・勝率49.1%・RB 1/289.6（直近新規真通常 101.30%［76件］）",
+            recentSamples: "112日・112件",
+            recentDetail: "+242.0枚・勝率49.1%・RB 1/289.6（真通常 101.30%［76件］）",
           },
           {
             name: "ジャグラーガールズSS",
@@ -805,8 +805,8 @@ export const WONDERLAND_SUE_REPORT = {
             nextSamples: "359日・359件",
             nextDetail: "+84.2枚・勝率42.6%・RB 1/318.9",
             recentPayout: "101.28%",
-            recentSamples: "112日・112件（直近新規期全日）",
-            recentDetail: "+186.3枚・勝率42.9%・RB 1/302.3（直近新規真通常 101.55%［76件］）",
+            recentSamples: "112日・112件",
+            recentDetail: "+186.3枚・勝率42.9%・RB 1/302.3（真通常 101.55%［76件］）",
           },
           {
             name: "ファンキージャグラー２ＫＴ",
@@ -820,8 +820,8 @@ export const WONDERLAND_SUE_REPORT = {
             nextSamples: "359日・359件",
             nextDetail: "+52.5枚・勝率44.8%・RB 1/372.4",
             recentPayout: "101.17%",
-            recentSamples: "112日・112件（直近新規期全日）",
-            recentDetail: "+183.8枚・勝率46.4%・RB 1/354.8（直近新規真通常 100.45%［76件］）",
+            recentSamples: "112日・112件",
+            recentDetail: "+183.8枚・勝率46.4%・RB 1/354.8（真通常 100.45%［76件］）",
           },
           {
             name: "ウルトラミラクルジャグラー",
@@ -835,8 +835,8 @@ export const WONDERLAND_SUE_REPORT = {
             nextSamples: "359日・359件",
             nextDetail: "+34.3枚・勝率39.8%・RB 1/375.3",
             recentPayout: "101.77%",
-            recentSamples: "112日・112件（直近新規期全日）",
-            recentDetail: "+226.2枚・勝率50.9%・RB 1/362.6（直近新規真通常 100.48%［76件］）",
+            recentSamples: "112日・112件",
+            recentDetail: "+226.2枚・勝率50.9%・RB 1/362.6（真通常 100.48%［76件］）",
           },
         ],
       },
@@ -855,8 +855,8 @@ export const WONDERLAND_SUE_REPORT = {
             nextSamples: "53日・53件",
             nextDetail: "+996.3枚・勝率47.2%",
             recentPayout: "106.56%",
-            recentSamples: "79日・79件（直近新規期全日）",
-            recentDetail: "+716.7枚・勝率44.3%（直近新規真通常 109.76%［53件］）",
+            recentSamples: "79日・79件",
+            recentDetail: "+716.7枚・勝率44.3%（真通常 109.76%［53件］）",
           },
           {
             name: "スマスロ ミリオンゴッド",
@@ -870,8 +870,8 @@ export const WONDERLAND_SUE_REPORT = {
             nextSamples: "164日・164件",
             nextDetail: "+956.1枚・勝率45.7%",
             recentPayout: "106.98%",
-            recentSamples: "112日・112件（直近新規期全日）",
-            recentDetail: "+1,117.4枚・勝率43.8%（直近新規真通常 104.42%［76件］）",
+            recentSamples: "112日・112件",
+            recentDetail: "+1,117.4枚・勝率43.8%（真通常 104.42%［76件］）",
           },
           {
             name: "L戦国乙女5 業火を穿つ宿焔の双刃",
@@ -885,8 +885,8 @@ export const WONDERLAND_SUE_REPORT = {
             nextSamples: "131日・131件",
             nextDetail: "+228.7枚・勝率38.9%",
             recentPayout: "101.63%",
-            recentSamples: "112日・112件（直近新規期全日）",
-            recentDetail: "+173.1枚・勝率33.0%（直近新規真通常 102.31%［76件］）",
+            recentSamples: "112日・112件",
+            recentDetail: "+173.1枚・勝率33.0%（真通常 102.31%［76件］）",
           },
           {
             name: "スマスロ 甲鉄城のカバネリ 海門決戦",
@@ -900,8 +900,8 @@ export const WONDERLAND_SUE_REPORT = {
             nextSamples: "194日・194件",
             nextDetail: "+169.8枚・勝率39.7%",
             recentPayout: "102.41%",
-            recentSamples: "112日・112件（直近新規期全日）",
-            recentDetail: "+196.0枚・勝率37.5%（直近新規真通常 100.08%［76件］）",
+            recentSamples: "112日・112件",
+            recentDetail: "+196.0枚・勝率37.5%（真通常 100.08%［76件］）",
           },
           {
             name: "Lスマスロ北斗の拳",
@@ -915,8 +915,8 @@ export const WONDERLAND_SUE_REPORT = {
             nextSamples: "359日・359件",
             nextDetail: "+99.6枚・勝率42.1%",
             recentPayout: "101.69%",
-            recentSamples: "112日・112件（直近新規期全日）",
-            recentDetail: "+143.2枚・勝率45.5%（直近新規真通常 104.17%［76件］）",
+            recentSamples: "112日・112件",
+            recentDetail: "+143.2枚・勝率45.5%（真通常 104.17%［76件］）",
           },
           {
             name: "L東京喰種",
@@ -930,8 +930,8 @@ export const WONDERLAND_SUE_REPORT = {
             nextSamples: "356日・356件",
             nextDetail: "+218.7枚・勝率43.0%",
             recentPayout: "100.32%",
-            recentSamples: "112日・112件（直近新規期全日）",
-            recentDetail: "+45.6枚・勝率41.1%（直近新規真通常 98.57%［76件］）",
+            recentSamples: "112日・112件",
+            recentDetail: "+45.6枚・勝率41.1%（真通常 98.57%［76件］）",
           },
           {
             name: "L真打吉宗",
@@ -945,8 +945,8 @@ export const WONDERLAND_SUE_REPORT = {
             nextSamples: "172日・172件",
             nextDetail: "+130.9枚・勝率35.5%",
             recentPayout: "103.85%",
-            recentSamples: "111日・111件（直近新規期全日）",
-            recentDetail: "+424.7枚・勝率38.7%（直近新規真通常 103.45%［76件］）",
+            recentSamples: "111日・111件",
+            recentDetail: "+424.7枚・勝率38.7%（真通常 103.45%［76件］）",
           },
           {
             name: "スマスロモンキーターンV",
@@ -960,8 +960,8 @@ export const WONDERLAND_SUE_REPORT = {
             nextSamples: "359日・359件",
             nextDetail: "+50.0枚・勝率37.6%",
             recentPayout: "102.65%",
-            recentSamples: "112日・112件（直近新規期全日）",
-            recentDetail: "+285.6枚・勝率44.6%（直近新規真通常 100.76%［76件］）",
+            recentSamples: "112日・112件",
+            recentDetail: "+285.6枚・勝率44.6%（真通常 100.76%［76件］）",
           },
           {
             name: "スマスロ北斗の拳 転生の章2",
@@ -975,8 +975,8 @@ export const WONDERLAND_SUE_REPORT = {
             nextSamples: "229日・229件",
             nextDetail: "-1.4枚・勝率34.9%",
             recentPayout: "100.96%",
-            recentSamples: "112日・112件（直近新規期全日）",
-            recentDetail: "+80.1枚・勝率32.1%（直近新規真通常 99.17%［76件］）",
+            recentSamples: "112日・112件",
+            recentDetail: "+80.1枚・勝率32.1%（真通常 99.17%［76件］）",
           },
           {
             name: "スマスロ リコリス・リコイル",
@@ -990,8 +990,8 @@ export const WONDERLAND_SUE_REPORT = {
             nextSamples: "71日・71件",
             nextDetail: "-35.0枚・勝率42.3%",
             recentPayout: "102.39%",
-            recentSamples: "105日・105件（直近新規期全日）",
-            recentDetail: "+245.8枚・勝率46.7%（直近新規真通常 99.63%［71件］）",
+            recentSamples: "105日・105件",
+            recentDetail: "+245.8枚・勝率46.7%（真通常 99.63%［71件］）",
           },
           {
             name: "スロット ソードアート・オンラインⅡ",
@@ -1005,8 +1005,8 @@ export const WONDERLAND_SUE_REPORT = {
             nextSamples: "130日・130件",
             nextDetail: "-93.6枚・勝率33.1%",
             recentPayout: "104.39%",
-            recentSamples: "110日・110件（直近新規期全日）",
-            recentDetail: "+727.7枚・勝率40.0%（直近新規真通常 98.75%［75件］）",
+            recentSamples: "110日・110件",
+            recentDetail: "+727.7枚・勝率40.0%（真通常 98.75%［75件］）",
           },
           {
             name: "Lパチスロからくりサーカス",
@@ -1020,8 +1020,8 @@ export const WONDERLAND_SUE_REPORT = {
             nextSamples: "296日・296件",
             nextDetail: "-138.3枚・勝率28.7%",
             recentPayout: "96.52%",
-            recentSamples: "23日・23件（直近新規期全日）",
-            recentDetail: "-323.4枚・勝率26.1%（直近新規真通常 89.62%［16件］）",
+            recentSamples: "23日・23件",
+            recentDetail: "-323.4枚・勝率26.1%（真通常 89.62%［16件］）",
           },
         ],
       },
@@ -1040,8 +1040,8 @@ export const WONDERLAND_SUE_REPORT = {
             nextSamples: "359日・359件",
             nextDetail: "+74.7枚・勝率49.0%・RB 1/483.2（参考順位・上限54点隔離）",
             recentPayout: "97.70%",
-            recentSamples: "112日・112件（直近新規期全日）",
-            recentDetail: "-247.9枚・勝率41.1%・RB 1/489.1（直近新規真通常 97.69%［76件］）",
+            recentSamples: "112日・112件",
+            recentDetail: "-247.9枚・勝率41.1%・RB 1/489.1（真通常 97.69%［76件］）",
           },
           {
             name: "チバリヨ2",
@@ -1055,8 +1055,8 @@ export const WONDERLAND_SUE_REPORT = {
             nextSamples: "356日・356件",
             nextDetail: "+131.3枚・勝率30.9%・RB 1/430.3（参考順位・上限54点隔離）",
             recentPayout: "103.97%",
-            recentSamples: "112日・112件（直近新規期全日）",
-            recentDetail: "+417.6枚・勝率31.2%・RB 1/422.8（直近新規真通常 105.78%［76件］）",
+            recentSamples: "112日・112件",
+            recentDetail: "+417.6枚・勝率31.2%・RB 1/422.8（真通常 105.78%［76件］）",
           },
           {
             name: "沖ドキ！ＢＬＡＣＫ",
@@ -1070,8 +1070,8 @@ export const WONDERLAND_SUE_REPORT = {
             nextSamples: "131日・131件",
             nextDetail: "-61.8枚・勝率43.5%・RB 1/385.6（参考順位・上限54点隔離）",
             recentPayout: "98.91%",
-            recentSamples: "112日・112件（直近新規期全日）",
-            recentDetail: "-142.6枚・勝率47.3%・RB 1/396.7（直近新規真通常 99.90%［76件］）",
+            recentSamples: "112日・112件",
+            recentDetail: "-142.6枚・勝率47.3%・RB 1/396.7（真通常 99.90%［76件］）",
           },
           {
             name: "ニューキングハナハナ",
@@ -1085,8 +1085,8 @@ export const WONDERLAND_SUE_REPORT = {
             nextSamples: "229日・229件",
             nextDetail: "-105.5枚・勝率34.1%・RB 1/451.3（参考順位・上限54点隔離）",
             recentPayout: "99.71%",
-            recentSamples: "112日・112件（直近新規期全日）",
-            recentDetail: "-27.8枚・勝率39.3%・RB 1/441.5（直近新規真通常 99.98%［76件］）",
+            recentSamples: "112日・112件",
+            recentDetail: "-27.8枚・勝率39.3%・RB 1/441.5（真通常 99.98%［76件］）",
           },
         ],
       },
@@ -1105,8 +1105,8 @@ export const WONDERLAND_SUE_REPORT = {
             nextSamples: "357日・357件",
             nextDetail: "+115.4枚・勝率44.5%・RB 1/353.0",
             recentPayout: "101.59%",
-            recentSamples: "112日・112件（直近新規期全日）",
-            recentDetail: "+133.1枚・勝率43.8%・RB 1/357.8（直近新規真通常 100.58%［76件］）",
+            recentSamples: "112日・112件",
+            recentDetail: "+133.1枚・勝率43.8%・RB 1/357.8（真通常 100.58%［76件］）",
           },
           {
             name: "スマスロ サンダーV",
@@ -1120,8 +1120,8 @@ export const WONDERLAND_SUE_REPORT = {
             nextSamples: "193日・193件",
             nextDetail: "-8.7枚・勝率37.3%・RB 1/419.3",
             recentPayout: "101.31%",
-            recentSamples: "112日・112件（直近新規期全日）",
-            recentDetail: "+126.8枚・勝率40.2%・RB 1/400.5（直近新規真通常 100.23%［76件］）",
+            recentSamples: "112日・112件",
+            recentDetail: "+126.8枚・勝率40.2%・RB 1/400.5（真通常 100.23%［76件］）",
           },
           {
             name: "LBパチスロ ヱヴァンゲリヲン～約束の扉～",
@@ -1135,8 +1135,8 @@ export const WONDERLAND_SUE_REPORT = {
             nextSamples: "349日・349件",
             nextDetail: "-11.1枚・勝率39.5%・RB 1/509.7",
             recentPayout: "101.61%",
-            recentSamples: "112日・112件（直近新規期全日）",
-            recentDetail: "+118.5枚・勝率44.6%・RB 1/518.0（直近新規真通常 103.50%［76件］）",
+            recentSamples: "112日・112件",
+            recentDetail: "+118.5枚・勝率44.6%・RB 1/518.0（真通常 103.50%［76件］）",
           },
           {
             name: "スマスロ ハナビ",
@@ -1150,8 +1150,8 @@ export const WONDERLAND_SUE_REPORT = {
             nextSamples: "210日・210件",
             nextDetail: "-69.7枚・勝率38.6%・RB 1/362.3",
             recentPayout: "98.67%",
-            recentSamples: "111日・111件（直近新規期全日）",
-            recentDetail: "-147.2枚・勝率35.1%・RB 1/381.7（直近新規真通常 96.43%［75件］）",
+            recentSamples: "111日・111件",
+            recentDetail: "-147.2枚・勝率35.1%・RB 1/381.7（真通常 96.43%［75件］）",
           },
         ],
       },
@@ -1163,7 +1163,7 @@ export const WONDERLAND_SUE_REPORT = {
       label: "日区分・候補日",
       overall: "全125機種ベース",
       main: "主力AT・その他A",
-      periodSplit: "前半期 vs 直近新規期（9/3〜12/28）",
+      periodSplit: "前半 vs 26/09/03〜26/12/28",
       jugglerRb: "ジャグラー8（RB確率）",
       verdict: "判定",
     },

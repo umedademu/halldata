@@ -178,13 +178,13 @@ function DaySectionContent({ section, showStanceColumn = false }) {
   const categoryBlockTitle =
     section.categoryBlockTitle || "4分野別まとめ（全台ベース vs 狙い台1位）";
   const unitsColumnLabel = section.unitsColumnLabel || "現行台数";
-  const baseColumnLabel = section.baseColumnLabel || "全台ベース（全期間）";
-  const nextColumnLabel = section.nextColumnLabel || "狙い台1位（全期間）";
-  const recentColumnLabel = section.recentColumnLabel || "直近新規期（抜粋）";
+  const baseColumnLabel = section.baseColumnLabel || "全台ベース";
+  const nextColumnLabel = section.nextColumnLabel || "狙い台1位";
+  const recentColumnLabel = section.recentColumnLabel || "直近期間抜粋";
   const machineBlockTitle = section.machineBlockTitle || "主力機種 個別成績";
   const machineBaseColumnLabel = section.machineBaseColumnLabel || baseColumnLabel;
   const machineNextColumnLabel = section.machineNextColumnLabel || nextColumnLabel;
-  const machineRecentColumnLabel = section.machineRecentColumnLabel || "直近新規期 狙い台1位";
+  const machineRecentColumnLabel = section.machineRecentColumnLabel || "直近期間 狙い台1位";
 
   return (
     <div className="storeReportTabBody">
@@ -371,7 +371,7 @@ function VerificationContent({ verification }) {
                   <th>{auditColumns.label || "日区分・候補日"}</th>
                   <th>{auditColumns.overall || "全体ベース"}</th>
                   <th>{auditColumns.main || "主力機種ベース"}</th>
-                  <th>{auditColumns.periodSplit || "既存期 vs 新規期"}</th>
+                  <th>{auditColumns.periodSplit || "前半 vs 後半"}</th>
                   <th>{auditColumns.jugglerRb || "ジャグラー（RB確率）"}</th>
                   <th>{auditColumns.verdict || "判定"}</th>
                 </tr>

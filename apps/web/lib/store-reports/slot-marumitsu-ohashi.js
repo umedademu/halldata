@@ -15,7 +15,7 @@ export const SLOT_MARUMITSU_OHASHI_REPORT = {
   locationSummary:
     "福岡県福岡市南区大橋1丁目1番30号（太宰府市朱雀1丁目から直線 10.28 km・パチスロ専門 約418〜429台規模・4と9完全欠番）",
   logicStatusNotice:
-    "本レポートの深掘り検証で確定した店舗専用ロジックは、すでにWebアプリの固定ロジックとして反映済みです（各店舗ベストな1本を自動適用）。完全未知21日を含む検証で全基準1位となり好調な専用ロジックを維持しつつ、未知21日で98.97%（21日・21件・RB 1/361.8）へ崩壊していた旧ネオアイム機種別評価の適用もすでに解除し、店舗専用ロジックへ一本化済みです。表中の「狙い台1位（全期間）」は直近新規21日を含む全期間の通算成績、右端はそのうち直近新規21日（通常日は17日）のみを切り抜いた成績です。なお2026年8月16日以降はみんレポ更新停止（サイトセブン未登録）のため、現場での積極稼働は更新再開後の再検証待ちとします。",
+    "本レポートの深掘り検証で確定した店舗専用ロジックは、すでにWebアプリの固定ロジックとして反映済みです（各店舗ベストな1本を自動適用）。完全未知21日を含む検証で全基準1位となり好調な専用ロジックを維持しつつ、未知21日で98.97%（21日・21件・RB 1/361.8）へ崩壊していた旧ネオアイム機種別評価の適用もすでに解除し、店舗専用ロジックへ一本化済みです。表中の「狙い台1位」は直近新規21日を含む全期間の通算成績、右端はそのうち直近新規21日（通常日は17日）のみを切り抜いた成績です。なお2026年8月16日以降はみんレポ更新停止（サイトセブン未登録）のため、現場での積極稼働は更新再開後の再検証待ちとします。",
   quickCards: [
     {
       id: "event-days",
@@ -70,13 +70,13 @@ export const SLOT_MARUMITSU_OHASHI_REPORT = {
     title: "特定日（3のつく日・8のつく日）",
     categoryBlockTitle: "4分野別まとめ（全台ベース vs 狙い台1位）",
     unitsColumnLabel: "現行台数",
-    baseColumnLabel: "全台ベース（全期間）",
-    nextColumnLabel: "狙い台1位（全期間）",
-    recentColumnLabel: "直近新規期（抜粋）",
+    baseColumnLabel: "全台ベース（26/02/04〜26/08/14）",
+    nextColumnLabel: "狙い台1位（26/02/04〜26/08/14）",
+    recentColumnLabel: "26/07/24〜26/08/14 抜粋",
     machineBlockTitle: "主力18機種 個別成績",
-    machineBaseColumnLabel: "全台ベース（全期間）",
-    machineNextColumnLabel: "狙い台1位（全期間）",
-    machineRecentColumnLabel: "直近新規21日 狙い台1位",
+    machineBaseColumnLabel: "全台ベース（26/02/04〜26/08/14）",
+    machineNextColumnLabel: "狙い台1位（26/02/04〜26/08/14）",
+    machineRecentColumnLabel: "狙い台1位（26/07/24〜26/08/14・全日）",
     subtitle:
       "評価38日（3のつく日19日・8のつく日19日）／ 主力18機種ベース 100.82%（38日・延べ9,048台・+125.3枚） → 狙い台1位 103.07%（38日・575件・+487.8枚・勝率45.2%）",
     highlightChips: [
@@ -180,7 +180,7 @@ export const SLOT_MARUMITSU_OHASHI_REPORT = {
             daySplit: "未知新規 特定日1位：97.08%（4日・4件・RB 1/319.0 ※少数参考）",
             hasSmallSampleWarning: true,
             recentPayout: "102.64%",
-            recentSamples: "21日・21件（未知全日）",
+            recentSamples: "21日・21件",
             recentDetail: "+486.7枚・勝率47.6%・RB 1/321.0",
           },
           {
@@ -196,7 +196,7 @@ export const SLOT_MARUMITSU_OHASHI_REPORT = {
             daySplit: "未知新規 特定日1位：95.89%（4日・4件・RB 1/290.0 ※少数参考）",
             hasSmallSampleWarning: true,
             recentPayout: "102.63%",
-            recentSamples: "21日・21件（未知全日）",
+            recentSamples: "21日・21件",
             recentDetail: "+356.2枚・勝率52.4%・RB 1/322.8",
           },
           {
@@ -212,7 +212,7 @@ export const SLOT_MARUMITSU_OHASHI_REPORT = {
             daySplit: "未知新規 特定日1位：103.51%（4日・4件・RB 1/275.0 ※少数参考）",
             hasSmallSampleWarning: true,
             recentPayout: "103.49%",
-            recentSamples: "21日・21件（未知全日）",
+            recentSamples: "21日・21件",
             recentDetail: "+730.0枚・勝率66.7%・RB 1/314.4",
           },
           {
@@ -228,7 +228,7 @@ export const SLOT_MARUMITSU_OHASHI_REPORT = {
             daySplit: "未知新規 特定日1位：96.74%（4日・4件・RB 1/378.0 ※少数参考）",
             hasSmallSampleWarning: true,
             recentPayout: "100.44%",
-            recentSamples: "21日・21件（未知全日）",
+            recentSamples: "21日・21件",
             recentDetail: "+68.6枚・勝率52.4%・RB 1/341.3",
           },
           {
@@ -244,7 +244,7 @@ export const SLOT_MARUMITSU_OHASHI_REPORT = {
             daySplit: "未知新規 特定日1位：95.78%（4日・4件・RB 1/401.4 ※少数参考）",
             hasSmallSampleWarning: true,
             recentPayout: "99.85%",
-            recentSamples: "21日・21件（未知全日）",
+            recentSamples: "21日・21件",
             recentDetail: "-24.8枚・勝率28.6%・RB 1/362.8",
           },
         ],
@@ -265,7 +265,7 @@ export const SLOT_MARUMITSU_OHASHI_REPORT = {
             daySplit: "未知新規 特定日1位：105.27%（4日・4件 ※少数参考）",
             hasSmallSampleWarning: true,
             recentPayout: "99.74%",
-            recentSamples: "20日・20件（未知全日）",
+            recentSamples: "20日・20件",
             recentDetail: "-46.5枚・勝率30.0%",
           },
           {
@@ -281,7 +281,7 @@ export const SLOT_MARUMITSU_OHASHI_REPORT = {
             daySplit: "未知新規 特定日1位：116.58%（4日・4件 ※少数参考）",
             hasSmallSampleWarning: true,
             recentPayout: "105.40%",
-            recentSamples: "20日・20件（未知全日）",
+            recentSamples: "20日・20件",
             recentDetail: "+781.0枚・勝率35.0%",
           },
           {
@@ -297,7 +297,7 @@ export const SLOT_MARUMITSU_OHASHI_REPORT = {
             daySplit: "未知新規 特定日1位：94.78%（4日・4件 ※少数参考）",
             hasSmallSampleWarning: true,
             recentPayout: "95.62%",
-            recentSamples: "21日・21件（未知全日）",
+            recentSamples: "21日・21件",
             recentDetail: "-338.1枚・勝率28.6%",
           },
           {
@@ -313,7 +313,7 @@ export const SLOT_MARUMITSU_OHASHI_REPORT = {
             daySplit: "未知新規 特定日1位：107.23%（4日・4件 ※少数参考）",
             hasSmallSampleWarning: true,
             recentPayout: "106.52%",
-            recentSamples: "21日・21件（未知全日）",
+            recentSamples: "21日・21件",
             recentDetail: "+1,083.3枚・勝率57.1%",
           },
           {
@@ -329,7 +329,7 @@ export const SLOT_MARUMITSU_OHASHI_REPORT = {
             daySplit: "未知新規 特定日1位：116.54%（4日・4件 ※少数参考）",
             hasSmallSampleWarning: true,
             recentPayout: "116.56%",
-            recentSamples: "21日・21件（未知全日）",
+            recentSamples: "21日・21件",
             recentDetail: "+1,726.7枚・勝率42.9%",
           },
           {
@@ -345,7 +345,7 @@ export const SLOT_MARUMITSU_OHASHI_REPORT = {
             daySplit: "未知新規 特定日1位：119.65%（4日・4件 ※少数参考）",
             hasSmallSampleWarning: true,
             recentPayout: "110.71%",
-            recentSamples: "20日・20件（未知全日）",
+            recentSamples: "20日・20件",
             recentDetail: "+693.5枚・勝率60.0%",
           },
           {
@@ -361,7 +361,7 @@ export const SLOT_MARUMITSU_OHASHI_REPORT = {
             daySplit: "未知新規 特定日1位：94.30%（4日・4件 ※少数参考）",
             hasSmallSampleWarning: true,
             recentPayout: "99.56%",
-            recentSamples: "21日・21件（未知全日）",
+            recentSamples: "21日・21件",
             recentDetail: "-39.0枚・勝率38.1%",
           },
           {
@@ -377,7 +377,7 @@ export const SLOT_MARUMITSU_OHASHI_REPORT = {
             daySplit: "未知新規 特定日1位：92.27%（4日・4件 ※少数参考）",
             hasSmallSampleWarning: true,
             recentPayout: "97.20%",
-            recentSamples: "20日・20件（未知全日）",
+            recentSamples: "20日・20件",
             recentDetail: "-548.0枚・勝率30.0%",
           },
           {
@@ -393,7 +393,7 @@ export const SLOT_MARUMITSU_OHASHI_REPORT = {
             daySplit: "未知新規 特定日1位：98.55%（4日・4件 ※少数参考）",
             hasSmallSampleWarning: true,
             recentPayout: "104.70%",
-            recentSamples: "20日・20件（未知全日）",
+            recentSamples: "20日・20件",
             recentDetail: "+688.0枚・勝率65.0%",
           },
         ],
@@ -414,7 +414,7 @@ export const SLOT_MARUMITSU_OHASHI_REPORT = {
             daySplit: "未知新規 特定日1位：79.30%（4日・4件・RB 1/402.0 ※少数参考）",
             hasSmallSampleWarning: true,
             recentPayout: "82.70%",
-            recentSamples: "21日・21件（未知全日）",
+            recentSamples: "21日・21件",
             recentDetail: "-1,157.1枚・勝率14.3%・RB 1/520.2",
           },
           {
@@ -430,7 +430,7 @@ export const SLOT_MARUMITSU_OHASHI_REPORT = {
             daySplit: "未知新規 特定日1位：106.69%（4日・4件・RB 1/406.4 ※少数参考）",
             hasSmallSampleWarning: true,
             recentPayout: "98.35%",
-            recentSamples: "21日・21件（未知全日）",
+            recentSamples: "21日・21件",
             recentDetail: "-131.9枚・勝率42.9%・RB 1/374.9",
           },
         ],
@@ -451,7 +451,7 @@ export const SLOT_MARUMITSU_OHASHI_REPORT = {
             daySplit: "未知新規 特定日1位：97.01%（4日・4件・RB 1/345.2 ※少数参考）",
             hasSmallSampleWarning: true,
             recentPayout: "101.27%",
-            recentSamples: "21日・21件（未知全日）",
+            recentSamples: "21日・21件",
             recentDetail: "+110.0枚・勝率38.1%・RB 1/322.2",
           },
           {
@@ -467,7 +467,7 @@ export const SLOT_MARUMITSU_OHASHI_REPORT = {
             daySplit: "未知新規 特定日1位：98.40%（4日・4件・RB 1/356.1 ※少数参考）",
             hasSmallSampleWarning: true,
             recentPayout: "96.42%",
-            recentSamples: "21日・21件（未知全日）",
+            recentSamples: "21日・21件",
             recentDetail: "-269.5枚・勝率23.8%・RB 1/393.4",
           },
         ],
@@ -478,13 +478,13 @@ export const SLOT_MARUMITSU_OHASHI_REPORT = {
     title: "通常日（3・8のつく日以外）",
     categoryBlockTitle: "4分野別まとめ（全台ベース vs 狙い台1位）",
     unitsColumnLabel: "現行台数",
-    baseColumnLabel: "全台ベース（全期間）",
-    nextColumnLabel: "狙い台1位（全期間）",
-    recentColumnLabel: "直近新規期（抜粋）",
+    baseColumnLabel: "全台ベース（26/02/04〜26/08/14）",
+    nextColumnLabel: "狙い台1位（26/02/04〜26/08/14）",
+    recentColumnLabel: "26/07/24〜26/08/14 抜粋",
     machineBlockTitle: "主力18機種 個別成績",
-    machineBaseColumnLabel: "全台ベース（全期間）",
-    machineNextColumnLabel: "狙い台1位（全期間）",
-    machineRecentColumnLabel: "直近新規17日 狙い台1位",
+    machineBaseColumnLabel: "全台ベース（26/02/04〜26/08/14）",
+    machineNextColumnLabel: "狙い台1位（26/02/04〜26/08/14）",
+    machineRecentColumnLabel: "狙い台1位（26/07/24〜26/08/14・通常日）",
     subtitle:
       "ベース評価147日（延べ34,602台・99.75%・-27.4枚）／ 予測評価146日（狙い台1位 101.95%［2,201件・+234.3枚］・ジャグラー5機種 102.39%［730件］・主力AT9機種 102.28%［997件］）",
     highlightChips: [
@@ -583,7 +583,7 @@ export const SLOT_MARUMITSU_OHASHI_REPORT = {
             nextSamples: "146日・146件",
             nextDetail: "+743.2枚・勝率61.0%・RB 1/303.2",
             recentPayout: "103.48%",
-            recentSamples: "17日・17件（未知通常）",
+            recentSamples: "17日・17件",
             recentDetail: "+705.9枚・勝率70.6%・RB 1/327.4",
           },
           {
@@ -598,7 +598,7 @@ export const SLOT_MARUMITSU_OHASHI_REPORT = {
             nextSamples: "146日・146件",
             nextDetail: "+304.6枚・勝率51.4%・RB 1/313.1",
             recentPayout: "104.43%",
-            recentSamples: "17日・17件（未知通常）",
+            recentSamples: "17日・17件",
             recentDetail: "+585.3枚・勝率58.8%・RB 1/332.8",
           },
           {
@@ -614,7 +614,7 @@ export const SLOT_MARUMITSU_OHASHI_REPORT = {
             nextSamples: "146日・146件",
             nextDetail: "+414.2枚・勝率53.4%・RB 1/310.4",
             recentPayout: "103.99%",
-            recentSamples: "17日・17件（未知通常）",
+            recentSamples: "17日・17件",
             recentDetail: "+731.2枚・勝率58.8%・RB 1/321.5",
           },
           {
@@ -629,7 +629,7 @@ export const SLOT_MARUMITSU_OHASHI_REPORT = {
             nextSamples: "146日・146件",
             nextDetail: "+279.6枚・勝率50.7%・RB 1/304.5",
             recentPayout: "101.34%",
-            recentSamples: "17日・17件（未知通常）",
+            recentSamples: "17日・17件",
             recentDetail: "+206.5枚・勝率58.8%・RB 1/333.5",
           },
           {
@@ -644,7 +644,7 @@ export const SLOT_MARUMITSU_OHASHI_REPORT = {
             nextSamples: "146日・146件",
             nextDetail: "+174.2枚・勝率44.5%・RB 1/343.2",
             recentPayout: "100.66%",
-            recentSamples: "17日・17件（未知通常）",
+            recentSamples: "17日・17件",
             recentDetail: "+112.9枚・勝率35.3%・RB 1/356.0",
           },
         ],
@@ -665,7 +665,7 @@ export const SLOT_MARUMITSU_OHASHI_REPORT = {
             nextSamples: "81日・81件",
             nextDetail: "+1,550.6枚・勝率44.4%",
             recentPayout: "97.30%",
-            recentSamples: "16日・16件（未知通常）",
+            recentSamples: "16日・16件",
             recentDetail: "-420.6枚・勝率18.8%",
           },
           {
@@ -681,7 +681,7 @@ export const SLOT_MARUMITSU_OHASHI_REPORT = {
             nextSamples: "28日・28件",
             nextDetail: "+399.6枚・勝率60.7%",
             recentPayout: "106.95%",
-            recentSamples: "16日・16件（未知通常）",
+            recentSamples: "16日・16件",
             recentDetail: "+931.3枚・勝率68.8%",
           },
           {
@@ -696,7 +696,7 @@ export const SLOT_MARUMITSU_OHASHI_REPORT = {
             nextSamples: "144日・144件",
             nextDetail: "+124.8枚・勝率40.3%",
             recentPayout: "106.37%",
-            recentSamples: "16日・16件（未知通常）",
+            recentSamples: "16日・16件",
             recentDetail: "+346.9枚・勝率56.3%",
           },
           {
@@ -711,7 +711,7 @@ export const SLOT_MARUMITSU_OHASHI_REPORT = {
             nextSamples: "122日・122件",
             nextDetail: "+360.2枚・勝率47.5%",
             recentPayout: "101.80%",
-            recentSamples: "16日・16件（未知通常）",
+            recentSamples: "16日・16件",
             recentDetail: "+246.3枚・勝率31.3%",
           },
           {
@@ -726,7 +726,7 @@ export const SLOT_MARUMITSU_OHASHI_REPORT = {
             nextSamples: "146日・146件",
             nextDetail: "+169.9枚・勝率39.0%",
             recentPayout: "101.53%",
-            recentSamples: "17日・17件（未知通常）",
+            recentSamples: "17日・17件",
             recentDetail: "+122.4枚・勝率41.2%",
           },
           {
@@ -741,7 +741,7 @@ export const SLOT_MARUMITSU_OHASHI_REPORT = {
             nextSamples: "145日・145件",
             nextDetail: "+152.3枚・勝率37.2%",
             recentPayout: "95.87%",
-            recentSamples: "17日・17件（未知通常）",
+            recentSamples: "17日・17件",
             recentDetail: "-301.8枚・勝率29.4%",
           },
           {
@@ -756,7 +756,7 @@ export const SLOT_MARUMITSU_OHASHI_REPORT = {
             nextSamples: "145日・145件",
             nextDetail: "+178.0枚・勝率41.4%",
             recentPayout: "106.34%",
-            recentSamples: "17日・17件（未知通常）",
+            recentSamples: "17日・17件",
             recentDetail: "+1,038.8枚・勝率52.9%",
           },
           {
@@ -771,7 +771,7 @@ export const SLOT_MARUMITSU_OHASHI_REPORT = {
             nextSamples: "146日・146件",
             nextDetail: "+61.8枚・勝率35.6%",
             recentPayout: "116.58%",
-            recentSamples: "17日・17件（未知通常）",
+            recentSamples: "17日・17件",
             recentDetail: "+1,285.3枚・勝率41.2%",
           },
           {
@@ -786,7 +786,7 @@ export const SLOT_MARUMITSU_OHASHI_REPORT = {
             nextSamples: "47日・47件",
             nextDetail: "-394.0枚・勝率34.0%",
             recentPayout: "98.50%",
-            recentSamples: "16日・16件（未知通常）",
+            recentSamples: "16日・16件",
             recentDetail: "-291.3枚・勝率31.3%",
           },
         ],
@@ -806,7 +806,7 @@ export const SLOT_MARUMITSU_OHASHI_REPORT = {
             nextSamples: "146日・146件",
             nextDetail: "+50.8枚・勝率33.6%・RB 1/387.7",
             recentPayout: "95.04%",
-            recentSamples: "17日・17件（未知通常）",
+            recentSamples: "17日・17件",
             recentDetail: "-350.0枚・勝率41.2%・RB 1/363.8",
           },
           {
@@ -821,7 +821,7 @@ export const SLOT_MARUMITSU_OHASHI_REPORT = {
             nextSamples: "146日・146件",
             nextDetail: "-149.2枚・勝率28.1%・RB 1/438.8",
             recentPayout: "83.68%",
-            recentSamples: "17日・17件（未知通常）",
+            recentSamples: "17日・17件",
             recentDetail: "-1,047.6枚・勝率11.8%・RB 1/568.3",
           },
         ],
@@ -842,7 +842,7 @@ export const SLOT_MARUMITSU_OHASHI_REPORT = {
             nextSamples: "29日・29件",
             nextDetail: "+125.9枚・勝率44.8%・RB 1/346.2",
             recentPayout: "102.65%",
-            recentSamples: "17日・17件（未知通常）",
+            recentSamples: "17日・17件",
             recentDetail: "+214.1枚・勝率41.2%・RB 1/315.4",
           },
           {
@@ -857,7 +857,7 @@ export const SLOT_MARUMITSU_OHASHI_REPORT = {
             nextSamples: "146日・146件",
             nextDetail: "-104.7枚・勝率33.6%・RB 1/410.2",
             recentPayout: "95.66%",
-            recentSamples: "17日・17件（未知通常）",
+            recentSamples: "17日・17件",
             recentDetail: "-291.8枚・勝率23.5%・RB 1/409.8",
           },
         ],
@@ -868,9 +868,9 @@ export const SLOT_MARUMITSU_OHASHI_REPORT = {
     eventDayAuditTitle: "特定日裏取り（口コミ・登録日 vs 実データ185日）",
     auditColumns: {
       label: "日区分・候補日",
-      overall: "主力18機種ベース（全185日）",
+      overall: "主力18機種（26/02/04〜26/08/14）",
       main: "主力AT 9機種ベース",
-      periodSplit: "全82機種（既存期）／未知新規参考",
+      periodSplit: "全82機種／26/07/24〜26/08/14参考",
       jugglerRb: "ジャグラー5（RB確率）",
       verdict: "判定",
     },

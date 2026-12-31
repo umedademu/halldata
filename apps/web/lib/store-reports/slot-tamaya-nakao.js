@@ -14,7 +14,7 @@ export const SLOT_TAMAYA_NAKAO_REPORT = {
   locationSummary:
     "福岡県福岡市南区中尾2-2-27（太宰府市朱雀1丁目から直線 10.69 km・20スロ128台／総設置約212台のスロ専）",
   logicStatusNotice:
-    "本レポートの深掘り検証で確定した店舗専用ロジック（2分野自動分岐・二重10日空白リセット）と専用店舗設定（2のつく日特定日設定）は、すでにWebアプリの固定ロジックとして反映済みです（各店舗ベストな1本を自動適用）。表中の「狙い台1位（全期間）」は直近新規期を含む全期間の通算成績、右端はそのうち直近期間のみを切り抜いた成績です。",
+    "本レポートの深掘り検証で確定した店舗専用ロジック（2分野自動分岐・二重10日空白リセット）と専用店舗設定（2のつく日特定日設定）は、すでにWebアプリの固定ロジックとして反映済みです（各店舗ベストな1本を自動適用）。表中の「狙い台1位」は直近新規期を含む全期間の通算成績、右端はそのうち直近期間のみを切り抜いた成績です。",
   quickCards: [
     {
       id: "event-days",
@@ -67,12 +67,12 @@ export const SLOT_TAMAYA_NAKAO_REPORT = {
   eventDaySection: {
     title: "特定日（2のつく日：毎月2日・12日・22日）",
     categoryBlockTitle: "4分野別まとめ（全台ベース vs 狙い台1位）",
-    baseColumnLabel: "全台ベース（全期間）",
-    nextColumnLabel: "狙い台1位（全期間）",
-    recentColumnLabel: "直近新規期（抜粋）",
+    baseColumnLabel: "全台ベース（25/07/02〜26/12/29）",
+    nextColumnLabel: "狙い台1位（25/07/02〜26/12/29）",
+    recentColumnLabel: "26/09/16〜26/12/29 抜粋",
     machineBlockTitle: "主力18機種 個別成績（2のつく日）",
-    machineNextColumnLabel: "狙い台1位（全期間）",
-    machineRecentColumnLabel: "直近新規期 狙い台1位",
+    machineNextColumnLabel: "狙い台1位（25/07/02〜26/12/29）",
+    machineRecentColumnLabel: "狙い台1位（26/09/16〜26/12/29・特定日）",
     subtitle:
       "評価43日（2日14日・12日14日・22日15日）／ 主力18機種ベース 100.94%（43日・延べ2,920台・+131.7枚） → 狙い台1位：AT10 104.44%（42日・171件）・ジャグ6改装後 102.32%（16日・96件・RB 1/314.0）",
     highlightChips: [
@@ -94,7 +94,7 @@ export const SLOT_TAMAYA_NAKAO_REPORT = {
         nextDetail:
           "+106.2枚・勝率42.9%・RB 1/329.5（改装後16日・96件は 102.32%・+373.9枚・勝率55.2%・RB 1/314.0）",
         recentDetail:
-          "直近新規期 狙い台1位 101.93%（10日・60件・+308.0枚・勝率51.7%・RB 1/311.8）／直近新規期ベース 101.12%（10日・延べ467台）",
+          "狙い台1位 101.93%（10日・60件・+308.0枚・勝率51.7%・RB 1/311.8）／ベース 101.12%（10日・延べ467台）",
         grade: "S（改装後の主戦場）",
         gradeTone: "strong",
       },
@@ -110,7 +110,7 @@ export const SLOT_TAMAYA_NAKAO_REPORT = {
         nextDetail:
           "+627.9枚・勝率45.0%（前期 32日・103件 106.68%／改装後16日・101件 101.05%）",
         recentDetail:
-          "直近新規期 狙い台1位 100.22%（10日・68件・対全台+0.91pt）／4四半期4/4全勝・1機種除外検証 10/10全勝",
+          "狙い台1位 100.22%（10日・68件・対全台+0.91pt）／4四半期4/4全勝・1機種除外検証 10/10全勝",
         grade: "S+（2の日最強格）",
         gradeTone: "strong",
       },
@@ -124,7 +124,7 @@ export const SLOT_TAMAYA_NAKAO_REPORT = {
         nextSamples: "42日・42件",
         nextDetail: "-137.2枚・勝率42.9%・RB 1/404.0（改装後16日・16件 97.23%）",
         recentDetail:
-          "直近新規期ベース 93.00%（10日・延べ40台・RB 1/383.7）／直近新規期 狙い台1位 98.23%（10日・10件・RB 1/381.2）",
+          "ベース 93.00%（10日・延べ40台・RB 1/383.7）／狙い台1位 98.23%（10日・10件・RB 1/381.2）",
         grade: "D（回収帯・回避）",
         gradeTone: "caution",
       },
@@ -138,7 +138,7 @@ export const SLOT_TAMAYA_NAKAO_REPORT = {
         nextSamples: "22日・22件",
         nextDetail: "+26.0枚・勝率40.9%・RB 1/349.0（改装後14日・14件 97.02%）",
         recentDetail:
-          "直近新規期ベース 95.70%（8日・延べ16台 ※少数参考・RB 1/352.9）／直近新規期 狙い台1位 94.90%（8日・8件 ※少数参考・RB 1/318.2）",
+          "ベース 95.70%（8日・延べ16台 ※少数参考・RB 1/352.9）／狙い台1位 94.90%（8日・8件 ※少数参考・RB 1/318.2）",
         grade: "D（縮小・見送り）",
         gradeTone: "caution",
       },
@@ -152,7 +152,7 @@ export const SLOT_TAMAYA_NAKAO_REPORT = {
         nextSamples: "42日・426件",
         nextDetail: "+287.5枚（改装後16日・227件 101.27%／AT10＋改装後ジャグ6の2分野集中推奨）",
         recentDetail:
-          "直近新規期ベース 100.41%（10日・延べ880台）／直近新規期 狙い台1位合算 100.77%（10日・146件）",
+          "ベース 100.41%（10日・延べ880台）／狙い台1位合算 100.77%（10日・146件）",
         grade: "S（2の日特化で強力）",
         gradeTone: "strong",
         isTotal: true,
@@ -447,12 +447,12 @@ export const SLOT_TAMAYA_NAKAO_REPORT = {
   normalDaySection: {
     title: "通常日（2のつく日以外・完全見送り推奨）",
     categoryBlockTitle: "4分野別まとめ（全台ベース vs 狙い台1位）",
-    baseColumnLabel: "全台ベース（全期間）",
-    nextColumnLabel: "狙い台1位（全期間）",
-    recentColumnLabel: "直近新規期（抜粋）",
+    baseColumnLabel: "全台ベース（25/07/02〜26/12/29）",
+    nextColumnLabel: "狙い台1位（25/07/02〜26/12/29）",
+    recentColumnLabel: "26/09/16〜26/12/29 抜粋",
     machineBlockTitle: "主力18機種 個別成績（通常日）",
-    machineNextColumnLabel: "狙い台1位（全期間）",
-    machineRecentColumnLabel: "直近新規期 狙い台1位",
+    machineNextColumnLabel: "狙い台1位（25/07/02〜26/12/29）",
+    machineRecentColumnLabel: "狙い台1位（26/09/16〜26/12/29・通常日）",
     subtitle:
       "ベース評価399日（延べ27,000台・99.11%・-81.3枚）／ 予測評価398日（既存19方式すべて100%未満、専用ロジックの狙い台1位も全4分野で回収帯のため通常日は見送り必須）",
     highlightChips: [
@@ -472,7 +472,7 @@ export const SLOT_TAMAYA_NAKAO_REPORT = {
         nextSamples: "398日・1,782件",
         nextDetail: "-68.7枚・勝率37.7%・RB 1/354.4（改装後142日・848件 99.41%）",
         recentDetail:
-          "直近新規期ベース 98.77%（89日・延べ4,135台・RB 1/374.3）／直近新規期 狙い台1位 99.01%（88日・527件・RB 1/359.2）",
+          "ベース 98.77%（89日・延べ4,135台・RB 1/374.3）／狙い台1位 99.01%（88日・527件・RB 1/359.2）",
         grade: "D（通常日は見送り）",
         gradeTone: "caution",
       },
@@ -486,7 +486,7 @@ export const SLOT_TAMAYA_NAKAO_REPORT = {
         nextSamples: "398日・1,658件",
         nextDetail: "-89.1枚・勝率34.9%（改装後142日・993件 98.96%）",
         recentDetail:
-          "直近新規期ベース 98.75%（89日・延べ3,177台）／直近新規期 狙い台1位 98.75%（88日・681件）",
+          "ベース 98.75%（89日・延べ3,177台）／狙い台1位 98.75%（88日・681件）",
         grade: "D（通常日は見送り）",
         gradeTone: "caution",
       },
@@ -500,7 +500,7 @@ export const SLOT_TAMAYA_NAKAO_REPORT = {
         nextSamples: "397日・397件",
         nextDetail: "-324.2枚・勝率40.6%・RB 1/405.7",
         recentDetail:
-          "直近新規期ベース 97.77%（89日・延べ356台・RB 1/349.9）／直近新規期 狙い台1位 97.47%（88日・88件・RB 1/351.1）",
+          "ベース 97.77%（89日・延べ356台・RB 1/349.9）／狙い台1位 97.47%（88日・88件・RB 1/351.1）",
         grade: "D（完全回避）",
         gradeTone: "caution",
       },
@@ -514,7 +514,7 @@ export const SLOT_TAMAYA_NAKAO_REPORT = {
         nextSamples: "193日・193件",
         nextDetail: "-84.5枚・勝率38.9%・RB 1/397.5",
         recentDetail:
-          "直近新規期ベース 99.05%（70日・延べ140台・RB 1/399.6）／直近新規期 狙い台1位 99.92%（69日・69件・RB 1/378.7）",
+          "ベース 99.05%（70日・延べ140台・RB 1/399.6）／狙い台1位 99.92%（69日・69件・RB 1/378.7）",
         grade: "D（見送り）",
         gradeTone: "caution",
       },
@@ -528,7 +528,7 @@ export const SLOT_TAMAYA_NAKAO_REPORT = {
         nextSamples: "398日・4,030件",
         nextDetail: "-103.0枚（改装後142日・2,106件 99.11%）",
         recentDetail:
-          "直近新規期ベース 98.73%（89日・延べ7,808台）／直近新規期 狙い台1位合算 98.83%（88日・1,365件）",
+          "ベース 98.73%（89日・延べ7,808台）／狙い台1位合算 98.83%（88日・1,365件）",
         grade: "D（完全見送り必須）",
         gradeTone: "caution",
         isTotal: true,
@@ -832,9 +832,9 @@ export const SLOT_TAMAYA_NAKAO_REPORT = {
     eventDayAuditTitle: "特定日裏取り（口コミ・登録日 vs 実データ442日）",
     auditColumns: {
       label: "日区分・候補日",
-      overall: "主力18機種（全442日）",
-      main: "AT主力10（全期間／直近新規期）",
-      periodSplit: "改装前 ／ 改装後前期 ／ 直近新規期",
+      overall: "主力18機種（25/07/02〜26/12/29）",
+      main: "AT主力10（通算／26/09/16〜26/12/29）",
+      periodSplit: "改装前／改装後／26/09/16〜26/12/29",
       jugglerRb: "ジャグラー6（RB確率）",
       verdict: "判定",
     },

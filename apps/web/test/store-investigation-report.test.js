@@ -370,3 +370,81 @@ test("ジャグラーシリーズのみRB確率強調の対象になり、抽出
   assert.equal(classifyJugglerRbTone("RB 1/348.9"), "neutral");
   assert.equal(classifyJugglerRbTone("RB 1/374.0"), "negative");
 });
+
+test("全27店舗レポートの表見出しに具体的な日付期間が入り、セル内の重複する期間括弧が除去されている", () => {
+  const DATE_RANGE_PATTERN = /\d{2}\/\d{2}\/\d{2}〜\d{2}\/\d{2}\/\d{2}/;
+  const VAGUE_HEADER_PATTERN = /(全期間|直近新規|直近後半|新規期|既存期|期間別)/;
+  const REDUNDANT_SAMPLE_PATTERN =
+    /（(?:直近新規期・全日|直近新規期・特定日|直近新規期・通常|直近新規期・0の日|直近新規期全日|直近新規期全期間|直近新規期特定日|直近新規期通常|直近新規全日|直近後半全日|新規全日|新規特定日|新規通常日|未知全日|未知通常|全日1位|月末)）|直近新規|新規期|全期間/;
+
+  for (const report of listStoreInvestigationReports()) {
+    const label = `${report.storeName}(${report.storeId})`;
+    for (const sectionKey of ["eventDaySection", "normalDaySection"]) {
+      const section = report[sectionKey];
+      const headerFields = [
+        "baseColumnLabel",
+        "nextColumnLabel",
+        "recentColumnLabel",
+        "machineBaseColumnLabel",
+        "machineNextColumnLabel",
+        "machineRecentColumnLabel",
+        "categoryBlockTitle",
+        "machineBlockTitle",
+      ];
+      for (const field of headerFields) {
+        const value = section[field];
+        if (!value) continue;
+        assert.doesNotMatch(
+          value,
+          VAGUE_HEADER_PATTERN,
+          `${label}.${sectionKey}.${field} に曖昧な期間表現が残っています: ${value}`,
+        );
+      }
+
+      assert.match(
+        section.baseColumnLabel,
+        DATE_RANGE_PATTERN,
+        `${label}.${sectionKey}.baseColumnLabel に具体的な日付範囲(YY/MM/DD〜YY/MM/DD)が必要: ${section.baseColumnLabel}`,
+      );
+      if (section.machineBaseColumnLabel) {
+        assert.match(
+          section.machineBaseColumnLabel,
+          DATE_RANGE_PATTERN,
+          `${label}.${sectionKey}.machineBaseColumnLabel に具体的な日付範囲が必要: ${section.machineBaseColumnLabel}`,
+        );
+      }
+
+      for (const row of section.categoryRows) {
+        assert.doesNotMatch(
+          String(row.recentDetail ?? ""),
+          /(直近新規|新規期|全期間)/,
+          `${label}.${sectionKey}.${row.category}.recentDetail に曖昧な期間表現が残っています: ${row.recentDetail}`,
+        );
+      }
+
+      for (const group of section.machineGroups) {
+        for (const machine of group.machines) {
+          assert.doesNotMatch(
+            String(machine.recentSamples ?? ""),
+            REDUNDANT_SAMPLE_PATTERN,
+            `${label}.${sectionKey}.${machine.name}.recentSamples に重複・曖昧な期間表記が残っています: ${machine.recentSamples}`,
+          );
+          assert.doesNotMatch(
+            String(machine.recentDetail ?? ""),
+            /(直近新規|新規期|全期間)/,
+            `${label}.${sectionKey}.${machine.name}.recentDetail に曖昧な期間表現が残っています: ${machine.recentDetail}`,
+          );
+        }
+      }
+    }
+
+    const auditColumns = report.verificationSection?.auditColumns ?? {};
+    for (const [colKey, colLabel] of Object.entries(auditColumns)) {
+      assert.doesNotMatch(
+        String(colLabel ?? ""),
+        VAGUE_HEADER_PATTERN,
+        `${label}.verificationSection.auditColumns.${colKey} に曖昧な期間表現が残っています: ${colLabel}`,
+      );
+    }
+  }
+});

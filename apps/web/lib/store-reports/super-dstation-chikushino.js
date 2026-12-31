@@ -67,13 +67,13 @@ export const SUPER_DSTATION_CHIKUSHINO_REPORT = {
   eventDaySection: {
     title: "実態特定日（3・5・7・9のつく日｜うち店舗全体特定日は登録3・9の日）",
     categoryBlockTitle: "4分野別まとめ（特定日ベース vs 狙い台1位・検証参考）",
-    baseColumnLabel: "全台ベース（全期間）",
-    nextColumnLabel: "狙い台1位（検証参考）",
+    baseColumnLabel: "全台ベース（26/04/21〜26/08/08）",
+    nextColumnLabel: "狙い台1位（26/04/21〜26/08/08・検証参考）",
     recentColumnLabel: "前後半・更新状況",
     machineBlockTitle: "主要機種 個別成績（実態特定日3・5・7・9の日）",
-    machineBaseColumnLabel: "全台ベース（全期間）",
-    machineNextColumnLabel: "狙い台1位（検証参考）",
-    machineRecentColumnLabel: "新規期（未取得）／前後半参考",
+    machineBaseColumnLabel: "全台ベース（26/04/21〜26/08/08）",
+    machineNextColumnLabel: "狙い台1位（26/04/21〜26/08/08・検証参考）",
+    machineRecentColumnLabel: "26/08/09以降（未取得）／前後半参考",
     subtitle:
       "2026年4/21〜8/8（95評価日）の実態特定日38日（3の日10日・5の日10日・7の日9日・9の日9日）。ジャグラーはBB/RB/G由来のボーナス換算差枚（設定1下限）、AT・沖スロ・その他Aタイプはデータ制約を厳密明記",
     highlightChips: [
@@ -174,7 +174,7 @@ export const SUPER_DSTATION_CHIKUSHINO_REPORT = {
             nextDetail: "+532.4枚・勝率52.8%・RB 1/291.4（全日91件 101.99%・対全台 +2.25pt p=0.0064）",
             daySplit: "登録3・9 101.59%（19件・RB 1/315.6）／別店舗の短期指標 3・5・7・9 103.44%（36件・RB 1/295.8）",
             recentPayout: "—",
-            recentSamples: "新規期未取得（8/9以降空白）",
+            recentSamples: "26/08/09以降未取得",
             recentDetail: "全日 前半 102.24% ／ 後半 101.72%（旧機種別評価は前半103.03%→後半99.69%へ崩壊）",
           },
           {
@@ -188,7 +188,7 @@ export const SUPER_DSTATION_CHIKUSHINO_REPORT = {
             nextDetail: "+366.8枚・勝率55.2%・RB 1/261.8（全日74件 102.36%・RB 1/304.6・p=0.0490）",
             daySplit: "登録3・9 103.36%（15件・RB 1/266.7）／別店舗の短期指標 登録3・9 104.09%（15件）",
             recentPayout: "—",
-            recentSamples: "新規期未取得（8/9以降空白）",
+            recentSamples: "26/08/09以降未取得",
             recentDetail: "全日 前半 100.44% ／ 後半 103.72%（後半さらに上伸）",
           },
           {
@@ -202,7 +202,7 @@ export const SUPER_DSTATION_CHIKUSHINO_REPORT = {
             nextDetail: "-8.5枚・勝率31.0%・RB 1/302.3（全日74件は 100.25%・RB 1/284.3・対全台RB p=0.0022）",
             daySplit: "登録3・9 101.89%（15件・+265.5枚・RB 1/295.1）",
             recentPayout: "—",
-            recentSamples: "新規期未取得（8/9以降空白）",
+            recentSamples: "26/08/09以降未取得",
             recentDetail: "全日 前半 101.48% ／ 後半 99.37%",
           },
           {
@@ -217,7 +217,7 @@ export const SUPER_DSTATION_CHIKUSHINO_REPORT = {
             nextDetail: "-8.0枚・勝率45.0%・RB 1/328.0（同期間の現在の汎用ロジックは 103.36%［20件・RB 1/291.7］）",
             daySplit: "登録3・9 102.28%（12件・+316.7枚・RB 1/315.5）",
             recentPayout: "—",
-            recentSamples: "新規期未取得（7/15以降停止）",
+            recentSamples: "26/07/15以降未取得",
             recentDetail: "全日 前半 102.07% ／ 後半 97.89%（旧機種別評価も前半101.92%→後半97.70%へ崩壊）",
           },
           {
@@ -232,7 +232,7 @@ export const SUPER_DSTATION_CHIKUSHINO_REPORT = {
             nextDetail: "+142.9枚・勝率40.6%・RB 1/356.9（全日83件は 98.82%・通常日回収）",
             daySplit: "登録3・9 98.23%（17件・RB 1/401.0）／5の日中心",
             recentPayout: "—",
-            recentSamples: "新規期未取得（8/2以降空白）",
+            recentSamples: "26/08/02以降未取得",
             recentDetail: "全日 前半 99.31% ／ 後半 98.28%",
           },
           {
@@ -246,7 +246,7 @@ export const SUPER_DSTATION_CHIKUSHINO_REPORT = {
             nextDetail: "+95.3枚・勝率40.0%・RB 1/359.2（全日89件は 99.39%）",
             daySplit: "登録3・9 100.46%（18件・RB 1/375.9）",
             recentPayout: "—",
-            recentSamples: "新規期未取得（8/9以降空白）",
+            recentSamples: "26/08/09以降未取得",
             recentDetail: "全日 前半 98.90% ／ 後半 99.84%",
           },
           {
@@ -260,7 +260,7 @@ export const SUPER_DSTATION_CHIKUSHINO_REPORT = {
             nextDetail: "+62.6枚・勝率31.4%・RB 1/362.9（全日89件は 100.60%・RB 1/378.0）",
             daySplit: "登録3・9 100.49%（18件・RB 1/373.9）",
             recentPayout: "—",
-            recentSamples: "新規期未取得（8/9以降空白）",
+            recentSamples: "26/08/09以降未取得",
             recentDetail: "全日 前半 101.36% ／ 後半 100.00%",
           },
         ],
@@ -279,7 +279,7 @@ export const SUPER_DSTATION_CHIKUSHINO_REPORT = {
             nextSamples: "連続履歴不足",
             nextDetail: "7/21全面台番移動あり。グラフ差枚付き日次蓄積の再開後に検証",
             recentPayout: "—",
-            recentSamples: "新規期未取得",
+            recentSamples: "26/08/09以降未取得",
             recentDetail: "RB確率と差枚が負相関（r=-0.345）のためグラフ差枚取得が必須",
           },
           {
@@ -292,7 +292,7 @@ export const SUPER_DSTATION_CHIKUSHINO_REPORT = {
             nextSamples: "連続履歴不足",
             nextDetail: "7/21全面台番移動あり（1321-1360→1481-1520）",
             recentPayout: "—",
-            recentSamples: "新規期未取得",
+            recentSamples: "26/08/09以降未取得",
             recentDetail: "主力40台の看板機。グラフ差枚付き再蓄積の最優先AT候補",
           },
           {
@@ -305,7 +305,7 @@ export const SUPER_DSTATION_CHIKUSHINO_REPORT = {
             nextSamples: "連続履歴不足",
             nextDetail: "7/21全面台番移動あり",
             recentPayout: "—",
-            recentSamples: "新規期未取得",
+            recentSamples: "26/08/09以降未取得",
             recentDetail: "グラフ差枚付き再蓄積対象",
           },
           {
@@ -319,7 +319,7 @@ export const SUPER_DSTATION_CHIKUSHINO_REPORT = {
             nextSamples: "連続履歴不足",
             nextDetail: "実グラフ全日6日ベース：カバネリ 97.01%（120台）・ゴッド 98.52%（102台）・L北斗 93.40%（118台） ※少数参考",
             recentPayout: "—",
-            recentSamples: "新規期未取得",
+            recentSamples: "26/08/09以降未取得",
             recentDetail: "グラフ差枚付き再蓄積対象",
           },
         ],
@@ -338,7 +338,7 @@ export const SUPER_DSTATION_CHIKUSHINO_REPORT = {
             nextSamples: "147件（全日参考）",
             nextDetail: "直近2日総当り最少はRB 1/422.7（後半1/465.2）と再現せず",
             recentPayout: "—",
-            recentSamples: "新規期未取得",
+            recentSamples: "26/08/09以降未取得",
             recentDetail: "低稼働かつ実差枚なし。グラフ差枚付き再蓄積で再確認",
           },
           {
@@ -352,7 +352,7 @@ export const SUPER_DSTATION_CHIKUSHINO_REPORT = {
             nextSamples: "9日のみ ※少数参考",
             nextDetail: "サンプル極少・実差枚0日のため評価不能",
             recentPayout: "—",
-            recentSamples: "新規期未取得",
+            recentSamples: "26/08/09以降未取得",
             recentDetail: "再蓄積でグラフ差枚取得が必要",
           },
           {
@@ -365,7 +365,7 @@ export const SUPER_DSTATION_CHIKUSHINO_REPORT = {
             nextSamples: "98件（全日参考）",
             nextDetail: "設定1公称値ほぼそのままのベタピン運用。見送り推奨",
             recentPayout: "—",
-            recentSamples: "新規期未取得",
+            recentSamples: "26/08/09以降未取得",
             recentDetail: "見送り対象",
           },
         ],
@@ -375,13 +375,13 @@ export const SUPER_DSTATION_CHIKUSHINO_REPORT = {
   normalDaySection: {
     title: "真の通常日（末尾0・1・2・4・6・8｜57評価日）",
     categoryBlockTitle: "4分野別まとめ（真の通常日ベース vs 狙い台1位・検証参考）",
-    baseColumnLabel: "全台ベース（全期間）",
-    nextColumnLabel: "狙い台1位（検証参考）",
+    baseColumnLabel: "全台ベース（26/04/21〜26/08/08）",
+    nextColumnLabel: "狙い台1位（26/04/21〜26/08/08・検証参考）",
     recentColumnLabel: "前後半・更新状況",
     machineBlockTitle: "主要ジャグラー7機種 個別成績（真の通常日）",
-    machineBaseColumnLabel: "全台ベース（全期間）",
-    machineNextColumnLabel: "狙い台1位（検証参考・全日）",
-    machineRecentColumnLabel: "新規期（未取得）／前後半参考",
+    machineBaseColumnLabel: "全台ベース（26/04/21〜26/08/08）",
+    machineNextColumnLabel: "狙い台1位（26/04/21〜26/08/08・全日参考）",
+    machineRecentColumnLabel: "26/08/09以降（未取得）／前後半参考",
     subtitle:
       "末尾0・1・2・4・6・8の57日間は全末尾が98.60%〜99.34%の完全回収通常日。主力ジャグラー4機種のみ検証用の専用候補で101.12%（175件）とプラス圏を保てるが、実戦の本命は明確に3・5・7・9特定日",
     highlightChips: [
@@ -461,7 +461,7 @@ export const SUPER_DSTATION_CHIKUSHINO_REPORT = {
             nextSamples: "74日・74件（全日・検証候補）",
             nextDetail: "+263.1枚・勝率52.7%・RB 1/304.6（特定日中心に全日安定）",
             recentPayout: "—",
-            recentSamples: "新規期未取得",
+            recentSamples: "26/08/09以降未取得",
             recentDetail: "全日 前半 100.44% ／ 後半 103.72%",
           },
           {
@@ -476,7 +476,7 @@ export const SUPER_DSTATION_CHIKUSHINO_REPORT = {
             nextSamples: "91日・91件（全日・検証候補）",
             nextDetail: "+325.1枚・勝率49.5%・RB 1/319.4（特定日3・5・7・9は103.08%［36件］）",
             recentPayout: "—",
-            recentSamples: "新規期未取得",
+            recentSamples: "26/08/09以降未取得",
             recentDetail: "全日 前半 102.24% ／ 後半 101.72%（12月現在VI/V分離再検証待ち）",
           },
           {
@@ -491,7 +491,7 @@ export const SUPER_DSTATION_CHIKUSHINO_REPORT = {
             nextSamples: "50日・50件（全日・検証候補）",
             nextDetail: "+51.6枚・勝率50.0%・RB 1/347.5（同機種のみ現在の汎用ロジック101.70%［50件・RB 1/318.8］が優位）",
             recentPayout: "—",
-            recentSamples: "新規期未取得（7/15停止）",
+            recentSamples: "26/07/15以降未取得",
             recentDetail: "全日 前半 102.07% ／ 後半 97.89%（後半19日のみのため要再蓄積）",
           },
           {
@@ -506,7 +506,7 @@ export const SUPER_DSTATION_CHIKUSHINO_REPORT = {
             nextSamples: "74日・74件（全日・検証候補）",
             nextDetail: "+31.8枚・勝率39.2%・RB 1/284.3（登録3・9特定日専用推奨）",
             recentPayout: "—",
-            recentSamples: "新規期未取得",
+            recentSamples: "26/08/09以降未取得",
             recentDetail: "全日 前半 101.48% ／ 後半 99.37%",
           },
           {
@@ -521,7 +521,7 @@ export const SUPER_DSTATION_CHIKUSHINO_REPORT = {
             nextSamples: "89日・89件（全日・検証候補）",
             nextDetail: "+55.2枚・勝率38.2%・RB 1/378.0",
             recentPayout: "—",
-            recentSamples: "新規期未取得",
+            recentSamples: "26/08/09以降未取得",
             recentDetail: "全日 前半 101.36% ／ 後半 100.00%",
           },
           {
@@ -536,7 +536,7 @@ export const SUPER_DSTATION_CHIKUSHINO_REPORT = {
             nextSamples: "89日・89件（全日・検証候補）",
             nextDetail: "-54.9枚・勝率32.6%・RB 1/353.0",
             recentPayout: "—",
-            recentSamples: "新規期未取得",
+            recentSamples: "26/08/09以降未取得",
             recentDetail: "全日 前半 98.90% ／ 後半 99.84%",
           },
           {
@@ -551,7 +551,7 @@ export const SUPER_DSTATION_CHIKUSHINO_REPORT = {
             nextSamples: "83日・83件（全日・検証候補）",
             nextDetail: "-83.1枚・勝率32.5%・RB 1/369.0（5の日のみ強め）",
             recentPayout: "—",
-            recentSamples: "新規期未取得",
+            recentSamples: "26/08/09以降未取得",
             recentDetail: "全日 前半 99.31% ／ 後半 98.28%",
           },
         ],

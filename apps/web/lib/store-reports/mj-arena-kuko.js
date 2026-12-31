@@ -14,7 +14,7 @@ export const MJ_ARENA_KUKO_REPORT = {
   locationSummary:
     "福岡県福岡市博多区豊2-4-36（太宰府市朱雀1丁目から直線 12.67 km・総台数900台［パチンコ520台・20スロ340台・低スロ40台］）",
   logicStatusNotice:
-    "本レポートの深掘り検証で確定した店舗専用ロジックは、すでにWebアプリの固定ロジックとして反映済みです（各店舗ベストな1本を自動適用）。3分野自動分岐・14日空白リセット対応の最新専用ロジック（主力17機種全日 103.08%［576日・7,656件］・既存478日 103.06%［6,011件］・未知新規98日 103.17%［1,645件］）を本実装・固定適用済みで、従来の対象機種漏れ（旧専用ロジック 100.97%［576日・7,659件］・空白汚染35.7%）や失速していた旧ネオアイム機種別評価（未知新規98日 101.06%［12日・14件］〜102.29%［20日・22件］）の自動適用も解消・一本化済みです。表中の「狙い台1位（全期間）」は直近新規98日を含む全期間の通算成績、右端はそのうち直近新規98日のみを切り抜いた成績です。",
+    "本レポートの深掘り検証で確定した店舗専用ロジックは、すでにWebアプリの固定ロジックとして反映済みです（各店舗ベストな1本を自動適用）。3分野自動分岐・14日空白リセット対応の最新専用ロジック（主力17機種全日 103.08%［576日・7,656件］・既存478日 103.06%［6,011件］・未知新規98日 103.17%［1,645件］）を本実装・固定適用済みで、従来の対象機種漏れ（旧専用ロジック 100.97%［576日・7,659件］・空白汚染35.7%）や失速していた旧ネオアイム機種別評価（未知新規98日 101.06%［12日・14件］〜102.29%［20日・22件］）の自動適用も解消・一本化済みです。表中の「狙い台1位」は直近新規98日を含む全期間の通算成績、右端はそのうち直近新規98日のみを切り抜いた成績です。",
   quickCards: [
     {
       id: "event-days",
@@ -71,13 +71,13 @@ export const MJ_ARENA_KUKO_REPORT = {
       "登録特定日118日（5のつく日59日＋9のつく日59日）／ 主力17機種ベース 101.37%（118日・延べ20,887台・+174.7枚） → 狙い台1位 104.80%（118日・1,569件・+709.8枚・勝率51.8%・p=0.0010） ※5の日と9の日で明確に主役分野が切り替わります",
     categoryBlockTitle:
       "4分野×2系統特定日（5のつく日 vs 9のつく日）役割分担まとめ（全台ベース vs 狙い台1位）",
-    baseColumnLabel: "全台ベース（全期間）",
-    nextColumnLabel: "狙い台1位（全期間）",
-    recentColumnLabel: "直近新規98日（抜粋）",
+    baseColumnLabel: "全台ベース（25/04/21〜26/12/29）",
+    nextColumnLabel: "狙い台1位（25/04/21〜26/12/29）",
+    recentColumnLabel: "26/09/17〜26/12/29 抜粋",
     machineBlockTitle: "主力17機種 個別成績（登録特定日5・9合算 ＋ 5のつく日／9のつく日内訳）",
-    machineBaseColumnLabel: "特定日5・9合算ベース",
-    machineNextColumnLabel: "狙い台1位（全期間）",
-    machineRecentColumnLabel: "直近新規98日 狙い台1位",
+    machineBaseColumnLabel: "特定日5・9合算ベース（25/04/21〜26/12/29）",
+    machineNextColumnLabel: "狙い台1位（25/04/21〜26/12/29）",
+    machineRecentColumnLabel: "狙い台1位（26/09/17〜26/12/29・全日）",
     highlightChips: [
       "【5のつく日】ジャグラー6機種 1位：104.05%（59日・332件・+763.7枚・勝率63.6%・RB 1/286.2）",
       "【9のつく日】主力AT8機種 1位：108.38%（59日・308件・+1,522.7枚・勝率56.2%）",
@@ -95,7 +95,7 @@ export const MJ_ARENA_KUKO_REPORT = {
         nextSamples: "59日・332件",
         nextDetail: "+763.7枚・勝率63.6%・RB 1/286.2（対ベース+2.31pt・p=0.0010）",
         recentDetail:
-          "新規5の日ベース 101.48%（10日・1,160台・RB 1/318.0）→1位 105.76%（10日・58件・+1,117.2枚・勝率72.4%・RB 1/276.2）",
+          "5の日ベース 101.48%（10日・1,160台・RB 1/318.0）→1位 105.76%（10日・58件・+1,117.2枚・勝率72.4%・RB 1/276.2）",
         grade: "SS（5の日ジャグ超主戦場）",
         gradeTone: "strong",
       },
@@ -109,7 +109,7 @@ export const MJ_ARENA_KUKO_REPORT = {
         nextSamples: "59日・331件",
         nextDetail: "+307.9枚・勝率49.2%・RB 1/301.7（対ベース+2.50pt・p=0.0010）",
         recentDetail:
-          "新規9の日ベース 99.74%（11日・1,260台・RB 1/350.7）／新規全日1位 103.20%（98日・567件・RB 1/303.7）",
+          "9の日ベース 99.74%（11日・1,260台・RB 1/350.7）／全日1位 103.20%（98日・567件・RB 1/303.7）",
         grade: "A（平打ち不可・1位狙い可）",
         gradeTone: "good",
       },
@@ -123,7 +123,7 @@ export const MJ_ARENA_KUKO_REPORT = {
         nextSamples: "59日・308件",
         nextDetail: "+1,522.7枚・勝率56.2%（対ベース+5.46pt・p=0.0010）",
         recentDetail:
-          "新規9の日ベース 103.56%（11日・796台）→1位 107.28%（11日・88件・+1,244.3枚・勝率53.4%）",
+          "9の日ベース 103.56%（11日・796台）→1位 107.28%（11日・88件・+1,244.3枚・勝率53.4%）",
         grade: "SS（店舗最高爆発力）",
         gradeTone: "strong",
       },
@@ -136,7 +136,7 @@ export const MJ_ARENA_KUKO_REPORT = {
         nextPayout: "105.99%",
         nextSamples: "59日・305件",
         nextDetail: "+699.6枚・勝率43.0%（p=0.0030）",
-        recentDetail: "新規5の日ベース 100.05%（10日・725台）／新規全日1位 103.96%（98日・784件）",
+        recentDetail: "5の日ベース 100.05%（10日・725台）／全日1位 103.96%（98日・784件）",
         grade: "S（1位厳選で超強力）",
         gradeTone: "strong",
       },
@@ -149,7 +149,7 @@ export const MJ_ARENA_KUKO_REPORT = {
         nextPayout: "101.24%",
         nextSamples: "59日・59件",
         nextDetail: "+103.8枚・勝率50.8%・RB 1/358.9（5の日はベース自体が甘く平打ち可）",
-        recentDetail: "新規5の日ベース 100.62%（10日・100台）／新規全日1位 101.48%（98日・98件）",
+        recentDetail: "5の日ベース 100.62%（10日・100台）／全日1位 101.48%（98日・98件）",
         grade: "A（5の日ベース優秀）",
         gradeTone: "good",
       },
@@ -162,7 +162,7 @@ export const MJ_ARENA_KUKO_REPORT = {
         nextPayout: "101.09%",
         nextSamples: "59日・59件",
         nextDetail: "+98.1枚・勝率40.7%・RB 1/361.5",
-        recentDetail: "新規9の日ベース 101.72%（11日・110台）／新規全日1位 101.48%（98日・98件）",
+        recentDetail: "9の日ベース 101.72%（11日・110台）／全日1位 101.48%（98日・98件）",
         grade: "B+（1位狙い可）",
         gradeTone: "good",
       },
@@ -176,7 +176,7 @@ export const MJ_ARENA_KUKO_REPORT = {
         nextSamples: "59日・88件",
         nextDetail: "+579.4枚・勝率47.7%・RB 1/322.1（p=0.0130）",
         recentDetail:
-          "新規9の日ベース 102.57%（11日・55台・RB 1/329.3）／スマスロハナビ9日1位 104.18%（29日・29件）",
+          "9の日ベース 102.57%（11日・55台・RB 1/329.3）／スマスロハナビ9日1位 104.18%（29日・29件）",
         grade: "A+（9の日穴場本命）",
         gradeTone: "strong",
       },
@@ -189,7 +189,7 @@ export const MJ_ARENA_KUKO_REPORT = {
         nextPayout: "101.74%",
         nextSamples: "59日・87件",
         nextDetail: "+149.4枚・勝率43.7%・RB 1/337.8（ニューパルSP4 5日1位 103.99%［59日・59件］）",
-        recentDetail: "新規5の日ベース 99.47%（10日・50台）／新規全日1位 100.49%（98日・196件）",
+        recentDetail: "5の日ベース 99.47%（10日・50台）／全日1位 100.49%（98日・196件）",
         grade: "B+（ニューパルSP4中心）",
         gradeTone: "good",
       },
@@ -203,7 +203,7 @@ export const MJ_ARENA_KUKO_REPORT = {
         nextSamples: "59日・783件",
         nextDetail:
           "+620.7枚・勝率52.4%・RB 1/325.2（65点以上 104.95%［58日・587件］／横断上位3台 105.39%［59日・177件］）",
-        recentDetail: "新規5の日ベース 101.12%（10日・2,035台）",
+        recentDetail: "5の日ベース 101.12%（10日・2,035台）",
         grade: "SS（5の日ジャグ・沖スロ最強）",
         gradeTone: "strong",
         isTotal: true,
@@ -218,7 +218,7 @@ export const MJ_ARENA_KUKO_REPORT = {
         nextSamples: "59日・786件",
         nextDetail:
           "+798.6枚・勝率51.1%・RB 1/352.8（65点以上 105.97%［58日・541件］／横断上位3台 105.44%［59日・176件］）",
-        recentDetail: "新規9の日ベース 101.58%（11日・2,221台）",
+        recentDetail: "9の日ベース 101.58%（11日・2,221台）",
         grade: "SS（9の日AT・Aタイプ最強）",
         gradeTone: "strong",
         isTotal: true,
@@ -232,7 +232,7 @@ export const MJ_ARENA_KUKO_REPORT = {
         nextPayout: "104.80%",
         nextSamples: "118日・1,569件",
         nextDetail: "+709.8枚・勝率51.8%・RB 1/339.0（対ベース+3.43pt・p=0.0010）",
-        recentDetail: "新規全日1位 103.17%（98日・1,645件）／直近90暦日1位 103.37%（85日・1,424件）",
+        recentDetail: "全日1位 103.17%（98日・1,645件）／直近90暦日1位 103.37%（85日・1,424件）",
         grade: "SS（2系統とも超本物）",
         gradeTone: "strong",
         isTotal: true,
@@ -256,7 +256,7 @@ export const MJ_ARENA_KUKO_REPORT = {
             daySplit:
               "5の日 105.20%（57日・57件・RB 1/289.2）／ 9の日 102.87%（56日・56件・RB 1/292.0）",
             recentPayout: "103.67%",
-            recentSamples: "77日・77件（新規全日）",
+            recentSamples: "77日・77件",
             recentDetail:
               "+560.6枚・勝率57.1%・RB 1/294.3（新5日 104.83%［8日・8件 ※少数参考］／新9日 104.01%［8日・8件 ※少数参考］）",
           },
@@ -273,7 +273,7 @@ export const MJ_ARENA_KUKO_REPORT = {
             daySplit:
               "5の日 104.39%（59日・59件・RB 1/288.4）／ 9の日 102.64%（58日・58件・RB 1/304.9）",
             recentPayout: "104.97%",
-            recentSamples: "98日・98件（新規全日）",
+            recentSamples: "98日・98件",
             recentDetail:
               "+349.6枚・勝率40.8%・RB 1/295.5（新5日 108.56%［10日・10件 ※10件参考］／新9日 106.44%［11日・11件］）",
           },
@@ -291,7 +291,7 @@ export const MJ_ARENA_KUKO_REPORT = {
             daySplit:
               "5の日 103.19%（39日・39件・RB 1/275.1）／ 9の日 103.73%（40日・40件・RB 1/281.9）",
             recentPayout: "103.33%",
-            recentSamples: "98日・98件（新規全日）",
+            recentSamples: "98日・98件",
             recentDetail:
               "+366.0枚・勝率49.0%・RB 1/284.3（新5日 103.01%［10日・10件 ※10件参考］／新9日 106.05%［11日・11件］）",
           },
@@ -309,7 +309,7 @@ export const MJ_ARENA_KUKO_REPORT = {
             daySplit:
               "5の日 104.84%（59日・59件・RB 1/250.1）／ 9の日 100.84%（59日・59件・RB 1/307.3）",
             recentPayout: "102.59%",
-            recentSamples: "98日・98件（新規全日）",
+            recentSamples: "98日・98件",
             recentDetail:
               "+297.6枚・勝率51.0%・RB 1/292.1（新5日 105.73%［10日・10件 ※10件参考］／新9日 97.31%［11日・11件］）",
           },
@@ -326,7 +326,7 @@ export const MJ_ARENA_KUKO_REPORT = {
             daySplit:
               "5の日 103.81%（59日・59件・RB 1/317.4）／ 9の日 102.03%（59日・59件・RB 1/315.8）",
             recentPayout: "103.07%",
-            recentSamples: "98日・98件（新規全日）",
+            recentSamples: "98日・98件",
             recentDetail:
               "+293.8枚・勝率40.8%・RB 1/353.6（新5日 108.53%［10日・10件 ※10件参考］／新9日 100.74%［11日・11件］）",
           },
@@ -343,7 +343,7 @@ export const MJ_ARENA_KUKO_REPORT = {
             daySplit:
               "5の日 102.32%（59日・59件・RB 1/306.5）／ 9の日 101.49%（59日・59件・RB 1/307.1）",
             recentPayout: "102.07%",
-            recentSamples: "98日・98件（新規全日）",
+            recentSamples: "98日・98件",
             recentDetail:
               "+201.3枚・勝率41.8%・RB 1/318.2（新5日 102.27%［10日・10件 ※10件参考］／新9日 102.09%［11日・11件］）",
           },
@@ -364,7 +364,7 @@ export const MJ_ARENA_KUKO_REPORT = {
             nextDetail: "+1,456.9枚・勝率50.9%",
             daySplit: "5の日 110.61%（28日・28件）／ 9の日 108.97%（29日・29件）",
             recentPayout: "102.83%",
-            recentSamples: "98日・98件（新規全日）",
+            recentSamples: "98日・98件",
             recentDetail:
               "+257.6枚・勝率38.8%（新5日 107.03%［10日・10件 ※10件参考］／新9日 101.17%［11日・11件］）",
           },
@@ -381,7 +381,7 @@ export const MJ_ARENA_KUKO_REPORT = {
             nextDetail: "+1,707.1枚・勝率55.1%",
             daySplit: "5の日 108.53%（59日・59件）／ 9の日 109.56%（59日・59件）",
             recentPayout: "104.33%",
-            recentSamples: "98日・98件（新規全日）",
+            recentSamples: "98日・98件",
             recentDetail:
               "+460.5枚・勝率37.8%（新5日 100.55%［10日・10件 ※10件参考］／新9日 100.58%［11日・11件］）",
           },
@@ -398,7 +398,7 @@ export const MJ_ARENA_KUKO_REPORT = {
             nextDetail: "+980.9枚・勝率60.2%",
             daySplit: "5の日 103.97%（59日・59件）／ 9の日 110.25%（59日・59件・勝率71.2%）",
             recentPayout: "104.29%",
-            recentSamples: "98日・98件（新規全日）",
+            recentSamples: "98日・98件",
             recentDetail:
               "+305.8枚・勝率45.9%（新5日 94.55%［10日・10件 ※10件参考］／新9日 110.13%［11日・11件］）",
           },
@@ -414,7 +414,7 @@ export const MJ_ARENA_KUKO_REPORT = {
             nextDetail: "+1,233.4枚・勝率45.9%",
             daySplit: "5の日 102.31%（18日・18件）／ 9の日 111.32%（19日・19件・+2,152.9枚）",
             recentPayout: "109.78%",
-            recentSamples: "98日・98件（新規全日）",
+            recentSamples: "98日・98件",
             recentDetail:
               "+965.0枚・勝率42.9%（新5日 100.57%［10日・10件 ※10件参考］／新9日 118.12%［11日・11件］）",
           },
@@ -431,7 +431,7 @@ export const MJ_ARENA_KUKO_REPORT = {
             nextDetail: "+983.4枚・勝率35.8%",
             daySplit: "5の日 104.62%（33日・33件）／ 9の日 107.75%（34日・34件）",
             recentPayout: "100.96%",
-            recentSamples: "98日・98件（新規全日）",
+            recentSamples: "98日・98件",
             recentDetail:
               "+72.9枚・勝率30.6%（新5日 81.50%［10日・10件 ※10件参考］／新9日 110.82%［11日・11件］）",
           },
@@ -448,7 +448,7 @@ export const MJ_ARENA_KUKO_REPORT = {
             nextDetail: "+825.5枚・勝率38.1%",
             daySplit: "5の日 112.69%（10日・10件 ※10件参考）／ 9の日 104.37%（11日・11件）",
             recentPayout: "103.76%",
-            recentSamples: "98日・98件（新規全日）",
+            recentSamples: "98日・98件",
             recentDetail: "+328.6枚・勝率35.7%",
           },
           {
@@ -464,7 +464,7 @@ export const MJ_ARENA_KUKO_REPORT = {
             nextDetail: "+832.7枚・勝率47.4%",
             daySplit: "5の日 103.85%（39日・39件）／ 9の日 106.56%（39日・39件）",
             recentPayout: "101.72%",
-            recentSamples: "98日・98件（新規全日）",
+            recentSamples: "98日・98件",
             recentDetail:
               "+134.9枚・勝率36.7%（新5日 112.62%［10日・10件 ※10件参考］／新9日 104.96%［11日・11件］）",
           },
@@ -481,7 +481,7 @@ export const MJ_ARENA_KUKO_REPORT = {
             nextDetail: "+755.1枚・勝率45.3%",
             daySplit: "5の日 103.98%（59日・59件）／ 9の日 106.25%（58日・58件）",
             recentPayout: "102.51%",
-            recentSamples: "98日・98件（新規全日）",
+            recentSamples: "98日・98件",
             recentDetail:
               "+194.0枚・勝率39.8%（新5日 104.45%［10日・10件 ※10件参考］／新9日 108.26%［11日・11件］）",
           },
@@ -504,7 +504,7 @@ export const MJ_ARENA_KUKO_REPORT = {
             daySplit:
               "5の日 101.24%（59日・59件・RB 1/358.9）／ 9の日 101.09%（59日・59件・RB 1/361.5）",
             recentPayout: "101.48%",
-            recentSamples: "98日・98件（新規全日）",
+            recentSamples: "98日・98件",
             recentDetail:
               "+164.9枚・勝率52.0%・RB 1/389.8（新5日 96.72%［10日・10件 ※10件参考］／新9日 98.60%［11日・11件］）",
           },
@@ -527,7 +527,7 @@ export const MJ_ARENA_KUKO_REPORT = {
             daySplit:
               "5の日 103.99%（59日・59件・RB 1/318.5）／ 9の日 103.37%（59日・59件・RB 1/319.5）",
             recentPayout: "101.43%",
-            recentSamples: "98日・98件（新規全日）",
+            recentSamples: "98日・98件",
             recentDetail:
               "+78.2枚・勝率31.6%・RB 1/342.6（新5日 105.49%［10日・10件 ※10件参考］／新9日 104.18%［11日・11件］）",
           },
@@ -545,7 +545,7 @@ export const MJ_ARENA_KUKO_REPORT = {
             daySplit:
               "5の日 98.05%（28日・28件・RB 1/375.0）／ 9の日 104.18%（29日・29件・RB 1/325.9）",
             recentPayout: "99.88%",
-            recentSamples: "98日・98件（新規全日）",
+            recentSamples: "98日・98件",
             recentDetail:
               "-9.9枚・勝率36.7%・RB 1/356.4（新5日 98.94%［10日・10件 ※10件参考］／新9日 105.13%［11日・11件］）",
           },
@@ -558,13 +558,13 @@ export const MJ_ARENA_KUKO_REPORT = {
     subtitle:
       "ベース評価460日（延べ81,399台・99.79%・-15.0枚・平均2,361G）／ 予測評価458日（狙い台1位 102.32%［458日・6,087件・+201.3枚・p=0.0010］・65点以上＆1位 102.81%［452日・4,220件］）",
     categoryBlockTitle: "4分野別まとめ（通常日ベース vs 狙い台1位）",
-    baseColumnLabel: "全台ベース（全期間）",
-    nextColumnLabel: "狙い台1位（全期間）",
-    recentColumnLabel: "直近新規98日（抜粋）",
+    baseColumnLabel: "全台ベース（25/04/21〜26/12/29）",
+    nextColumnLabel: "狙い台1位（25/04/21〜26/12/29）",
+    recentColumnLabel: "26/09/17〜26/12/29 抜粋",
     machineBlockTitle: "主力17機種 個別成績（通常日）",
-    machineBaseColumnLabel: "通常日ベース",
-    machineNextColumnLabel: "狙い台1位（全期間）",
-    machineRecentColumnLabel: "直近新規98日 狙い台1位",
+    machineBaseColumnLabel: "通常日ベース（25/04/21〜26/12/29）",
+    machineNextColumnLabel: "狙い台1位（25/04/21〜26/12/29）",
+    machineRecentColumnLabel: "狙い台1位（26/09/17〜26/12/29・全日）",
     highlightChips: [
       "主力AT8機種 通常1位：103.29%（458日・2,375件・+301.6枚・p=0.0010）",
       "ジャグラー6機種 通常1位：101.97%（458日・2,580件・+178.3枚・RB 1/316.5・p=0.0010）",
@@ -582,7 +582,7 @@ export const MJ_ARENA_KUKO_REPORT = {
         nextSamples: "458日・2,580件",
         nextDetail: "+178.3枚・勝率42.2%・RB 1/316.5（対ベース+2.44pt・p=0.0010）",
         recentDetail:
-          "新規通常日ベース 99.68%（78日・9,040台・RB 1/356.8）／新規全日1位 103.20%（98日・567件・RB 1/303.7）",
+          "通常日ベース 99.68%（78日・9,040台・RB 1/356.8）／全日1位 103.20%（98日・567件・RB 1/303.7）",
         grade: "A+（通常日も毎日戦える）",
         gradeTone: "strong",
       },
@@ -596,7 +596,7 @@ export const MJ_ARENA_KUKO_REPORT = {
         nextSamples: "458日・2,375件",
         nextDetail: "+301.6枚・勝率39.5%（対ベース+2.89pt・p=0.0010）",
         recentDetail:
-          "新規通常日ベース 101.42%（78日・5,658台）／新規全日1位 103.96%（98日・784件）",
+          "通常日ベース 101.42%（78日・5,658台）／全日1位 103.96%（98日・784件）",
         grade: "S（通常日でも103%超）",
         gradeTone: "strong",
       },
@@ -610,7 +610,7 @@ export const MJ_ARENA_KUKO_REPORT = {
         nextSamples: "458日・458件",
         nextDetail: "+161.0枚・勝率48.9%・RB 1/382.4（対ベース+2.86pt・p=0.0040）",
         recentDetail:
-          "新規通常日ベース 99.24%（78日・780台）／新規全日1位 101.48%（98日・98件・RB 1/389.8）",
+          "通常日ベース 99.24%（78日・780台）／全日1位 101.48%（98日・98件・RB 1/389.8）",
         grade: "A-（通常1位狙い有効）",
         gradeTone: "good",
       },
@@ -623,7 +623,7 @@ export const MJ_ARENA_KUKO_REPORT = {
         nextPayout: "99.36%",
         nextSamples: "458日・674件",
         nextDetail: "-37.2枚・勝率35.9%・RB 1/355.3（p=0.199）",
-        recentDetail: "新規通常日ベース 98.59%（78日・390台）／通常日は回避推奨",
+        recentDetail: "通常日ベース 98.59%（78日・390台）／通常日は回避推奨",
         grade: "C-（通常日は回避推奨）",
         gradeTone: "caution",
       },
@@ -637,7 +637,7 @@ export const MJ_ARENA_KUKO_REPORT = {
         nextSamples: "458日・6,087件",
         nextDetail:
           "+201.3枚・勝率41.0%・RB 1/361.3（対ベース+2.54pt・p=0.0010／65点以上 102.81%［452日・4,220件］）",
-        recentDetail: "新規通常日ベース 100.21%（78日・15,868台）",
+        recentDetail: "通常日ベース 100.21%（78日・15,868台）",
         grade: "S（その他A以外は毎日主力）",
         gradeTone: "strong",
         isTotal: true,
@@ -659,7 +659,7 @@ export const MJ_ARENA_KUKO_REPORT = {
             nextSamples: "306日・306件",
             nextDetail: "+234.3枚・勝率44.8%・RB 1/303.7",
             recentPayout: "103.33%",
-            recentSamples: "98日・98件（新規全日）",
+            recentSamples: "98日・98件",
             recentDetail: "+366.0枚・勝率49.0%・RB 1/284.3",
           },
           {
@@ -675,7 +675,7 @@ export const MJ_ARENA_KUKO_REPORT = {
             nextSamples: "458日・458件",
             nextDetail: "+215.6枚・勝率44.8%・RB 1/286.3",
             recentPayout: "102.59%",
-            recentSamples: "98日・98件（新規全日）",
+            recentSamples: "98日・98件",
             recentDetail: "+297.6枚・勝率51.0%・RB 1/292.1",
           },
           {
@@ -690,7 +690,7 @@ export const MJ_ARENA_KUKO_REPORT = {
             nextSamples: "458日・458件",
             nextDetail: "+180.6枚・勝率42.4%・RB 1/319.4",
             recentPayout: "102.07%",
-            recentSamples: "98日・98件（新規全日）",
+            recentSamples: "98日・98件",
             recentDetail: "+201.3枚・勝率41.8%・RB 1/318.2",
           },
           {
@@ -705,7 +705,7 @@ export const MJ_ARENA_KUKO_REPORT = {
             nextSamples: "458日・458件",
             nextDetail: "+109.0枚・勝率34.5%・RB 1/317.8",
             recentPayout: "104.97%",
-            recentSamples: "98日・98件（新規全日）",
+            recentSamples: "98日・98件",
             recentDetail: "+349.6枚・勝率40.8%・RB 1/295.5",
           },
           {
@@ -721,7 +721,7 @@ export const MJ_ARENA_KUKO_REPORT = {
             nextSamples: "442日・442件",
             nextDetail: "+253.2枚・勝率48.0%・RB 1/319.6",
             recentPayout: "103.67%",
-            recentSamples: "77日・77件（新規全日）",
+            recentSamples: "77日・77件",
             recentDetail: "+560.6枚・勝率57.1%・RB 1/294.3",
           },
           {
@@ -736,7 +736,7 @@ export const MJ_ARENA_KUKO_REPORT = {
             nextSamples: "458日・458件",
             nextDetail: "+98.2枚・勝率40.0%・RB 1/363.0",
             recentPayout: "103.07%",
-            recentSamples: "98日・98件（新規全日）",
+            recentSamples: "98日・98件",
             recentDetail: "+293.8枚・勝率40.8%・RB 1/353.6",
           },
         ],
@@ -756,7 +756,7 @@ export const MJ_ARENA_KUKO_REPORT = {
             nextSamples: "216日・216件",
             nextDetail: "+738.3枚・勝率49.5%",
             recentPayout: "102.83%",
-            recentSamples: "98日・98件（新規全日）",
+            recentSamples: "98日・98件",
             recentDetail: "+257.6枚・勝率38.8%",
           },
           {
@@ -771,7 +771,7 @@ export const MJ_ARENA_KUKO_REPORT = {
             nextSamples: "143日・143件",
             nextDetail: "+551.9枚・勝率45.5%",
             recentPayout: "109.78%",
-            recentSamples: "98日・98件（新規全日）",
+            recentSamples: "98日・98件",
             recentDetail: "+965.0枚・勝率42.9%",
           },
           {
@@ -787,7 +787,7 @@ export const MJ_ARENA_KUKO_REPORT = {
             nextSamples: "259日・259件",
             nextDetail: "+434.3枚・勝率37.1%",
             recentPayout: "100.96%",
-            recentSamples: "98日・98件（新規全日）",
+            recentSamples: "98日・98件",
             recentDetail: "+72.9枚・勝率30.6%",
           },
           {
@@ -803,7 +803,7 @@ export const MJ_ARENA_KUKO_REPORT = {
             nextSamples: "457日・457件",
             nextDetail: "+213.5枚・勝率41.6%",
             recentPayout: "104.29%",
-            recentSamples: "98日・98件（新規全日）",
+            recentSamples: "98日・98件",
             recentDetail: "+305.8枚・勝率45.9%",
           },
           {
@@ -819,7 +819,7 @@ export const MJ_ARENA_KUKO_REPORT = {
             nextSamples: "458日・458件",
             nextDetail: "+243.5枚・勝率36.0%",
             recentPayout: "102.51%",
-            recentSamples: "98日・98件（新規全日）",
+            recentSamples: "98日・98件",
             recentDetail: "+194.0枚・勝率39.8%",
           },
           {
@@ -835,7 +835,7 @@ export const MJ_ARENA_KUKO_REPORT = {
             nextSamples: "458日・458件",
             nextDetail: "+314.5枚・勝率38.9%",
             recentPayout: "104.33%",
-            recentSamples: "98日・98件（新規全日）",
+            recentSamples: "98日・98件",
             recentDetail: "+460.5枚・勝率37.8%",
           },
           {
@@ -851,7 +851,7 @@ export const MJ_ARENA_KUKO_REPORT = {
             nextSamples: "77日・77件",
             nextDetail: "+193.1枚・勝率35.1%",
             recentPayout: "103.76%",
-            recentSamples: "98日・98件（新規全日）",
+            recentSamples: "98日・98件",
             recentDetail: "+328.6枚・勝率35.7%",
           },
           {
@@ -867,7 +867,7 @@ export const MJ_ARENA_KUKO_REPORT = {
             nextSamples: "307日・307件",
             nextDetail: "-8.2枚・勝率36.2%",
             recentPayout: "101.72%",
-            recentSamples: "98日・98件（新規全日）",
+            recentSamples: "98日・98件",
             recentDetail: "+134.9枚・勝率36.7%",
           },
         ],
@@ -887,7 +887,7 @@ export const MJ_ARENA_KUKO_REPORT = {
             nextSamples: "458日・458件",
             nextDetail: "+161.0枚・勝率48.9%・RB 1/382.4",
             recentPayout: "101.48%",
-            recentSamples: "98日・98件（新規全日）",
+            recentSamples: "98日・98件",
             recentDetail: "+164.9枚・勝率52.0%・RB 1/389.8",
           },
         ],
@@ -907,7 +907,7 @@ export const MJ_ARENA_KUKO_REPORT = {
             nextSamples: "216日・216件",
             nextDetail: "-29.8枚・勝率39.8%・RB 1/370.5",
             recentPayout: "99.88%",
-            recentSamples: "98日・98件（新規全日）",
+            recentSamples: "98日・98件",
             recentDetail: "-9.9枚・勝率36.7%・RB 1/356.4",
           },
           {
@@ -923,7 +923,7 @@ export const MJ_ARENA_KUKO_REPORT = {
             nextSamples: "458日・458件",
             nextDetail: "-40.7枚・勝率34.1%・RB 1/344.0",
             recentPayout: "101.43%",
-            recentSamples: "98日・98件（新規全日）",
+            recentSamples: "98日・98件",
             recentDetail: "+78.2枚・勝率31.6%・RB 1/342.6",
           },
         ],
@@ -935,8 +935,8 @@ export const MJ_ARENA_KUKO_REPORT = {
     auditColumns: {
       label: "日区分・候補日",
       overall: "全122機種（既存479日）",
-      main: "主力17機種（全578日）",
-      periodSplit: "既存期479日 vs 新規期99日",
+      main: "主力17機種（25/04/21〜26/12/29）",
+      periodSplit: "前半 vs 26/09/17〜26/12/29",
       jugglerRb: "ジャグラー6（RB確率）",
       verdict: "判定",
     },

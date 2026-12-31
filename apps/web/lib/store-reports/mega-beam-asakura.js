@@ -68,13 +68,13 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
   eventDaySection: {
     title: "特定日（6のつく日・9のつく日）",
     categoryBlockTitle: "4分野別まとめ（実差枚 全台ベース vs 狙い台1位）",
-    baseColumnLabel: "全台ベース（実差枚・全期間）",
-    nextColumnLabel: "狙い台1位（実差枚・全期間）",
-    recentColumnLabel: "勝敗符号期（抜粋）",
+    baseColumnLabel: "全台ベース（25/06/28〜26/07/20・実差枚）",
+    nextColumnLabel: "狙い台1位（25/06/28〜26/07/20・実差枚）",
+    recentColumnLabel: "26/07/22〜26/09/02 符号期",
     machineBlockTitle: "主力35機種 個別成績（6・9のつく日）",
-    machineBaseColumnLabel: "全台ベース（実差枚・全期間）",
-    machineNextColumnLabel: "狙い台1位（実差枚・全期間）",
-    machineRecentColumnLabel: "勝敗符号期8日 狙い台1位（※少数参考）",
+    machineBaseColumnLabel: "全台ベース（25/06/28〜26/07/20・実差枚）",
+    machineNextColumnLabel: "狙い台1位（25/06/28〜26/07/20・実差枚）",
+    machineRecentColumnLabel: "狙い台1位（26/07/22〜26/09/02・符号期 ※少数参考）",
     subtitle:
       "実差枚評価76日（6の日38日・9の日38日・全153機種 100.12%［延べ36,692台］）＋ 勝敗符号評価8日 ※少数参考 ／ 主要3分野31機種 狙い台1位（実差枚・全期間） 102.42%（75日・1,774件・+203.4枚・勝率41.3%）",
     highlightChips: [
@@ -185,7 +185,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextSamples: "75日・75件",
             nextDetail: "+336.4枚・勝率48.0%・RB 1/325.6",
             recentPayout: "99.66%",
-            recentSamples: "8日・8件（符号推定 ※少数参考）",
+            recentSamples: "8日・8件 ※少数参考",
             recentDetail: "-32.2枚・勝率37.5%・RB 1/320.3",
           },
           {
@@ -198,7 +198,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextSamples: "75日・75件",
             nextDetail: "+260.9枚・勝率42.7%・RB 1/312.1",
             recentPayout: "104.38%",
-            recentSamples: "8日・8件（符号推定 ※少数参考）",
+            recentSamples: "8日・8件 ※少数参考",
             recentDetail: "+321.5枚・勝率37.5%・RB 1/283.7",
           },
           {
@@ -211,7 +211,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextSamples: "75日・75件",
             nextDetail: "+177.1枚・勝率36.0%・RB 1/323.3",
             recentPayout: "99.22%",
-            recentSamples: "8日・8件（符号推定 ※少数参考）",
+            recentSamples: "8日・8件 ※少数参考",
             recentDetail: "-60.4枚・勝率37.5%・RB 1/308.0",
           },
           {
@@ -225,7 +225,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextSamples: "58日・58件",
             nextDetail: "+182.3枚・勝率34.5%・RB 1/314.6",
             recentPayout: "103.92%",
-            recentSamples: "8日・8件（符号推定 ※少数参考）",
+            recentSamples: "8日・8件 ※少数参考",
             recentDetail: "+554.0枚・勝率62.5%・RB 1/235.8",
           },
           {
@@ -238,7 +238,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextSamples: "75日・75件",
             nextDetail: "+122.1枚・勝率32.0%・RB 1/344.2",
             recentPayout: "103.62%",
-            recentSamples: "8日・8件（符号推定 ※少数参考）",
+            recentSamples: "8日・8件 ※少数参考",
             recentDetail: "+233.0枚・勝率50.0%・RB 1/295.8",
           },
           {
@@ -251,7 +251,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextSamples: "75日・75件",
             nextDetail: "+121.4枚・勝率41.3%・RB 1/338.4",
             recentPayout: "103.76%",
-            recentSamples: "8日・8件（符号推定 ※少数参考）",
+            recentSamples: "8日・8件 ※少数参考",
             recentDetail: "+447.1枚・勝率75.0%・RB 1/360.2",
           },
           {
@@ -264,7 +264,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextSamples: "75日・75件",
             nextDetail: "+105.4枚・勝率38.7%・RB 1/285.5",
             recentPayout: "101.15%",
-            recentSamples: "8日・8件（符号推定 ※少数参考）",
+            recentSamples: "8日・8件 ※少数参考",
             recentDetail: "+150.5枚・勝率62.5%・RB 1/268.2",
           },
           {
@@ -277,7 +277,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextSamples: "75日・75件",
             nextDetail: "+148.6枚・勝率50.7%・RB 1/324.9",
             recentPayout: "100.47%",
-            recentSamples: "8日・8件（符号推定 ※少数参考）",
+            recentSamples: "8日・8件 ※少数参考",
             recentDetail: "+82.4枚・勝率62.5%・RB 1/312.5",
           },
         ],
@@ -295,7 +295,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextSamples: "27日・27件",
             nextDetail: "+1,216.2枚・勝率59.3%",
             recentPayout: "勝率37.5%",
-            recentSamples: "8日・8件（符号期 ※少数参考）",
+            recentSamples: "8日・8件 ※少数参考",
             recentDetail: "ベース勝率40.6%（差枚は勝敗符号のみ）",
           },
           {
@@ -308,7 +308,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextSamples: "74日・74件",
             nextDetail: "+728.9枚・勝率43.2%",
             recentPayout: "勝率62.5%",
-            recentSamples: "8日・8件（符号期 ※少数参考）",
+            recentSamples: "8日・8件 ※少数参考",
             recentDetail: "ベース勝率50.0%（差枚は勝敗符号のみ）",
           },
           {
@@ -321,7 +321,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextSamples: "75日・75件",
             nextDetail: "+274.6枚・勝率42.7%",
             recentPayout: "勝率37.5%",
-            recentSamples: "8日・8件（符号期 ※少数参考）",
+            recentSamples: "8日・8件 ※少数参考",
             recentDetail: "ベース勝率32.8%（差枚は勝敗符号のみ）",
           },
           {
@@ -334,7 +334,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextSamples: "75日・75件",
             nextDetail: "+237.5枚・勝率48.0%",
             recentPayout: "勝率37.5%",
-            recentSamples: "8日・8件（符号期 ※少数参考）",
+            recentSamples: "8日・8件 ※少数参考",
             recentDetail: "ベース勝率40.8%（差枚は勝敗符号のみ）",
           },
           {
@@ -350,7 +350,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             daySplit: "実差枚期7日・7件・符号期7日・7件とも少数参考",
             hasSmallSampleWarning: true,
             recentPayout: "勝率85.7%",
-            recentSamples: "7日・7件（符号期 ※少数参考）",
+            recentSamples: "7日・7件 ※少数参考",
             recentDetail: "ベース勝率38.8%（差枚は勝敗符号のみ）",
           },
           {
@@ -363,7 +363,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextSamples: "37日・37件",
             nextDetail: "-37.6枚・勝率37.8%",
             recentPayout: "勝率37.5%",
-            recentSamples: "8日・8件（符号期 ※少数参考）",
+            recentSamples: "8日・8件 ※少数参考",
             recentDetail: "ベース勝率31.2%（差枚は勝敗符号のみ）",
           },
           {
@@ -376,7 +376,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextSamples: "73日・73件",
             nextDetail: "-84.7枚・勝率31.5%",
             recentPayout: "勝率50.0%",
-            recentSamples: "8日・8件（符号期 ※少数参考）",
+            recentSamples: "8日・8件 ※少数参考",
             recentDetail: "ベース勝率40.3%（差枚は勝敗符号のみ）",
           },
           {
@@ -389,7 +389,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextSamples: "18日・18件",
             nextDetail: "-490.4枚・勝率16.7%",
             recentPayout: "勝率50.0%",
-            recentSamples: "8日・8件（符号期 ※少数参考）",
+            recentSamples: "8日・8件 ※少数参考",
             recentDetail: "ベース勝率33.6%（差枚は勝敗符号のみ）",
           },
           {
@@ -405,7 +405,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             daySplit: "実差枚期2日・2件・符号期8日・8件とも少数参考",
             hasSmallSampleWarning: true,
             recentPayout: "勝率62.5%",
-            recentSamples: "8日・8件（符号期 ※少数参考）",
+            recentSamples: "8日・8件 ※少数参考",
             recentDetail: "ベース勝率36.1%（差枚は勝敗符号のみ）",
           },
           {
@@ -418,7 +418,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextSamples: "19日・19件",
             nextDetail: "-1,529.4枚・勝率5.3%",
             recentPayout: "勝率25.0%",
-            recentSamples: "8日・8件（符号期 ※少数参考）",
+            recentSamples: "8日・8件 ※少数参考",
             recentDetail: "ベース勝率34.9%（差枚は勝敗符号のみ）",
           },
         ],
@@ -436,7 +436,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextSamples: "74日・74件",
             nextDetail: "+360.5枚・勝率47.3%",
             recentPayout: "勝率37.5%",
-            recentSamples: "8日・8件（符号期 ※少数参考）",
+            recentSamples: "8日・8件 ※少数参考",
             recentDetail: "ベース勝率46.9%（差枚は勝敗符号のみ）",
           },
           {
@@ -449,7 +449,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextSamples: "49日・49件",
             nextDetail: "+444.1枚・勝率38.8%",
             recentPayout: "勝率14.3%",
-            recentSamples: "7日・7件（符号期 ※少数参考）",
+            recentSamples: "7日・7件 ※少数参考",
             recentDetail: "ベース勝率30.8%（差枚は勝敗符号のみ）",
           },
           {
@@ -462,7 +462,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextSamples: "41日・41件",
             nextDetail: "+480.2枚・勝率46.3%",
             recentPayout: "勝率25.0%",
-            recentSamples: "8日・8件（符号期 ※少数参考）",
+            recentSamples: "8日・8件 ※少数参考",
             recentDetail: "ベース勝率26.5%（差枚は勝敗符号のみ）",
           },
           {
@@ -475,7 +475,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextSamples: "73日・73件",
             nextDetail: "-12.8枚・勝率35.6%",
             recentPayout: "勝率71.4%",
-            recentSamples: "7日・7件（符号期 ※少数参考）",
+            recentSamples: "7日・7件 ※少数参考",
             recentDetail: "ベース勝率35.3%（差枚は勝敗符号のみ）",
           },
           {
@@ -488,7 +488,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextSamples: "71日・71件",
             nextDetail: "-163.8枚・勝率31.0%",
             recentPayout: "勝率12.5%",
-            recentSamples: "8日・8件（符号期 ※少数参考）",
+            recentSamples: "8日・8件 ※少数参考",
             recentDetail: "ベース勝率28.1%（差枚は勝敗符号のみ）",
           },
         ],
@@ -507,7 +507,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextSamples: "73日・73件",
             nextDetail: "+259.6枚・勝率43.8%・RB 1/414.3",
             recentPayout: "勝率25.0%",
-            recentSamples: "8日・8件（符号期 ※少数参考）",
+            recentSamples: "8日・8件 ※少数参考",
             recentDetail: "ベース勝率40.2%・RB 1/400.9",
           },
           {
@@ -521,7 +521,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextSamples: "23日・23件",
             nextDetail: "+159.1枚・勝率43.5%・RB 1/438.7",
             recentPayout: "勝率12.5%",
-            recentSamples: "8日・8件（符号期 ※少数参考）",
+            recentSamples: "8日・8件 ※少数参考",
             recentDetail: "ベース勝率35.7%・RB 1/514.3",
           },
           {
@@ -537,7 +537,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             daySplit: "実差枚期2日・2件 ※極少数参考（符号期8日・8件は勝率0.0%）",
             hasSmallSampleWarning: true,
             recentPayout: "勝率0.0%",
-            recentSamples: "8日・8件（符号期 ※少数参考）",
+            recentSamples: "8日・8件 ※少数参考",
             recentDetail: "ベース勝率8.0%・RB 1/563.0",
           },
           {
@@ -551,7 +551,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextSamples: "75日・75件",
             nextDetail: "-41.5枚・勝率38.7%・RB 1/384.2",
             recentPayout: "勝率37.5%",
-            recentSamples: "8日・8件（符号期 ※少数参考）",
+            recentSamples: "8日・8件 ※少数参考",
             recentDetail: "ベース勝率40.6%・RB 1/328.9",
           },
         ],
@@ -569,7 +569,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextSamples: "27日・27件",
             nextDetail: "+709.9枚・勝率59.3%・RB 1/354.2",
             recentPayout: "勝率25.0%",
-            recentSamples: "8日・8件（符号期 ※少数参考）",
+            recentSamples: "8日・8件 ※少数参考",
             recentDetail: "ベース勝率41.7%・RB 1/372.7",
           },
           {
@@ -582,7 +582,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextSamples: "70日・70件",
             nextDetail: "+564.8枚・勝率54.3%・RB 1/381.4",
             recentPayout: "勝率25.0%",
-            recentSamples: "8日・8件（符号期 ※少数参考）",
+            recentSamples: "8日・8件 ※少数参考",
             recentDetail: "ベース勝率16.7%・RB 1/350.0",
           },
           {
@@ -595,7 +595,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextSamples: "70日・70件",
             nextDetail: "+422.4枚・勝率50.0%・RB 1/500.2",
             recentPayout: "勝率37.5%",
-            recentSamples: "8日・8件（符号期 ※少数参考）",
+            recentSamples: "8日・8件 ※少数参考",
             recentDetail: "ベース勝率50.0%・RB 1/454.4",
           },
           {
@@ -609,7 +609,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextSamples: "74日・74件",
             nextDetail: "+91.6枚・勝率41.9%・RB 1/310.9",
             recentPayout: "勝率50.0%",
-            recentSamples: "8日・8件（符号期 ※少数参考）",
+            recentSamples: "8日・8件 ※少数参考",
             recentDetail: "ベース勝率42.9%・RB 1/336.7",
           },
           {
@@ -622,7 +622,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextSamples: "75日・75件",
             nextDetail: "+58.4枚・勝率49.3%・RB 1/474.9",
             recentPayout: "勝率75.0%",
-            recentSamples: "8日・8件（符号期 ※少数参考）",
+            recentSamples: "8日・8件 ※少数参考",
             recentDetail: "ベース勝率43.8%・RB 1/458.6",
           },
           {
@@ -635,7 +635,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextSamples: "73日・73件",
             nextDetail: "-16.1枚・勝率41.1%・RB 1/412.4",
             recentPayout: "勝率12.5%",
-            recentSamples: "8日・8件（符号期 ※少数参考）",
+            recentSamples: "8日・8件 ※少数参考",
             recentDetail: "ベース勝率29.2%・RB 1/759.5",
           },
           {
@@ -648,7 +648,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextSamples: "32日・32件",
             nextDetail: "-47.3枚・勝率31.2%・RB 1/373.4",
             recentPayout: "勝率0.0%",
-            recentSamples: "8日・8件（符号期 ※少数参考）",
+            recentSamples: "8日・8件 ※少数参考",
             recentDetail: "ベース勝率42.5%・RB 1/442.8",
           },
           {
@@ -661,7 +661,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextSamples: "55日・55件",
             nextDetail: "-48.8枚・勝率27.3%・RB 1/378.4",
             recentPayout: "勝率37.5%",
-            recentSamples: "8日・8件（符号期 ※少数参考）",
+            recentSamples: "8日・8件 ※少数参考",
             recentDetail: "ベース勝率29.2%・RB 1/311.3",
           },
         ],
@@ -671,13 +671,13 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
   normalDaySection: {
     title: "通常日（6・9のつく日以外・原則見送り／一部例外のみ）",
     categoryBlockTitle: "4分野別まとめ（実差枚 全台ベース vs 狙い台1位）",
-    baseColumnLabel: "全台ベース（実差枚・全期間）",
-    nextColumnLabel: "狙い台1位（実差枚・全期間）",
-    recentColumnLabel: "勝敗符号期（抜粋）",
+    baseColumnLabel: "全台ベース（25/06/28〜26/07/20・実差枚）",
+    nextColumnLabel: "狙い台1位（25/06/28〜26/07/20・実差枚）",
+    recentColumnLabel: "26/07/22〜26/09/02 符号期",
     machineBlockTitle: "主力35機種 個別成績（通常日）",
-    machineBaseColumnLabel: "全台ベース（実差枚・全期間）",
-    machineNextColumnLabel: "狙い台1位（実差枚・全期間）",
-    machineRecentColumnLabel: "勝敗符号期34日 狙い台1位",
+    machineBaseColumnLabel: "全台ベース（25/06/28〜26/07/20・実差枚）",
+    machineNextColumnLabel: "狙い台1位（25/06/28〜26/07/20・実差枚）",
+    machineRecentColumnLabel: "狙い台1位（26/07/22〜26/09/02・符号期）",
     subtitle:
       "実差枚評価292日（全153機種 98.59%［延べ141,305台・-75.6枚］）＋ 勝敗符号評価34日 ／ 原則回収帯のため見送り推奨（例外：L北斗・ディスクアップUR・ジャグ8横断1日1台・モンキーV・カバネリ海門のみプラス圏）",
     highlightChips: [
@@ -784,7 +784,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextSamples: "287日・287件",
             nextDetail: "+53.9枚・勝率35.5%・RB 1/309.1",
             recentPayout: "101.05%",
-            recentSamples: "34日・34件（符号推定）",
+            recentSamples: "34日・34件",
             recentDetail: "+72.2枚・勝率35.3%・RB 1/280.5",
           },
           {
@@ -799,7 +799,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextSamples: "220日・220件",
             nextDetail: "+57.1枚・勝率32.7%・RB 1/343.9",
             recentPayout: "96.62%",
-            recentSamples: "34日・34件（符号推定）",
+            recentSamples: "34日・34件",
             recentDetail: "-174.2枚・勝率26.5%・RB 1/315.8",
           },
           {
@@ -814,7 +814,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextSamples: "287日・287件",
             nextDetail: "+15.5枚・勝率32.8%・RB 1/368.8",
             recentPayout: "103.30%",
-            recentSamples: "34日・34件（符号推定）",
+            recentSamples: "34日・34件",
             recentDetail: "+203.9枚・勝率47.1%・RB 1/362.6",
           },
           {
@@ -829,7 +829,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextSamples: "287日・287件",
             nextDetail: "-7.1枚・勝率30.7%・RB 1/348.1",
             recentPayout: "95.95%",
-            recentSamples: "34日・34件（符号推定）",
+            recentSamples: "34日・34件",
             recentDetail: "-215.7枚・勝率29.4%・RB 1/314.1",
           },
           {
@@ -844,7 +844,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextSamples: "287日・287件",
             nextDetail: "-22.4枚・勝率37.6%・RB 1/303.8",
             recentPayout: "103.01%",
-            recentSamples: "34日・34件（符号推定）",
+            recentSamples: "34日・34件",
             recentDetail: "+247.3枚・勝率41.2%・RB 1/295.4",
           },
           {
@@ -859,7 +859,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextSamples: "287日・287件",
             nextDetail: "-15.5枚・勝率32.4%・RB 1/342.7",
             recentPayout: "102.85%",
-            recentSamples: "34日・34件（符号推定）",
+            recentSamples: "34日・34件",
             recentDetail: "+143.8枚・勝率35.3%・RB 1/302.2",
           },
           {
@@ -874,7 +874,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextSamples: "287日・287件",
             nextDetail: "-81.2枚・勝率31.7%・RB 1/344.6",
             recentPayout: "99.95%",
-            recentSamples: "34日・34件（符号推定）",
+            recentSamples: "34日・34件",
             recentDetail: "-6.0枚・勝率52.9%・RB 1/317.3",
           },
           {
@@ -889,7 +889,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextSamples: "287日・287件",
             nextDetail: "-78.2枚・勝率28.2%・RB 1/395.6",
             recentPayout: "92.50%",
-            recentSamples: "34日・34件（符号推定）",
+            recentSamples: "34日・34件",
             recentDetail: "-207.5枚・勝率11.8%・RB 1/467.7",
           },
         ],
@@ -909,7 +909,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextSamples: "290日・290件",
             nextDetail: "+135.3枚・勝率31.4%",
             recentPayout: "勝率29.4%",
-            recentSamples: "34日・34件（符号期）",
+            recentSamples: "34日・34件",
             recentDetail: "ベース勝率32.8%（差枚は勝敗符号のみ）",
           },
           {
@@ -924,7 +924,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextSamples: "287日・287件",
             nextDetail: "+76.0枚・勝率33.1%",
             recentPayout: "勝率32.4%",
-            recentSamples: "34日・34件（符号期）",
+            recentSamples: "34日・34件",
             recentDetail: "ベース勝率34.0%（差枚は勝敗符号のみ）",
           },
           {
@@ -939,7 +939,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextSamples: "100日・100件",
             nextDetail: "+93.4枚・勝率32.0%",
             recentPayout: "勝率23.5%",
-            recentSamples: "34日・34件（符号期）",
+            recentSamples: "34日・34件",
             recentDetail: "ベース勝率25.1%（差枚は勝敗符号のみ）",
           },
           {
@@ -954,7 +954,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextSamples: "145日・145件",
             nextDetail: "+62.2枚・勝率29.7%",
             recentPayout: "勝率11.8%",
-            recentSamples: "34日・34件（符号期）",
+            recentSamples: "34日・34件",
             recentDetail: "ベース勝率19.1%（差枚は勝敗符号のみ）",
           },
           {
@@ -970,7 +970,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextSamples: "7日・7件 ※少数参考",
             nextDetail: "+24.1枚・勝率71.4%",
             recentPayout: "勝率44.1%",
-            recentSamples: "34日・34件（符号期）",
+            recentSamples: "34日・34件",
             recentDetail: "ベース勝率28.8%（差枚は勝敗符号のみ）",
           },
           {
@@ -985,7 +985,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextSamples: "283日・283件",
             nextDetail: "-8.3枚・勝率24.7%",
             recentPayout: "勝率23.5%",
-            recentSamples: "34日・34件（符号期）",
+            recentSamples: "34日・34件",
             recentDetail: "ベース勝率24.2%（差枚は勝敗符号のみ）",
           },
           {
@@ -1000,7 +1000,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextSamples: "65日・65件",
             nextDetail: "-55.0枚・勝率32.3%",
             recentPayout: "勝率11.8%",
-            recentSamples: "34日・34件（符号期）",
+            recentSamples: "34日・34件",
             recentDetail: "ベース勝率22.2%（差枚は勝敗符号のみ）",
           },
           {
@@ -1015,7 +1015,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextSamples: "25日・25件",
             nextDetail: "-95.0枚・勝率36.0%",
             recentPayout: "勝率25.0%",
-            recentSamples: "32日・32件（符号期）",
+            recentSamples: "32日・32件",
             recentDetail: "ベース勝率34.7%（差枚は勝敗符号のみ）",
           },
           {
@@ -1030,7 +1030,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextSamples: "70日・70件",
             nextDetail: "-198.8枚・勝率27.1%",
             recentPayout: "勝率26.5%",
-            recentSamples: "34日・34件（符号期）",
+            recentSamples: "34日・34件",
             recentDetail: "ベース勝率28.2%（差枚は勝敗符号のみ）",
           },
           {
@@ -1045,7 +1045,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextSamples: "282日・282件",
             nextDetail: "-442.9枚・勝率25.9%",
             recentPayout: "勝率23.5%",
-            recentSamples: "34日・34件（符号期）",
+            recentSamples: "34日・34件",
             recentDetail: "ベース勝率31.2%（差枚は勝敗符号のみ）",
           },
         ],
@@ -1065,7 +1065,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextSamples: "189日・189件",
             nextDetail: "-1.8枚・勝率23.8%",
             recentPayout: "勝率6.3%",
-            recentSamples: "32日・32件（符号期）",
+            recentSamples: "32日・32件",
             recentDetail: "ベース勝率15.8%（差枚は勝敗符号のみ）",
           },
           {
@@ -1080,7 +1080,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextSamples: "285日・285件",
             nextDetail: "-10.1枚・勝率32.6%",
             recentPayout: "勝率11.8%",
-            recentSamples: "34日・34件（符号期）",
+            recentSamples: "34日・34件",
             recentDetail: "ベース勝率20.6%（差枚は勝敗符号のみ）",
           },
           {
@@ -1095,7 +1095,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextSamples: "283日・283件",
             nextDetail: "-40.6枚・勝率27.6%",
             recentPayout: "勝率18.8%",
-            recentSamples: "32日・32件（符号期）",
+            recentSamples: "32日・32件",
             recentDetail: "ベース勝率22.3%（差枚は勝敗符号のみ）",
           },
           {
@@ -1110,7 +1110,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextSamples: "276日・276件",
             nextDetail: "-58.8枚・勝率28.6%",
             recentPayout: "勝率26.5%",
-            recentSamples: "34日・34件（符号期）",
+            recentSamples: "34日・34件",
             recentDetail: "ベース勝率26.5%（差枚は勝敗符号のみ）",
           },
           {
@@ -1125,7 +1125,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextSamples: "155日・155件",
             nextDetail: "-104.4枚・勝率31.6%",
             recentPayout: "勝率11.8%",
-            recentSamples: "34日・34件（符号期）",
+            recentSamples: "34日・34件",
             recentDetail: "ベース勝率10.1%（差枚は勝敗符号のみ）",
           },
         ],
@@ -1146,7 +1146,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextSamples: "7日・7件 ※少数参考",
             nextDetail: "+106.9枚・勝率28.6%・RB 1/490.1",
             recentPayout: "勝率5.9%",
-            recentSamples: "34日・34件（符号期）",
+            recentSamples: "34日・34件",
             recentDetail: "ベース勝率5.7%・RB 1/469.6",
           },
           {
@@ -1161,7 +1161,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextSamples: "283日・283件",
             nextDetail: "-109.2枚・勝率24.4%・RB 1/463.2",
             recentPayout: "勝率23.5%",
-            recentSamples: "34日・34件（符号期）",
+            recentSamples: "34日・34件",
             recentDetail: "ベース勝率27.3%・RB 1/434.7",
           },
           {
@@ -1176,7 +1176,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextSamples: "86日・86件",
             nextDetail: "-181.2枚・勝率29.1%・RB 1/533.9",
             recentPayout: "勝率20.6%",
-            recentSamples: "34日・34件（符号期）",
+            recentSamples: "34日・34件",
             recentDetail: "ベース勝率31.9%・RB 1/481.6",
           },
           {
@@ -1191,7 +1191,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextSamples: "287日・287件",
             nextDetail: "-312.3枚・勝率36.9%・RB 1/394.0",
             recentPayout: "勝率32.4%",
-            recentSamples: "34日・34件（符号期）",
+            recentSamples: "34日・34件",
             recentDetail: "ベース勝率39.6%・RB 1/285.1",
           },
         ],
@@ -1211,7 +1211,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextSamples: "215日・215件",
             nextDetail: "+78.0枚・勝率34.9%・RB 1/417.3",
             recentPayout: "勝率20.6%",
-            recentSamples: "34日・34件（符号期）",
+            recentSamples: "34日・34件",
             recentDetail: "ベース勝率31.4%・RB 1/398.4",
           },
           {
@@ -1226,7 +1226,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextSamples: "277日・277件",
             nextDetail: "+177.6枚・勝率48.7%・RB 1/487.5",
             recentPayout: "勝率52.9%",
-            recentSamples: "34日・34件（符号期）",
+            recentSamples: "34日・34件",
             recentDetail: "ベース勝率49.0%・RB 1/496.1",
           },
           {
@@ -1241,7 +1241,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextSamples: "119日・119件",
             nextDetail: "+116.1枚・勝率38.7%・RB 1/379.3",
             recentPayout: "勝率38.2%",
-            recentSamples: "34日・34件（符号期）",
+            recentSamples: "34日・34件",
             recentDetail: "ベース勝率35.9%・RB 1/366.2",
           },
           {
@@ -1256,7 +1256,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextSamples: "283日・283件",
             nextDetail: "+14.2枚・勝率34.3%・RB 1/397.3",
             recentPayout: "勝率23.5%",
-            recentSamples: "34日・34件（符号期）",
+            recentSamples: "34日・34件",
             recentDetail: "ベース勝率22.6%・RB 1/469.8",
           },
           {
@@ -1271,7 +1271,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextSamples: "285日・285件",
             nextDetail: "+2.3枚・勝率34.4%・RB 1/351.8",
             recentPayout: "勝率38.2%",
-            recentSamples: "34日・34件（符号期）",
+            recentSamples: "34日・34件",
             recentDetail: "ベース勝率27.3%・RB 1/341.7",
           },
           {
@@ -1286,7 +1286,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextSamples: "97日・97件",
             nextDetail: "+1.2枚・勝率40.2%・RB 1/443.0",
             recentPayout: "勝率29.4%",
-            recentSamples: "34日・34件（符号期）",
+            recentSamples: "34日・34件",
             recentDetail: "ベース勝率32.4%・RB 1/388.9",
           },
           {
@@ -1301,7 +1301,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextSamples: "287日・287件",
             nextDetail: "-37.8枚・勝率41.1%・RB 1/493.9",
             recentPayout: "勝率44.1%",
-            recentSamples: "34日・34件（符号期）",
+            recentSamples: "34日・34件",
             recentDetail: "ベース勝率44.9%・RB 1/611.9",
           },
           {
@@ -1316,7 +1316,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextSamples: "273日・273件",
             nextDetail: "-56.6枚・勝率35.9%・RB 1/436.4",
             recentPayout: "勝率20.6%",
-            recentSamples: "34日・34件（符号期）",
+            recentSamples: "34日・34件",
             recentDetail: "ベース勝率28.4%・RB 1/440.6",
           },
         ],
@@ -1327,9 +1327,9 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
     eventDayAuditTitle: "特定日裏取り（実差枚368日 vs 勝敗符号42日）",
     auditColumns: {
       label: "日区分・候補日",
-      overall: "全153機種（実差枚368日）",
+      overall: "全153機種（25/06/28〜26/07/20）",
       main: "主力AT10（実差枚）",
-      periodSplit: "勝敗符号期（42日）",
+      periodSplit: "符号期（26/07/22〜26/09/02）",
       jugglerRb: "ジャグラー8（RB確率）",
       verdict: "判定",
     },

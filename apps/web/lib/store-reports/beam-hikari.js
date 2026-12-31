@@ -14,7 +14,7 @@ export const BEAM_HIKARI_REPORT = {
   locationSummary:
     "福岡県大野城市御笠川1-13-3（太宰府市朱雀1丁目から直線 5.79 km・全134機種／現役2台以上54機種完備）",
   logicStatusNotice:
-    "本レポートの深掘り検証で確定した店舗専用ロジックは、すでにWebアプリの固定ロジックとして反映済みです（各店舗ベストな1本を自動適用）。ジャグラー／AT・沖ドキの2分野自動分岐の専用ロジックを本実装・固定適用済みで、ネオアイム機種別評価の100点再設計・全日2列空間配置・支持率比見送り撤廃への刷新、および維持AT5機種の0点自動補完改修・ヴァルヴレイヴ2／L北斗の共通枠置換を含む主力AT12機種併用運用も反映済みです。表中の「狙い台1位（全期間）」は直近90日を含む全期間の通算成績、右端はそのうち直近90日のみを切り抜いた成績です。",
+    "本レポートの深掘り検証で確定した店舗専用ロジックは、すでにWebアプリの固定ロジックとして反映済みです（各店舗ベストな1本を自動適用）。ジャグラー／AT・沖ドキの2分野自動分岐の専用ロジックを本実装・固定適用済みで、ネオアイム機種別評価の100点再設計・全日2列空間配置・支持率比見送り撤廃への刷新、および維持AT5機種の0点自動補完改修・ヴァルヴレイヴ2／L北斗の共通枠置換を含む主力AT12機種併用運用も反映済みです。表中の「狙い台1位」は直近90日を含む全期間の通算成績、右端はそのうち直近90日のみを切り抜いた成績です。",
   quickCards: [
     {
       id: "event-days",
@@ -67,13 +67,13 @@ export const BEAM_HIKARI_REPORT = {
   eventDaySection: {
     title: "特定日（6のつく日・3のつく日）",
     categoryBlockTitle: "4分野別まとめ（特定日3・6 全台ベース vs 狙い台1位）",
-    baseColumnLabel: "全台ベース（全期間）",
-    nextColumnLabel: "狙い台1位（全期間）",
-    recentColumnLabel: "直近90日（抜粋）",
+    baseColumnLabel: "全台ベース（25/04/22〜26/09/02）",
+    nextColumnLabel: "狙い台1位（25/04/22〜26/09/02）",
+    recentColumnLabel: "26/06/01〜26/09/02 抜粋",
     machineBlockTitle: "主要28機種 個別成績（特定日3・6の日）",
-    machineBaseColumnLabel: "全台ベース（全期間）",
-    machineNextColumnLabel: "狙い台1位（全期間）",
-    machineRecentColumnLabel: "直近90日 狙い台1位",
+    machineBaseColumnLabel: "全台ベース（25/04/22〜26/09/02）",
+    machineNextColumnLabel: "狙い台1位（25/04/22〜26/09/02）",
+    machineRecentColumnLabel: "狙い台1位（26/06/01〜26/09/02）",
     subtitle:
       "評価98特定日（6の日49日・3の日49日／予測評価97日）／ ジャグラー6機種ベース 100.94% → 専用ロジック 103.16%（ネオアイム機種別評価 104.06%）、主力AT12ベース 101.00% → 専用ロジック 103.26%・主力AT12併用 105.09%",
     highlightChips: [
@@ -159,7 +159,7 @@ export const BEAM_HIKARI_REPORT = {
             nextDetail: "+711.4枚・勝率53.4%・RB 1/279.1（専用ロジック共通枠でも 103.16%［58件・RB 1/284.5］）",
             daySplit: "6の日 104.42%（29件・RB 1/282.1）／ 3の日 103.60%（29件・RB 1/275.3）",
             recentPayout: "105.71%",
-            recentSamples: "90日・90件（直近90日全日・機種別）",
+            recentSamples: "90日・90件（全日・機種別）",
             recentDetail: "+1,042.0枚・勝率70.0%・RB 1/263.0",
           },
           {
@@ -173,7 +173,7 @@ export const BEAM_HIKARI_REPORT = {
             nextSamples: "97日・97件（専用ロジック）",
             nextDetail: "+750.3枚・勝率64.9%・RB 1/297.2",
             recentPayout: "103.33%",
-            recentSamples: "90日・90件（直近90日全日・専用ロジック）",
+            recentSamples: "90日・90件（全日）",
             recentDetail: "+626.6枚・勝率63.3%・RB 1/295.6",
           },
           {
@@ -187,7 +187,7 @@ export const BEAM_HIKARI_REPORT = {
             nextSamples: "97日・97件（専用ロジック）",
             nextDetail: "+591.7枚・勝率55.7%・RB 1/337.4",
             recentPayout: "102.39%",
-            recentSamples: "90日・90件（直近90日全日・専用ロジック）",
+            recentSamples: "90日・90件（全日）",
             recentDetail: "+286.0枚・勝率48.9%・RB 1/318.5",
           },
           {
@@ -201,7 +201,7 @@ export const BEAM_HIKARI_REPORT = {
             nextSamples: "97日・97件（専用ロジック）",
             nextDetail: "+376.7枚・勝率48.5%・RB 1/301.7",
             recentPayout: "101.48%",
-            recentSamples: "90日・90件（直近90日全日・専用ロジック）",
+            recentSamples: "90日・90件（全日）",
             recentDetail: "+169.1枚・勝率45.6%・RB 1/288.3",
           },
           {
@@ -215,7 +215,7 @@ export const BEAM_HIKARI_REPORT = {
             nextSamples: "97日・97件（専用ロジック）",
             nextDetail: "+425.6枚・勝率54.6%・RB 1/312.9",
             recentPayout: "102.63%",
-            recentSamples: "90日・90件（直近90日全日・専用ロジック）",
+            recentSamples: "90日・90件（全日）",
             recentDetail: "+375.2枚・勝率48.9%・RB 1/316.9",
           },
           {
@@ -229,7 +229,7 @@ export const BEAM_HIKARI_REPORT = {
             nextSamples: "97日・97件（専用ロジック）",
             nextDetail: "+302.4枚・勝率49.5%・RB 1/283.4",
             recentPayout: "102.14%",
-            recentSamples: "90日・90件（直近90日全日・専用ロジック）",
+            recentSamples: "90日・90件（全日）",
             recentDetail: "+294.5枚・勝率57.8%・RB 1/285.7",
           },
         ],
@@ -248,7 +248,7 @@ export const BEAM_HIKARI_REPORT = {
             nextSamples: "35日・35件（専用ロジック）",
             nextDetail: "+1,350.7枚・勝率54.3%（併用の機種別評価も特定日 107.62%［後半 112.79%］と盤石）",
             recentPayout: "107.07%",
-            recentSamples: "18日・18件（直近90日特定日・専用ロジック）",
+            recentSamples: "18日・18件（特定日）",
             recentDetail: "+1,075.7枚・勝率50.0%（併用の機種別評価 直近90日特定日 112.79%）",
           },
           {
@@ -262,7 +262,7 @@ export const BEAM_HIKARI_REPORT = {
             nextSamples: "57日・57件（専用ロジック）",
             nextDetail: "+599.6枚・勝率42.1%（前半101.35%／後半111.42%）",
             recentPayout: "109.83%",
-            recentSamples: "18日・18件（直近90日特定日・専用ロジック）",
+            recentSamples: "18日・18件（特定日）",
             recentDetail: "+826.2枚・勝率38.9%",
           },
           {
@@ -276,7 +276,7 @@ export const BEAM_HIKARI_REPORT = {
             nextSamples: "97日・97件（専用ロジック）",
             nextDetail: "+473.1枚・勝率39.2%（前半103.95%／後半105.05%）",
             recentPayout: "104.01%",
-            recentSamples: "18日・18件（直近90日特定日・専用ロジック）",
+            recentSamples: "18日・18件（特定日）",
             recentDetail: "+310.9枚・勝率33.3%",
           },
           {
@@ -290,7 +290,7 @@ export const BEAM_HIKARI_REPORT = {
             nextSamples: "97日・97件（専用ロジック）",
             nextDetail: "+527.4枚・勝率45.4%（全4四半期100.8%超）",
             recentPayout: "102.69%",
-            recentSamples: "18日・18件（直近90日特定日・専用ロジック）",
+            recentSamples: "18日・18件（特定日）",
             recentDetail: "+237.8枚・勝率22.2%",
           },
           {
@@ -304,7 +304,7 @@ export const BEAM_HIKARI_REPORT = {
             nextSamples: "96日・96件（専用ロジック）",
             nextDetail: "+768.1枚・勝率51.0%（併用の特定日向け機種別評価 0点超は特定日 104.48%・直近90日 106.28%）",
             recentPayout: "99.03%",
-            recentSamples: "18日・18件（直近90日特定日・専用ロジック）",
+            recentSamples: "18日・18件（特定日）",
             recentDetail: "-140.8枚・勝率33.3%（併用の特定日向け機種別評価 直近90日特定日は 106.28%）",
           },
           {
@@ -318,7 +318,7 @@ export const BEAM_HIKARI_REPORT = {
             nextSamples: "97日・97件（専用ロジック）",
             nextDetail: "+314.5枚・勝率40.2%（前半102.35%／後半102.90%）",
             recentPayout: "109.07%",
-            recentSamples: "18日・18件（直近90日特定日・専用ロジック）",
+            recentSamples: "18日・18件（特定日）",
             recentDetail: "+1,164.6枚・勝率38.9%",
           },
           {
@@ -332,7 +332,7 @@ export const BEAM_HIKARI_REPORT = {
             nextSamples: "95日・95件（専用ロジック）",
             nextDetail: "+322.1枚・勝率38.9%（50点/70点厳選併用推奨）",
             recentPayout: "99.85%",
-            recentSamples: "18日・18件（直近90日特定日・専用ロジック）",
+            recentSamples: "18日・18件（特定日）",
             recentDetail: "-16.4枚・勝率27.8%",
           },
           {
@@ -346,7 +346,7 @@ export const BEAM_HIKARI_REPORT = {
             nextSamples: "84日・84件（専用ロジック）",
             nextDetail: "+406.3枚・勝率45.2%（併用の機種別評価は特定日 110.98%［後半 106.18%・直近90日 106.31%］）",
             recentPayout: "95.94%",
-            recentSamples: "18日・18件（直近90日特定日・専用ロジック）",
+            recentSamples: "18日・18件（特定日）",
             recentDetail: "-624.2枚・勝率33.3%（併用の機種別評価 直近90日特定日 106.31%）",
           },
           {
@@ -360,7 +360,7 @@ export const BEAM_HIKARI_REPORT = {
             nextSamples: "97日・97件（専用ロジック）",
             nextDetail: "+190.0枚・勝率36.1%（前半102.40%／後半100.85%）",
             recentPayout: "108.22%",
-            recentSamples: "18日・18件（直近90日特定日・専用ロジック）",
+            recentSamples: "18日・18件（特定日）",
             recentDetail: "+843.3枚・勝率50.0%",
           },
           {
@@ -374,7 +374,7 @@ export const BEAM_HIKARI_REPORT = {
             nextSamples: "46日・46件（専用ロジック）",
             nextDetail: "+222.0枚・勝率45.7%（併用の特定日向け機種別評価 0点超は特定日 106.08%・直近90日 101.02%）",
             recentPayout: "95.29%",
-            recentSamples: "18日・18件（直近90日特定日・専用ロジック）",
+            recentSamples: "18日・18件（特定日）",
             recentDetail: "-458.8枚・勝率27.8%（併用の特定日向け機種別評価 直近90日特定日 101.02%）",
           },
           {
@@ -388,7 +388,7 @@ export const BEAM_HIKARI_REPORT = {
             nextSamples: "26日・26件（専用ロジック）",
             nextDetail: "+269.8枚・勝率42.3%（併用の機種別評価 0点超は特定日 113.46%・直近90日 117.06%）",
             recentPayout: "107.74%",
-            recentSamples: "18日・18件（直近90日特定日・専用ロジック）",
+            recentSamples: "18日・18件（特定日）",
             recentDetail: "+1,637.3枚・勝率50.0%",
           },
           {
@@ -402,7 +402,7 @@ export const BEAM_HIKARI_REPORT = {
             nextSamples: "10日・10件（専用ロジック）",
             nextDetail: "+194.8枚・勝率50.0%",
             recentPayout: "101.19%",
-            recentSamples: "10日・10件（直近90日特定日・専用ロジック）",
+            recentSamples: "10日・10件（特定日）",
             recentDetail: "+194.8枚・勝率50.0%",
           },
           {
@@ -416,7 +416,7 @@ export const BEAM_HIKARI_REPORT = {
             nextSamples: "16日・16件（専用ロジック）",
             nextDetail: "-1,626.9枚・勝率25.0%（AT12推奨群から除外）",
             recentPayout: "92.43%",
-            recentSamples: "16日・16件（直近90日特定日・専用ロジック）",
+            recentSamples: "16日・16件（特定日）",
             recentDetail: "-1,626.9枚・勝率25.0%",
           },
         ],
@@ -436,7 +436,7 @@ export const BEAM_HIKARI_REPORT = {
             nextSamples: "98日対象・沖ドキ2機種専用案（不採用）",
             nextDetail: "後半99.16%・直近90日 93.43%へ失速。従来のBLACK機種別評価も特定日 98.18%（直近90日 95.54%）",
             recentPayout: "93.43%",
-            recentSamples: "18日対象・直近90日特定日（専用案不採用）",
+            recentSamples: "18日対象（特定日・専用案不採用）",
             recentDetail: "完全見送り（ゴージャス30も積極推奨から除外）",
           },
           {
@@ -450,7 +450,7 @@ export const BEAM_HIKARI_REPORT = {
             nextSamples: "ベース参考枠",
             nextDetail: "その他A6共通専用案は直近90日 99.54%失速のため不採用",
             recentPayout: "100.04%",
-            recentSamples: "18日・延べ36台（直近90日特定日ベース）",
+            recentSamples: "18日・延べ36台（特定日ベース）",
             recentDetail: "+4.2枚・勝率47.2%・RB 1/449.9（技術介入ベース枠としてのみ参考）",
           },
           {
@@ -465,7 +465,7 @@ export const BEAM_HIKARI_REPORT = {
             nextSamples: "42日対象・スマスロ ハナビ旧機種別評価（特定日）",
             nextDetail: "従来のスマスロ ハナビ機種別評価も直近90日 99.35%と不振。その他A6専用案も直近90日 99.54%へ失速",
             recentPayout: "99.54%",
-            recentSamples: "18日対象・直近90日特定日（その他A6専用案）",
+            recentSamples: "18日対象（特定日・その他A6専用案）",
             recentDetail: "原則見送り対象",
           },
         ],
@@ -475,13 +475,13 @@ export const BEAM_HIKARI_REPORT = {
   normalDaySection: {
     title: "通常日（3・6のつく日以外｜380営業日）",
     categoryBlockTitle: "4分野別まとめ（通常日 全台ベース vs 狙い台1位）",
-    baseColumnLabel: "全台ベース（全期間）",
-    nextColumnLabel: "狙い台1位（全期間）",
-    recentColumnLabel: "直近90日（抜粋）",
+    baseColumnLabel: "全台ベース（25/04/22〜26/09/02）",
+    nextColumnLabel: "狙い台1位（25/04/22〜26/09/02）",
+    recentColumnLabel: "26/06/01〜26/09/02 抜粋",
     machineBlockTitle: "主要機種 個別成績（通常日）",
-    machineBaseColumnLabel: "全台ベース（全期間）",
-    machineNextColumnLabel: "狙い台1位（全期間）",
-    machineRecentColumnLabel: "直近90日 狙い台1位（全日）",
+    machineBaseColumnLabel: "全台ベース（25/04/22〜26/09/02）",
+    machineNextColumnLabel: "狙い台1位（25/04/22〜26/09/02）",
+    machineRecentColumnLabel: "狙い台1位（26/06/01〜26/09/02・全日）",
     subtitle:
       "ジャグラー系は通常日でも専用ロジック 102.25%（ネオアイム機種別評価 104.69%・RB 1/271.6）と毎日超強力。一方、主力AT共通枠は通常日 99.70%（回収帯）のため原則完全見送り（維持機種別3機種のみ例外）",
     highlightChips: [
@@ -561,7 +561,7 @@ export const BEAM_HIKARI_REPORT = {
             nextSamples: "228日・228件（機種別・反映済み）",
             nextDetail: "+788.4枚・勝率63.6%・RB 1/271.6（専用ロジック共通枠でも 104.43%［228件・RB 1/276.1］）",
             recentPayout: "105.71%",
-            recentSamples: "90日・90件（直近90日全日・機種別）",
+            recentSamples: "90日・90件（機種別）",
             recentDetail: "+1,042.0枚・勝率70.0%・RB 1/263.0",
           },
           {
@@ -577,7 +577,7 @@ export const BEAM_HIKARI_REPORT = {
             nextSamples: "379日・379件（専用ロジック）",
             nextDetail: "+408.0枚・勝率55.4%・RB 1/303.0",
             recentPayout: "103.33%",
-            recentSamples: "90日・90件（直近90日全日・専用ロジック）",
+            recentSamples: "90日・90件",
             recentDetail: "+626.6枚・勝率63.3%・RB 1/295.6",
           },
           {
@@ -592,7 +592,7 @@ export const BEAM_HIKARI_REPORT = {
             nextSamples: "379日・379件（専用ロジック）",
             nextDetail: "+221.5枚・勝率48.5%・RB 1/335.3",
             recentPayout: "102.39%",
-            recentSamples: "90日・90件（直近90日全日・専用ロジック）",
+            recentSamples: "90日・90件",
             recentDetail: "+286.0枚・勝率48.9%・RB 1/318.5",
           },
           {
@@ -607,7 +607,7 @@ export const BEAM_HIKARI_REPORT = {
             nextSamples: "379日・379件（専用ロジック）",
             nextDetail: "+160.3枚・勝率42.5%・RB 1/307.3",
             recentPayout: "101.48%",
-            recentSamples: "90日・90件（直近90日全日・専用ロジック）",
+            recentSamples: "90日・90件",
             recentDetail: "+169.1枚・勝率45.6%・RB 1/288.3",
           },
           {
@@ -622,7 +622,7 @@ export const BEAM_HIKARI_REPORT = {
             nextSamples: "379日・379件（専用ロジック）",
             nextDetail: "+202.1枚・勝率47.0%・RB 1/286.1",
             recentPayout: "102.14%",
-            recentSamples: "90日・90件（直近90日全日・専用ロジック）",
+            recentSamples: "90日・90件",
             recentDetail: "+294.5枚・勝率57.8%・RB 1/285.7",
           },
           {
@@ -637,7 +637,7 @@ export const BEAM_HIKARI_REPORT = {
             nextSamples: "379日・379件（専用ロジック）",
             nextDetail: "+197.4枚・勝率44.3%・RB 1/323.5",
             recentPayout: "102.63%",
-            recentSamples: "90日・90件（直近90日全日・専用ロジック）",
+            recentSamples: "90日・90件",
             recentDetail: "+375.2枚・勝率48.9%・RB 1/316.9",
           },
         ],
@@ -658,7 +658,7 @@ export const BEAM_HIKARI_REPORT = {
             nextSamples: "135日・135件（専用ロジック）",
             nextDetail: "+81.0枚・勝率43.7%（通常日は併用の機種別評価 103.50% を参照）",
             recentPayout: "102.50%",
-            recentSamples: "170日・170件（全日・専用ロジック）",
+            recentSamples: "170日・170件（25/04/22〜26/09/02）",
             recentDetail: "+342.4枚（併用の機種別評価 全日・直近90日 106.38%）",
           },
           {
@@ -674,7 +674,7 @@ export const BEAM_HIKARI_REPORT = {
             nextSamples: "376日・376件（専用ロジック）",
             nextDetail: "-132.5枚・勝率34.3%（共通枠は通常日見送り）",
             recentPayout: "100.43%",
-            recentSamples: "472日・472件（全日・専用ロジック）",
+            recentSamples: "472日・472件（25/04/22〜26/09/02）",
             recentDetail: "+50.6枚（併用の特定日向け機種別評価 全日・直近90日 104.36%）",
           },
           {
@@ -690,7 +690,7 @@ export const BEAM_HIKARI_REPORT = {
             nextSamples: "101日・101件（専用ロジック）",
             nextDetail: "+102.7枚・勝率43.6%（基本は3・6特定日推奨）",
             recentPayout: "100.68%",
-            recentSamples: "127日・127件（全日・専用ロジック）",
+            recentSamples: "127日・127件（25/04/22〜26/09/02）",
             recentDetail: "+136.9枚（併用の機種別評価 全日・直近90日 105.79%）",
           },
           {
@@ -718,7 +718,7 @@ export const BEAM_HIKARI_REPORT = {
       label: "日区分・候補日",
       overall: "全134機種（478日）",
       main: "主力AT13機種（478日）",
-      periodSplit: "前後半・直近90日推移",
+      periodSplit: "前後半・26/06/01〜26/09/02推移",
       jugglerRb: "ジャグラー6（RB確率）",
       verdict: "判定",
     },

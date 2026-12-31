@@ -14,7 +14,7 @@ export const HINODE_SHIME_REPORT = {
   locationSummary:
     "福岡県糟屋郡志免町南里6-12-1（太宰府市朱雀1丁目から直線 11.26 km・パチンコ440台／スロット238台・計678台）",
   logicStatusNotice:
-    "本レポートの深掘り検証で確定した店舗専用ロジック（4分野自動分岐・同符号区分90日窓・14日空白リセット・対象機種補完）と専用店舗設定は、すでにWebアプリの固定ロジックとして反映済みです（各店舗ベストな1本を自動適用）。表中の「狙い台1位（全期間）」は直近新規期を含む全期間の通算成績、右端はそのうち直近期間のみを切り抜いた成績です。なお2026-10-13以降は差枚が勝敗符号（±1/0）かつAT・沖スロが通常時G数表記へ切り替わっており、ジャグラーはボーナス換算、非ジャグラー系は勝率で検証しています。",
+    "本レポートの深掘り検証で確定した店舗専用ロジック（4分野自動分岐・同符号区分90日窓・14日空白リセット・対象機種補完）と専用店舗設定は、すでにWebアプリの固定ロジックとして反映済みです（各店舗ベストな1本を自動適用）。表中の「狙い台1位」は直近新規期を含む全期間の通算成績、右端はそのうち直近期間のみを切り抜いた成績です。なお2026-10-13以降は差枚が勝敗符号（±1/0）かつAT・沖スロが通常時G数表記へ切り替わっており、ジャグラーはボーナス換算、非ジャグラー系は勝率で検証しています。",
   quickCards: [
     {
       id: "event-days",
@@ -70,13 +70,13 @@ export const HINODE_SHIME_REPORT = {
     subtitle:
       "実差枚クリーン評価45日（月末29日＋店休明け16日［重複0日］）／ 主力18機種ベース 100.52%（45日・延べ6,082台・+60.6枚） → 狙い台1位 101.28%（45日・548件・+161.4枚・勝率44.7%） ※ジャグラー6機種は符号75日ボ換算含む全54日評価",
     categoryBlockTitle: "4分野別まとめ（全台ベース vs 狙い台1位）",
-    baseColumnLabel: "全台ベース（全期間）",
-    nextColumnLabel: "狙い台1位（全期間）",
-    recentColumnLabel: "直近新規期（抜粋）",
+    baseColumnLabel: "全台ベース（25/06/30〜26/12/29）",
+    nextColumnLabel: "狙い台1位（25/06/30〜26/12/29）",
+    recentColumnLabel: "26/09/17〜26/12/29 抜粋",
     machineBlockTitle: "主力18機種 個別成績（真の強日：月末29〜31日＋店休明け初日）",
-    machineBaseColumnLabel: "強日ベース",
-    machineNextColumnLabel: "狙い台1位（全期間）",
-    machineRecentColumnLabel: "直近新規実23日 狙い台1位（＋符号75日）",
+    machineBaseColumnLabel: "強日ベース（25/06/30〜26/12/29）",
+    machineNextColumnLabel: "狙い台1位（25/06/30〜26/12/29）",
+    machineRecentColumnLabel: "狙い台1位（26/09/17〜26/10/12実／10/13〜12/29符号）",
     highlightChips: [
       "沖ドキ2機種 月末29〜31日 1位：106.65%（29日・58件・+726.8枚・勝率58.6%・p=0.0440）",
       "沖ドキ2機種横断 月末1位：111.44%（29日・29件）／強日1位：107.54%（45日・45件）",
@@ -159,7 +159,7 @@ export const HINODE_SHIME_REPORT = {
         nextDetail:
           "+161.4枚・勝率44.7%・RB 1/349.4（月末 101.76%［29日・355件・+215.1枚］／店休明け 100.48%［16日・193件］）",
         recentDetail:
-          "新規実23日全体1位 100.19%（23日・391件）／符号75日強日ベース勝率 41.2%（9日・1,513台 ※少数参考）",
+          "実差枚23日全体1位 100.19%（23日・391件）／符号75日強日ベース勝率 41.2%（9日・1,513台 ※少数参考）",
         grade: "S（月末・沖ドキ中心に強力）",
         gradeTone: "strong",
         isTotal: true,
@@ -181,7 +181,7 @@ export const HINODE_SHIME_REPORT = {
             daySplit:
               "月末 101.83%（35日・35件・RB 1/306.8）／ 店休明け 103.14%（19日・19件・RB 1/269.3）",
             recentPayout: "98.99%",
-            recentSamples: "23日・23件（新規実）",
+            recentSamples: "23日・23件（実差枚）",
             recentDetail:
               "-116.1枚・勝率34.8%・RB 1/297.9／符号75日ボ換算 99.85%（75日・75件・勝率42.7%・RB 1/304.2）",
           },
@@ -198,7 +198,7 @@ export const HINODE_SHIME_REPORT = {
             daySplit:
               "月末 100.94%（35日・35件・RB 1/319.1）／ 店休明け 101.49%（19日・19件・RB 1/322.2）",
             recentPayout: "99.75%",
-            recentSamples: "23日・23件（新規実）",
+            recentSamples: "23日・23件（実差枚）",
             recentDetail:
               "-32.0枚・勝率34.8%・RB 1/369.7／符号75日ボ換算 99.15%（75日・75件・勝率40.0%・RB 1/316.2）",
           },
@@ -214,7 +214,7 @@ export const HINODE_SHIME_REPORT = {
             daySplit:
               "月末 102.48%（35日・35件・RB 1/342.4）／ 店休明け 98.28%（19日・19件・RB 1/301.2）",
             recentPayout: "96.65%",
-            recentSamples: "23日・23件（新規実）",
+            recentSamples: "23日・23件（実差枚）",
             recentDetail:
               "-384.0枚・勝率21.7%・RB 1/335.3／符号75日ボ換算 101.27%（75日・75件・勝率45.3%・RB 1/337.3）",
           },
@@ -230,7 +230,7 @@ export const HINODE_SHIME_REPORT = {
             daySplit:
               "月末 99.85%（27日・27件・RB 1/315.3）／ 店休明け 102.16%（14日・14件・RB 1/285.6）",
             recentPayout: "100.41%",
-            recentSamples: "23日・23件（新規実）",
+            recentSamples: "23日・23件（実差枚）",
             recentDetail:
               "+52.3枚・勝率39.1%・RB 1/325.4／符号75日ボ換算 101.26%（75日・75件・勝率41.3%・RB 1/319.8）",
           },
@@ -246,7 +246,7 @@ export const HINODE_SHIME_REPORT = {
             daySplit:
               "月末 99.62%（35日・35件・RB 1/374.2）／ 店休明け 100.09%（19日・19件・RB 1/361.4）",
             recentPayout: "99.53%",
-            recentSamples: "23日・23件（新規実）",
+            recentSamples: "23日・23件（実差枚）",
             recentDetail:
               "-54.6枚・勝率39.1%・RB 1/344.2／符号75日ボ換算 100.34%（75日・75件・勝率42.7%・RB 1/383.1）",
           },
@@ -262,7 +262,7 @@ export const HINODE_SHIME_REPORT = {
             daySplit:
               "月末 98.41%（35日・35件・RB 1/354.3）／ 店休明け 100.43%（19日・19件・RB 1/346.9）",
             recentPayout: "98.22%",
-            recentSamples: "23日・23件（新規実）",
+            recentSamples: "23日・23件（実差枚）",
             recentDetail:
               "-131.4枚・勝率39.1%・RB 1/365.4／符号75日ボ換算 98.94%（75日・75件・勝率41.3%・RB 1/366.4）",
           },
@@ -283,7 +283,7 @@ export const HINODE_SHIME_REPORT = {
             nextDetail: "+357.0枚・勝率42.2%",
             daySplit: "月末 103.80%（29日・29件）／ 店休明け 100.76%（16日・16件）",
             recentPayout: "102.20%",
-            recentSamples: "23日・23件（新規実）",
+            recentSamples: "23日・23件（実差枚）",
             recentDetail: "+171.3枚・勝率43.5%／符号75日 勝率29.7%（74日・74件・全台33.2%）",
           },
           {
@@ -297,7 +297,7 @@ export const HINODE_SHIME_REPORT = {
             nextDetail: "+146.9枚・勝率45.5%",
             daySplit: "月末 102.61%（29日・29件）／ 店休明け 98.03%（15日・15件）",
             recentPayout: "98.85%",
-            recentSamples: "23日・23件（新規実）",
+            recentSamples: "23日・23件（実差枚）",
             recentDetail: "-98.3枚・勝率43.5%／符号75日 勝率42.7%（75日・75件・全台32.3%）",
           },
           {
@@ -314,7 +314,7 @@ export const HINODE_SHIME_REPORT = {
               "月末 103.56%（7日・7件 ※少数参考）／ 店休明け 92.89%（3日・3件 ※少数参考）",
             hasSmallSampleWarning: true,
             recentPayout: "105.66%",
-            recentSamples: "23日・23件（新規実）",
+            recentSamples: "23日・23件（実差枚）",
             recentDetail: "+614.1枚・勝率30.4%／符号75日 勝率29.3%（75日・75件・全台32.1%）",
           },
           {
@@ -330,7 +330,7 @@ export const HINODE_SHIME_REPORT = {
             daySplit: "月末 97.74%（10日・10件）／ 店休明け 105.89%（5日・5件 ※少数参考）",
             hasSmallSampleWarning: true,
             recentPayout: "98.91%",
-            recentSamples: "23日・23件（新規実）",
+            recentSamples: "23日・23件（実差枚）",
             recentDetail: "-75.6枚・勝率39.1%／符号75日 勝率37.3%（75日・75件・全台35.0%）",
           },
           {
@@ -346,7 +346,7 @@ export const HINODE_SHIME_REPORT = {
             daySplit: "月末 100.45%（13日・13件）／ 店休明け 96.30%（7日・7件 ※少数参考）",
             hasSmallSampleWarning: true,
             recentPayout: "104.13%",
-            recentSamples: "23日・23件（新規実）",
+            recentSamples: "23日・23件（実差枚）",
             recentDetail: "+331.0枚・勝率52.2%／符号75日 勝率50.7%（75日・75件・全台37.2%）",
           },
           {
@@ -363,7 +363,7 @@ export const HINODE_SHIME_REPORT = {
               "月末 97.39%（2日・2件 ※少数参考）／ 店休明け 89.01%（1日・1件 ※単日参考）",
             hasSmallSampleWarning: true,
             recentPayout: "101.87%",
-            recentSamples: "23日・23件（新規実）",
+            recentSamples: "23日・23件（実差枚）",
             recentDetail: "+203.7枚・勝率34.8%／符号75日 勝率30.7%（75日・75件・全台34.3%）",
           },
           {
@@ -380,7 +380,7 @@ export const HINODE_SHIME_REPORT = {
               "月末 75.87%（2日・2件 ※少数参考）／ 店休明け 62.85%（1日・1件 ※単日参考）",
             hasSmallSampleWarning: true,
             recentPayout: "98.78%",
-            recentSamples: "23日・23件（新規実）",
+            recentSamples: "23日・23件（実差枚）",
             recentDetail: "-135.1枚・勝率30.4%／符号75日 勝率43.1%（72日・72件・全台35.3%）",
           },
           {
@@ -414,7 +414,7 @@ export const HINODE_SHIME_REPORT = {
             daySplit:
               "月末 110.00%（29日・29件・RB 1/344.2）／ 店休明け 99.78%（16日・16件・RB 1/424.3）",
             recentPayout: "97.47%",
-            recentSamples: "23日・23件（新規実）",
+            recentSamples: "23日・23件（実差枚）",
             recentDetail:
               "-290.0枚・勝率52.2%・RB 1/437.3／符号75日 勝率54.7%（75日・75件・全台44.6%・見かけRB 1/271.0）",
           },
@@ -430,7 +430,7 @@ export const HINODE_SHIME_REPORT = {
             daySplit:
               "月末 102.51%（29日・29件・RB 1/365.5）／ 店休明け 106.50%（16日・16件・RB 1/366.3）",
             recentPayout: "99.80%",
-            recentSamples: "23日・23件（新規実）",
+            recentSamples: "23日・23件（実差枚）",
             recentDetail:
               "-23.1枚・勝率43.5%・RB 1/416.9／符号75日 勝率60.0%（75日・75件・全台43.2%・見かけRB 1/268.1）",
           },
@@ -453,7 +453,7 @@ export const HINODE_SHIME_REPORT = {
               "月末 105.67%（10日・10件・RB 1/357.4）／ 店休明け 91.22%（6日・6件・RB 1/416.0 ※少数参考）",
             hasSmallSampleWarning: true,
             recentPayout: "103.13%",
-            recentSamples: "23日・23件（新規実）",
+            recentSamples: "23日・23件（実差枚）",
             recentDetail:
               "+270.2枚・勝率60.9%・RB 1/358.3／符号75日 勝率40.0%（75日・75件・全台38.3%・見かけRB 1/318.7）",
           },
@@ -469,7 +469,7 @@ export const HINODE_SHIME_REPORT = {
             daySplit:
               "月末 100.88%（29日・29件・RB 1/690.8）／ 店休明け 100.48%（16日・16件・RB 1/771.2）",
             recentPayout: "100.29%",
-            recentSamples: "23日・23件（新規実）",
+            recentSamples: "23日・23件（実差枚）",
             recentDetail:
               "+22.5枚・勝率43.5%・RB 1/784.9／符号75日 勝率41.3%（75日・75件・全台37.3%・見かけRB 1/849.1）",
           },
@@ -482,13 +482,13 @@ export const HINODE_SHIME_REPORT = {
     subtitle:
       "実差枚クリーン評価324日（主力18機種ベース 99.53%［延べ45,125台・-46.3枚］ → 狙い台1位 100.73%［324日・4,051件・+78.5枚・p=0.0002］） ※ジャグラー6機種は符号75日ボ換算含む通常391日評価",
     categoryBlockTitle: "4分野別まとめ（通常日ベース vs 狙い台1位）",
-    baseColumnLabel: "全台ベース（全期間）",
-    nextColumnLabel: "狙い台1位（全期間）",
-    recentColumnLabel: "直近新規期（抜粋）",
+    baseColumnLabel: "全台ベース（25/06/30〜26/12/29）",
+    nextColumnLabel: "狙い台1位（25/06/30〜26/12/29）",
+    recentColumnLabel: "26/09/17〜26/12/29 抜粋",
     machineBlockTitle: "主力18機種 個別成績（通常日）",
-    machineBaseColumnLabel: "通常日ベース",
-    machineNextColumnLabel: "狙い台1位（全期間）",
-    machineRecentColumnLabel: "直近新規実23日 狙い台1位（＋符号75日）",
+    machineBaseColumnLabel: "通常日ベース（25/06/30〜26/12/29）",
+    machineNextColumnLabel: "狙い台1位（25/06/30〜26/12/29）",
+    machineRecentColumnLabel: "狙い台1位（26/09/17〜26/10/12実／10/13〜12/29符号）",
     highlightChips: [
       "沖ドキ2機種 通常1位：101.64%（324日・648件・+184.7枚・p=0.0002）",
       "主力AT8機種 通常1位：101.16%（324日・1,071件）／8機種横断通常1位：103.33%（324日・324件）",
@@ -586,7 +586,7 @@ export const HINODE_SHIME_REPORT = {
             nextSamples: "391日・391件",
             nextDetail: "+74.2枚・勝率41.9%・RB 1/371.3",
             recentPayout: "99.53%",
-            recentSamples: "23日・23件（新規実）",
+            recentSamples: "23日・23件（実差枚）",
             recentDetail:
               "-54.6枚・勝率39.1%・RB 1/344.2／符号75日ボ換算 100.34%（75日・75件・RB 1/383.1）",
           },
@@ -603,7 +603,7 @@ export const HINODE_SHIME_REPORT = {
             nextSamples: "391日・391件",
             nextDetail: "+84.2枚・勝率43.2%・RB 1/330.9",
             recentPayout: "99.75%",
-            recentSamples: "23日・23件（新規実）",
+            recentSamples: "23日・23件（実差枚）",
             recentDetail:
               "-32.0枚・勝率34.8%・RB 1/369.7／符号75日ボ換算 99.15%（75日・75件・RB 1/316.2）",
           },
@@ -619,7 +619,7 @@ export const HINODE_SHIME_REPORT = {
             nextSamples: "391日・391件",
             nextDetail: "+17.9枚・勝率40.2%・RB 1/311.2",
             recentPayout: "98.99%",
-            recentSamples: "23日・23件（新規実）",
+            recentSamples: "23日・23件（実差枚）",
             recentDetail:
               "-116.1枚・勝率34.8%・RB 1/297.9／符号75日ボ換算 99.85%（75日・75件・RB 1/304.2）",
           },
@@ -635,7 +635,7 @@ export const HINODE_SHIME_REPORT = {
             nextSamples: "391日・391件",
             nextDetail: "+15.9枚・勝率41.2%・RB 1/336.2",
             recentPayout: "96.65%",
-            recentSamples: "23日・23件（新規実）",
+            recentSamples: "23日・23件（実差枚）",
             recentDetail:
               "-384.0枚・勝率21.7%・RB 1/335.3／符号75日ボ換算 101.27%（75日・75件・RB 1/337.3）",
           },
@@ -651,7 +651,7 @@ export const HINODE_SHIME_REPORT = {
             nextSamples: "310日・310件",
             nextDetail: "-1.9枚・勝率40.6%・RB 1/319.6",
             recentPayout: "100.41%",
-            recentSamples: "23日・23件（新規実）",
+            recentSamples: "23日・23件（実差枚）",
             recentDetail:
               "+52.3枚・勝率39.1%・RB 1/325.4／符号75日ボ換算 101.26%（75日・75件・RB 1/319.8）",
           },
@@ -667,7 +667,7 @@ export const HINODE_SHIME_REPORT = {
             nextSamples: "391日・391件",
             nextDetail: "-54.8枚・勝率39.4%・RB 1/350.3",
             recentPayout: "98.22%",
-            recentSamples: "23日・23件（新規実）",
+            recentSamples: "23日・23件（実差枚）",
             recentDetail:
               "-131.4枚・勝率39.1%・RB 1/365.4／符号75日ボ換算 98.94%（75日・75件・RB 1/366.4）",
           },
@@ -688,7 +688,7 @@ export const HINODE_SHIME_REPORT = {
             nextSamples: "38日・38件",
             nextDetail: "+704.2枚・勝率44.7%",
             recentPayout: "101.87%",
-            recentSamples: "23日・23件（新規実）",
+            recentSamples: "23日・23件（実差枚）",
             recentDetail: "+203.7枚・勝率34.8%／符号75日 勝率30.7%（75日・75件・全台34.3%）",
           },
           {
@@ -703,7 +703,7 @@ export const HINODE_SHIME_REPORT = {
             nextSamples: "78日・78件",
             nextDetail: "+554.1枚・勝率37.2%",
             recentPayout: "105.66%",
-            recentSamples: "23日・23件（新規実）",
+            recentSamples: "23日・23件（実差枚）",
             recentDetail: "+614.1枚・勝率30.4%／符号75日 勝率29.3%（75日・75件・全台32.1%）",
           },
           {
@@ -719,7 +719,7 @@ export const HINODE_SHIME_REPORT = {
             nextSamples: "324日・324件",
             nextDetail: "+133.5枚・勝率36.7%",
             recentPayout: "102.20%",
-            recentSamples: "23日・23件（新規実）",
+            recentSamples: "23日・23件（実差枚）",
             recentDetail: "+171.3枚・勝率43.5%／符号75日 勝率29.7%（74日・74件・全台33.2%）",
           },
           {
@@ -735,7 +735,7 @@ export const HINODE_SHIME_REPORT = {
             nextSamples: "20日・20件",
             nextDetail: "+193.9枚・勝率35.0%",
             recentPayout: "98.78%",
-            recentSamples: "23日・23件（新規実）",
+            recentSamples: "23日・23件（実差枚）",
             recentDetail: "-135.1枚・勝率30.4%／符号75日 勝率43.1%（72日・72件・全台35.3%）",
           },
           {
@@ -751,7 +751,7 @@ export const HINODE_SHIME_REPORT = {
             nextSamples: "120日・120件",
             nextDetail: "+37.2枚・勝率45.0%",
             recentPayout: "98.91%",
-            recentSamples: "23日・23件（新規実）",
+            recentSamples: "23日・23件（実差枚）",
             recentDetail: "-75.6枚・勝率39.1%／符号75日 勝率37.3%（75日・75件・全台35.0%）",
           },
           {
@@ -766,7 +766,7 @@ export const HINODE_SHIME_REPORT = {
             nextSamples: "324日・324件",
             nextDetail: "+40.2枚・勝率40.4%",
             recentPayout: "98.85%",
-            recentSamples: "23日・23件（新規実）",
+            recentSamples: "23日・23件（実差枚）",
             recentDetail: "-98.3枚・勝率43.5%／符号75日 勝率42.7%（75日・75件・全台32.3%）",
           },
           {
@@ -782,7 +782,7 @@ export const HINODE_SHIME_REPORT = {
             nextSamples: "167日・167件",
             nextDetail: "-37.6枚・勝率37.7%",
             recentPayout: "104.13%",
-            recentSamples: "23日・23件（新規実）",
+            recentSamples: "23日・23件（実差枚）",
             recentDetail: "+331.0枚・勝率52.2%／符号75日 勝率50.7%（75日・75件・全台37.2%）",
           },
           {
@@ -818,7 +818,7 @@ export const HINODE_SHIME_REPORT = {
             nextSamples: "324日・324件",
             nextDetail: "+275.1枚・勝率53.7%・RB 1/389.4",
             recentPayout: "97.47%",
-            recentSamples: "23日・23件（新規実）",
+            recentSamples: "23日・23件（実差枚）",
             recentDetail:
               "-290.0枚・勝率52.2%・RB 1/437.3／符号75日 勝率54.7%（75日・75件・全台44.6%・見かけRB 1/271.0）",
           },
@@ -834,7 +834,7 @@ export const HINODE_SHIME_REPORT = {
             nextSamples: "324日・324件",
             nextDetail: "+94.2枚・勝率49.1%・RB 1/386.6",
             recentPayout: "99.80%",
-            recentSamples: "23日・23件（新規実）",
+            recentSamples: "23日・23件（実差枚）",
             recentDetail:
               "-23.1枚・勝率43.5%・RB 1/416.9／符号75日 勝率60.0%（75日・75件・全台43.2%・見かけRB 1/268.1）",
           },
@@ -856,7 +856,7 @@ export const HINODE_SHIME_REPORT = {
             nextSamples: "145日・145件",
             nextDetail: "+73.6枚・勝率46.9%・RB 1/367.3",
             recentPayout: "103.13%",
-            recentSamples: "23日・23件（新規実）",
+            recentSamples: "23日・23件（実差枚）",
             recentDetail:
               "+270.2枚・勝率60.9%・RB 1/358.3／符号75日 勝率40.0%（75日・75件・全台38.3%・見かけRB 1/318.7）",
           },
@@ -872,7 +872,7 @@ export const HINODE_SHIME_REPORT = {
             nextSamples: "324日・324件",
             nextDetail: "-7.4枚・勝率38.3%・RB 1/864.3",
             recentPayout: "100.29%",
-            recentSamples: "23日・23件（新規実）",
+            recentSamples: "23日・23件（実差枚）",
             recentDetail:
               "+22.5枚・勝率43.5%・RB 1/784.9／符号75日 勝率41.3%（75日・75件・全台37.3%・見かけRB 1/849.1）",
           },
@@ -886,7 +886,7 @@ export const HINODE_SHIME_REPORT = {
       label: "日区分・候補日",
       overall: "全87機種（既存実347日）",
       main: "主力18機種（実差枚371日）",
-      periodSplit: "未知新規実24日／符号75日勝率",
+      periodSplit: "26/09/17〜10/12実／10/13〜12/29符号",
       jugglerRb: "ジャグラー6（全447日ボ換算・RB）",
       verdict: "判定",
     },

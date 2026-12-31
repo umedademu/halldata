@@ -14,7 +14,7 @@ export const NAKAGAWA_GOLDEN_LUCKY_REPORT = {
   locationSummary:
     "福岡県那珂川市片縄4丁目29番地（太宰府市朱雀1丁目から直線 8.70 km・スロット168台／20スロ144台枠）",
   logicStatusNotice:
-    "本レポートの深掘り検証で確定した店舗専用ロジック（沖ドキGOLD・主力ATの長期据え置き傾向に対応した3分野自動分岐）および専用店舗設定（沖ドキDUOの表記分離・現役主力ATの補完）は、すでにWebアプリの固定ロジックとして反映済みです（各店舗ベストな1本を自動適用）。従来の汎用ロジック（7日逆張り型）で起きていた沖ドキ！GOLD-30（95.91%）や既存対応AT8機種（97.57%）での逆効果は解消済みです。表中の「狙い台1位（全期間）」は直近後半期を含む全期間の通算成績、右端はそのうち直近後半期間のみを切り抜いた成績です（公式集計エンジン100%一致のバックテスト実測値）。",
+    "本レポートの深掘り検証で確定した店舗専用ロジック（沖ドキGOLD・主力ATの長期据え置き傾向に対応した3分野自動分岐）および専用店舗設定（沖ドキDUOの表記分離・現役主力ATの補完）は、すでにWebアプリの固定ロジックとして反映済みです（各店舗ベストな1本を自動適用）。従来の汎用ロジック（7日逆張り型）で起きていた沖ドキ！GOLD-30（95.91%）や既存対応AT8機種（97.57%）での逆効果は解消済みです。表中の「狙い台1位」は直近後半期を含む全期間の通算成績、右端はそのうち直近後半期間のみを切り抜いた成績です（公式集計エンジン100%一致のバックテスト実測値）。",
   quickCards: [
     {
       id: "event-days",
@@ -68,13 +68,13 @@ export const NAKAGAWA_GOLDEN_LUCKY_REPORT = {
     title: "隠れ特定日：5のつく日（28日：AT・沖ドキGOLD本命／登録1・11・21日は後半ガセ化）",
     categoryBlockTitle: "4分野別まとめ（隠れ5のつく日28日 ベース vs 狙い台1位）",
     unitsColumnLabel: "現行台数",
-    baseColumnLabel: "全台ベース（全期間）",
-    nextColumnLabel: "狙い台1位（全期間）",
-    recentColumnLabel: "直近後半180日（抜粋）",
-    machineBlockTitle: "主要機種 個別成績（5のつく日ベース・狙い台1位・直近後半180日）",
-    machineBaseColumnLabel: "全台ベース（全期間）",
-    machineNextColumnLabel: "狙い台1位（5の日・全期間）",
-    machineRecentColumnLabel: "直近後半180日 狙い台1位",
+    baseColumnLabel: "全台ベース（26/02/06〜26/12/27）",
+    nextColumnLabel: "狙い台1位（26/02/06〜26/12/27）",
+    recentColumnLabel: "26/06/23〜26/12/27 抜粋",
+    machineBlockTitle: "主要機種 個別成績（5のつく日）",
+    machineBaseColumnLabel: "全台ベース（26/02/06〜26/12/27）",
+    machineNextColumnLabel: "狙い台1位（26/02/06〜26/12/27・5の日）",
+    machineRecentColumnLabel: "狙い台1位（26/06/23〜26/12/27・全日）",
     subtitle:
       "実態の本物特定日「5のつく日（28営業日・うち15/25日21日）」 ／ 主力ATベース102.70%（1,285台） → 狙い台1位 103.54%（401件）、甘ベースAT5機種1位105.20%（109件・直近後半 106.39%）",
     highlightChips: [
@@ -182,7 +182,7 @@ export const NAKAGAWA_GOLDEN_LUCKY_REPORT = {
             nextDetail: "-25.0枚・勝率33.3%・RB 1/330.8",
             daySplit: "登録1/11/21ベース 98.65%（30日・354台・RB 1/366.8）",
             recentPayout: "99.46%",
-            recentSamples: "180日・180件（直近後半全日）",
+            recentSamples: "180日・180件",
             recentDetail: "-39.9枚・勝率42.2%・RB 1/356.7",
           },
           {
@@ -197,7 +197,7 @@ export const NAKAGAWA_GOLDEN_LUCKY_REPORT = {
             nextDetail: "+2.8枚・勝率39.3%・RB 1/379.3",
             daySplit: "登録1/11/21ベース 99.04%（30日・180台・RB 1/366.1）",
             recentPayout: "98.97%",
-            recentSamples: "180日・180件（直近後半全日）",
+            recentSamples: "180日・180件",
             recentDetail: "-112.3枚・勝率40.6%・RB 1/367.9",
           },
           {
@@ -211,7 +211,7 @@ export const NAKAGAWA_GOLDEN_LUCKY_REPORT = {
             nextDetail: "-52.0枚・勝率32.1%・RB 1/359.3",
             daySplit: "登録1/11/21ベース 100.59%（30日・270台・RB 1/383.8）",
             recentPayout: "100.52%",
-            recentSamples: "180日・180件（直近後半全日）",
+            recentSamples: "180日・180件",
             recentDetail: "+32.8枚・勝率41.1%・RB 1/382.4",
           },
           {
@@ -225,7 +225,7 @@ export const NAKAGAWA_GOLDEN_LUCKY_REPORT = {
             nextDetail: "+83.3枚・勝率42.9%・RB 1/400.2",
             daySplit: "登録1/11/21ベース 100.37%（30日・270台・RB 1/357.6）",
             recentPayout: "99.86%",
-            recentSamples: "180日・180件（直近後半全日）",
+            recentSamples: "180日・180件",
             recentDetail: "-8.6枚・勝率37.8%・RB 1/368.1",
           },
           {
@@ -239,7 +239,7 @@ export const NAKAGAWA_GOLDEN_LUCKY_REPORT = {
             nextDetail: "+279.0枚・勝率55.6%・RB 1/319.9",
             daySplit: "登録1/11/21ベース 100.12%（30日・90台・RB 1/341.3）",
             recentPayout: "100.52%",
-            recentSamples: "180日・180件（直近後半全日）",
+            recentSamples: "180日・180件",
             recentDetail: "+30.9枚・勝率41.1%・RB 1/358.1",
           },
           {
@@ -253,7 +253,7 @@ export const NAKAGAWA_GOLDEN_LUCKY_REPORT = {
             nextDetail: "-253.3枚・勝率22.2%・RB 1/381.8",
             daySplit: "登録1/11/21ベース 100.02%（30日・90台・RB 1/315.6）",
             recentPayout: "98.94%",
-            recentSamples: "180日・180件（直近後半全日）",
+            recentSamples: "180日・180件",
             recentDetail: "-63.7枚・勝率32.8%・RB 1/335.1",
           },
         ],
@@ -273,7 +273,7 @@ export const NAKAGAWA_GOLDEN_LUCKY_REPORT = {
             nextDetail: "+189.0枚・勝率37.0%（直近後半 5の日109.17%）",
             daySplit: "登録1/11/21ベース 102.31%（30日・120台／直近後半 97.13%）",
             recentPayout: "104.24%",
-            recentSamples: "179日・179件（直近後半全日）",
+            recentSamples: "179日・179件",
             recentDetail: "+179.9枚・勝率41.9%",
           },
           {
@@ -288,7 +288,7 @@ export const NAKAGAWA_GOLDEN_LUCKY_REPORT = {
             nextDetail: "+611.5枚・勝率43.8%",
             daySplit: "全日1位 101.63%（186日・186件）／ 65点+ 101.11%（116件）",
             recentPayout: "100.59%",
-            recentSamples: "180日・180件（直近後半全日）",
+            recentSamples: "180日・180件",
             recentDetail: "+22.1枚・勝率27.8%",
           },
           {
@@ -303,7 +303,7 @@ export const NAKAGAWA_GOLDEN_LUCKY_REPORT = {
             nextDetail: "+114.7枚・勝率29.6%",
             daySplit: "全日1位 102.36%（306日・306件）／ 65点+ 103.30%（187件）",
             recentPayout: "104.42%",
-            recentSamples: "180日・180件（直近後半全日）",
+            recentSamples: "180日・180件",
             recentDetail: "+103.9枚・勝率32.2%",
           },
           {
@@ -318,7 +318,7 @@ export const NAKAGAWA_GOLDEN_LUCKY_REPORT = {
             nextDetail: "+124.5枚・勝率25.0%",
             daySplit: "全日1位 101.43%（134日・134件）／ 65点+ 102.40%（35件）",
             recentPayout: "101.43%",
-            recentSamples: "134日・134件（直近後半全日）",
+            recentSamples: "134日・134件",
             recentDetail: "+103.3枚・勝率35.8%",
           },
           {
@@ -333,7 +333,7 @@ export const NAKAGAWA_GOLDEN_LUCKY_REPORT = {
             nextDetail: "-101.9枚・勝率18.5%（5の日単体下振れ／純通常は103.55%［248件］）",
             daySplit: "全日1位 103.74%（305日・305件）／ 65点+ 105.57%（271件）",
             recentPayout: "104.57%",
-            recentSamples: "178日・178件（直近後半全日）",
+            recentSamples: "178日・178件",
             recentDetail: "+75.0枚・勝率25.3%",
           },
           {
@@ -348,7 +348,7 @@ export const NAKAGAWA_GOLDEN_LUCKY_REPORT = {
             nextDetail: "+903.6枚・勝率37.5%",
             daySplit: "登録1/11/21ベース 90.79%（19日・38台）",
             recentPayout: "102.69%",
-            recentSamples: "178日・178件（直近後半全日）",
+            recentSamples: "178日・178件",
             recentDetail: "+216.2枚・勝率38.8%",
           },
           {
@@ -363,7 +363,7 @@ export const NAKAGAWA_GOLDEN_LUCKY_REPORT = {
             nextDetail: "-2.4枚・勝率18.2%",
             daySplit: "登録1/11/21ベース 94.33%（25日・73台）",
             recentPayout: "105.08%",
-            recentSamples: "178日・178件（直近後半全日）",
+            recentSamples: "178日・178件",
             recentDetail: "+81.2枚・勝率22.5%",
           },
           {
@@ -378,7 +378,7 @@ export const NAKAGAWA_GOLDEN_LUCKY_REPORT = {
             nextDetail: "+137.6枚・勝率37.0%",
             daySplit: "登録1/11/21 直近後半ベース 97.59%（18日・64台）",
             recentPayout: "96.06%",
-            recentSamples: "180日・180件（直近後半全日）",
+            recentSamples: "180日・180件",
             recentDetail: "-215.6枚・勝率31.1%",
           },
           {
@@ -393,7 +393,7 @@ export const NAKAGAWA_GOLDEN_LUCKY_REPORT = {
             nextDetail: "-117.3枚・勝率25.9%",
             daySplit: "全日1位 98.91%（303日・303件）",
             recentPayout: "97.05%",
-            recentSamples: "177日・177件（直近後半全日）",
+            recentSamples: "177日・177件",
             recentDetail: "-47.7枚・勝率17.5%",
           },
           {
@@ -408,7 +408,7 @@ export const NAKAGAWA_GOLDEN_LUCKY_REPORT = {
             nextDetail: "-32.9枚・勝率10.5%",
             daySplit: "全日1位 96.95%（216日・216件）",
             recentPayout: "95.03%",
-            recentSamples: "177日・177件（直近後半全日）",
+            recentSamples: "177日・177件",
             recentDetail: "-81.1枚・勝率13.0%",
           },
           {
@@ -423,7 +423,7 @@ export const NAKAGAWA_GOLDEN_LUCKY_REPORT = {
             nextDetail: "+330.3枚・勝率22.7%（5の日単発跳ね／全日1位は94.25%［252件］）",
             daySplit: "登録1/11/21ベース 85.79%（25日・79台）",
             recentPayout: "90.63%",
-            recentSamples: "178日・178件（直近後半全日）",
+            recentSamples: "178日・178件",
             recentDetail: "-118.3枚・勝率9.0%",
           },
         ],
@@ -443,7 +443,7 @@ export const NAKAGAWA_GOLDEN_LUCKY_REPORT = {
             nextDetail: "+69.4枚・勝率46.4%・RB 1/331.3（直近後半 5の日 106.22%）",
             daySplit: "純通常日1位 105.41%（253日・253件・RB 1/316.0）／ 登録1/11/21ベース 97.82%（30日・150台）",
             recentPayout: "105.06%",
-            recentSamples: "180日・180件（直近後半全日）",
+            recentSamples: "180日・180件",
             recentDetail: "+183.3枚・勝率45.0%・RB 1/304.0",
           },
           {
@@ -458,7 +458,7 @@ export const NAKAGAWA_GOLDEN_LUCKY_REPORT = {
             nextDetail: "-222.3枚・勝率44.4%・RB 1/266.1",
             daySplit: "全日1位 99.22%（309日・309件）／ 65点+ 101.17%（206件・RB 1/282.4）",
             recentPayout: "98.90%",
-            recentSamples: "180日・180件（直近後半全日）",
+            recentSamples: "180日・180件",
             recentDetail: "-31.6枚・勝率51.7%・RB 1/315.1",
           },
           {
@@ -473,7 +473,7 @@ export const NAKAGAWA_GOLDEN_LUCKY_REPORT = {
             nextDetail: "+9.7枚・勝率37.0%・RB 1/496.2",
             daySplit: "登録1/11/21ベース 94.89%（30日・90台・RB 1/478.3）",
             recentPayout: "97.12%",
-            recentSamples: "180日・180件（直近後半全日）",
+            recentSamples: "180日・180件",
             recentDetail: "-68.7枚・勝率30.0%・RB 1/495.8",
           },
         ],
@@ -493,7 +493,7 @@ export const NAKAGAWA_GOLDEN_LUCKY_REPORT = {
             nextDetail: "+106.1枚・勝率33.3%・RB 1/318.0",
             daySplit: "登録1/11/21ベース 99.12%（30日・60台・RB 1/322.0）",
             recentPayout: "100.14%",
-            recentSamples: "180日・180件（直近後半全日）",
+            recentSamples: "180日・180件",
             recentDetail: "+3.6枚・勝率26.7%・RB 1/333.7",
           },
           {
@@ -509,7 +509,7 @@ export const NAKAGAWA_GOLDEN_LUCKY_REPORT = {
             daySplit: "登録1/11/21ベース 95.28%（11日・44台・RB 1/370.2）／ 5の日9日 ※少数参考",
             hasSmallSampleWarning: true,
             recentPayout: "97.41%",
-            recentSamples: "104日・104件（直近後半全日）",
+            recentSamples: "104日・104件",
             recentDetail: "-80.4枚・勝率30.8%・RB 1/378.5",
           },
         ],
@@ -520,13 +520,13 @@ export const NAKAGAWA_GOLDEN_LUCKY_REPORT = {
     title: "純通常日（登録1/11/21・隠れ5のつく日を除く254営業日：据え置き追従の主戦場）",
     categoryBlockTitle: "4分野別まとめ（純通常日254日 ベース vs 狙い台1位）",
     unitsColumnLabel: "現行台数",
-    baseColumnLabel: "全台ベース（全期間）",
-    nextColumnLabel: "狙い台1位（全期間）",
-    recentColumnLabel: "直近後半180日（抜粋）",
-    machineBlockTitle: "主要機種 純通常日個別成績（純通常日ベース・狙い台1位・直近後半180日）",
-    machineBaseColumnLabel: "全台ベース（全期間）",
-    machineNextColumnLabel: "狙い台1位（純通常・全期間）",
-    machineRecentColumnLabel: "直近後半180日 狙い台1位",
+    baseColumnLabel: "全台ベース（26/02/06〜26/12/27）",
+    nextColumnLabel: "狙い台1位（26/02/06〜26/12/27）",
+    recentColumnLabel: "26/06/23〜26/12/27 抜粋",
+    machineBlockTitle: "主要機種 純通常日個別成績",
+    machineBaseColumnLabel: "全台ベース（26/02/06〜26/12/27）",
+    machineNextColumnLabel: "狙い台1位（26/02/06〜26/12/27・純通常）",
+    machineRecentColumnLabel: "狙い台1位（26/06/23〜26/12/27・全日）",
     subtitle:
       "評価254営業日 ／ 全体ベースは99.03%（27,803台・-43.9枚）と回収圏だが、長期据え置き台を因果追尾する専用ロジックにより「沖ドキ！GOLD-30（純通常105.41%［253件］）」と「甘ベースAT5機種（102.24%［1,006件］／65点+103.62%）」は毎日戦える",
     highlightChips: [
@@ -618,7 +618,7 @@ export const NAKAGAWA_GOLDEN_LUCKY_REPORT = {
             nextSamples: "253日・253件",
             nextDetail: "+187.1枚・勝率41.9%・RB 1/316.0（履歴14日+・60点以上推奨）",
             recentPayout: "105.06%",
-            recentSamples: "180日・180件（直近後半全日）",
+            recentSamples: "180日・180件",
             recentDetail: "+183.3枚・勝率45.0%・RB 1/304.0",
           },
           {
@@ -633,7 +633,7 @@ export const NAKAGAWA_GOLDEN_LUCKY_REPORT = {
             nextSamples: "252日・252件",
             nextDetail: "+9.4枚・勝率52.8%・RB 1/298.8（65点+なら全日101.17%［206件］）",
             recentPayout: "98.90%",
-            recentSamples: "180日・180件（直近後半全日）",
+            recentSamples: "180日・180件",
             recentDetail: "-31.6枚・勝率51.7%・RB 1/315.1",
           },
           {
@@ -648,7 +648,7 @@ export const NAKAGAWA_GOLDEN_LUCKY_REPORT = {
             nextSamples: "250日・250件",
             nextDetail: "-90.4枚・勝率26.8%・RB 1/496.9（最大54点キャップ隔離）",
             recentPayout: "97.12%",
-            recentSamples: "180日・180件（直近後半全日）",
+            recentSamples: "180日・180件",
             recentDetail: "-68.7枚・勝率30.0%・RB 1/495.8",
           },
         ],
@@ -668,7 +668,7 @@ export const NAKAGAWA_GOLDEN_LUCKY_REPORT = {
             nextSamples: "248日・248件",
             nextDetail: "+64.9枚・勝率26.2%（65点+全日105.57%［271件］・直近後半 107.33%）",
             recentPayout: "104.57%",
-            recentSamples: "178日・178件（直近後半全日）",
+            recentSamples: "178日・178件",
             recentDetail: "+75.0枚・勝率25.3%",
           },
           {
@@ -683,7 +683,7 @@ export const NAKAGAWA_GOLDEN_LUCKY_REPORT = {
             nextSamples: "249日・249件",
             nextDetail: "+76.2枚・勝率32.5%（65点+全日103.30%［187件］）",
             recentPayout: "104.42%",
-            recentSamples: "180日・180件（直近後半全日）",
+            recentSamples: "180日・180件",
             recentDetail: "+103.9枚・勝率32.2%",
           },
           {
@@ -698,7 +698,7 @@ export const NAKAGAWA_GOLDEN_LUCKY_REPORT = {
             nextSamples: "248日・248件",
             nextDetail: "+87.5枚・勝率37.5%（65点+全日104.52%［225件］）",
             recentPayout: "104.24%",
-            recentSamples: "179日・179件（直近後半全日）",
+            recentSamples: "179日・179件",
             recentDetail: "+179.9枚・勝率41.9%",
           },
           {
@@ -713,7 +713,7 @@ export const NAKAGAWA_GOLDEN_LUCKY_REPORT = {
             nextSamples: "151日・151件",
             nextDetail: "+64.4枚・勝率27.2%",
             recentPayout: "100.59%",
-            recentSamples: "180日・180件（直近後半全日）",
+            recentSamples: "180日・180件",
             recentDetail: "+22.1枚・勝率27.8%",
           },
           {
@@ -728,7 +728,7 @@ export const NAKAGAWA_GOLDEN_LUCKY_REPORT = {
             nextSamples: "108日・108件",
             nextDetail: "+82.0枚・勝率35.2%（65点+全日102.40%［35件］）",
             recentPayout: "101.43%",
-            recentSamples: "134日・134件（直近後半全日）",
+            recentSamples: "134日・134件",
             recentDetail: "+103.3枚・勝率35.8%",
           },
           {
@@ -743,7 +743,7 @@ export const NAKAGAWA_GOLDEN_LUCKY_REPORT = {
             nextSamples: "149日・149件",
             nextDetail: "+396.0枚・勝率42.3%（65点+全日103.77%［70件］）",
             recentPayout: "102.69%",
-            recentSamples: "178日・178件（直近後半全日）",
+            recentSamples: "178日・178件",
             recentDetail: "+216.2枚・勝率38.8%",
           },
           {
@@ -758,7 +758,7 @@ export const NAKAGAWA_GOLDEN_LUCKY_REPORT = {
             nextSamples: "204日・204件",
             nextDetail: "+23.2枚・勝率22.1%（65点+全日105.30%［165件］）",
             recentPayout: "105.08%",
-            recentSamples: "178日・178件（直近後半全日）",
+            recentSamples: "178日・178件",
             recentDetail: "+81.2枚・勝率22.5%",
           },
           {
@@ -773,7 +773,7 @@ export const NAKAGAWA_GOLDEN_LUCKY_REPORT = {
             nextSamples: "250日・250件",
             nextDetail: "-160.0枚・勝率30.8%",
             recentPayout: "96.06%",
-            recentSamples: "180日・180件（直近後半全日）",
+            recentSamples: "180日・180件",
             recentDetail: "-215.6枚・勝率31.1%",
           },
           {
@@ -788,7 +788,7 @@ export const NAKAGAWA_GOLDEN_LUCKY_REPORT = {
             nextSamples: "205日・205件",
             nextDetail: "-102.0枚・勝率11.2%",
             recentPayout: "90.63%",
-            recentSamples: "178日・178件（直近後半全日）",
+            recentSamples: "178日・178件",
             recentDetail: "-118.3枚・勝率9.0%",
           },
         ],
@@ -808,7 +808,7 @@ export const NAKAGAWA_GOLDEN_LUCKY_REPORT = {
             nextSamples: "252日・252件",
             nextDetail: "+2.7枚・勝率42.1%・RB 1/352.6",
             recentPayout: "99.46%",
-            recentSamples: "180日・180件（直近後半全日）",
+            recentSamples: "180日・180件",
             recentDetail: "-39.9枚・勝率42.2%・RB 1/356.7",
           },
           {
@@ -823,7 +823,7 @@ export const NAKAGAWA_GOLDEN_LUCKY_REPORT = {
             nextSamples: "251日・251件",
             nextDetail: "+17.5枚・勝率41.8%・RB 1/378.4",
             recentPayout: "100.52%",
-            recentSamples: "180日・180件（直近後半全日）",
+            recentSamples: "180日・180件",
             recentDetail: "+32.8枚・勝率41.1%・RB 1/382.4",
           },
           {
@@ -838,7 +838,7 @@ export const NAKAGAWA_GOLDEN_LUCKY_REPORT = {
             nextSamples: "251日・251件",
             nextDetail: "-10.6枚・勝率38.3%・RB 1/350.4",
             recentPayout: "99.86%",
-            recentSamples: "180日・180件（直近後半全日）",
+            recentSamples: "180日・180件",
             recentDetail: "-8.6枚・勝率37.8%・RB 1/368.1",
           },
           {
@@ -853,7 +853,7 @@ export const NAKAGAWA_GOLDEN_LUCKY_REPORT = {
             nextSamples: "250日・250件",
             nextDetail: "-37.4枚・勝率37.2%・RB 1/364.0",
             recentPayout: "100.52%",
-            recentSamples: "180日・180件（直近後半全日）",
+            recentSamples: "180日・180件",
             recentDetail: "+30.9枚・勝率41.1%・RB 1/358.1",
           },
           {
@@ -868,7 +868,7 @@ export const NAKAGAWA_GOLDEN_LUCKY_REPORT = {
             nextSamples: "251日・251件",
             nextDetail: "-127.1枚・勝率36.3%・RB 1/375.6",
             recentPayout: "98.97%",
-            recentSamples: "180日・180件（直近後半全日）",
+            recentSamples: "180日・180件",
             recentDetail: "-112.3枚・勝率40.6%・RB 1/367.9",
           },
           {
@@ -883,7 +883,7 @@ export const NAKAGAWA_GOLDEN_LUCKY_REPORT = {
             nextSamples: "250日・250件",
             nextDetail: "-75.6枚・勝率33.2%・RB 1/345.7",
             recentPayout: "98.94%",
-            recentSamples: "180日・180件（直近後半全日）",
+            recentSamples: "180日・180件",
             recentDetail: "-63.7枚・勝率32.8%・RB 1/335.1",
           },
         ],
@@ -903,7 +903,7 @@ export const NAKAGAWA_GOLDEN_LUCKY_REPORT = {
             nextSamples: "252日・252件",
             nextDetail: "-17.2枚・勝率26.2%・RB 1/340.5",
             recentPayout: "100.14%",
-            recentSamples: "180日・180件（直近後半全日）",
+            recentSamples: "180日・180件",
             recentDetail: "+3.6枚・勝率26.7%・RB 1/333.7",
           },
           {
@@ -918,7 +918,7 @@ export const NAKAGAWA_GOLDEN_LUCKY_REPORT = {
             nextSamples: "84日・84件",
             nextDetail: "-68.1枚・勝率31.0%・RB 1/374.3",
             recentPayout: "97.41%",
-            recentSamples: "104日・104件（直近後半全日）",
+            recentSamples: "104日・104件",
             recentDetail: "-80.4枚・勝率30.8%・RB 1/378.5",
           },
         ],
@@ -931,7 +931,7 @@ export const NAKAGAWA_GOLDEN_LUCKY_REPORT = {
       label: "日区分・候補日",
       overall: "全稼働機種ベース",
       main: "主力ATベース",
-      periodSplit: "前半期 vs 直近後半期（6/23〜）",
+      periodSplit: "前半 vs 26/06/23〜26/12/27",
       jugglerRb: "ジャグラー（RB確率）",
       verdict: "判定",
     },

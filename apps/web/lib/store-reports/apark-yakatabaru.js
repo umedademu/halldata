@@ -15,7 +15,7 @@ export const APARK_YAKATABARU_REPORT = {
   locationSummary:
     "福岡県福岡市南区屋形原5-8-26（太宰府市朱雀1丁目から直線 10.64 km・パチンコ270台／パチスロ242台規模・末尾4・9欠番）",
   logicStatusNotice:
-    "本レポートの深掘り検証で確定した店舗専用ロジック（3分野自動分岐・4/9欠番考慮の物理ブロック角回避・10暦日超空白リセット・対象機種拡張・設定推測値完全排除）は、すでにWebアプリの固定ロジックとして反映済みです（各店舗ベストな1本を自動適用）。既定の特定日絞り込みから回収日だった土日を除外し、機種別評価も再現確認済みのマイジャグラーV・ウルトラミラクルジャグラーの2機種のみ維持して残り3機種の割当を解除済みです。表中の「狙い台1位（全期間）」は直近新規期を含む全期間の通算成績、右端はそのうち直近期間のみを切り抜いた成績です。",
+    "本レポートの深掘り検証で確定した店舗専用ロジック（3分野自動分岐・4/9欠番考慮の物理ブロック角回避・10暦日超空白リセット・対象機種拡張・設定推測値完全排除）は、すでにWebアプリの固定ロジックとして反映済みです（各店舗ベストな1本を自動適用）。既定の特定日絞り込みから回収日だった土日を除外し、機種別評価も再現確認済みのマイジャグラーV・ウルトラミラクルジャグラーの2機種のみ維持して残り3機種の割当を解除済みです。表中の「狙い台1位」は直近新規期を含む全期間の通算成績、右端はそのうち直近期間のみを切り抜いた成績です。",
   quickCards: [
     {
       id: "event-days",
@@ -70,13 +70,13 @@ export const APARK_YAKATABARU_REPORT = {
     title: "特定日（0のつく日：10・20・30日 ※回収日の土日は除外済み）",
     categoryBlockTitle: "4分野別まとめ（全台ベース vs 狙い台1位）",
     unitsColumnLabel: "最新台数",
-    baseColumnLabel: "全台ベース（全期間）",
-    nextColumnLabel: "狙い台1位（全期間）",
-    recentColumnLabel: "直近新規期（抜粋）",
+    baseColumnLabel: "全台ベース（25/04/21〜26/12/29）",
+    nextColumnLabel: "狙い台1位（25/04/21〜26/12/29）",
+    recentColumnLabel: "26/09/17〜26/12/29 抜粋",
     machineBlockTitle: "主力18機種 個別成績",
-    machineBaseColumnLabel: "全台ベース（0の日59日）",
-    machineNextColumnLabel: "狙い台1位（全期間）",
-    machineRecentColumnLabel: "直近新規10日 狙い台1位",
+    machineBaseColumnLabel: "全台ベース（25/04/21〜26/12/29・0の日）",
+    machineNextColumnLabel: "狙い台1位（25/04/21〜26/12/29）",
+    machineRecentColumnLabel: "狙い台1位（26/09/17〜26/12/29・0の日）",
     subtitle:
       "0のつく日59日（延べ6,106台・100.37%・+52.1枚・平均4,639G）／ 狙い台1位 102.44%（59日・749件・+374.3枚・勝率49.2%）、ジャグ・AT・沖スロの3分野すべて大幅プラス",
     highlightChips: [
@@ -96,7 +96,7 @@ export const APARK_YAKATABARU_REPORT = {
         nextSamples: "59日・276件",
         nextDetail: "+472.3枚・勝率57.6%・RB 1/312.6（旧専用ロジック同59日 102.29%を +0.37pt上回る）",
         recentDetail:
-          "直近新規期 0の日ベース 100.46%（10日・531台・RB 1/345.8）／直近新規期 狙い台1位 102.62%（10日・50件・RB 1/317.4）",
+          "0の日ベース 100.46%（10日・531台・RB 1/345.8）／狙い台1位 102.62%（10日・50件・RB 1/317.4）",
         grade: "S+（安定最強柱）",
         gradeTone: "strong",
       },
@@ -110,7 +110,7 @@ export const APARK_YAKATABARU_REPORT = {
         nextSamples: "59日・324件",
         nextDetail: "+367.9枚・勝率44.1%（p=0.0308・4/9物理角回避搭載）",
         recentDetail:
-          "直近新規期 0の日ベース 100.50%（10日・577台）／直近新規期 狙い台1位 102.39%（10日・90件）",
+          "0の日ベース 100.50%（10日・577台）／狙い台1位 102.39%（10日・90件）",
         grade: "S（転生2・L北斗・リコリス強力）",
         gradeTone: "strong",
       },
@@ -124,7 +124,7 @@ export const APARK_YAKATABARU_REPORT = {
         nextSamples: "58日・92件",
         nextDetail: "+357.4枚・勝率50.0%・RB 1/426.8（旧専用ロジック同58日 101.92%を +1.90pt更新）",
         recentDetail:
-          "直近新規期 0の日ベース 100.22%（10日・130台・RB 1/455.6）／直近新規期 狙い台1位 92.77%（10日・20件・全日の直近新規期は 101.96%［196件］）",
+          "0の日ベース 100.22%（10日・130台・RB 1/455.6）／狙い台1位 92.77%（10日・20件・全日は 101.96%［196件］）",
         grade: "A+（中短期凹み特化で激変）",
         gradeTone: "strong",
       },
@@ -138,7 +138,7 @@ export const APARK_YAKATABARU_REPORT = {
         nextSamples: "30日・57件",
         nextDetail: "-36.7枚・勝率36.8%・RB 1/381.7（旧専用ロジック同30日 97.78%より +1.79pt改善も回収帯）",
         recentDetail:
-          "直近新規期 0の日ベース 101.15%（10日・50台・RB 1/396.4）／直近新規期 狙い台1位 103.38%（10日・20件・RB 1/372.5）",
+          "0の日ベース 101.15%（10日・50台・RB 1/396.4）／狙い台1位 103.38%（10日・20件・RB 1/372.5）",
         grade: "C（回収帯・ハナビ直近新規期 0の日のみ参考）",
         gradeTone: "caution",
       },
@@ -152,7 +152,7 @@ export const APARK_YAKATABARU_REPORT = {
         nextSamples: "59日・749件",
         nextDetail: "+374.3枚・勝率49.2%（公式エンジン集計）",
         recentDetail:
-          "直近新規期 0の日ベース 100.48%（10日・1,288台）／直近新規期 狙い台1位 101.94%（10日・180件）",
+          "0の日ベース 100.48%（10日・1,288台）／狙い台1位 101.94%（10日・180件）",
         grade: "S+（3分野で安定勝利）",
         gradeTone: "strong",
         isTotal: true,
@@ -173,7 +173,7 @@ export const APARK_YAKATABARU_REPORT = {
             nextSamples: "59日・59件",
             nextDetail: "+812.3枚・勝率67.8%・RB 1/303.9",
             recentPayout: "104.30%",
-            recentSamples: "10日・10件（直近新規期・0の日）",
+            recentSamples: "10日・10件",
             recentDetail: "+752.5枚・勝率50.0%・RB 1/336.9",
           },
           {
@@ -187,7 +187,7 @@ export const APARK_YAKATABARU_REPORT = {
             nextSamples: "59日・59件",
             nextDetail: "+799.0枚・勝率72.9%・RB 1/290.8",
             recentPayout: "102.29%",
-            recentSamples: "10日・10件（直近新規期・0の日）",
+            recentSamples: "10日・10件",
             recentDetail: "+450.9枚・勝率60.0%・RB 1/277.0",
           },
           {
@@ -201,7 +201,7 @@ export const APARK_YAKATABARU_REPORT = {
             nextSamples: "40日・40件",
             nextDetail: "+316.9枚・勝率55.0%・RB 1/304.2",
             recentPayout: "103.06%",
-            recentSamples: "10日・10件（直近新規期・0の日）",
+            recentSamples: "10日・10件",
             recentDetail: "+547.3枚・勝率70.0%・RB 1/340.8",
           },
           {
@@ -215,7 +215,7 @@ export const APARK_YAKATABARU_REPORT = {
             nextSamples: "59日・59件",
             nextDetail: "+268.6枚・勝率49.2%・RB 1/333.7",
             recentPayout: "101.18%",
-            recentSamples: "10日・10件（直近新規期・0の日）",
+            recentSamples: "10日・10件",
             recentDetail: "+169.4枚・勝率50.0%・RB 1/318.6",
           },
           {
@@ -229,7 +229,7 @@ export const APARK_YAKATABARU_REPORT = {
             nextSamples: "59日・59件",
             nextDetail: "+114.5枚・勝率42.4%・RB 1/348.6",
             recentPayout: "101.88%",
-            recentSamples: "10日・10件（直近新規期・0の日）",
+            recentSamples: "10日・10件",
             recentDetail: "+259.1枚・勝率50.0%・RB 1/331.1",
           },
         ],
@@ -248,7 +248,7 @@ export const APARK_YAKATABARU_REPORT = {
             nextSamples: "33日・33件",
             nextDetail: "+2,133.4枚・勝率57.6%",
             recentPayout: "109.43%",
-            recentSamples: "10日・10件（直近新規期・0の日）",
+            recentSamples: "10日・10件",
             recentDetail: "+1,151.4枚・勝率50.0%",
           },
           {
@@ -262,7 +262,7 @@ export const APARK_YAKATABARU_REPORT = {
             nextSamples: "23日・23件",
             nextDetail: "+1,112.1枚・勝率43.5%",
             recentPayout: "105.26%",
-            recentSamples: "10日・10件（直近新規期・0の日）",
+            recentSamples: "10日・10件",
             recentDetail: "+1,022.4枚・勝率50.0%",
           },
           {
@@ -276,7 +276,7 @@ export const APARK_YAKATABARU_REPORT = {
             nextSamples: "10日・10件",
             nextDetail: "+604.1枚・勝率50.0%",
             recentPayout: "104.90%",
-            recentSamples: "10日・10件（直近新規期・0の日）",
+            recentSamples: "10日・10件",
             recentDetail: "+604.1枚・勝率50.0%",
           },
           {
@@ -290,7 +290,7 @@ export const APARK_YAKATABARU_REPORT = {
             nextSamples: "58日・58件",
             nextDetail: "+411.4枚・勝率50.0%",
             recentPayout: "103.01%",
-            recentSamples: "10日・10件（直近新規期・0の日）",
+            recentSamples: "10日・10件",
             recentDetail: "+277.4枚・勝率50.0%",
           },
           {
@@ -304,7 +304,7 @@ export const APARK_YAKATABARU_REPORT = {
             nextSamples: "58日・58件",
             nextDetail: "+384.1枚・勝率46.6%",
             recentPayout: "93.85%",
-            recentSamples: "10日・10件（直近新規期・0の日）",
+            recentSamples: "10日・10件",
             recentDetail: "-912.6枚・勝率10.0%",
           },
           {
@@ -317,7 +317,7 @@ export const APARK_YAKATABARU_REPORT = {
             nextSamples: "29日・29件",
             nextDetail: "-4.0枚・勝率41.4%",
             recentPayout: "94.25%",
-            recentSamples: "10日・10件（直近新規期・0の日）",
+            recentSamples: "10日・10件",
             recentDetail: "-734.6枚・勝率30.0%",
           },
           {
@@ -330,7 +330,7 @@ export const APARK_YAKATABARU_REPORT = {
             nextSamples: "58日・58件",
             nextDetail: "-179.4枚・勝率36.2%",
             recentPayout: "98.84%",
-            recentSamples: "10日・10件（直近新規期・0の日）",
+            recentSamples: "10日・10件",
             recentDetail: "-123.4枚・勝率50.0%",
           },
           {
@@ -343,7 +343,7 @@ export const APARK_YAKATABARU_REPORT = {
             nextSamples: "39日・39件",
             nextDetail: "-298.5枚・勝率35.9%",
             recentPayout: "113.14%",
-            recentSamples: "10日・10件（直近新規期・0の日）",
+            recentSamples: "10日・10件",
             recentDetail: "+1,340.6枚・勝率70.0%",
           },
           {
@@ -357,7 +357,7 @@ export const APARK_YAKATABARU_REPORT = {
             nextSamples: "16日・16件",
             nextDetail: "-425.8枚・勝率37.5%",
             recentPayout: "99.88%",
-            recentSamples: "10日・10件（直近新規期・0の日）",
+            recentSamples: "10日・10件",
             recentDetail: "-9.1枚・勝率50.0%",
           },
         ],
@@ -375,7 +375,7 @@ export const APARK_YAKATABARU_REPORT = {
             nextSamples: "58日・58件",
             nextDetail: "+470.8枚・勝率58.6%・RB 1/456.4",
             recentPayout: "98.05%",
-            recentSamples: "10日・10件（直近新規期・0の日）",
+            recentSamples: "10日・10件",
             recentDetail: "-190.7枚・勝率40.0%・RB 1/493.5",
           },
           {
@@ -388,7 +388,7 @@ export const APARK_YAKATABARU_REPORT = {
             nextSamples: "34日・34件",
             nextDetail: "+164.1枚・勝率35.3%・RB 1/370.6",
             recentPayout: "81.98%",
-            recentSamples: "10日・10件（直近新規期・0の日）",
+            recentSamples: "10日・10件",
             recentDetail: "-860.8枚・勝率30.0%・RB 1/419.1",
           },
         ],
@@ -407,7 +407,7 @@ export const APARK_YAKATABARU_REPORT = {
             nextSamples: "30日・30件",
             nextDetail: "+180.4枚・勝率43.3%・RB 1/368.0",
             recentPayout: "105.39%",
-            recentSamples: "10日・10件（直近新規期・0の日）",
+            recentSamples: "10日・10件",
             recentDetail: "+796.6枚・勝率60.0%・RB 1/370.3",
           },
           {
@@ -421,7 +421,7 @@ export const APARK_YAKATABARU_REPORT = {
             nextSamples: "27日・27件",
             nextDetail: "-277.9枚・勝率29.6%・RB 1/406.5",
             recentPayout: "96.87%",
-            recentSamples: "10日・10件（直近新規期・0の日）",
+            recentSamples: "10日・10件",
             recentDetail: "-142.9枚・勝率40.0%・RB 1/379.9",
           },
         ],
@@ -432,13 +432,13 @@ export const APARK_YAKATABARU_REPORT = {
     title: "通常日（0のつく日以外 ※平日先着順で極めて高効率）",
     categoryBlockTitle: "4分野別まとめ（全台ベース vs 狙い台1位）",
     unitsColumnLabel: "最新台数",
-    baseColumnLabel: "全台ベース（全期間）",
-    nextColumnLabel: "狙い台1位（全期間）",
-    recentColumnLabel: "直近新規期（抜粋）",
+    baseColumnLabel: "全台ベース（25/04/21〜26/12/29）",
+    nextColumnLabel: "狙い台1位（25/04/21〜26/12/29）",
+    recentColumnLabel: "26/09/17〜26/12/29 抜粋",
     machineBlockTitle: "主力18機種 個別成績",
-    machineBaseColumnLabel: "全台ベース（532日）",
-    machineNextColumnLabel: "狙い台1位（全期間）",
-    machineRecentColumnLabel: "直近新規89日 狙い台1位",
+    machineBaseColumnLabel: "全台ベース（25/04/21〜26/12/29・通常日）",
+    machineNextColumnLabel: "狙い台1位（25/04/21〜26/12/29）",
+    machineRecentColumnLabel: "狙い台1位（26/09/17〜26/12/29・通常日）",
     subtitle:
       "通常日532日（延べ54,670台・100.10%・+12.0枚）／ 狙い台1位はジャグ5 102.68%（2,482件・RB 1/310.8）・AT9 102.79%（2,868件）・沖スロ2 101.99%（821件）と0の日と同等に毎日強い",
     highlightChips: [
@@ -458,7 +458,7 @@ export const APARK_YAKATABARU_REPORT = {
         nextSamples: "531日・2,482件",
         nextDetail: "+432.8枚・勝率56.6%・RB 1/310.8（p=0.0000）",
         recentDetail:
-          "直近新規期の通常ベース 100.23%（89日・4,712台・RB 1/348.2）／直近新規期 狙い台1位 102.75%（89日・445件・RB 1/309.6）",
+          "通常ベース 100.23%（89日・4,712台・RB 1/348.2）／狙い台1位 102.75%（89日・445件・RB 1/309.6）",
         grade: "S+（毎日鉄板主戦場）",
         gradeTone: "strong",
       },
@@ -472,7 +472,7 @@ export const APARK_YAKATABARU_REPORT = {
         nextSamples: "530日・2,868件",
         nextDetail: "+376.2枚・勝率45.9%（p=0.0000・4/9物理角回避搭載）",
         recentDetail:
-          "直近新規期の通常ベース 99.87%（89日・5,105台）／直近新規期 狙い台1位 101.09%（89日・789件）",
+          "通常ベース 99.87%（89日・5,105台）／狙い台1位 101.09%（89日・789件）",
         grade: "S+（毎日戦える3本柱中心）",
         gradeTone: "strong",
       },
@@ -486,7 +486,7 @@ export const APARK_YAKATABARU_REPORT = {
         nextSamples: "517日・821件",
         nextDetail: "+172.4枚・勝率45.7%・RB 1/430.0（p=0.0020）",
         recentDetail:
-          "直近新規期の通常ベース 99.68%（89日・1,157台・RB 1/476.6）／直近新規期 狙い台1位 103.06%（88日・176件・RB 1/409.7）",
+          "通常ベース 99.68%（89日・1,157台・RB 1/476.6）／狙い台1位 103.06%（88日・176件・RB 1/409.7）",
         grade: "A+（通常日も中短期凹み強力）",
         gradeTone: "strong",
       },
@@ -500,7 +500,7 @@ export const APARK_YAKATABARU_REPORT = {
         nextSamples: "269日・510件",
         nextDetail: "-51.9枚・勝率35.1%・RB 1/417.3",
         recentDetail:
-          "直近新規期の通常ベース 98.18%（89日・443台・RB 1/416.3）／直近新規期 狙い台1位 99.06%（88日・174件・RB 1/419.2）",
+          "通常ベース 98.18%（89日・443台・RB 1/416.3）／狙い台1位 99.06%（88日・174件・RB 1/419.2）",
         grade: "D（回収帯・見送り）",
         gradeTone: "caution",
       },
@@ -514,7 +514,7 @@ export const APARK_YAKATABARU_REPORT = {
         nextSamples: "531日・6,681件",
         nextDetail: "+339.5枚・勝率49.0%（公式エンジン集計）",
         recentDetail:
-          "直近新規期の通常ベース 100.02%（89日・11,417台）／直近新規期 狙い台1位 101.78%（89日・1,584件）",
+          "通常ベース 100.02%（89日・11,417台）／狙い台1位 101.78%（89日・1,584件）",
         grade: "S+（平日先着順で屈指の効率）",
         gradeTone: "strong",
         isTotal: true,
@@ -537,7 +537,7 @@ export const APARK_YAKATABARU_REPORT = {
             nextSamples: "531日・531件",
             nextDetail: "+658.5枚・勝率63.5%・RB 1/296.3",
             recentPayout: "103.66%",
-            recentSamples: "89日・89件（直近新規期・通常）",
+            recentSamples: "89日・89件",
             recentDetail: "+703.3枚・勝率62.9%・RB 1/296.5",
           },
           {
@@ -552,7 +552,7 @@ export const APARK_YAKATABARU_REPORT = {
             nextSamples: "531日・531件",
             nextDetail: "+499.2枚・勝率57.1%・RB 1/306.2",
             recentPayout: "103.37%",
-            recentSamples: "89日・89件（直近新規期・通常）",
+            recentSamples: "89日・89件",
             recentDetail: "+471.3枚・勝率53.9%・RB 1/305.4",
           },
           {
@@ -567,7 +567,7 @@ export const APARK_YAKATABARU_REPORT = {
             nextSamples: "358日・358件",
             nextDetail: "+520.0枚・勝率59.5%・RB 1/280.3",
             recentPayout: "103.47%",
-            recentSamples: "89日・89件（直近新規期・通常）",
+            recentSamples: "89日・89件",
             recentDetail: "+549.0枚・勝率61.8%・RB 1/281.8",
           },
           {
@@ -582,7 +582,7 @@ export const APARK_YAKATABARU_REPORT = {
             nextSamples: "531日・531件",
             nextDetail: "+313.9枚・勝率55.0%・RB 1/342.4",
             recentPayout: "101.42%",
-            recentSamples: "89日・89件（直近新規期・通常）",
+            recentSamples: "89日・89件",
             recentDetail: "+202.1枚・勝率56.2%・RB 1/350.7",
           },
           {
@@ -597,7 +597,7 @@ export const APARK_YAKATABARU_REPORT = {
             nextSamples: "531日・531件",
             nextDetail: "+200.8枚・勝率49.2%・RB 1/340.8",
             recentPayout: "101.00%",
-            recentSamples: "89日・89件（直近新規期・通常）",
+            recentSamples: "89日・89件",
             recentDetail: "+103.1枚・勝率49.4%・RB 1/339.6",
           },
         ],
@@ -617,7 +617,7 @@ export const APARK_YAKATABARU_REPORT = {
             nextSamples: "516日・516件",
             nextDetail: "+658.8枚・勝率55.8%",
             recentPayout: "103.25%",
-            recentSamples: "87日・87件（直近新規期・通常）",
+            recentSamples: "87日・87件",
             recentDetail: "+287.7枚・勝率50.6%",
           },
           {
@@ -632,7 +632,7 @@ export const APARK_YAKATABARU_REPORT = {
             nextSamples: "517日・517件",
             nextDetail: "+737.2枚・勝率53.6%",
             recentPayout: "105.72%",
-            recentSamples: "88日・88件（直近新規期・通常）",
+            recentSamples: "88日・88件",
             recentDetail: "+716.4枚・勝率56.8%",
           },
           {
@@ -647,7 +647,7 @@ export const APARK_YAKATABARU_REPORT = {
             nextSamples: "292日・292件",
             nextDetail: "+637.4枚・勝率44.9%",
             recentPayout: "107.43%",
-            recentSamples: "88日・88件（直近新規期・通常）",
+            recentSamples: "88日・88件",
             recentDetail: "+667.7枚・勝率43.2%",
           },
           {
@@ -662,7 +662,7 @@ export const APARK_YAKATABARU_REPORT = {
             nextSamples: "344日・344件",
             nextDetail: "+197.5枚・勝率39.8%",
             recentPayout: "94.88%",
-            recentSamples: "86日・86件（直近新規期・通常）",
+            recentSamples: "86日・86件",
             recentDetail: "-449.5枚・勝率29.1%",
           },
           {
@@ -677,7 +677,7 @@ export const APARK_YAKATABARU_REPORT = {
             nextSamples: "257日・257件",
             nextDetail: "+181.6枚・勝率43.6%",
             recentPayout: "103.04%",
-            recentSamples: "89日・89件（直近新規期・通常）",
+            recentSamples: "89日・89件",
             recentDetail: "+253.8枚・勝率43.8%",
           },
           {
@@ -692,7 +692,7 @@ export const APARK_YAKATABARU_REPORT = {
             nextSamples: "516日・516件",
             nextDetail: "+177.5枚・勝率41.3%",
             recentPayout: "100.00%",
-            recentSamples: "88日・88件（直近新規期・通常）",
+            recentSamples: "88日・88件",
             recentDetail: "+0.0枚・勝率38.6%",
           },
           {
@@ -708,7 +708,7 @@ export const APARK_YAKATABARU_REPORT = {
             nextSamples: "202日・202件",
             nextDetail: "-29.1枚・勝率38.6%",
             recentPayout: "98.08%",
-            recentSamples: "88日・88件（直近新規期・通常）",
+            recentSamples: "88日・88件",
             recentDetail: "-238.6枚・勝率36.4%",
           },
           {
@@ -723,7 +723,7 @@ export const APARK_YAKATABARU_REPORT = {
             nextSamples: "87日・87件",
             nextDetail: "-75.7枚・勝率40.2%",
             recentPayout: "99.20%",
-            recentSamples: "87日・87件（直近新規期・通常）",
+            recentSamples: "87日・87件",
             recentDetail: "-75.7枚・勝率40.2%",
           },
           {
@@ -738,7 +738,7 @@ export const APARK_YAKATABARU_REPORT = {
             nextSamples: "137日・137件",
             nextDetail: "-161.6枚・勝率32.1%",
             recentPayout: "94.66%",
-            recentSamples: "88日・88件（直近新規期・通常）",
+            recentSamples: "88日・88件",
             recentDetail: "-268.9枚・勝率29.5%",
           },
         ],
@@ -758,7 +758,7 @@ export const APARK_YAKATABARU_REPORT = {
             nextSamples: "304日・304件",
             nextDetail: "+186.5枚・勝率37.8%・RB 1/358.2",
             recentPayout: "107.24%",
-            recentSamples: "88日・88件（直近新規期・通常）",
+            recentSamples: "88日・88件",
             recentDetail: "+393.5枚・勝率43.2%・RB 1/355.0",
           },
           {
@@ -773,7 +773,7 @@ export const APARK_YAKATABARU_REPORT = {
             nextSamples: "517日・517件",
             nextDetail: "+164.1枚・勝率50.3%・RB 1/472.5",
             recentPayout: "100.32%",
-            recentSamples: "88日・88件（直近新規期・通常）",
+            recentSamples: "88日・88件",
             recentDetail: "+27.0枚・勝率45.5%・RB 1/455.6",
           },
         ],
@@ -793,7 +793,7 @@ export const APARK_YAKATABARU_REPORT = {
             nextSamples: "241日・241件",
             nextDetail: "-7.4枚・勝率38.6%・RB 1/456.0",
             recentPayout: "100.01%",
-            recentSamples: "86日・86件（直近新規期・通常）",
+            recentSamples: "86日・86件",
             recentDetail: "+0.6枚・勝率38.4%・RB 1/430.8",
           },
           {
@@ -808,7 +808,7 @@ export const APARK_YAKATABARU_REPORT = {
             nextSamples: "269日・269件",
             nextDetail: "-91.8枚・勝率32.0%・RB 1/395.0",
             recentPayout: "98.45%",
-            recentSamples: "88日・88件（直近新規期・通常）",
+            recentSamples: "88日・88件",
             recentDetail: "-115.6枚・勝率31.8%・RB 1/412.0",
           },
         ],
@@ -819,9 +819,9 @@ export const APARK_YAKATABARU_REPORT = {
     eventDayAuditTitle: "特定日裏取り（口コミ・旧設定 vs 実データ591日）",
     auditColumns: {
       label: "日区分・候補日",
-      overall: "主力18機種ベース（全591日）",
+      overall: "主力18機種（25/04/21〜26/12/29）",
       main: "主力AT 9機種ベース",
-      periodSplit: "前期 vs 直近新規期",
+      periodSplit: "前半 vs 26/09/17〜26/12/29",
       jugglerRb: "ジャグラー5（RB確率）",
       verdict: "判定",
     },
