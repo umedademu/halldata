@@ -7,6 +7,7 @@ import { isHuntJugglerMachine } from "./hunt-machine-display.js";
 import {
   findHuntScoreStoreConfig,
   getDefaultHuntScoreLogicKey,
+  getHuntScoreLogicDetail,
   getHuntScoreLogicDetails,
 } from "./hunt-score.js";
 import {
@@ -154,10 +155,14 @@ export function buildMachineEvaluationSettingsSignature(settingRows = []) {
   });
 }
 
-export function listDefaultPrecomputeLogicKeysForStore(storeName = "") {
-  const crossStoreDefaultKey = getDefaultHuntScoreLogicKey("");
+export function resolveFixedStoreHuntScoreLogic(storeName = "") {
   const storeDefaultKey = getDefaultHuntScoreLogicKey(storeName);
-  return [...new Set([crossStoreDefaultKey, storeDefaultKey].filter(Boolean))];
+  return getHuntScoreLogicDetail(storeDefaultKey, storeName);
+}
+
+export function listDefaultPrecomputeLogicKeysForStore(storeName = "") {
+  const storeDefaultKey = getDefaultHuntScoreLogicKey(storeName);
+  return storeDefaultKey ? [storeDefaultKey] : [];
 }
 
 function isSite7Record(record) {

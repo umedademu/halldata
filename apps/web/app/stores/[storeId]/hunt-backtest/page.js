@@ -7,7 +7,6 @@ import { HuntBacktestFormStateSync } from "../../../../components/hunt-backtest-
 import { Breadcrumbs } from "../../../../components/breadcrumbs";
 import { HuntBacktestMachineSelector } from "../../../../components/hunt-backtest-machine-selector";
 import { HuntBacktestResultsSection } from "../../../../components/hunt-backtest-results-section";
-import { HuntScoreLogicMultiSelect } from "../../../../components/hunt-score-logic-selector";
 import { NativeGetForm } from "../../../../components/native-get-form";
 import { ResultUrlTools } from "../../../../components/result-url-tools";
 import { SpecialDayFilterSettings } from "../../../../components/special-day-filter-settings";
@@ -17,14 +16,7 @@ import {
   getHuntScoreInitialPageDetail,
   getStoreIdentity,
 } from "../../../../lib/data";
-import {
-  decodeHuntScoreLogicCookieValue,
-  getHuntScoreLogicCookieName,
-} from "../../../../lib/hunt-score-logic-selection";
-import {
-  getDefaultHuntScoreLogicKey,
-  listHuntScoreLogicOptions,
-} from "../../../../lib/hunt-score";
+import { getDefaultHuntScoreLogicKey } from "../../../../lib/hunt-score";
 import {
   MACHINE_EVALUATION_BACKTEST_MODE_OPTIONS,
   MACHINE_EVALUATION_BACKTEST_MODE_MACHINE,
@@ -52,14 +44,6 @@ const WEEKDAY_OPTIONS = [
   { value: 6, label: "土曜" },
   { value: 0, label: "日曜" },
 ];
-
-async function readStoredHuntScoreLogicKey(storeId, defaultLogicKey = "") {
-  const cookieStore = await cookies();
-  return decodeHuntScoreLogicCookieValue(
-    cookieStore.get(getHuntScoreLogicCookieName(storeId))?.value ?? "",
-    defaultLogicKey,
-  );
-}
 
 async function readStoredMachineEvaluationSettings(storeId) {
   const cookieStore = await cookies();
@@ -274,7 +258,7 @@ export default async function HuntBacktestPage({ params, searchParams }) {
   const storeIdentity = await getStoreIdentity(storeId).catch(() => null);
   const storeDefaultLogicKey = getDefaultHuntScoreLogicKey(storeIdentity?.storeName ?? "");
   const resultRequested = readSingleSearchParam(resolvedSearchParams?.show) === "1";
-  const huntScoreLogicKey = await readStoredHuntScoreLogicKey(storeId, storeDefaultLogicKey);
+  const huntScoreLogicKey = storeDefaultLogicKey;
   const machineEvaluationSettings = await readStoredMachineEvaluationSettings(storeId);
   const requestedBacktestOptions = {
     periodMode: readSingleSearchParam(resolvedSearchParams?.periodMode),
@@ -283,8 +267,8 @@ export default async function HuntBacktestPage({ params, searchParams }) {
     endDate: readSingleSearchParam(resolvedSearchParams?.endDate),
     machineNames: readMultiSearchParam(resolvedSearchParams?.machine),
     machineTouched: readSingleSearchParam(resolvedSearchParams?.machineTouched),
-    huntScoreLogicKeys: readMultiSearchParam(resolvedSearchParams?.huntScoreLogicKey),
-    logicConditionMode: readSingleSearchParam(resolvedSearchParams?.logicConditionMode),
+    huntScoreLogicKeys: storeDefaultLogicKey ? [storeDefaultLogicKey] : [],
+    logicConditionMode: "sum",
     machineEvaluationMode: readSingleSearchParam(resolvedSearchParams?.machineEvaluationMode),
     beamHikariNeoSpatialSelection: readSingleSearchParam(
       resolvedSearchParams?.beamHikariNeoSpatialSelection,
@@ -517,8 +501,6 @@ export default async function HuntBacktestPage({ params, searchParams }) {
     settingDistribution: detail.backtest.settingDistribution,
     rankScope: detail.backtest.rankScope,
   });
-  const huntScoreLogicOptions = listHuntScoreLogicOptions();
-  const logicConditionMode = detail.backtest.logicConditionMode === "and" ? "and" : "sum";
   const numericConditionsDisabled =
     detail.backtest.machineEvaluationBacktestMode === MACHINE_EVALUATION_BACKTEST_MODE_MACHINE;
 
@@ -551,6 +533,9 @@ export default async function HuntBacktestPage({ params, searchParams }) {
               {detail.store.storeName}
             </Link>
           </div>
+          {detail.huntScoreLogic ? (
+            <p className="dataSourceLabel">適用中の狙い度方式：{detail.huntScoreLogic.name}</p>
+          ) : null}
           <div className="heroLinks simpleHeroLinks">
             <Link href={`/stores/${detail.store.id}`} className="externalLink">
               店舗ページへ戻る
@@ -570,11 +555,6 @@ export default async function HuntBacktestPage({ params, searchParams }) {
               {detail.backtest.beamHikariNeoSpatialSelectionEnabled ? "使用" : "不使用"}
             </p>
           ) : null}
-          <HuntScoreLogicMultiSelect
-            selectedLogicKeys={detail.backtest.huntScoreLogicKeys}
-            options={huntScoreLogicOptions}
-            formId={HUNT_BACKTEST_FORM_ID}
-          />
         </div>
       </section>
 
@@ -703,37 +683,6 @@ export default async function HuntBacktestPage({ params, searchParams }) {
                     <div className="commonConditionMode">
                       <p className="commonConditionSubLabel">設定分布を表示</p>
                       <SettingDistributionOptions value={detail.backtest.settingDistribution} />
-                    </div>
-                    <div className="commonConditionMode">
-                      <p className="commonConditionSubLabel">複数ロジック判定</p>
-                      <div className="metricToggleRow commonConditionModeOptions">
-                        <label
-                          className={`metricToggleChip ${
-                            logicConditionMode === "sum" ? "metricToggleChipActive" : ""
-                          }`}
-                        >
-                          <input
-                            type="radio"
-                            name="logicConditionMode"
-                            value="sum"
-                            defaultChecked={logicConditionMode === "sum"}
-                          />
-                          <span>合計点</span>
-                        </label>
-                        <label
-                          className={`metricToggleChip ${
-                            logicConditionMode === "and" ? "metricToggleChipActive" : ""
-                          }`}
-                        >
-                          <input
-                            type="radio"
-                            name="logicConditionMode"
-                            value="and"
-                            defaultChecked={logicConditionMode === "and"}
-                          />
-                          <span>各ロジックAND</span>
-                        </label>
-                      </div>
                     </div>
                     <div className="commonConditionMode">
                       <p className="commonConditionSubLabel">設定推定基準</p>

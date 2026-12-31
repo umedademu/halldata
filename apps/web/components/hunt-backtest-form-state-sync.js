@@ -2,10 +2,6 @@
 
 import { useEffect, useRef } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import {
-  shouldResetSavedHuntScoreLogic,
-  stripHuntScoreLogicEntries,
-} from "../lib/hunt-score-logic-selection";
 
 const STORAGE_KEY_PREFIX = "hunt-backtest-form-state:";
 const MANAGED_PARAM_KEYS = [
@@ -15,8 +11,6 @@ const MANAGED_PARAM_KEYS = [
   "endDate",
   "machineTouched",
   "machine",
-  "huntScoreLogicKey",
-  "logicConditionMode",
   "machineEvaluationMode",
   "beamHikariNeoSpatialSelection",
   "dailySelectionMode",
@@ -221,9 +215,9 @@ function readSavedState(storeId, defaultLogicKey = "") {
     }
 
     const parsedValue = JSON.parse(rawValue);
-    let entries = omitDefaultedDifferenceEntries(parsedValue?.entries);
-    if (shouldResetSavedHuntScoreLogic(parsedValue?.defaultLogicKey, defaultLogicKey)) {
-      entries = stripHuntScoreLogicEntries(entries, "huntScoreLogicKey");
+    const rawEntries = Array.isArray(parsedValue?.entries) ? parsedValue.entries : [];
+    const entries = omitDefaultedDifferenceEntries(rawEntries);
+    if (entries.length !== rawEntries.length) {
       saveState(storeId, entries, defaultLogicKey);
     }
     return entries;

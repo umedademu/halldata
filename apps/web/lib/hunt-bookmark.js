@@ -979,7 +979,8 @@ export function normalizeHuntBacktestBookmark(bookmark, fallbackStoreId = "") {
 
   const storeId = normalizeText(bookmark.storeId) || normalizeText(fallbackStoreId);
   const machineNames = normalizeMachineNames(bookmark.machineNames);
-  const huntScoreLogicKeys = normalizeMachineNames(bookmark.huntScoreLogicKeys);
+  // 全画面で各店舗ベスト1本固定のため、過去のブックマークに残ったロジック選択は破棄して安全に復元する。
+  const huntScoreLogicKeys = [];
   if (!storeId || machineNames.length === 0) {
     return null;
   }
@@ -1027,7 +1028,7 @@ export function normalizeHuntBacktestBookmark(bookmark, fallbackStoreId = "") {
     selectedUpperGapFilter,
   } = buildBoundaryGapFilters(bookmark);
   const dailySelectionMode = normalizeDailySelectionMode(bookmark.dailySelectionMode);
-  const logicConditionMode = normalizeLogicConditionMode(bookmark.logicConditionMode);
+  const logicConditionMode = LOGIC_CONDITION_MODE_SUM;
   const usesMachineTopNextGapSelection = isMachineTopNextGapSelectionMode(dailySelectionMode);
   const baseRequirementOptions = buildConditionRequirementOptions(bookmark);
   const requirementOptions = usesMachineTopNextGapSelection

@@ -591,7 +591,11 @@ export function canReaggregateBacktestOnClient(parsedOptions, loadedScope) {
 
   const loadedLogicKeys = normalizeOrderedKeys(loadedScope.huntScoreLogicKeys);
   const nextLogicKeys = normalizeOrderedKeys(parsedOptions?.huntScoreLogicKeys);
-  if (nextLogicKeys.length === 0 || !arraysEqual(loadedLogicKeys, nextLogicKeys)) {
+  if (
+    nextLogicKeys.length > 0 &&
+    loadedLogicKeys.length > 0 &&
+    !arraysEqual(loadedLogicKeys, nextLogicKeys)
+  ) {
     return false;
   }
 
@@ -674,6 +678,10 @@ export function reaggregateBacktestOnClient(unpackedSnapshots, parsedOptions, lo
       ...parsedOptions,
       huntScoreLogicKeys: loadedScope.huntScoreLogicKeys,
       huntScoreLogics: loadedScope.huntScoreLogics,
+      logicConditionMode:
+        (loadedScope.huntScoreLogicKeys?.length ?? 0) > 1
+          ? parsedOptions?.logicConditionMode
+          : "sum",
       scoreDifferenceMode: loadedScope.scoreDifferenceMode,
       settingEstimateMode: loadedScope.settingEstimateMode,
       beamHikariNeoSpatialSelection: loadedScope.beamHikariNeoSpatialSelectionEnabled ? "on" : "",

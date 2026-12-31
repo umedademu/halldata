@@ -27,6 +27,7 @@ function normalizeRows(rows) {
     machineName: normalizeText(row?.machineName),
     hasDefinition: Boolean(row?.hasDefinition),
     logicKey: normalizeText(row?.logicKey),
+    logicName: normalizeText(row?.logicName),
     conditionKey: normalizeText(row?.conditionKey),
     defaultLogicKey: normalizeText(row?.defaultLogicKey),
     defaultConditionKey: normalizeText(row?.defaultConditionKey),
@@ -81,21 +82,20 @@ function buildNextRows(rows, machineKey, values) {
   });
 }
 
-function LogicSelect({ row, onChange }) {
+function LogicDisplay({ row }) {
+  const logicName =
+    row.logicName || findOption(row.logicOptions, row.logicKey)?.name || "";
+  if (!row.logicKey || !logicName) {
+    return (
+      <span className="machineEvaluationLogicReadonly machineEvaluationLogicUnset">
+        未設定
+      </span>
+    );
+  }
   return (
-    <select
-      className="machineEvaluationTableSelect"
-      value={row.logicKey}
-      disabled={!row.hasDefinition}
-      title={findOption(row.logicOptions, row.logicKey)?.name || "未設定"}
-      onChange={(event) => onChange(event.target.value)}
-    >
-      {row.logicOptions.map((option) => (
-        <option key={option.key || "none"} value={option.key}>
-          {option.name}
-        </option>
-      ))}
-    </select>
+    <span className="machineEvaluationLogicReadonly" title={logicName}>
+      {logicName}
+    </span>
   );
 }
 
@@ -252,18 +252,7 @@ export function MachineDirectoryTable({
                   <td>{formatSignedNumber(machine.latestAverageDifference)}</td>
                   <td>{formatPercent(machine.latestAveragePayout)}</td>
                   <td className="machineEvaluationControlCell">
-                    {setting ? (
-                      <LogicSelect
-                        row={setting}
-                        onChange={(logicKey) =>
-                          updateSetting(setting.machineKey, {
-                            logicKey,
-                          })
-                        }
-                      />
-                    ) : (
-                      "-"
-                    )}
+                    {setting ? <LogicDisplay row={setting} /> : "-"}
                   </td>
                   <td className="machineEvaluationControlCell">
                     {setting ? (

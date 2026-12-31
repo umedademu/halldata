@@ -3,7 +3,6 @@ import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 
 import { Breadcrumbs } from "../../../../../../components/breadcrumbs";
-import { HuntScoreLogicSelector } from "../../../../../../components/hunt-score-logic-selector";
 import { MachineComparison } from "../../../../../../components/machine-comparison";
 import { StoreFavoriteButton } from "../../../../../../components/store-favorite-button";
 import {
@@ -12,14 +11,7 @@ import {
   readRouteSegment,
 } from "../../../../../../lib/data";
 import { parseEventFilters } from "../../../../../../lib/event-filters";
-import {
-  getDefaultHuntScoreLogicKey,
-  listHuntScoreLogicOptions,
-} from "../../../../../../lib/hunt-score";
-import {
-  decodeHuntScoreLogicCookieValue,
-  getHuntScoreLogicCookieName,
-} from "../../../../../../lib/hunt-score-logic-selection";
+import { getDefaultHuntScoreLogicKey } from "../../../../../../lib/hunt-score";
 import {
   decodeMachineComparisonPeriodCookieValue,
   MACHINE_COMPARISON_PERIOD_COOKIE_NAME,
@@ -28,14 +20,6 @@ import { normalizeDifferenceMode } from "../../../../../../lib/machine-differenc
 import { normalizeSettingEstimateMode } from "../../../../../../lib/setting-estimates";
 
 export const dynamic = "force-dynamic";
-
-async function readStoredHuntScoreLogicKey(storeId, defaultLogicKey = "") {
-  const cookieStore = await cookies();
-  return decodeHuntScoreLogicCookieValue(
-    cookieStore.get(getHuntScoreLogicCookieName(storeId))?.value ?? "",
-    defaultLogicKey,
-  );
-}
 
 async function readStoredMachineComparisonPeriodOptions() {
   const cookieStore = await cookies();
@@ -76,8 +60,7 @@ export default async function HuntScoreVerificationPage({ params, searchParams }
   const storeId = resolvedParams.storeId;
   const machineName = readRouteSegment(resolvedParams.machineName);
   const storeIdentity = await getStoreIdentity(storeId).catch(() => null);
-  const storeDefaultLogicKey = getDefaultHuntScoreLogicKey(storeIdentity?.storeName ?? "");
-  const huntScoreLogicKey = await readStoredHuntScoreLogicKey(storeId, storeDefaultLogicKey);
+  const huntScoreLogicKey = getDefaultHuntScoreLogicKey(storeIdentity?.storeName ?? "");
   const initialPeriodOptions = await readStoredMachineComparisonPeriodOptions();
   const differenceMode = normalizeDifferenceMode(
     readSingleSearchParam(resolvedSearchParams?.differenceMode),
@@ -168,7 +151,7 @@ export default async function HuntScoreVerificationPage({ params, searchParams }
           </div>
           <p className="dataSourceLabel">
             {displayMachineName}
-            {detail.huntScoreLogic ? ` / 適用中: ${detail.huntScoreLogic.name}` : ""}
+            {detail.huntScoreLogic ? ` / 適用中の狙い度方式：${detail.huntScoreLogic.name}` : ""}
           </p>
           <div className="heroLinks simpleHeroLinks">
             <Link href={`/stores/${detail.store.id}/machines/${encodeURIComponent(displayMachineName)}`} className="externalLink">
@@ -183,14 +166,6 @@ export default async function HuntScoreVerificationPage({ params, searchParams }
               </a>
             ) : null}
           </div>
-          {detail.huntScoreLogic ? (
-            <HuntScoreLogicSelector
-              storeId={detail.store.id}
-              selectedLogicKey={detail.huntScoreLogic.key}
-              defaultLogicKey={getDefaultHuntScoreLogicKey(detail.store.storeName)}
-              options={listHuntScoreLogicOptions()}
-            />
-          ) : null}
         </div>
       </section>
 

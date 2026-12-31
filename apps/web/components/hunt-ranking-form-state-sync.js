@@ -2,10 +2,6 @@
 
 import { useEffect, useRef } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import {
-  shouldResetSavedHuntScoreLogic,
-  stripHuntScoreLogicEntries,
-} from "../lib/hunt-score-logic-selection";
 
 const STORAGE_KEY_PREFIX = "hunt-ranking-form-state:";
 const MANAGED_PARAM_KEYS = [
@@ -13,7 +9,6 @@ const MANAGED_PARAM_KEYS = [
   "date",
   "differenceMode",
   "settingEstimateMode",
-  "huntScoreLogicKey",
   "machineEvaluationRankingMode",
   "machineEvaluationDayMode",
   "beamHikariNeoSpatialSelection",
@@ -66,17 +61,9 @@ function normalizeEntry(key, value) {
 
 function normalizeStateEntries(entries) {
   const normalizedEntries = [];
-  const seenSingleValueKeys = new Set();
   for (const entry of Array.isArray(entries) ? entries : []) {
     const normalizedEntry = Array.isArray(entry) ? normalizeEntry(entry[0], entry[1]) : null;
     if (normalizedEntry) {
-      const [key] = normalizedEntry;
-      if (key === "huntScoreLogicKey") {
-        if (seenSingleValueKeys.has(key)) {
-          continue;
-        }
-        seenSingleValueKeys.add(key);
-      }
       normalizedEntries.push(normalizedEntry);
     }
   }
@@ -201,9 +188,9 @@ function readSavedState(storeId, defaultLogicKey = "") {
     }
 
     const parsedValue = JSON.parse(rawValue);
-    let entries = omitDefaultedEntries(Array.isArray(parsedValue?.entries) ? parsedValue.entries : []);
-    if (shouldResetSavedHuntScoreLogic(parsedValue?.defaultLogicKey, defaultLogicKey)) {
-      entries = stripHuntScoreLogicEntries(entries, "huntScoreLogicKey");
+    const rawEntries = Array.isArray(parsedValue?.entries) ? parsedValue.entries : [];
+    const entries = omitDefaultedEntries(rawEntries);
+    if (entries.length !== rawEntries.length) {
       saveState(storeId, entries, defaultLogicKey);
     }
     return entries;

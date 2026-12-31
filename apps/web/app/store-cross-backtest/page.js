@@ -3,7 +3,6 @@ import Link from "next/link";
 import { CrossStoreBacktestFormStateSync } from "../../components/cross-store-backtest-form-state-sync";
 import { CrossStoreBacktestResultsSection } from "../../components/cross-store-backtest-results-section";
 import { HuntBacktestMachineSelector } from "../../components/hunt-backtest-machine-selector";
-import { HuntScoreLogicMultiSelect } from "../../components/hunt-score-logic-selector";
 import { NativeGetForm } from "../../components/native-get-form";
 import { ResultUrlTools } from "../../components/result-url-tools";
 import { SpecialDayFilterSettings } from "../../components/special-day-filter-settings";
@@ -202,7 +201,6 @@ export default async function CrossStoreBacktestPage({ searchParams }) {
   const resultRequested = readSingleSearchParam(resolvedSearchParams?.show) === "1";
   const detail = await getCrossStoreBacktestDetail({
     resultRequested,
-    logicKey: readMultiSearchParam(resolvedSearchParams?.logicKey),
     periodMode: readSingleSearchParam(resolvedSearchParams?.periodMode),
     recentDays: readSingleSearchParam(resolvedSearchParams?.recentDays),
     startDate: readSingleSearchParam(resolvedSearchParams?.startDate),
@@ -268,7 +266,6 @@ export default async function CrossStoreBacktestPage({ searchParams }) {
     startDate: detail.startDate ?? "",
     endDate: detail.endDate ?? "",
     machineNames: detail.selectedMachineNames,
-    huntScoreLogicKeys: detail.huntScoreLogicKeys,
     combineAimJuggler: detail.combineAimJuggler,
     combineHanabi: detail.combineHanabi,
     scoreDifferenceMode: detail.scoreDifferenceMode,
@@ -298,6 +295,7 @@ export default async function CrossStoreBacktestPage({ searchParams }) {
       <section className="heroPanel">
         <div className="heroCopy">
           <h1 className="pageTitle pageTitleCompact">店舗横断バックテスト</h1>
+          <p className="dataSourceLabel">適用中の狙い度方式：各店舗のベスト方式で自動計算</p>
           <div className="heroLinks simpleHeroLinks">
             <Link href="/" className="externalLink">
               店舗一覧へ戻る
@@ -324,14 +322,6 @@ export default async function CrossStoreBacktestPage({ searchParams }) {
               />
             </summary>
             <div className="collapsibleControlBody crossBacktestConditionBody">
-              <div className="backtestBlock">
-                <HuntScoreLogicMultiSelect
-                  selectedLogicKeys={detail.huntScoreLogicKeys}
-                  options={detail.logicOptions}
-                  name="logicKey"
-                  label="使用するロジック"
-                />
-              </div>
               <div className="backtestFieldGrid">
             <label className="storeReserveField backtestField">
               <span>最低集計台数</span>

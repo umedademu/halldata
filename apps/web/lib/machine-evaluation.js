@@ -16208,6 +16208,19 @@ function normalizeSettingForDefinition(definition, setting) {
   };
 }
 
+function buildFixedLogicOptions(definition, logicKey = "") {
+  const logic = definition && logicKey ? findLogicDefinition(definition, logicKey) : null;
+  if (!logic) {
+    return [{ key: "", name: "未設定" }];
+  }
+  return [
+    {
+      key: logic.key,
+      name: logic.name,
+    },
+  ];
+}
+
 export function buildStoreMachineEvaluationSettings(storeName, machineNames = [], cookieSettings = {}) {
   const cookieMachines = normalizeCookieSettings(cookieSettings).machines ?? {};
   const safeMachineNames = [
@@ -16232,12 +16245,25 @@ export function buildStoreMachineEvaluationSettings(storeName, machineNames = []
         }
       : null;
     const defaultNormalizedSetting = normalizeSettingForDefinition(definition, defaultSetting);
-    const overrideNormalizedSetting = overrideSetting
-      ? normalizeSettingForDefinition(definition, overrideSetting)
-      : null;
-    const currentSetting = overrideNormalizedSetting?.logicKey
-      ? overrideNormalizedSetting
-      : defaultNormalizedSetting;
+    // 機種別ロジックは常にその店舗・機種の既定ベスト1本に固定し、採用条件のみ同ロジック内の有効値を受け入れる。
+    const fixedLogicKey = defaultNormalizedSetting.logicKey;
+    const overrideConditionKey =
+      fixedLogicKey && overrideSetting
+        ? normalizeSettingForDefinition(definition, {
+            logicKey: fixedLogicKey,
+            conditionKey: overrideSetting.conditionKey,
+          }).conditionKey
+        : "";
+    const currentSetting = fixedLogicKey
+      ? {
+          logicKey: fixedLogicKey,
+          conditionKey: overrideConditionKey || defaultNormalizedSetting.conditionKey,
+        }
+      : {
+          logicKey: "",
+          conditionKey: "",
+        };
+    const logicDefinition = findLogicDefinition(definition, currentSetting.logicKey);
     const condition = findConditionDefinition(definition, currentSetting.conditionKey, currentSetting.logicKey);
     if (removedTokyoUnverifiedNeoAim) {
       return {
@@ -16245,10 +16271,11 @@ export function buildStoreMachineEvaluationSettings(storeName, machineNames = []
         machineName,
         hasDefinition: Boolean(definition),
         logicKey: "",
+        logicName: "",
         conditionKey: "",
         defaultLogicKey: "",
         defaultConditionKey: "",
-        logicOptions: buildLogicOptions(null),
+        logicOptions: buildFixedLogicOptions(null, ""),
         conditionOptions: buildConditionOptions(null, ""),
         selectedConditionLabel: "",
         selectedBacktestLabel: "",
@@ -16260,10 +16287,11 @@ export function buildStoreMachineEvaluationSettings(storeName, machineNames = []
       machineName,
       hasDefinition: Boolean(definition),
       logicKey: currentSetting.logicKey,
+      logicName: logicDefinition?.name ?? "",
       conditionKey: currentSetting.conditionKey,
       defaultLogicKey: defaultNormalizedSetting.logicKey,
       defaultConditionKey: defaultNormalizedSetting.conditionKey,
-      logicOptions: buildLogicOptions(definition),
+      logicOptions: buildFixedLogicOptions(definition, currentSetting.logicKey),
       conditionOptions: buildConditionOptions(definition, currentSetting.logicKey),
       selectedConditionLabel: condition?.name ?? "",
       selectedBacktestLabel: condition?.backtestLabel ?? "",
@@ -16278,14 +16306,16 @@ export function buildMachineEvaluationCookieOverrides(settingRows = []) {
     if (!definition) {
       continue;
     }
-    const logicKey = normalizeText(row?.logicKey);
-    const conditionKey = normalizeText(row?.conditionKey);
     const defaultLogicKey = normalizeText(row?.defaultLogicKey);
-    const defaultConditionKey = normalizeText(row?.defaultConditionKey);
-    if (logicKey === defaultLogicKey && conditionKey === defaultConditionKey) {
+    if (!defaultLogicKey) {
       continue;
     }
-    machines[definition.machineKey] = [logicKey, conditionKey];
+    const conditionKey = normalizeText(row?.conditionKey);
+    const defaultConditionKey = normalizeText(row?.defaultConditionKey);
+    if (conditionKey === defaultConditionKey) {
+      continue;
+    }
+    machines[definition.machineKey] = [defaultLogicKey, conditionKey];
   }
 
   return {

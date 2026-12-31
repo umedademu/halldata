@@ -14,7 +14,6 @@ const MANAGED_PARAM_KEYS = [
   "machine",
   "aimMachineGroup",
   "hanabiMachineGroup",
-  "logicKey",
   "scoreDifferenceMode",
   "differenceMode",
   "settingEstimateMode",
@@ -146,7 +145,12 @@ function readSavedState() {
     }
 
     const parsedValue = JSON.parse(rawValue);
-    return normalizeStateEntries(parsedValue?.entries);
+    const rawEntries = Array.isArray(parsedValue?.entries) ? parsedValue.entries : [];
+    const entries = normalizeStateEntries(rawEntries);
+    if (entries.length !== rawEntries.length) {
+      saveState(entries);
+    }
+    return entries;
   } catch {
     return [];
   }

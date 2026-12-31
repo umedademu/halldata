@@ -7,9 +7,6 @@ import { HuntRankingDateField } from "../../../../components/hunt-ranking-date-f
 import { HuntRankingFormStateSync } from "../../../../components/hunt-ranking-form-state-sync";
 import { HuntRankingMachineSelector } from "../../../../components/hunt-ranking-machine-selector";
 import { HuntRankingTable } from "../../../../components/hunt-ranking-table";
-import {
-  HuntScoreLogicSingleSelect,
-} from "../../../../components/hunt-score-logic-selector";
 import { NativeGetForm } from "../../../../components/native-get-form";
 import { ResultDisplayStateSync } from "../../../../components/result-display-state-sync";
 import { ResultUrlTools } from "../../../../components/result-url-tools";
@@ -22,16 +19,8 @@ import {
   getStoreIdentity,
 } from "../../../../lib/data";
 import { formatMonthDay } from "../../../../lib/format";
-import {
-  decodeHuntScoreLogicCookieValue,
-  getHuntScoreLogicCookieName,
-  shouldResetSavedHuntScoreLogic,
-  stripHuntScoreLogicEntries,
-} from "../../../../lib/hunt-score-logic-selection";
-import {
-  getDefaultHuntScoreLogicKey,
-  listHuntScoreLogicOptions,
-} from "../../../../lib/hunt-score";
+import { stripHuntScoreLogicEntries } from "../../../../lib/hunt-score-logic-selection";
+import { getDefaultHuntScoreLogicKey } from "../../../../lib/hunt-score";
 import {
   MACHINE_EVALUATION_DAY_MODE_OPTIONS,
   MACHINE_EVALUATION_RANKING_MODE_OPTIONS,
@@ -75,7 +64,6 @@ const HUNT_RANKING_CONDITION_PARAM_KEYS = [
   "machineEvaluationRankingMode",
   "machineEvaluationDayMode",
   "beamHikariNeoSpatialSelection",
-  "huntScoreLogicKey",
   "machine",
 ];
 
@@ -343,23 +331,14 @@ export default async function HuntAnalysisPage({ params, searchParams }) {
   const cookieStore = await cookies();
   const resultDisplayKey = buildHuntRankingResultDisplayKey(storeId);
   const savedFormState = readFormStateFromCookies(cookieStore, resultDisplayKey);
-  const savedFormEntries = shouldResetSavedHuntScoreLogic(
-    savedFormState.defaultLogicKey,
-    storeDefaultLogicKey,
-  )
-    ? stripHuntScoreLogicEntries(savedFormState.entries, "huntScoreLogicKey")
-    : savedFormState.entries;
+  const savedFormEntries = stripHuntScoreLogicEntries(savedFormState.entries);
   const savedParamAccess = buildSavedParamAccess(savedFormEntries, resolvedSearchParams);
   const requestedDate = savedParamAccess.readSingle("date");
   const resultRequested = isResultDisplayCookieEnabled(
     cookieStore.get(getResultDisplayCookieName(resultDisplayKey))?.value,
   );
   const requestedMachineNames = savedParamAccess.readMulti("machine");
-  const requestedRankingLogicKey = savedParamAccess.readSingle("huntScoreLogicKey");
-  const huntScoreLogicKey = decodeHuntScoreLogicCookieValue(
-    cookieStore.get(getHuntScoreLogicCookieName(storeId))?.value ?? "",
-    storeDefaultLogicKey,
-  );
+  const huntScoreLogicKey = storeDefaultLogicKey;
   const machineEvaluationSettings = decodeMachineEvaluationSettingsCookieValue(
     cookieStore.get(getMachineEvaluationCookieName(storeId))?.value ?? "",
   );
@@ -405,7 +384,7 @@ export default async function HuntAnalysisPage({ params, searchParams }) {
           {
             machineNames: requestedMachineNames,
             machineTouched: machineFilterTouched,
-            huntScoreLogicKeys: requestedRankingLogicKey ? [requestedRankingLogicKey] : [],
+            huntScoreLogicKeys: huntScoreLogicKey ? [huntScoreLogicKey] : [],
             combineAimJuggler: requestedCombineAimJuggler,
             combineHanabi: requestedCombineHanabi,
             machineEvaluationSettings,
@@ -420,7 +399,7 @@ export default async function HuntAnalysisPage({ params, searchParams }) {
           {
             differenceMode,
             settingEstimateMode,
-            huntScoreLogicKeys: requestedRankingLogicKey ? [requestedRankingLogicKey] : [],
+            huntScoreLogicKeys: huntScoreLogicKey ? [huntScoreLogicKey] : [],
             machineEvaluationSettings,
             beamHikariNeoSpatialSelection:
               beamHikariNeoSpatialSelectionEnabled,
@@ -503,11 +482,7 @@ export default async function HuntAnalysisPage({ params, searchParams }) {
     : new Set(availableMachineNames);
   const showMachineTopCandidates = selectedMachineNameSet.size >= 2;
   const showGrapeColumn = [...selectedMachineNameSet].some(isHuntJugglerMachine);
-  const huntScoreLogicLabel =
-    detail.huntScoreLogics?.length > 0
-      ? detail.huntScoreLogics.map((logic) => logic.name).join(" + ")
-      : detail.huntScoreLogic?.name ?? "狙い度";
-  const huntScoreLogicOptions = listHuntScoreLogicOptions();
+  const huntScoreLogicLabel = detail.huntScoreLogic?.name ?? "狙い度";
   const visibleRankingGroups = applyMachineEvaluationRankingMode(
     buildVisibleRankingGroups(
       resultRequested ? detail.rankingGroups : [],
@@ -571,12 +546,8 @@ export default async function HuntAnalysisPage({ params, searchParams }) {
             </Link>
           </div>
           <StoreSwitcher stores={storeOptions} currentStoreId={detail.store.id} />
-          {detail.huntScoreLogics?.length > 0 ? (
-            <p className="dataSourceLabel">
-              使用するロジック: {detail.huntScoreLogics.map((logic) => logic.name).join(" + ")}
-            </p>
-          ) : detail.huntScoreLogic ? (
-            <p className="dataSourceLabel">適用中: {detail.huntScoreLogic.name}</p>
+          {detail.huntScoreLogic ? (
+            <p className="dataSourceLabel">適用中の狙い度方式：{detail.huntScoreLogic.name}</p>
           ) : null}
           {detail.store.storeName === "ビームヒカリ" ? (
             <p className="dataSourceLabel">
@@ -666,12 +637,6 @@ export default async function HuntAnalysisPage({ params, searchParams }) {
                     <span>みんレポ基準</span>
                   </label>
                 </div>
-              </div>
-              <div className="filterConditionBox rankingConditionBoxWide">
-                <HuntScoreLogicSingleSelect
-                  selectedLogicKey={detail.huntScoreLogicKeys?.[0] ?? detail.huntScoreLogic?.key ?? ""}
-                  options={huntScoreLogicOptions}
-                />
               </div>
               <div className="filterConditionBox rankingConditionBox">
                 <p className="filterConditionBoxTitle">設定推定基準</p>

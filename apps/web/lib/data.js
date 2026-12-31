@@ -18,6 +18,7 @@ import {
   filterPrecomputedSnapshotsForRequest,
   HUNT_SCORE_CACHE_VERSION,
   isPrecomputedBacktestPayloadValid,
+  resolveFixedStoreHuntScoreLogic,
   unpackPrecomputedBacktestPayload,
 } from "./backtest-precompute";
 import {
@@ -59,6 +60,7 @@ import {
   buildHuntScoreSnapshots,
   canonicalHuntScoreTargetMachineName,
   findHuntScoreStoreConfig,
+  getDefaultHuntScoreLogicKey,
   getHuntScoreLogicDetail,
   getHuntScoreLogicDetails,
   isHuntScoreTargetStore,
@@ -1270,7 +1272,6 @@ function buildHuntScoreRankingDetailMemoryCacheKey({
   storeId,
   requestedDate,
   requestedLimit,
-  huntScoreLogicKey,
   differenceMode,
   settingEstimateMode,
   machineOptions,
@@ -1280,13 +1281,13 @@ function buildHuntScoreRankingDetailMemoryCacheKey({
     storeId: String(storeId ?? "").trim(),
     requestedDate: String(requestedDate ?? "").trim(),
     requestedLimit: normalizeRankingLimit(requestedLimit),
-    huntScoreLogicKey: String(huntScoreLogicKey ?? "").trim(),
+    huntScoreLogicKey: "",
     differenceMode: normalizeDifferenceMode(differenceMode),
     settingEstimateMode: normalizeSettingEstimateMode(settingEstimateMode),
     machineOptions: {
       machineNames: splitOptionValues(machineOptions?.machineNames),
       machineTouched: normalizeMachineSelectionTouched(machineOptions?.machineTouched),
-      huntScoreLogicKeys: normalizeHuntScoreCacheLogicKeys(machineOptions?.huntScoreLogicKeys),
+      huntScoreLogicKeys: [],
       subHuntScoreLogicKey: String(machineOptions?.subHuntScoreLogicKey ?? "").trim(),
       combineAimJuggler: normalizeEnabledOption(machineOptions?.combineAimJuggler, false),
       combineHanabi: normalizeEnabledOption(machineOptions?.combineHanabi, false),
@@ -2890,12 +2891,9 @@ function buildInitialBacktestDetail(
   const selectedMachineNames = normalizeInitialMachineSelection(machineNames, options);
   const selectedMachineNameSet = new Set(selectedMachineNames);
   const defaultedOptions = buildBacktestOptionsForStore(store, options);
-  const requestedBacktestLogicKeys =
-    Array.isArray(defaultedOptions?.huntScoreLogicKeys) && defaultedOptions.huntScoreLogicKeys.length > 0
-      ? defaultedOptions.huntScoreLogicKeys
-      : [huntScoreLogicKey];
-  const huntScoreLogics = getHuntScoreLogicDetails(requestedBacktestLogicKeys, storeName);
-  const logicConditionMode = defaultedOptions.logicConditionMode === "and" ? "and" : "sum";
+  const huntScoreLogic = resolveFixedStoreHuntScoreLogic(storeName);
+  const huntScoreLogics = [huntScoreLogic];
+  const logicConditionMode = "sum";
   const machineEvaluationBacktestMode = normalizeMachineEvaluationBacktestMode(
     defaultedOptions?.machineEvaluationMode,
   );
@@ -2986,10 +2984,10 @@ function buildInitialBacktestDetail(
   return {
     periodMode,
     recentDays: readPositiveInteger(defaultedOptions?.recentDays, DEFAULT_HUNT_BACKTEST_RECENT_DAYS),
-    huntScoreLogic: getHuntScoreLogicDetail(huntScoreLogicKey, storeName),
-    huntScoreLogicKeys: huntScoreLogics.map((logic) => logic.key),
+    huntScoreLogic,
+    huntScoreLogicKeys: [huntScoreLogic.key],
     huntScoreLogics,
-    usesCombinedHuntScoreLogic: huntScoreLogics.length > 1,
+    usesCombinedHuntScoreLogic: false,
     logicConditionMode,
     machineEvaluationBacktestMode,
     beamHikariNeoSpatialSelectionEnabled,
@@ -3177,12 +3175,8 @@ function buildInitialHuntScoreDetail(staticStore, backtestOptions = {}, huntScor
     machineNames,
     backtestOptions?.machineEvaluationSettings,
   );
-  const huntScoreLogic = getHuntScoreLogicDetail(huntScoreLogicKey, store.storeName);
-  const requestedRankingLogicKeys =
-    Array.isArray(backtestOptions?.huntScoreLogicKeys) && backtestOptions.huntScoreLogicKeys.length > 0
-      ? backtestOptions.huntScoreLogicKeys
-      : [huntScoreLogic.key];
-  const huntScoreLogics = getHuntScoreLogicDetails(requestedRankingLogicKeys, store.storeName);
+  const huntScoreLogic = resolveFixedStoreHuntScoreLogic(store.storeName);
+  const huntScoreLogics = [huntScoreLogic];
   const subHuntScoreLogic = resolveOptionalHuntScoreLogic(
     backtestOptions?.subHuntScoreLogicKey,
     store.storeName,
@@ -3191,10 +3185,10 @@ function buildInitialHuntScoreDetail(staticStore, backtestOptions = {}, huntScor
     dataSource: "json",
     resultRequested: false,
     huntScoreLogic,
-    huntScoreLogicKeys: huntScoreLogics.map((logic) => logic.key),
+    huntScoreLogicKeys: [huntScoreLogic.key],
     huntScoreLogics,
     subHuntScoreLogic,
-    usesCombinedHuntScoreLogic: huntScoreLogics.length > 1,
+    usesCombinedHuntScoreLogic: false,
     differenceMode,
     settingEstimateMode,
     settingDistribution,
@@ -3794,7 +3788,7 @@ async function buildStaticMachineHuntScoreHighlight(
   const normalizedSourceMachineNames = (Array.isArray(sourceMachineNames) ? sourceMachineNames : [])
     .map((name) => canonicalMachineName(name))
     .filter(Boolean);
-  const huntScoreLogic = getHuntScoreLogicDetail(huntScoreLogicKey, store.storeName);
+  const huntScoreLogic = resolveFixedStoreHuntScoreLogic(store.storeName);
   const cacheSignature = buildHuntScoreCacheSignature(staticStore, {
     sourceMachineNames: normalizedSourceMachineNames.length > 0 ? normalizedSourceMachineNames : null,
     logicKeys: [huntScoreLogic.key],
@@ -3928,10 +3922,13 @@ async function buildStaticMachineDetail(
   const initialCacheRange = huntScoreEnabled
     ? buildLatestDateRangeFromRows(machineDetail.dateRows, HUNT_SCORE_INITIAL_CACHE_DAYS)
     : null;
+  const fixedHuntScoreLogic = isHuntScoreTargetStore(store.storeName)
+    ? resolveFixedStoreHuntScoreLogic(store.storeName)
+    : null;
   if (initialCacheRange) {
     huntScoreHighlight = await buildStaticMachineHuntScoreHighlight(
       staticStore,
-      huntScoreLogicKey,
+      fixedHuntScoreLogic?.key ?? "",
       differenceMode,
       settingEstimateMode,
       {
@@ -3953,9 +3950,7 @@ async function buildStaticMachineDetail(
       storeUrl: store.storeUrl,
       eventFilters: store.eventFilters,
     },
-    huntScoreLogic: isHuntScoreTargetStore(store.storeName)
-      ? getHuntScoreLogicDetail(huntScoreLogicKey, store.storeName)
-      : null,
+    huntScoreLogic: fixedHuntScoreLogic,
     differenceMode: normalizeDifferenceMode(differenceMode),
     settingEstimateMode: normalizeSettingEstimateMode(settingEstimateMode),
     machineName: detailMachineName,
@@ -4402,12 +4397,8 @@ async function getHuntScoreSnapshotsForStore(
     if (!isHuntScoreTargetStore(staticIdentity.storeName)) {
       return null;
     }
-    const huntScoreLogic = getHuntScoreLogicDetail(huntScoreLogicKey, staticIdentity.storeName);
-    const requestedBacktestLogicKeys =
-      Array.isArray(machineOptions?.huntScoreLogicKeys) && machineOptions.huntScoreLogicKeys.length > 0
-        ? machineOptions.huntScoreLogicKeys
-        : [huntScoreLogic.key];
-    const huntScoreLogics = getHuntScoreLogicDetails(requestedBacktestLogicKeys, staticIdentity.storeName);
+    const huntScoreLogic = resolveFixedStoreHuntScoreLogic(staticIdentity.storeName);
+    const huntScoreLogics = [huntScoreLogic];
     const normalizedDifferenceMode = normalizeDifferenceMode(differenceMode);
     const normalizedSettingEstimateMode = normalizeSettingEstimateMode(settingEstimateMode);
     const storeMachineNames = readStaticStoreMachineNamesForBacktest(staticStore, machineOptions);
@@ -5091,12 +5082,9 @@ function buildCrossStoreBacktestOptions(options = {}, availableMachineNames = nu
   const machineNames = Array.isArray(availableMachineNames) && availableMachineNames.length > 0
     ? availableMachineNames
     : DEFAULT_CROSS_STORE_MACHINE_NAMES;
-  const huntScoreLogics = getHuntScoreLogicDetails(options?.logicKey, "");
-  const huntScoreLogicKeys = huntScoreLogics.map((logic) => logic.key);
-  const scoreMaxLimit = calculateBacktestScoreFilterMax(
-    "sum",
-    Math.max(1, huntScoreLogicKeys.length),
-  );
+  const huntScoreLogics = [];
+  const huntScoreLogicKeys = [];
+  const scoreMaxLimit = calculateBacktestScoreFilterMax("sum", 1);
   const selectedMachineNames = normalizeCrossStoreInitialMachineSelection(machineNames, options);
   const selectedMachineNameSet = new Set(selectedMachineNames);
   const combineAimJuggler = shouldCombineMachineGroupForOptions(
@@ -5152,6 +5140,7 @@ function buildCrossStoreBacktestOptions(options = {}, availableMachineNames = nu
   return {
     periodMode: options?.periodMode === "range" ? "range" : "recent",
     recentDays: readPositiveInteger(options?.recentDays, DEFAULT_CROSS_STORE_BACKTEST_RECENT_DAYS),
+    useStoreDefaultLogic: true,
     huntScoreLogicKeys,
     huntScoreLogics,
     scoreMaxLimit,
@@ -5613,7 +5602,7 @@ function filterRowsByDateRange(rows, dateRange) {
   });
 }
 
-function buildCrossStoreBacktestRow(store, backtest, slotCount) {
+function buildCrossStoreBacktestRow(store, backtest, slotCount, huntScoreLogic = null) {
   const total = backtest.total ?? {};
   const actualRowCount = Number(backtest.actualRowCount ?? total.actualRowCount ?? 0);
   const differenceTotal = readNumber(total.differenceTotal) ?? 0;
@@ -5632,6 +5621,8 @@ function buildCrossStoreBacktestRow(store, backtest, slotCount) {
       prefectureName: store.prefectureName,
       areaName: store.areaName,
     },
+    huntScoreLogicKey: huntScoreLogic?.key ?? "",
+    huntScoreLogicName: huntScoreLogic?.name ?? "",
     selectedMachineNames: backtest.selectedMachineNames,
     selectedMachineCount: backtest.selectedMachineNames.length,
     slotCount,
@@ -5794,6 +5785,10 @@ async function buildCrossStoreBacktestRowFromEntry(
       store.storeName,
       sourceRequestMachineNames,
     );
+    // 店舗横断バックテストでも各店舗それぞれの現行ベスト既定ロジックを必ず適用する。
+    const storeHuntScoreLogic = resolveFixedStoreHuntScoreLogic(store.storeName);
+    const storeHuntScoreLogics = [storeHuntScoreLogic];
+    const storeHuntScoreLogicKeys = [storeHuntScoreLogic.key];
     const precomputeCheckRange = buildCrossStorePrecomputeDateRange(
       staticStore,
       sourceMachineNames,
@@ -5801,7 +5796,7 @@ async function buildCrossStoreBacktestRowFromEntry(
     );
     const precomputed = precomputeCheckRange
       ? await readPrecomputedBacktestSnapshotsForStore(staticStore, {
-          logicKeys: backtestOptions.huntScoreLogicKeys,
+          logicKeys: storeHuntScoreLogicKeys,
           scoreDifferenceMode: backtestOptions.scoreDifferenceMode,
           settingEstimateMode: backtestOptions.settingEstimateMode,
           targetDateRange: precomputeCheckRange,
@@ -5849,7 +5844,7 @@ async function buildCrossStoreBacktestRowFromEntry(
         targetRowsInRange,
         storeRowsInRange,
         store.storeName,
-        backtestOptions.huntScoreLogicKeys,
+        storeHuntScoreLogicKeys,
         backtestOptions.scoreDifferenceMode,
         {
           targetDateRange,
@@ -5859,7 +5854,7 @@ async function buildCrossStoreBacktestRowFromEntry(
       );
       if (
         snapshots.length > 0 &&
-        backtestOptions.huntScoreLogicKeys.length === 1 &&
+        storeHuntScoreLogicKeys.length === 1 &&
         targetDateRange &&
         coversAllStoreTargetMachines(staticStore, sourceRequestMachineNames)
       ) {
@@ -5873,7 +5868,7 @@ async function buildCrossStoreBacktestRowFromEntry(
             targetDateRange.startDate <= storeEarliestDate,
         );
         void writePrecomputedBacktestSnapshotForStore(staticStore, snapshots, {
-          logicKey: backtestOptions.huntScoreLogicKeys[0],
+          logicKey: storeHuntScoreLogicKeys[0],
           scoreDifferenceMode: backtestOptions.scoreDifferenceMode,
           settingEstimateMode: backtestOptions.settingEstimateMode,
           coverageStartDate: targetDateRange.startDate,
@@ -5920,8 +5915,9 @@ async function buildCrossStoreBacktestRowFromEntry(
       machineUpperGapRequired: backtestOptions.machineUpperGapRequired,
       selectedUpperGapRequired: backtestOptions.selectedUpperGapRequired,
       rankScope: backtestOptions.rankScope,
-      huntScoreLogicKeys: backtestOptions.huntScoreLogicKeys,
-      huntScoreLogics: backtestOptions.huntScoreLogics,
+      huntScoreLogicKeys: storeHuntScoreLogicKeys,
+      huntScoreLogics: storeHuntScoreLogics,
+      logicConditionMode: "sum",
       scoreDifferenceMode: backtestOptions.scoreDifferenceMode,
       differenceMode: backtestOptions.differenceMode,
       settingEstimateMode: backtestOptions.settingEstimateMode,
@@ -5944,7 +5940,7 @@ async function buildCrossStoreBacktestRowFromEntry(
       return null;
     }
 
-    return buildCrossStoreBacktestRow(store, backtest, slotCount);
+    return buildCrossStoreBacktestRow(store, backtest, slotCount, storeHuntScoreLogic);
   } catch {
     return null;
   }
@@ -5964,8 +5960,6 @@ export async function getCrossStoreBacktestDetail(options = {}) {
     indexStaticStoreByEntry,
   } = await listCrossStoreBacktestMachinePeriodDetail(storeEntries, options);
   const backtestOptions = buildCrossStoreBacktestOptions(options, periodMachineNames);
-  const huntScoreLogics = backtestOptions.huntScoreLogics;
-  const huntScoreLogic = huntScoreLogics[0] ?? getHuntScoreLogicDetail("", "");
   let allEvaluatedRows = [];
   let rows = [];
 
@@ -6001,7 +5995,8 @@ export async function getCrossStoreBacktestDetail(options = {}) {
   const loadedCrossStoreScope = options?.resultRequested
     ? {
         hasClientRows: true,
-        huntScoreLogicKeys: backtestOptions.huntScoreLogicKeys,
+        useStoreDefaultLogic: true,
+        huntScoreLogicKeys: [],
         periodMode: backtestOptions.periodMode,
         recentDays: backtestOptions.recentDays,
         startDate: backtestOptions.startDate,
@@ -6052,11 +6047,12 @@ export async function getCrossStoreBacktestDetail(options = {}) {
   return {
     dataSource: "json",
     resultRequested: Boolean(options?.resultRequested),
-    huntScoreLogic,
-    huntScoreLogicKeys: backtestOptions.huntScoreLogicKeys,
-    huntScoreLogics,
-    usesCombinedHuntScoreLogic: huntScoreLogics.length > 1,
-    logicOptions: listHuntScoreLogicOptions(),
+    useStoreDefaultLogic: true,
+    huntScoreLogic: null,
+    huntScoreLogicKeys: [],
+    huntScoreLogics: [],
+    usesCombinedHuntScoreLogic: false,
+    logicOptions: [],
     prefectureOptions: locationDetail.prefectureOptions,
     areaOptionGroups: locationDetail.areaOptionGroups,
     selectedPrefectures: locationDetail.selectedPrefectures,
@@ -6124,12 +6120,16 @@ export async function getHuntScoreAnalysisPageDetail(
   requestedDate = "",
   requestedLimit = 20,
   backtestOptions = {},
-  huntScoreLogicKey = "",
+  _huntScoreLogicKey = "",
 ) {
-  const normalizedBacktestOptions = buildBacktestOptionsForStore(null, backtestOptions);
+  const normalizedBacktestOptions = {
+    ...buildBacktestOptionsForStore(null, backtestOptions),
+    huntScoreLogicKeys: [],
+    logicConditionMode: "sum",
+  };
   const snapshotDetail = await getHuntScoreSnapshotsForStore(
     storeId,
-    huntScoreLogicKey,
+    "",
     normalizedBacktestOptions.scoreDifferenceMode,
     normalizedBacktestOptions.settingEstimateMode,
     {

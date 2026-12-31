@@ -18,10 +18,6 @@ import {
   getHuntMachineShortName,
   isHuntJugglerMachine,
 } from "../../lib/hunt-machine-display";
-import {
-  decodeHuntScoreLogicCookieValue,
-  getHuntScoreLogicCookieName,
-} from "../../lib/hunt-score-logic-selection";
 import { getDefaultHuntScoreLogicKey } from "../../lib/hunt-score";
 import {
   decodeMachineEvaluationSettingsCookieValue,
@@ -375,13 +371,6 @@ function readLatestInitialDate(details) {
     .sort((left, right) => right.localeCompare(left))[0] ?? "";
 }
 
-function readStoreHuntScoreLogicKey(cookieStore, storeId, defaultLogicKey = "") {
-  return decodeHuntScoreLogicCookieValue(
-    cookieStore.get(getHuntScoreLogicCookieName(storeId))?.value ?? "",
-    defaultLogicKey,
-  );
-}
-
 function readStoreMachineEvaluationSettings(cookieStore, storeId) {
   return decodeMachineEvaluationSettingsCookieValue(
     cookieStore.get(getMachineEvaluationCookieName(storeId))?.value ?? "",
@@ -393,11 +382,7 @@ function buildStoreRuntimeSettings(cookieStore, stores) {
     stores.map((store) => [
       store.id,
       {
-        huntScoreLogicKey: readStoreHuntScoreLogicKey(
-          cookieStore,
-          store.id,
-          getDefaultHuntScoreLogicKey(store.storeName),
-        ),
+        huntScoreLogicKey: getDefaultHuntScoreLogicKey(store.storeName),
         machineEvaluationSettings: readStoreMachineEvaluationSettings(cookieStore, store.id),
       },
     ]),
@@ -641,7 +626,7 @@ export default async function StoreCrossHuntRankingPage({ searchParams }) {
     selectedMachineNames,
     requestedLimit,
   );
-  const huntScoreLogicLabel = "各店舗の設定ロジック";
+  const huntScoreLogicLabel = "各店舗のベスト方式";
   const dateFlowLabel = selectedDate
     ? `${formatMonthDay(selectedDate)}狙い度 → 各店舗の翌営業日実績`
     : "狙い度 → 各店舗の翌営業日実績";
@@ -662,6 +647,7 @@ export default async function StoreCrossHuntRankingPage({ searchParams }) {
       <section className="heroPanel">
         <div className="heroCopy">
           <h1 className="pageTitle pageTitleCompact">店舗横断狙い度ランキング</h1>
+          <p className="dataSourceLabel">適用中の狙い度方式：各店舗のベスト方式で自動計算</p>
           <p className="leadText">
             マイホール内のジャグラー系から、期待RB付き候補を優先して店舗横断で確認します。
           </p>

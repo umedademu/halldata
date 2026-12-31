@@ -1,6 +1,12 @@
 const HUNT_SCORE_LOGIC_COOKIE_PREFIX = "hunt-score-logic-";
 const HUNT_SCORE_LOGIC_COOKIE_VERSION_PREFIX = "v2|";
 
+export const FIXED_HUNT_SCORE_LOGIC_STRIP_KEYS = [
+  "huntScoreLogicKey",
+  "logicConditionMode",
+  "logicKey",
+];
+
 export const MIGRATED_STORE_DEFAULT_LOGIC_KEYS = new Set([
   "apark-yakatabaru-c",
   "plaza-hakata-v2",
@@ -24,24 +30,25 @@ export function getHuntScoreLogicCookieName(storeId) {
   return `${HUNT_SCORE_LOGIC_COOKIE_PREFIX}${String(storeId ?? "").trim()}`;
 }
 
-export function shouldResetSavedHuntScoreLogic(savedDefaultLogicKey, currentDefaultLogicKey) {
-  const currentDefault = String(currentDefaultLogicKey ?? "").trim();
-  if (!currentDefault) {
-    return false;
-  }
-
-  const savedDefault = String(savedDefaultLogicKey ?? "").trim();
-  if (savedDefault) {
-    return savedDefault !== currentDefault;
-  }
-
-  return MIGRATED_STORE_DEFAULT_LOGIC_KEYS.has(currentDefault);
+export function resolveFixedHuntScoreLogicKey(defaultLogicKey = "") {
+  return String(defaultLogicKey ?? "").trim();
 }
 
-export function stripHuntScoreLogicEntries(entries, keyName = "huntScoreLogicKey") {
-  const targetKey = String(keyName ?? "").trim();
+export function shouldResetSavedHuntScoreLogic(_savedDefaultLogicKey, _currentDefaultLogicKey) {
+  return true;
+}
+
+export function stripHuntScoreLogicEntries(
+  entries,
+  keyName = FIXED_HUNT_SCORE_LOGIC_STRIP_KEYS,
+) {
+  const targetKeys = new Set(
+    (Array.isArray(keyName) ? keyName : [keyName])
+      .map((key) => String(key ?? "").trim())
+      .filter(Boolean),
+  );
   return (Array.isArray(entries) ? entries : []).filter(
-    (entry) => !(Array.isArray(entry) && String(entry[0] ?? "").trim() === targetKey),
+    (entry) => !(Array.isArray(entry) && targetKeys.has(String(entry[0] ?? "").trim())),
   );
 }
 
@@ -59,40 +66,7 @@ export function encodeHuntScoreLogicCookieValue(logicKey, defaultLogicKey = "") 
   return encodeURIComponent(normalizedLogicKey);
 }
 
-export function decodeHuntScoreLogicCookieValue(value, currentDefaultLogicKey = "") {
-  let decoded = "";
-  try {
-    decoded = decodeURIComponent(String(value ?? "").trim());
-  } catch {
-    decoded = String(value ?? "").trim();
-  }
-
-  if (!decoded) {
-    return "";
-  }
-
-  if (decoded.startsWith(HUNT_SCORE_LOGIC_COOKIE_VERSION_PREFIX)) {
-    const body = decoded.slice(HUNT_SCORE_LOGIC_COOKIE_VERSION_PREFIX.length);
-    const separatorIndex = body.indexOf("|");
-    if (separatorIndex >= 0) {
-      const savedDefaultLogicKey = body.slice(0, separatorIndex).trim();
-      const savedLogicKey = body.slice(separatorIndex + 1).trim();
-      if (
-        currentDefaultLogicKey &&
-        shouldResetSavedHuntScoreLogic(savedDefaultLogicKey, currentDefaultLogicKey)
-      ) {
-        return "";
-      }
-      return savedLogicKey;
-    }
-  }
-
-  if (
-    currentDefaultLogicKey &&
-    shouldResetSavedHuntScoreLogic("", currentDefaultLogicKey)
-  ) {
-    return "";
-  }
-
-  return decoded;
+export function decodeHuntScoreLogicCookieValue(_value, currentDefaultLogicKey = "") {
+  // 全画面で各店舗の既定ベスト1本へ完全固定するため、過去のCookie保存値は常に無視して現行既定へ統一する。
+  return resolveFixedHuntScoreLogicKey(currentDefaultLogicKey);
 }

@@ -766,7 +766,6 @@ test("事前計算スナップショットの生成・検証・複数ロジッ�
   };
 
   assert.deepEqual(listDefaultPrecomputeLogicKeysForStore("ビームヒカリ"), [
-    "apark",
     "beam-hikari-store-common-v1",
   ]);
   assert.equal(

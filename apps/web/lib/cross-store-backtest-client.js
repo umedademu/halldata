@@ -317,10 +317,16 @@ export function canFilterCrossStoreRowsOnClient(parsedOptions, loadedScope) {
     return false;
   }
 
-  const nextLogicKeys = normalizeStringList(parsedOptions?.logicKey);
-  const loadedLogicKeys = normalizeStringList(loadedScope.huntScoreLogicKeys);
-  if (nextLogicKeys.length === 0 || !arraysEqual(nextLogicKeys, loadedLogicKeys)) {
-    return false;
+  if (!loadedScope.useStoreDefaultLogic) {
+    const nextLogicKeys = normalizeStringList(parsedOptions?.logicKey);
+    const loadedLogicKeys = normalizeStringList(loadedScope.huntScoreLogicKeys);
+    if (
+      nextLogicKeys.length > 0 &&
+      loadedLogicKeys.length > 0 &&
+      !arraysEqual(nextLogicKeys, loadedLogicKeys)
+    ) {
+      return false;
+    }
   }
 
   const nextPeriodMode = parsedOptions?.periodMode === "range" ? "range" : "recent";

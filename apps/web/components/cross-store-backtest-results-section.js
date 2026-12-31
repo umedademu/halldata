@@ -357,7 +357,14 @@ function StoreRankingTable({
                       {formatNumber(row.selectedMachineCount)}
                     </td>
                     <td data-sort-value={row.slotCount}>{formatNumber(row.slotCount)}</td>
-                    <BacktestMetricCell sortValue={readSortNumber(row.averageHuntScore)}>
+                    <BacktestMetricCell
+                      sortValue={readSortNumber(row.averageHuntScore)}
+                      title={
+                        row.huntScoreLogicName
+                          ? `適用中の狙い度方式：${row.huntScoreLogicName}`
+                          : undefined
+                      }
+                    >
                       {formatDecimal(row.averageHuntScore)}
                     </BacktestMetricCell>
                     <BacktestMetricCell sortValue={readSortNumber(row.averageUpperGap)}>
@@ -503,7 +510,7 @@ export function CrossStoreBacktestResultsSection({
     return (
       <section className="statusPanel">
         <h2>バックテスト結果はまだ表示していません</h2>
-        <p>条件を選ぶと、全店舗を同じ条件で集計して選択した基準で並べます。</p>
+        <p>条件を選ぶと、各店舗のベストな狙い度方式で集計して選択した基準で並べます。</p>
       </section>
     );
   }

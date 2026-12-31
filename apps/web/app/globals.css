@@ -403,6 +403,23 @@ a {
   max-width: 10.5rem;
 }
 
+.machineEvaluationLogicReadonly {
+  display: inline-block;
+  max-width: 12rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink);
+  font-size: 0.86rem;
+  font-weight: 700;
+  vertical-align: middle;
+}
+
+.machineEvaluationLogicUnset {
+  color: var(--muted);
+  font-weight: 600;
+}
+
 .machineEvaluationConditionPicker {
   position: relative;
   width: 10.5rem;

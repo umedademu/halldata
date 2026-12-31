@@ -3,7 +3,6 @@ import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 
 import { Breadcrumbs } from "../../../components/breadcrumbs";
-import { HuntScoreLogicSelector } from "../../../components/hunt-score-logic-selector";
 import { MachineDirectoryTable } from "../../../components/machine-evaluation-settings";
 import { StoreFavoriteButton } from "../../../components/store-favorite-button";
 import { getStoreDetail, getStoreIdentity } from "../../../lib/data";
@@ -13,12 +12,7 @@ import {
   getHuntScoreLogicDetail,
   isHuntScoreSupported,
   isHuntScoreTargetStore,
-  listHuntScoreLogicOptions,
 } from "../../../lib/hunt-score";
-import {
-  decodeHuntScoreLogicCookieValue,
-  getHuntScoreLogicCookieName,
-} from "../../../lib/hunt-score-logic-selection";
 import {
   buildStoreMachineEvaluationSettings,
   decodeMachineEvaluationSettingsCookieValue,
@@ -26,14 +20,6 @@ import {
 } from "../../../lib/machine-evaluation";
 
 export const dynamic = "force-dynamic";
-
-async function readStoredHuntScoreLogicKey(storeId, defaultLogicKey = "") {
-  const cookieStore = await cookies();
-  return decodeHuntScoreLogicCookieValue(
-    cookieStore.get(getHuntScoreLogicCookieName(storeId))?.value ?? "",
-    defaultLogicKey,
-  );
-}
 
 async function readStoredMachineEvaluationSettings(storeId) {
   const cookieStore = await cookies();
@@ -93,10 +79,7 @@ export default async function StoreDetailPage({ params }) {
   const hasHuntScoreAnalysis = isHuntScoreTargetStore(store.storeName);
   const storeDefaultLogicKey = getDefaultHuntScoreLogicKey(store.storeName);
   const huntScoreLogic = hasHuntScoreAnalysis
-    ? getHuntScoreLogicDetail(
-        await readStoredHuntScoreLogicKey(store.id, storeDefaultLogicKey),
-        store.storeName,
-      )
+    ? getHuntScoreLogicDetail(storeDefaultLogicKey, store.storeName)
     : null;
   const machineEvaluationSettings = hasHuntScoreAnalysis
     ? buildStoreMachineEvaluationSettings(
@@ -125,6 +108,9 @@ export default async function StoreDetailPage({ params }) {
             <h1 className="pageTitle pageTitleCompact">{store.storeName}</h1>
             <StoreFavoriteButton store={{ id: store.id, storeName: store.storeName }} compact />
           </div>
+          {hasHuntScoreAnalysis && huntScoreLogic ? (
+            <p className="dataSourceLabel">適用中の狙い度方式：{huntScoreLogic.name}</p>
+          ) : null}
           <div className="heroLinks simpleHeroLinks">
             {hasHuntScoreAnalysis ? (
               <>
@@ -147,14 +133,6 @@ export default async function StoreDetailPage({ params }) {
               </Link>
             ) : null}
           </div>
-          {hasHuntScoreAnalysis ? (
-            <HuntScoreLogicSelector
-              storeId={store.id}
-              selectedLogicKey={huntScoreLogic.key}
-              defaultLogicKey={storeDefaultLogicKey}
-              options={listHuntScoreLogicOptions()}
-            />
-          ) : null}
         </div>
       </section>
 
