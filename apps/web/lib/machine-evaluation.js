@@ -6392,6 +6392,11 @@ const MACHINE_EVALUATION_DEFINITIONS = [
         "wonderland-sue-neo-free-a",
       ),
       buildLogicVariant(
+        "wonderland-sue-neo-aim-v2",
+        "須恵ネオアイム_連敗返済据え周辺ロジック_v2",
+        "wonderland-sue-neo-free-c",
+      ),
+      buildLogicVariant(
         "wonderland-1188-tachiarai-neo-aim",
         "WL1188大刀洗_ネオアイムEX_深沈み未返済ロジック",
         "wl1188-neo-free-unpaid-rest",
@@ -6420,6 +6425,11 @@ const MACHINE_EVALUATION_DEFINITIONS = [
         "plaza-honten-neo-aim",
         "プラザ本店 ネオアイムEX 短期返済×前日RB本物感ロジック v1",
         "plaza-honten-neo-free-max",
+      ),
+      buildLogicVariant(
+        "plaza-honten-neo-aim-v2",
+        "プラザ本店 ネオアイムEX 短期返済×前日RB本物感ロジック v2",
+        "plaza-honten-neo-main290",
       ),
       buildLogicVariant(
         "plaza-honten-ii-neo-aim",
@@ -11034,7 +11044,7 @@ const MACHINE_EVALUATION_DEFINITIONS = [
       buildCondition(
         "wonderland-sue-neo-free-rb310-danger0",
         "自由A2_連敗RB310危険0",
-        "55日 / 65台 / RB1/266 / 合算1/131 / 平均+823枚 / 機械割104.24% / 平均56 51.1% / 中央56 53.2% / 56>=50% 55.4% / 4〜6連敗＋直近3日RB1/310以下＋危険0",
+        "全期間122台 102.91%(RB1/284.6) / 未知P2 42台 101.79%(RB1/301.5) / 4〜6連敗＋直近3日RB1/310以下＋清浄危険0",
         {
           maxDanger: 0,
           requiredFlags: [
@@ -11043,12 +11053,12 @@ const MACHINE_EVALUATION_DEFINITIONS = [
             "wonderlandSueNeoRecentThreeRb310",
           ],
         },
-        ["wonderland-sue-neo-aim"],
+        ["wonderland-sue-neo-aim", "wonderland-sue-neo-aim-v2"],
       ),
       buildCondition(
         "wonderland-sue-neo-free-deep3-prev-rb300-danger0",
         "自由B2_3日沈み前日RB危険0",
-        "79日 / 100台 / RB1/267 / 合算1/132 / 平均+768枚 / 機械割103.83% / 平均56 50.9% / 中央56 53.9% / 56>=50% 52.0% / 3日-2500枚以下＋前日RB1/300以下＋危険0",
+        "全期間222台 102.92%(RB1/284.3) / 未知P2 80台 101.73%(RB1/312.2) / 1&8 104.55% / 3日-2500枚以下＋前日RB1/300以下＋清浄危険0",
         {
           maxDanger: 0,
           requiredFlags: [
@@ -11057,12 +11067,12 @@ const MACHINE_EVALUATION_DEFINITIONS = [
             "wonderlandSueNeoPreviousRb300Trusted",
           ],
         },
-        ["wonderland-sue-neo-aim"],
+        ["wonderland-sue-neo-aim", "wonderland-sue-neo-aim-v2"],
       ),
       buildCondition(
         "wonderland-sue-neo-free-deep3-prev-rb300",
         "自由C2_3日超沈み前日RB",
-        "57日 / 63台 / RB1/271 / 合算1/133 / 平均+744枚 / 機械割103.79% / 平均56 49.7% / 中央56 53.3% / 56>=50% 50.8% / 3日-3000枚以下＋前日RB1/300以下",
+        "全期間123台 103.07%(RB1/282.1) / 未知P2 45台 101.87%(RB1/306.8) / 1&8 104.88% / 3日-3000枚以下＋前日RB1/300以下",
         {
           requiredFlags: [
             "wonderlandSueNeoHistoryReady",
@@ -11070,7 +11080,7 @@ const MACHINE_EVALUATION_DEFINITIONS = [
             "wonderlandSueNeoPreviousRb300Trusted",
           ],
         },
-        ["wonderland-sue-neo-aim"],
+        ["wonderland-sue-neo-aim", "wonderland-sue-neo-aim-v2"],
       ),
       buildCondition(
         "wonderland-sue-neo-free-five-sink-rb310",
@@ -11079,17 +11089,17 @@ const MACHINE_EVALUATION_DEFINITIONS = [
         {
           requiredFlags: ["wonderlandSueNeoHistoryReady", "wonderlandSueNeoFiveSinkRb310"],
         },
-        ["wonderland-sue-neo-aim"],
+        ["wonderland-sue-neo-aim", "wonderland-sue-neo-aim-v2"],
       ),
       buildCondition(
         "wonderland-sue-neo-free-a",
         "自由A_5連敗上位3",
-        "対象日数53日 / 選択66台 / RB1/259.9 / 合算1/131.8 / 平均+639枚 / 機械割103.21% / 平均56 53.8% / 中央56 59.0% / 56>=50% 59.1% / 56<30% 27.3% / 点数閾値より優先",
+        "全期間273台 102.03%(RB1/292.0) / 未知P2 110台 100.80%(RB1/300.1) / 5の日 104.00%",
         {
           rankMax: 3,
           requiredFlags: ["wonderlandSueNeoHistoryReady", "wonderlandSueNeoLosingFive"],
         },
-        ["wonderland-sue-neo-aim"],
+        ["wonderland-sue-neo-aim", "wonderland-sue-neo-aim-v2"],
       ),
       buildCondition(
         "wonderland-sue-neo-free-b",
@@ -11099,12 +11109,12 @@ const MACHINE_EVALUATION_DEFINITIONS = [
           rankMax: 1,
           requiredFlags: ["wonderlandSueNeoHistoryReady", "wonderlandSueNeoLosingFour"],
         },
-        ["wonderland-sue-neo-aim"],
+        ["wonderland-sue-neo-aim", "wonderland-sue-neo-aim-v2"],
       ),
       buildCondition(
         "wonderland-sue-neo-free-d",
         "自由D_3連敗周辺2_70点",
-        "対象日数36日 / 選択55台 / RB1/263.6 / 合算1/131.7 / 平均+709枚 / 機械割103.64% / 平均56 51.9% / 中央56 54.7% / 56>=50% 52.7% / 56<30% 29.1% / 自由Cの強化版",
+        "全期間259台 102.91%(RB1/279.7) / 未知P2 85台 101.73%(RB1/296.7) / 真通常 103.00% / 自由Cの強化版",
         {
           minScore: 70,
           requiredFlags: [
@@ -11113,12 +11123,12 @@ const MACHINE_EVALUATION_DEFINITIONS = [
             "wonderlandSueNeoNeighborSpread",
           ],
         },
-        ["wonderland-sue-neo-aim"],
+        ["wonderland-sue-neo-aim", "wonderland-sue-neo-aim-v2"],
       ),
       buildCondition(
         "wonderland-sue-neo-free-c",
         "自由C_3連敗周辺2",
-        "対象日数59日 / 選択102台 / RB1/275.7 / 合算1/136.0 / 平均+482枚 / 機械割102.59% / 平均56 45.9% / 中央56 41.6% / 56>=50% 44.1% / 56<30% 37.3% / スコア最高点でなくても拾う波及条件",
+        "全期間331台 102.57%(RB1/284.2) / 未知P2 96台 101.87%(RB1/301.8) / 真通常 102.64% / v2既定主力波及条件",
         {
           requiredFlags: [
             "wonderlandSueNeoHistoryReady",
@@ -11126,7 +11136,7 @@ const MACHINE_EVALUATION_DEFINITIONS = [
             "wonderlandSueNeoNeighborSpread",
           ],
         },
-        ["wonderland-sue-neo-aim"],
+        ["wonderland-sue-neo-aim", "wonderland-sue-neo-aim-v2"],
       ),
       buildCondition(
         "wonderland-sue-neo-best270",
@@ -11147,7 +11157,7 @@ const MACHINE_EVALUATION_DEFINITIONS = [
           minNextGap: 4,
           requiredFlags: ["wonderlandSueNeoHistoryReady"],
         },
-        ["wonderland-sue-neo-aim"],
+        ["wonderland-sue-neo-aim", "wonderland-sue-neo-aim-v2"],
       ),
       buildCondition(
         "wonderland-sue-neo-main290",
@@ -11157,7 +11167,7 @@ const MACHINE_EVALUATION_DEFINITIONS = [
           rankMax: 1,
           requiredFlags: ["wonderlandSueNeoHistoryReady"],
         },
-        ["wonderland-sue-neo-aim"],
+        ["wonderland-sue-neo-aim", "wonderland-sue-neo-aim-v2"],
       ),
       buildCondition(
         "wonderland-sue-neo-weak300",
@@ -11180,17 +11190,17 @@ const MACHINE_EVALUATION_DEFINITIONS = [
           maxDanger: 1,
           requiredFlags: ["wonderlandSueNeoHistoryReady"],
         },
-        ["wonderland-sue-neo-aim"],
+        ["wonderland-sue-neo-aim", "wonderland-sue-neo-aim-v2"],
       ),
       buildCondition(
         "wonderland-sue-neo-free-e",
         "自由E_不発据え危険0",
-        "対象日数86日 / 選択179台 / RB1/302.3 / 合算1/141.8 / 平均+341枚 / 機械割101.94% / 平均56 36.1% / 中央56 27.4% / 56>=50% 31.8% / 56<30% 53.6% / 補助条件",
+        "全期間784台 101.67%(RB1/312.6) / 未知P2 215台 101.53%(RB1/327.4) / 5の日 102.79% / 安定補助条件",
         {
           maxDanger: 0,
           requiredFlags: ["wonderlandSueNeoHistoryReady", "wonderlandSueNeoPreviousUnfinished"],
         },
-        ["wonderland-sue-neo-aim"],
+        ["wonderland-sue-neo-aim", "wonderland-sue-neo-aim-v2"],
       ),
       buildCondition(
         "wonderland-sue-neo-watch-winning",
@@ -11199,7 +11209,7 @@ const MACHINE_EVALUATION_DEFINITIONS = [
         {
           requiredFlags: ["wonderlandSueNeoHistoryReady", "wonderlandSueNeoWinningDanger"],
         },
-        ["wonderland-sue-neo-aim"],
+        ["wonderland-sue-neo-aim", "wonderland-sue-neo-aim-v2"],
       ),
       buildCondition(
         "wonderland-sue-neo-watch-long-neglect",
@@ -11208,7 +11218,7 @@ const MACHINE_EVALUATION_DEFINITIONS = [
         {
           requiredFlags: ["wonderlandSueNeoHistoryReady", "wonderlandSueNeoLongNeglect"],
         },
-        ["wonderland-sue-neo-aim"],
+        ["wonderland-sue-neo-aim", "wonderland-sue-neo-aim-v2"],
       ),
       buildCondition(
         "wonderland-sue-neo-watch-low-games",
@@ -11226,7 +11236,7 @@ const MACHINE_EVALUATION_DEFINITIONS = [
         {
           requiredFlags: ["wonderlandSueNeoHistoryReady", "wonderlandSueNeoTreatmentDone"],
         },
-        ["wonderland-sue-neo-aim"],
+        ["wonderland-sue-neo-aim", "wonderland-sue-neo-aim-v2"],
       ),
       buildCondition(
         "wonderland-sue-neo-watch-bb-biased",
@@ -11235,7 +11245,7 @@ const MACHINE_EVALUATION_DEFINITIONS = [
         {
           requiredFlags: ["wonderlandSueNeoHistoryReady", "wonderlandSueNeoBbBiased"],
         },
-        ["wonderland-sue-neo-aim"],
+        ["wonderland-sue-neo-aim", "wonderland-sue-neo-aim-v2"],
       ),
       buildCondition(
         "wl1188-neo-free-unpaid-rest",
@@ -12131,7 +12141,7 @@ const MACHINE_EVALUATION_DEFINITIONS = [
       buildCondition(
         "plaza-honten-neo-main290",
         "本命290",
-        "対象71日 / 選択82台 / 総G506,503 / BB1/264.6 / RB1/287.9 / 合算1/137.9 / 平均+451枚 / 機械割102.43% / 勝率56.1% / 平均p56 41.5% / 中央p56 37.9% / p56>=50 39.0% / p56<30 45.1% / RB<=300 51.2% / RB>400 24.4% / 合成<=130 31.7% / 合成<=140 45.1%",
+        "全期間135台 102.56%(RB1/299.5) / 未知P2 23台 102.54%(+430枚・RB1/313.8) / 7ゾ 103.54% / 純5 105.82% / v2既定主力条件",
         {
           minScore: 80,
           requiredFlags: [
@@ -12140,34 +12150,57 @@ const MACHINE_EVALUATION_DEFINITIONS = [
             "plazaHontenNeoPreviousRb280",
           ],
         },
-        ["plaza-honten-neo-aim"],
+        ["plaza-honten-neo-aim", "plaza-honten-neo-aim-v2"],
+      ),
+      buildCondition(
+        "plaza-honten-neo-v2-main290-or-gap12",
+        "統合本命_本命290または1位差12",
+        "全期間201台 102.41%(RB1/303.4) / 未知P2 34台 102.79%(+472枚・RB1/300.0) / 7ゾ 104.61% / 純5 105.68%",
+        {
+          anyOf: [
+            {
+              minScore: 80,
+              requiredFlags: [
+                "plazaHontenNeoAdoptionReady",
+                "plazaHontenNeoRecentTwoDeep2000",
+                "plazaHontenNeoPreviousRb280",
+              ],
+            },
+            {
+              rankMax: 1,
+              minNextGap: 12,
+              requiredFlags: ["plazaHontenNeoAdoptionReady"],
+            },
+          ],
+        },
+        ["plaza-honten-neo-aim-v2"],
       ),
       buildCondition(
         "plaza-honten-neo-weak300",
         "弱本命300",
-        "対象100日 / 選択120台 / 総G719,269 / BB1/264.3 / RB1/295.9 / 合算1/139.6 / 平均+383枚 / 機械割102.13% / 勝率55.8% / 平均p56 38.6% / 中央p56 31.9% / p56>=50 38.3% / p56<30 49.2% / RB<=300 49.2% / RB>400 27.5% / 合成<=130 30.0% / 合成<=140 45.8%",
+        "全期間 101.62%(RB1/313.0) / 未知P2 101.46%(RB1/302.9) / 広域堅牢軸",
         {
           minScore: 90,
           maxDanger: 0,
           requiredFlags: ["plazaHontenNeoAdoptionReady"],
         },
-        ["plaza-honten-neo-aim"],
+        ["plaza-honten-neo-aim", "plaza-honten-neo-aim-v2"],
       ),
       buildCondition(
         "plaza-honten-neo-wide310",
         "広め310",
-        "対象164日 / 選択235台 / 総G1,383,007 / BB1/265.7 / RB1/309.8 / 合算1/143.0 / 平均+248枚 / 機械割101.41% / 勝率51.9% / 平均p56 34.3% / 中央p56 23.9% / p56>=50 31.1% / p56<30 57.0% / RB<=300 40.4% / RB>400 30.2% / 合成<=130 24.7% / 合成<=140 38.3%",
+        "全期間 101.62%(RB1/313.0) / 未知P2 101.46%(RB1/302.9) / 広域堅牢軸",
         {
           minScore: 85,
           minBoost: 3,
           requiredFlags: ["plazaHontenNeoAdoptionReady"],
         },
-        ["plaza-honten-neo-aim"],
+        ["plaza-honten-neo-aim", "plaza-honten-neo-aim-v2"],
       ),
       buildCondition(
         "plaza-honten-neo-single-strong",
         "単独強",
-        "対象79日 / 選択96台 / 総G567,751 / BB1/267.8 / RB1/295.9 / 合算1/140.6 / 平均+314枚 / 機械割101.77% / 勝率51.0% / 平均p56 37.9% / 中央p56 28.4% / p56>=50 33.3% / p56<30 51.0% / RB<=300 43.8% / RB>400 28.1% / 合成<=130 28.1% / 合成<=140 40.6%",
+        "全期間157台 102.07%(RB1/303.8) / 未知P2 25台 102.46%(+418枚・RB1/309.3) / 7ゾ 103.41% / 純5 105.05%",
         {
           requiredFlags: [
             "plazaHontenNeoAdoptionReady",
@@ -12175,29 +12208,29 @@ const MACHINE_EVALUATION_DEFINITIONS = [
             "plazaHontenNeoPreviousRb280",
           ],
         },
-        ["plaza-honten-neo-aim"],
+        ["plaza-honten-neo-aim", "plaza-honten-neo-aim-v2"],
       ),
       buildCondition(
         "plaza-honten-neo-rank1-gap8",
         "順位補助_1位差8",
-        "対象113日 / 選択113台 / 総G690,621 / BB1/268.5 / RB1/303.6 / 合算1/142.5 / 平均+240枚 / 機械割101.31% / 勝率54.9% / 平均p56 35.7% / 中央p56 22.2% / p56>=50 36.3% / p56<30 56.6% / RB<=300 42.5% / RB>400 33.6% / 合成<=130 24.8% / 合成<=140 37.2%",
+        "全期間214台 101.53%(RB1/305.7) / 未知P2 39台 102.55%(+441枚・RB1/304.8) / 7ゾ 103.39%",
         {
           rankMax: 1,
           minNextGap: 8,
           requiredFlags: ["plazaHontenNeoAdoptionReady"],
         },
-        ["plaza-honten-neo-aim"],
+        ["plaza-honten-neo-aim", "plaza-honten-neo-aim-v2"],
       ),
       buildCondition(
         "plaza-honten-neo-rank1-gap12",
         "強順位補助_1位差12",
-        "60日 / RB1/303.4 / 合算1/141.5 / 平均+333枚 / 機械割101.82% / p56>=50 41.7%",
+        "全期間119台 102.16%(RB1/300.7) / 未知P2 19台 102.86%(+500枚・RB1/293.3) / 7ゾ 105.66%",
         {
           rankMax: 1,
           minNextGap: 12,
           requiredFlags: ["plazaHontenNeoAdoptionReady"],
         },
-        ["plaza-honten-neo-aim"],
+        ["plaza-honten-neo-aim", "plaza-honten-neo-aim-v2"],
       ),
       buildCondition(
         "plaza-honten-neo-rank1-gap15",
@@ -12227,7 +12260,7 @@ const MACHINE_EVALUATION_DEFINITIONS = [
         {
           anyFlags: ["plazaHontenNeoLongNeglect", "plazaHontenNeoNoHighContent21"],
         },
-        ["plaza-honten-neo-aim"],
+        ["plaza-honten-neo-aim", "plaza-honten-neo-aim-v2"],
       ),
       buildCondition(
         "plaza-honten-neo-watch-treatment-done",
@@ -12240,7 +12273,7 @@ const MACHINE_EVALUATION_DEFINITIONS = [
             "plazaHontenNeoOutputDone",
           ],
         },
-        ["plaza-honten-neo-aim"],
+        ["plaza-honten-neo-aim", "plaza-honten-neo-aim-v2"],
       ),
       buildCondition(
         "plaza-honten-neo-watch-low-activity",
@@ -12249,7 +12282,7 @@ const MACHINE_EVALUATION_DEFINITIONS = [
         {
           requiredFlags: ["plazaHontenNeoLowActivity"],
         },
-        ["plaza-honten-neo-aim"],
+        ["plaza-honten-neo-aim", "plaza-honten-neo-aim-v2"],
       ),
       buildCondition(
         "plaza-honten-neo-watch-history-short",
@@ -12258,7 +12291,7 @@ const MACHINE_EVALUATION_DEFINITIONS = [
         {
           requiredFlags: ["plazaHontenNeoHistoryVeryShort"],
         },
-        ["plaza-honten-neo-aim"],
+        ["plaza-honten-neo-aim", "plaza-honten-neo-aim-v2"],
       ),
       buildCondition(
         "plaza-honten-neo-watch-history-under21",
@@ -12267,7 +12300,7 @@ const MACHINE_EVALUATION_DEFINITIONS = [
         {
           requiredFlags: ["plazaHontenNeoHistoryShort"],
         },
-        ["plaza-honten-neo-aim"],
+        ["plaza-honten-neo-aim", "plaza-honten-neo-aim-v2"],
       ),
       buildCondition(
         "plaza-honten-ii-neo-wide310",
@@ -16075,7 +16108,7 @@ function getDefaultSetting(definition, storeName) {
   } else if (isWonderlandMinamigaokaStore(storeName) && definition.machineKey === "gogo") {
     defaultLogic = findLogicDefinition(definition, WONDERLAND_MINAMIGAOKA_GOGO_LOGIC_KEY);
   } else if (isWonderlandSueStore(storeName) && definition.machineKey === "neo-aim") {
-    defaultLogic = findLogicDefinition(definition, "wonderland-sue-neo-aim");
+    defaultLogic = findLogicDefinition(definition, "wonderland-sue-neo-aim-v2");
   } else if (isSengawaUnoStore(storeName) && definition.machineKey === "neo-aim") {
     defaultLogic = findLogicDefinition(definition, "sengawa-uno-neo-aim");
   } else if (isMinowaUnoStore(storeName) && definition.machineKey === "neo-aim") {
@@ -16087,7 +16120,7 @@ function getDefaultSetting(definition, storeName) {
   } else if (isPlazaTenjinStore(storeName) && definition.machineKey === "neo-aim") {
     defaultLogic = findLogicDefinition(definition, "plaza-tenjin-neo-aim");
   } else if (isPlazaHontenStore(storeName) && definition.machineKey === "neo-aim") {
-    defaultLogic = findLogicDefinition(definition, "plaza-honten-neo-aim");
+    defaultLogic = findLogicDefinition(definition, "plaza-honten-neo-aim-v2");
   } else if (isPlazaHontenIIStore(storeName) && definition.machineKey === "neo-aim") {
     defaultLogic = findLogicDefinition(definition, "plaza-honten-ii-neo-aim");
   } else if (isPlaza3Store(storeName) && definition.machineKey === "neo-aim") {
@@ -19821,7 +19854,8 @@ function buildMachineSpecificFeatureState(definition, metrics, features, row = n
       };
     }
 
-    if (activeLogicKey === "plaza-honten-neo-aim") {
+    if (activeLogicKey === "plaza-honten-neo-aim" || activeLogicKey === "plaza-honten-neo-aim-v2") {
+      const isPlazaHontenNeoV2 = activeLogicKey === "plaza-honten-neo-aim-v2";
       const plazaHontenNeoHistoryReady = historyRowCount >= 21;
       const plazaHontenNeoAdoptionReady = historyRowCount >= 14;
       const plazaHontenNeoHistoryShort = historyRowCount < 21;
@@ -19865,16 +19899,26 @@ function buildMachineSpecificFeatureState(definition, metrics, features, row = n
         plazaHontenNeoLosingPressure,
         plazaHontenNeoReinput,
       ];
-      const dangerFlags = [
-        plazaHontenNeoLongNeglect,
-        plazaHontenNeoNoHighContent21,
-        plazaHontenNeoTreatmentDone7,
-        plazaHontenNeoTreatmentDone5,
-        plazaHontenNeoLongRbUsed,
-        plazaHontenNeoLowActivity,
-        plazaHontenNeoOutputDone,
-        plazaHontenNeoPreviousRb280Missing,
-      ];
+      const dangerFlags = isPlazaHontenNeoV2
+        ? [
+            plazaHontenNeoLongNeglect,
+            plazaHontenNeoNoHighContent21,
+            plazaHontenNeoTreatmentDone7,
+            plazaHontenNeoTreatmentDone5,
+            plazaHontenNeoLongRbUsed,
+            plazaHontenNeoLowActivity,
+            plazaHontenNeoOutputDone,
+          ]
+        : [
+            plazaHontenNeoLongNeglect,
+            plazaHontenNeoNoHighContent21,
+            plazaHontenNeoTreatmentDone7,
+            plazaHontenNeoTreatmentDone5,
+            plazaHontenNeoLongRbUsed,
+            plazaHontenNeoLowActivity,
+            plazaHontenNeoOutputDone,
+            plazaHontenNeoPreviousRb280Missing,
+          ];
 
       return {
         ...features,
@@ -20203,7 +20247,8 @@ function buildMachineSpecificFeatureState(definition, metrics, features, row = n
       };
     }
 
-    if (activeLogicKey === "wonderland-sue-neo-aim") {
+    if (activeLogicKey === "wonderland-sue-neo-aim" || activeLogicKey === "wonderland-sue-neo-aim-v2") {
+      const isWonderlandSueNeoV2 = activeLogicKey === "wonderland-sue-neo-aim-v2";
       const wonderlandSueNeoHistoryReady = historyRowCount >= 21;
       const wonderlandSueNeoHistoryShort = historyRowCount < 21;
       const wonderlandSueNeoLosingThree = streak >= 3;
@@ -20275,13 +20320,20 @@ function buildMachineSpecificFeatureState(definition, metrics, features, row = n
         previousMachineSettingFivePlusProbability < 0.35;
       const wonderlandSueNeoBbBiasedNoSupport =
         wonderlandSueNeoBbBiased && !wonderlandSueNeoNeighborSpread && !wonderlandSueNeoLosingThree;
-      const dangerFlags = [
-        wonderlandSueNeoWinningDanger,
-        wonderlandSueNeoTreatmentDone,
-        wonderlandSueNeoBbBiased,
-        wonderlandSueNeoLowActivity,
-        wonderlandSueNeoLongNeglect,
-      ];
+      const dangerFlags = isWonderlandSueNeoV2
+        ? [
+            wonderlandSueNeoWinningDanger,
+            wonderlandSueNeoTreatmentDone,
+            wonderlandSueNeoBbBiased,
+            wonderlandSueNeoLongNeglect,
+          ]
+        : [
+            wonderlandSueNeoWinningDanger,
+            wonderlandSueNeoTreatmentDone,
+            wonderlandSueNeoBbBiased,
+            wonderlandSueNeoLowActivity,
+            wonderlandSueNeoLongNeglect,
+          ];
       const boostFlags = [
         wonderlandSueNeoLosingThree,
         wonderlandSueNeoLosingFour,
@@ -32694,7 +32746,7 @@ function calculateMachineScore(definition, metrics, features) {
       return Math.round(clamp(score, 0, 100));
     }
 
-    if (activeLogicKey === "plaza-honten-neo-aim") {
+    if (activeLogicKey === "plaza-honten-neo-aim" || activeLogicKey === "plaza-honten-neo-aim-v2") {
       let score = 35;
 
       const shortRepayScore = Math.min(
@@ -33080,7 +33132,8 @@ function calculateMachineScore(definition, metrics, features) {
       return compressWonderlandMinamigaokaMachineScore(score, scoreCap);
     }
 
-    if (activeLogicKey === "wonderland-sue-neo-aim") {
+    if (activeLogicKey === "wonderland-sue-neo-aim" || activeLogicKey === "wonderland-sue-neo-aim-v2") {
+      const isWonderlandSueNeoV2 = activeLogicKey === "wonderland-sue-neo-aim-v2";
       let score = 35;
 
       score += scoreAtLeast(streak, [
@@ -33159,8 +33212,10 @@ function calculateMachineScore(definition, metrics, features) {
 
       score += previousGames >= 3500 ? 3 : 0;
       score += recentSevenGamesTotal >= 39000 ? 3 : 0;
-      score -= previousGames < 1500 ? 8 : 0;
-      score -= recentSevenGamesTotal < 26000 ? 6 : 0;
+      if (!isWonderlandSueNeoV2) {
+        score -= previousGames < 1500 ? 8 : 0;
+        score -= recentSevenGamesTotal < 26000 ? 6 : 0;
+      }
 
       score +=
         previousAdjacentMachineHighContentCountNear2 >= 3

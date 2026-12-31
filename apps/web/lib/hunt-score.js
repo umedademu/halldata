@@ -114,6 +114,47 @@ import {
   calculateMjArenaIjiriCHuntScore,
 } from "./store-common-logics/mj-arena-ijiri-c.js";
 import {
+  MJ_ARENA_IJIRI_D_HISTORY_WINDOW_DAYS,
+  MJ_ARENA_IJIRI_D_LOGIC_KEY,
+  MJ_ARENA_IJIRI_D_LOGIC_NAME,
+  MJ_ARENA_IJIRI_D_WINDOW_DAYS,
+  buildMjArenaIjiriDMetrics,
+  calculateMjArenaIjiriDHuntScore,
+} from "./store-common-logics/mj-arena-ijiri-d.js";
+import {
+  MJ_ARENA_ITAZUKE_HISTORY_WINDOW_DAYS,
+  MJ_ARENA_ITAZUKE_LOGIC_KEY,
+  MJ_ARENA_ITAZUKE_LOGIC_NAME,
+  MJ_ARENA_ITAZUKE_WINDOW_DAYS,
+  buildMjArenaItazukeMachineBaselinesByDate,
+  buildMjArenaItazukeMetrics,
+  calculateMjArenaItazukeHuntScore,
+} from "./store-common-logics/mj-arena-itazuke.js";
+import {
+  NAKAGAWA_GOLDEN_LUCKY_HISTORY_WINDOW_DAYS,
+  NAKAGAWA_GOLDEN_LUCKY_LOGIC_KEY,
+  NAKAGAWA_GOLDEN_LUCKY_LOGIC_NAME,
+  NAKAGAWA_GOLDEN_LUCKY_WINDOW_DAYS,
+  buildNakagawaGoldenLuckyScoreByDate,
+  calculateNakagawaGoldenLuckyHuntScore,
+} from "./store-common-logics/nakagawa-golden-lucky.js";
+import {
+  WONDERLAND_SUE_C_HISTORY_WINDOW_DAYS,
+  WONDERLAND_SUE_C_LOGIC_KEY,
+  WONDERLAND_SUE_C_LOGIC_NAME,
+  WONDERLAND_SUE_C_WINDOW_DAYS,
+  buildWonderlandSueCScoreByDate,
+  calculateWonderlandSueCHuntScore,
+} from "./store-common-logics/wonderland-sue-c.js";
+import {
+  PLAZA_HONTEN_HISTORY_WINDOW_DAYS,
+  PLAZA_HONTEN_LOGIC_KEY,
+  PLAZA_HONTEN_LOGIC_NAME,
+  PLAZA_HONTEN_WINDOW_DAYS,
+  buildPlazaHontenScoreByDate,
+  calculatePlazaHontenHuntScore,
+} from "./store-common-logics/plaza-honten.js";
+import {
   MJ_ARENA_HOSHIGUMA_HISTORY_WINDOW_DAYS,
   MJ_ARENA_HOSHIGUMA_LOGIC_KEY,
   MJ_ARENA_HOSHIGUMA_LOGIC_NAME,
@@ -289,7 +330,7 @@ const OTHER_TARGET_MACHINES = [
       "スマスロバイオハザードＲＥ：３",
     ],
   },
-  { name: "真打 吉宗", aliases: ["真打吉宗"] },
+  { name: "L真打吉宗", aliases: ["L 真打吉宗", "真打 吉宗", "真打吉宗"] },
   {
     name: "クレアの秘宝伝～はじまりの扉と太陽の石～ボーナストリガーver.",
     aliases: [
@@ -349,6 +390,45 @@ const OTHER_TARGET_MACHINES = [
   { name: "アレックス ブライト", aliases: ["アレックスブライト"] },
   { name: "LBパチスロ1000ちゃんA", aliases: ["LBパチスロ 1000ちゃんA"] },
   { name: "翔べ！ハーレムエース", aliases: ["翔べ!ハーレムエース"] },
+  {
+    name: "スマスロ 新鬼武者3",
+    aliases: ["スマスロ新鬼武者3", "スマスロ 新鬼武者３", "スマスロ新鬼武者３"],
+  },
+  {
+    name: "スマスロ 東京リベンジャーズ",
+    aliases: ["スマスロ東京リベンジャーズ", "L東京リベンジャーズ"],
+  },
+  { name: "いざ！番長", aliases: ["いざ!番長"] },
+  {
+    name: "スマスロ マギアレコード 魔法少女まどか☆マギカ外伝",
+    aliases: ["スマスロマギアレコード 魔法少女まどか☆マギカ外伝"],
+  },
+  { name: "バーサスリヴァイズ", aliases: ["バーサス リヴァイズ"] },
+  {
+    name: "パチスロ　甲鉄城のカバネリ",
+    aliases: ["パチスロ 甲鉄城のカバネリ", "パチスロ甲鉄城のカバネリ"],
+  },
+  {
+    name: "スマスロバジリスク～甲賀忍法帖～絆2 天膳 BLACK EDITION",
+    aliases: ["スマスロバジリスク絆2天膳", "Lバジリスク絆2天膳"],
+  },
+  { name: "吉宗", aliases: ["スマスロ 吉宗", "L吉宗"] },
+  { name: "黄門ちゃま喝２", aliases: ["黄門ちゃま喝2"] },
+  { name: "スマスロ獣王", aliases: ["スマスロ 獣王", "L獣王"] },
+  {
+    name: "L青春ブタ野郎はバニーガール先輩の夢を見ない",
+    aliases: ["L 青春ブタ野郎はバニーガール先輩の夢を見ない"],
+  },
+  { name: "スマスロ化物語", aliases: ["スマスロ 化物語"] },
+  {
+    name: "スマスロ やじきた道中記参る！",
+    aliases: ["スマスロやじきた道中記参る！", "スマスロ やじきた道中記参る!"],
+  },
+  {
+    name: "スマスロ とある魔術の禁書目録2",
+    aliases: ["スマスロとある魔術の禁書目録2", "スマスロ とある魔術の禁書目録２"],
+  },
+  { name: "Lパチスロ彼女、お借りします", aliases: ["Lパチスロ 彼女、お借りします"] },
 ];
 
 const OKIDOKI_TARGET_MACHINES = [
@@ -410,6 +490,49 @@ const APARK_KASUGA_TARGET_MACHINES = [
   { name: "スマスロ ハナビ", aliases: ["スマスロハナビ"] },
   ...OKIDOKI_TARGET_MACHINES,
   ...OTHER_TARGET_MACHINES,
+];
+
+const NAKAGAWA_GOLDEN_LUCKY_TARGET_MACHINES = [
+  ...APARK_KASUGA_TARGET_MACHINES.filter((entry) => entry.name !== "沖ドキ！DUO"),
+  { name: "沖ドキ！DUO-30", aliases: ["沖ドキ!DUO-30"] },
+  { name: "沖ドキ！DUO", aliases: ["沖ドキ!DUO"] },
+];
+
+const PLAZA_HONTEN_SLOT_HISTORY_RESET_DATES = [
+  // 2025-12-24: Juggler 4 machines shifted/expanded
+  { machineName: "マイジャグラーV", resetDate: "2025-12-24" },
+  { machineName: "ファンキージャグラー２ＫＴ", resetDate: "2025-12-24" },
+  { machineName: "ウルトラミラクルジャグラー", resetDate: "2025-12-24" },
+  { machineName: "ジャグラーガールズSS", resetDate: "2025-12-24" },
+  // 2026-08-07: AT 5 machines shifted/expanded
+  { machineName: "スマスロ 甲鉄城のカバネリ 海門決戦", resetDate: "2026-08-07" },
+  { machineName: "L戦国乙女5 業火を穿つ宿焔の双刃", resetDate: "2026-08-07" },
+  { machineName: "スマスロ ゴッドイーター リザレクション", resetDate: "2026-08-07" },
+  { machineName: "Lパチスロ かぐや様は告らせたい", resetDate: "2026-08-07" },
+  { machineName: "Lパチスロからくりサーカス", resetDate: "2026-08-07" },
+  // 2026-09-09: AT 13 machines large layout shift
+  { machineName: "Lスマスロ北斗の拳", resetDate: "2026-09-09" },
+  { machineName: "L戦国乙女5 業火を穿つ宿焔の双刃", resetDate: "2026-09-09" },
+  { machineName: "スマスロ北斗の拳 転生の章", resetDate: "2026-09-09" },
+  { machineName: "スマスロ北斗の拳 転生の章2", resetDate: "2026-09-09" },
+  { machineName: "L真打吉宗", resetDate: "2026-09-09" },
+  { machineName: "Lパチスロ革命機ヴァルヴレイヴ2", resetDate: "2026-09-09" },
+  { machineName: "スマスロモンキーターンV", resetDate: "2026-09-09" },
+  { machineName: "スマスロ 攻殻機動隊", resetDate: "2026-09-09" },
+  { machineName: "スマスロ やじきた道中記参る！", resetDate: "2026-09-09" },
+  { machineName: "スマスロ とある魔術の禁書目録2", resetDate: "2026-09-09" },
+  { machineName: "Lパチスロ炎炎ノ消防隊2", resetDate: "2026-09-09" },
+  { machineName: "Lパチスロからくりサーカス2", resetDate: "2026-09-09" },
+  { machineName: "L邪神ちゃんドロップキック", resetDate: "2026-09-09" },
+  { machineName: "スマスロ ゴッドイーター リザレクション", resetDate: "2026-09-09" },
+  // 2026-11-05: AT 6 machines layout shift + Hokuto 7->15
+  { machineName: "Lスマスロ北斗の拳", resetDate: "2026-11-05" },
+  { machineName: "L東京喰種", resetDate: "2026-11-05" },
+  { machineName: "スマスロ北斗の拳 転生の章", resetDate: "2026-11-05" },
+  { machineName: "スマスロ北斗の拳 転生の章2", resetDate: "2026-11-05" },
+  { machineName: "スマスロモンキーターンV", resetDate: "2026-11-05" },
+  { machineName: "スマスロ化物語", resetDate: "2026-11-05" },
+  { machineName: "スマスロ とある魔術の禁書目録2", resetDate: "2026-11-05" },
 ];
 
 const FORTUNE_OHANAJAYA_TARGET_MACHINES = [
@@ -1245,6 +1368,34 @@ const HUNT_SCORE_LOGIC_DEFINITIONS = [
     scoreCalculator: calculateMjArenaIjiriCHuntScore,
   },
   {
+    key: MJ_ARENA_IJIRI_D_LOGIC_KEY,
+    name: MJ_ARENA_IJIRI_D_LOGIC_NAME,
+    windowDays: MJ_ARENA_IJIRI_D_WINDOW_DAYS,
+    historyWindowDays: MJ_ARENA_IJIRI_D_HISTORY_WINDOW_DAYS,
+    scoreCalculator: calculateMjArenaIjiriDHuntScore,
+  },
+  {
+    key: MJ_ARENA_ITAZUKE_LOGIC_KEY,
+    name: MJ_ARENA_ITAZUKE_LOGIC_NAME,
+    windowDays: MJ_ARENA_ITAZUKE_WINDOW_DAYS,
+    historyWindowDays: MJ_ARENA_ITAZUKE_HISTORY_WINDOW_DAYS,
+    scoreCalculator: calculateMjArenaItazukeHuntScore,
+  },
+  {
+    key: NAKAGAWA_GOLDEN_LUCKY_LOGIC_KEY,
+    name: NAKAGAWA_GOLDEN_LUCKY_LOGIC_NAME,
+    windowDays: NAKAGAWA_GOLDEN_LUCKY_WINDOW_DAYS,
+    historyWindowDays: NAKAGAWA_GOLDEN_LUCKY_HISTORY_WINDOW_DAYS,
+    scoreCalculator: calculateNakagawaGoldenLuckyHuntScore,
+  },
+  {
+    key: PLAZA_HONTEN_LOGIC_KEY,
+    name: PLAZA_HONTEN_LOGIC_NAME,
+    windowDays: PLAZA_HONTEN_WINDOW_DAYS,
+    historyWindowDays: PLAZA_HONTEN_HISTORY_WINDOW_DAYS,
+    scoreCalculator: calculatePlazaHontenHuntScore,
+  },
+  {
     key: "mj-arena-airport-a",
     name: "MJアリーナ空港式A",
     windowDays: 7,
@@ -1341,6 +1492,13 @@ const HUNT_SCORE_LOGIC_DEFINITIONS = [
     windowDays: 7,
     historyWindowDays: 90,
     scoreCalculator: calculateWonderlandSueBHuntScore,
+  },
+  {
+    key: WONDERLAND_SUE_C_LOGIC_KEY,
+    name: WONDERLAND_SUE_C_LOGIC_NAME,
+    windowDays: WONDERLAND_SUE_C_WINDOW_DAYS,
+    historyWindowDays: WONDERLAND_SUE_C_HISTORY_WINDOW_DAYS,
+    scoreCalculator: calculateWonderlandSueCHuntScore,
   },
   {
     key: "hinode-onojo",
@@ -2329,7 +2487,7 @@ const HUNT_SCORE_STORE_CONFIGS = [
     key: "mj-arena-ijiri",
     storeNames: ["MJアリーナ井尻店", "MJアリーナ井尻", "ＭＪアリーナ井尻店", "ＭＪアリーナ井尻"],
     targetMachines: MJ_ARENA_IJIRI_TARGET_MACHINES,
-    defaultLogicKey: MJ_ARENA_IJIRI_C_LOGIC_KEY,
+    defaultLogicKey: MJ_ARENA_IJIRI_D_LOGIC_KEY,
   },
   {
     key: "mj-arena-airport",
@@ -2550,8 +2708,8 @@ const HUNT_SCORE_STORE_CONFIGS = [
   {
     key: "wonderland-sue",
     storeNames: ["ワンダーランド須恵店", "ワンダーランド須恵"],
-    targetMachines: WONDERLAND_SUE_TARGET_MACHINES,
-    defaultLogicKey: "wonderland-sue-a",
+    targetMachines: APARK_KASUGA_TARGET_MACHINES,
+    defaultLogicKey: WONDERLAND_SUE_C_LOGIC_KEY,
     machineHighContentRules: {
       "ネオアイムジャグラーEX": "wonderland-sue-neo-aim",
       "ネオアイムジャグラーＥＸ": "wonderland-sue-neo-aim",
@@ -2559,9 +2717,9 @@ const HUNT_SCORE_STORE_CONFIGS = [
   },
   {
     key: "mj-itazuke",
-    storeNames: ["MJアリーナ板付店"],
+    storeNames: ["MJアリーナ板付店", "MJアリーナ板付", "ＭＪアリーナ板付店", "ＭＪアリーナ板付"],
     targetMachines: APARK_KASUGA_TARGET_MACHINES,
-    defaultLogicKey: "apark",
+    defaultLogicKey: MJ_ARENA_ITAZUKE_LOGIC_KEY,
     machineHighContentRules: {
       "ネオアイムジャグラーEX": "mj-itazuke-neo-aim",
       "ネオアイムジャグラーＥＸ": "mj-itazuke-neo-aim",
@@ -2643,11 +2801,20 @@ const HUNT_SCORE_STORE_CONFIGS = [
     key: "plaza-honten",
     storeNames: ["プラザ本店", "プラザ本店店", "PLAZA本店", "ＰＬＡＺＡ本店"],
     targetMachines: APARK_KASUGA_TARGET_MACHINES,
-    defaultLogicKey: "apark",
+    defaultLogicKey: PLAZA_HONTEN_LOGIC_KEY,
+    resetHistoryGapDays: 14,
+    slotHistoryResetDates: PLAZA_HONTEN_SLOT_HISTORY_RESET_DATES,
     machineHighContentRules: {
       "ネオアイムジャグラーEX": "plaza-honten-neo-aim",
       "ネオアイムジャグラーＥＸ": "plaza-honten-neo-aim",
     },
+  },
+  {
+    key: "nakagawa-golden-lucky",
+    storeNames: ["那珂川ゴールデンラッキー", "那珂川ゴールデンラッキー店"],
+    targetMachines: NAKAGAWA_GOLDEN_LUCKY_TARGET_MACHINES,
+    defaultLogicKey: NAKAGAWA_GOLDEN_LUCKY_LOGIC_KEY,
+    resetHistoryGapDays: 14,
   },
   {
     key: "plaza-honten-ii",
@@ -14339,6 +14506,10 @@ function calculateWindowMetrics(
     config?.logicKey === TAMAYA_ZASSHONOKUMA_V3_LOGIC_KEY;
   const needsMjArenaIjiriCMetrics =
     config?.logicKey === MJ_ARENA_IJIRI_C_LOGIC_KEY;
+  const needsMjArenaIjiriDMetrics =
+    config?.logicKey === MJ_ARENA_IJIRI_D_LOGIC_KEY;
+  const needsMjArenaItazukeMetrics =
+    config?.logicKey === MJ_ARENA_ITAZUKE_LOGIC_KEY;
   const needsMjArenaHoshigumaMetrics =
     config?.logicKey === MJ_ARENA_HOSHIGUMA_LOGIC_KEY;
   const needsSlotMarumitsuOhashiCMetrics =
@@ -14683,6 +14854,18 @@ function calculateWindowMetrics(
         businessDates[Math.max(0, dateIndex - (MJ_ARENA_IJIRI_C_HISTORY_WINDOW_DAYS - 1))] ?? "",
       )
     : null;
+  const mjArenaIjiriD = needsMjArenaIjiriDMetrics
+    ? buildMjArenaIjiriDMetrics(
+        historyWindowRows,
+        metricWindowRows,
+        todayDifference,
+        currentMachineName,
+        businessDates[Math.max(0, dateIndex - (MJ_ARENA_IJIRI_D_HISTORY_WINDOW_DAYS - 1))] ?? "",
+      )
+    : null;
+  const mjArenaItazuke = needsMjArenaItazukeMetrics
+    ? buildMjArenaItazukeMetrics(historyWindowRows, currentMachineName, readWindowField)
+    : null;
   const mjArenaHoshiguma = needsMjArenaHoshigumaMetrics
     ? buildMjArenaHoshigumaMetrics(historyWindowRows, currentMachineName, readWindowField)
     : null;
@@ -14822,6 +15005,8 @@ function calculateWindowMetrics(
       tamayaZasshonokumaV2,
       tamayaZasshonokumaV3,
       mjArenaIjiriC,
+      mjArenaIjiriD,
+      mjArenaItazuke,
       mjArenaHoshiguma,
       slotMarumitsuOhashiC,
       wonderlandMinamigaokaC,
@@ -16019,6 +16204,8 @@ function calculateWindowMetrics(
     tamayaZasshonokumaV2,
     tamayaZasshonokumaV3,
     mjArenaIjiriC,
+    mjArenaIjiriD,
+    mjArenaItazuke,
     mjArenaHoshiguma,
     slotMarumitsuOhashiC,
     wonderlandMinamigaokaC,
@@ -16291,6 +16478,14 @@ function buildSnapshotRowsForDate(
       snapshotOptions?.beamHikariV2ScoreByDate?.get(baseDate) ?? null,
     mjArenaHoshigumaMachineBaselines:
       snapshotOptions?.mjArenaHoshigumaMachineBaselinesByDate?.get(baseDate) ?? null,
+    mjArenaItazukeMachineBaselines:
+      snapshotOptions?.mjArenaItazukeMachineBaselinesByDate?.get(baseDate) ?? null,
+    nakagawaGoldenLuckyScoreByCandidateKey:
+      snapshotOptions?.nakagawaGoldenLuckyScoreByDate?.get(baseDate) ?? null,
+    wonderlandSueCScoreByCandidateKey:
+      snapshotOptions?.wonderlandSueCScoreByDate?.get(baseDate) ?? null,
+    plazaHontenScoreByCandidateKey:
+      snapshotOptions?.plazaHontenScoreByDate?.get(baseDate) ?? null,
     slotMarumitsuOhashiCMachineBaselines:
       snapshotOptions?.slotMarumitsuOhashiCMachineBaselinesByDate?.get(baseDate) ?? null,
     hinodeOnojoEMachineBaselines:
@@ -16353,7 +16548,12 @@ function buildSnapshotRowsForDate(
             config.logicKey === BEAM_HIKARI_V2_LOGIC_KEY ||
             config.logicKey === MJ_ARENA_HOSHIGUMA_LOGIC_KEY ||
             config.logicKey === ARAE_PLAZA_LOGIC_KEY ||
-            config.logicKey === WONDERLAND_MINAMIGAOKA_D_LOGIC_KEY) &&
+            config.logicKey === WONDERLAND_MINAMIGAOKA_D_LOGIC_KEY ||
+            config.logicKey === MJ_ARENA_IJIRI_D_LOGIC_KEY ||
+            config.logicKey === MJ_ARENA_ITAZUKE_LOGIC_KEY ||
+            config.logicKey === NAKAGAWA_GOLDEN_LUCKY_LOGIC_KEY ||
+            config.logicKey === WONDERLAND_SUE_C_LOGIC_KEY ||
+            config.logicKey === PLAZA_HONTEN_LOGIC_KEY) &&
           Number.isFinite(rawHuntScore)
             ? rawHuntScore
             : huntScore,
@@ -16651,6 +16851,50 @@ export function buildHuntScoreSnapshots(
           readRawRowEffectiveRbCount,
         })
       : null;
+  const mjArenaItazukeMachineBaselinesByDate =
+    config.logicKey === MJ_ARENA_ITAZUKE_LOGIC_KEY
+      ? buildMjArenaItazukeMachineBaselinesByDate(businessDates, rowsByDate, config, {
+          hasMeaningfulResult,
+          normalizeHuntScoreMachineName,
+          readHuntScoreDifferenceValue,
+          readNumber,
+          readRawRowEffectiveBbCount,
+          readRawRowEffectiveRbCount,
+        })
+      : null;
+  const nakagawaGoldenLuckyScoreByDate =
+    config.logicKey === NAKAGAWA_GOLDEN_LUCKY_LOGIC_KEY
+      ? buildNakagawaGoldenLuckyScoreByDate(businessDates, dateIndexes, rowsByDate, config, {
+          normalizeMachineName: (machineName) => normalizeHuntScoreMachineName(machineName, config),
+          readDifferenceValue: (row, machineName) =>
+            readHuntScoreDifferenceValue(row, config.differenceMode, machineName),
+          hasMeaningfulResult,
+          readEffectiveBbCount: readRawRowEffectiveBbCount,
+          readEffectiveRbCount: readRawRowEffectiveRbCount,
+        })
+      : null;
+  const wonderlandSueCScoreByDate =
+    config.logicKey === WONDERLAND_SUE_C_LOGIC_KEY
+      ? buildWonderlandSueCScoreByDate(businessDates, dateIndexes, rowsByDate, config, {
+          normalizeMachineName: (machineName) => normalizeHuntScoreMachineName(machineName, config),
+          readDifferenceValue: (row, machineName) =>
+            readHuntScoreDifferenceValue(row, config.differenceMode, machineName),
+          hasMeaningfulResult,
+          readEffectiveBbCount: readRawRowEffectiveBbCount,
+          readEffectiveRbCount: readRawRowEffectiveRbCount,
+        })
+      : null;
+  const plazaHontenScoreByDate =
+    config.logicKey === PLAZA_HONTEN_LOGIC_KEY
+      ? buildPlazaHontenScoreByDate(businessDates, dateIndexes, rowsByDate, config, {
+          normalizeMachineName: (machineName) => normalizeHuntScoreMachineName(machineName, config),
+          readDifferenceValue: (row, machineName) =>
+            readHuntScoreDifferenceValue(row, config.differenceMode, machineName),
+          hasMeaningfulResult,
+          readEffectiveBbCount: readRawRowEffectiveBbCount,
+          readEffectiveRbCount: readRawRowEffectiveRbCount,
+        })
+      : null;
   const slotMarumitsuOhashiCMachineBaselinesByDate =
     config.logicKey === SLOT_MARUMITSU_OHASHI_C_LOGIC_KEY
       ? buildSlotMarumitsuOhashiCMachineBaselinesByDate(businessDates, rowsByDate, config, {
@@ -16770,6 +17014,10 @@ export function buildHuntScoreSnapshots(
           beamHikariNeoAimV2ByDate,
           beamHikariAtV2AScoreByDate,
           mjArenaHoshigumaMachineBaselinesByDate,
+          mjArenaItazukeMachineBaselinesByDate,
+          nakagawaGoldenLuckyScoreByDate,
+          wonderlandSueCScoreByDate,
+          plazaHontenScoreByDate,
           slotMarumitsuOhashiCMachineBaselinesByDate,
           wonderlandMinamigaokaCMachineBaselinesByDate,
           wonderlandMinamigaokaDScoreByDate,

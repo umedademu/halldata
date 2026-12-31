@@ -28,10 +28,10 @@ function generateDates(startIso, count) {
   });
 }
 
-test("MJアリーナ井尻店の既定共通ロジックが MJアリーナ井尻式C に設定され既存A/Bも維持されている", () => {
-  assert.equal(getDefaultHuntScoreLogicKey("MJアリーナ井尻店"), "mj-arena-ijiri-c");
-  assert.equal(getDefaultHuntScoreLogicKey("MJアリーナ井尻"), "mj-arena-ijiri-c");
-  assert.equal(getDefaultHuntScoreLogicKey("ＭＪアリーナ井尻店"), "mj-arena-ijiri-c");
+test("MJアリーナ井尻式Cが選択肢として維持されており既定はMJアリーナ井尻式Dへ引き継がれている", () => {
+  assert.equal(getDefaultHuntScoreLogicKey("MJアリーナ井尻店"), "mj-arena-ijiri-d");
+  assert.equal(getDefaultHuntScoreLogicKey("MJアリーナ井尻"), "mj-arena-ijiri-d");
+  assert.equal(getDefaultHuntScoreLogicKey("ＭＪアリーナ井尻店"), "mj-arena-ijiri-d");
 
   const detail = getHuntScoreLogicDetail("mj-arena-ijiri-c", "MJアリーナ井尻店");
   assert.equal(detail.key, "mj-arena-ijiri-c");
@@ -40,6 +40,7 @@ test("MJアリーナ井尻店の既定共通ロジックが MJアリーナ井尻
   assert.equal(detail.historyWindowDays, 14);
 
   const options = listHuntScoreLogicOptions();
+  assert.ok(options.some((o) => o.key === "mj-arena-ijiri-d" && o.name === "MJアリーナ井尻式D"));
   assert.ok(options.some((o) => o.key === "mj-arena-ijiri-c" && o.name === "MJアリーナ井尻式C"));
   assert.ok(options.some((o) => o.key === "mj-arena-ijiri-a" && o.name === "MJアリーナ井尻式A"));
   assert.ok(options.some((o) => o.key === "mj-arena-ijiri-b" && o.name === "MJアリーナ井尻式B"));

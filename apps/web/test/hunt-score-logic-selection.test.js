@@ -68,26 +68,30 @@ test("全店舗で古いCookieやv2保存Cookieが残っていても常に各店
     ["プラザ博多", "plaza-hakata-v2"],
     ["GOGOアリーナ天神", "gogo-v2"],
     ["MJアリーナ干隈店", "mj-arena-hoshiguma"],
-    ["MJアリーナ井尻店", "mj-arena-ijiri-c"],
+    ["MJアリーナ井尻店", "mj-arena-ijiri-d"],
+    ["MJアリーナ板付店", "mj-arena-itazuke"],
     ["MJアリーナ空港店", "mj-arena-airport-c"],
     ["プラザ3", "plaza3"],
     ["Aパーク春日店", "apark-v31"],
     ["スロットまるみつ大橋店", "slot-marumitsu-ohashi-c"],
     ["プラザ天神", "plaza-tenjin"],
+    ["プラザ本店", "plaza-honten"],
     ["HINODE大野城店", "hinode-onojo-f"],
     ["玉屋409雑餉隈", "tamaya-zasshonokuma-v3"],
     ["ワンダーランド南ヶ丘店", "wonderland-minamigaoka-d"],
     ["ワンダーランド百年橋店", "wonderland-hyakunebashi"],
+    ["ワンダーランド須恵店", "wonderland-sue-c"],
     ["ビームヒカリ", "beam-hikari-store-common-v2"],
     ["荒江プラザ", "arae-plaza"],
     ["那珂川キング本店", "nakagawa-king"],
+    ["那珂川ゴールデンラッキー", "nakagawa-golden-lucky"],
     ["スーパーハリウッド1120", "super-hollywood-1120"],
     ["エムザス小笹店", "mzas-ozasa"],
     ["123博多店", "123-hakata"],
     ["未登録テスト店舗", "apark"],
   ];
 
-  assert.equal(MIGRATED_STORE_DEFAULT_LOGIC_KEYS.size, 19);
+  assert.equal(MIGRATED_STORE_DEFAULT_LOGIC_KEYS.size, 23);
 
   for (const [storeName, expectedDefaultKey] of testStores) {
     const actualDefaultKey = getDefaultHuntScoreLogicKey(storeName);
