@@ -777,3 +777,149 @@ test("上部メニューの5つ目に「調査レポート」が追加され、�
   assert.match(directorySource, /href=\{`\/stores\/\$\{item\.storeId\}\/report`\}/);
   assert.doesNotMatch(directorySource, /from\s+["']\.\.\/lib\/store-reports/);
 });
+
+test("狙い台1位の列がある全26店舗の調査レポートに2位の台のバックテスト結果が正しく結合され、件数・RB確率・少数参考・整形ルールを満たしている", () => {
+  const SKIPPED_NO_RANK_COLUMN_STORES = new Set([
+    "store-ffbf859589b1", // キング2（見送り推奨・狙い台列なし）
+    "store-88004ce89cd0", // 那珂川キング本店（見送り推奨・狙い台列なし）
+  ]);
+
+  const componentSource = fs.readFileSync(
+    path.join(WEB_ROOT, "components", "store-investigation-report.js"),
+    "utf8",
+  );
+  assert.match(componentSource, /formatPairedRankColumnLabel/);
+  assert.match(componentSource, /nextRank2/);
+  assert.match(componentSource, /recentRank2/);
+  assert.doesNotMatch(componentSource, /rank2-supplement/);
+
+  let coveredStoreCount = 0;
+  let totalCategoryNextRank2 = 0;
+  let totalMachineNextRank2 = 0;
+  let totalMachineRecentRank2 = 0;
+
+  for (const report of listStoreInvestigationReports()) {
+    const label = `${report.storeName}(${report.storeId})`;
+    if (SKIPPED_NO_RANK_COLUMN_STORES.has(report.storeId)) {
+      for (const sectionKey of ["eventDaySection", "normalDaySection"]) {
+        for (const row of report[sectionKey].categoryRows) {
+          assert.equal(row.nextRank2, undefined, `${label}.${sectionKey}: 見送り店舗には2位列を付けないこと`);
+        }
+      }
+      continue;
+    }
+
+    let storeHasCategoryRank2 = false;
+    let storeHasMachineRank2 = false;
+
+    for (const sectionKey of ["eventDaySection", "normalDaySection"]) {
+      const section = report[sectionKey];
+      for (const row of section.categoryRows) {
+        const emphasizeRb = isJugglerReportLabel(row.category);
+        const isTotalLike = Boolean(row.isTotal) || /合計|全体|全分野/.test(row.category);
+        for (const rankKey of ["nextRank2", "recentRank2"]) {
+          const metric = row[rankKey];
+          if (!metric) continue;
+          if (rankKey === "nextRank2") {
+            storeHasCategoryRank2 = true;
+            totalCategoryNextRank2++;
+          }
+          assert.ok(String(metric.payout ?? "").trim(), `${label}.${sectionKey}.${row.category}.${rankKey}.payout`);
+          assert.ok(String(metric.samples ?? "").trim(), `${label}.${sectionKey}.${row.category}.${rankKey}.samples`);
+
+          const countMatch = String(metric.samples).match(/([\d,]+)件/);
+          if (countMatch) {
+            const count = Number(countMatch[1].replace(/,/g, ""));
+            if (count < 10) {
+              assert.match(
+                metric.samples,
+                /少数参考|単日参考/,
+                `${label}.${sectionKey}.${row.category}.${rankKey}: 10件未満に少数/単日参考が必要 -> ${metric.samples}`,
+              );
+              assert.equal(metric.smallSample, true);
+            }
+          }
+
+          if (isTotalLike) {
+            assert.doesNotMatch(
+              String(metric.detail ?? ""),
+              /RB\s*1\//,
+              `${label}.${sectionKey}.${row.category}.${rankKey}: 複数分野合算行にRB確率が混入 -> ${metric.detail}`,
+            );
+          }
+
+          const extracted = emphasizeRb
+            ? extractPrimaryRbMetric(metric.detail)
+            : { rbText: "", remainingDetail: metric.detail };
+          if (emphasizeRb && NUMERIC_PAYOUT_PATTERN.test(String(metric.payout))) {
+            assert.ok(extracted.rbText, `${label}.${sectionKey}.${row.category}.${rankKey} にRB確率が必要`);
+          }
+          const preserveWinRate = !hasMechanicalPayoutMetric(metric.payout, metric.detail);
+          const cleaned = stripDiffAndWinRateFromTableText(extracted.remainingDetail, {
+            preserveWinRate,
+            unwrapOuterParens: true,
+          });
+          assert.doesNotMatch(cleaned, /[+＋\-−±]?\d[\d,]*(?:\.\d+)?枚/);
+          assert.doesNotMatch(cleaned, /^[・、／]|・・|（\s*）/);
+        }
+      }
+
+      for (const group of section.machineGroups) {
+        const emphasizeRb = isJugglerReportLabel(group.groupTitle);
+        for (const machine of group.machines) {
+          for (const rankKey of ["nextRank2", "recentRank2"]) {
+            const metric = machine[rankKey];
+            if (!metric) continue;
+            if (rankKey === "nextRank2") {
+              storeHasMachineRank2 = true;
+              totalMachineNextRank2++;
+            } else {
+              totalMachineRecentRank2++;
+            }
+            assert.ok(String(metric.payout ?? "").trim(), `${label}.${sectionKey}.${machine.name}.${rankKey}.payout`);
+            assert.ok(String(metric.samples ?? "").trim(), `${label}.${sectionKey}.${machine.name}.${rankKey}.samples`);
+
+            const countMatch = String(metric.samples).match(/([\d,]+)件/);
+            if (countMatch) {
+              const count = Number(countMatch[1].replace(/,/g, ""));
+              if (count < 10) {
+                assert.match(
+                  metric.samples,
+                  /少数参考|単日参考/,
+                  `${label}.${sectionKey}.${machine.name}.${rankKey}: 10件未満に少数/単日参考が必要 -> ${metric.samples}`,
+                );
+                assert.equal(metric.smallSample, true);
+              }
+            }
+
+            const extracted = emphasizeRb
+              ? extractPrimaryRbMetric(metric.detail)
+              : { rbText: "", remainingDetail: metric.detail };
+            if (emphasizeRb && NUMERIC_PAYOUT_PATTERN.test(String(metric.payout))) {
+              assert.ok(
+                extracted.rbText,
+                `${label}.${sectionKey}.${machine.name}.${rankKey} にRB確率が必要`,
+              );
+            }
+            const preserveWinRate = !hasMechanicalPayoutMetric(metric.payout, metric.detail);
+            const cleaned = stripDiffAndWinRateFromTableText(extracted.remainingDetail, {
+              preserveWinRate,
+              unwrapOuterParens: true,
+            });
+            assert.doesNotMatch(cleaned, /[+＋\-−±]?\d[\d,]*(?:\.\d+)?枚/);
+            assert.doesNotMatch(cleaned, /^[・、／]|・・|（\s*）/);
+          }
+        }
+      }
+    }
+
+    assert.equal(storeHasCategoryRank2, true, `${label}: 分野まとめ表に2位成績が付いていること`);
+    assert.equal(storeHasMachineRank2, true, `${label}: 個別機種表に2位成績が付いていること`);
+    coveredStoreCount++;
+  }
+
+  assert.equal(coveredStoreCount, 26);
+  assert.ok(totalCategoryNextRank2 >= 240);
+  assert.ok(totalMachineNextRank2 >= 1000);
+  assert.ok(totalMachineRecentRank2 >= 900);
+});

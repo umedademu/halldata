@@ -22,6 +22,7 @@ import { SUPER_DSTATION_CHIKUSHINO_REPORT } from "./super-dstation-chikushino.js
 import { SUPER_HOLLYWOOD_1120_REPORT } from "./super-hollywood-1120.js";
 import { TAMAYA_OHASHI_REPORT } from "./tamaya-ohashi.js";
 import { TAMAYA_ZASSHONOKUMA_REPORT } from "./tamaya-zasshonokuma.js";
+import { STORE_REPORT_RANK2_SUPPLEMENT } from "./rank2-supplement.js";
 import { WONDERLAND_HYAKUNEBASHI_REPORT } from "./wonderland-hyakunebashi.js";
 import { WONDERLAND_MINAMIGAOKA_REPORT } from "./wonderland-minamigaoka.js";
 import { WONDERLAND_OGORI_MISAWA_REPORT } from "./wonderland-ogori-misawa.js";
@@ -41,7 +42,70 @@ function normalizeStoreText(value) {
   return String(value ?? "").trim().replace(/\s+/g, "").toLocaleLowerCase("ja");
 }
 
-const STORE_INVESTIGATION_REPORTS = [
+function attachRank2ToSection(section, sectionSupplement) {
+  if (!section || !sectionSupplement) {
+    return section;
+  }
+
+  const categorySupplement = sectionSupplement.categoryRows ?? {};
+  const machineSupplement = sectionSupplement.machines ?? {};
+
+  const categoryRows = Array.isArray(section.categoryRows)
+    ? section.categoryRows.map((row) => {
+        const extra = categorySupplement[row.category];
+        if (!extra) {
+          return row;
+        }
+        return {
+          ...row,
+          ...(extra.nextRank2 && !row.nextRank2 ? { nextRank2: extra.nextRank2 } : {}),
+          ...(extra.recentRank2 && !row.recentRank2 ? { recentRank2: extra.recentRank2 } : {}),
+        };
+      })
+    : section.categoryRows;
+
+  const machineGroups = Array.isArray(section.machineGroups)
+    ? section.machineGroups.map((group) => ({
+        ...group,
+        machines: Array.isArray(group.machines)
+          ? group.machines.map((machine) => {
+              const extra = machineSupplement[machine.name];
+              if (!extra) {
+                return machine;
+              }
+              return {
+                ...machine,
+                ...(extra.nextRank2 && !machine.nextRank2 ? { nextRank2: extra.nextRank2 } : {}),
+                ...(extra.recentRank2 && !machine.recentRank2
+                  ? { recentRank2: extra.recentRank2 }
+                  : {}),
+              };
+            })
+          : group.machines,
+      }))
+    : section.machineGroups;
+
+  return {
+    ...section,
+    categoryRows,
+    machineGroups,
+  };
+}
+
+function withRank2Supplement(report) {
+  const supplement = STORE_REPORT_RANK2_SUPPLEMENT[report?.storeId];
+  if (!supplement) {
+    return report;
+  }
+
+  return {
+    ...report,
+    eventDaySection: attachRank2ToSection(report.eventDaySection, supplement.eventDaySection),
+    normalDaySection: attachRank2ToSection(report.normalDaySection, supplement.normalDaySection),
+  };
+}
+
+const RAW_STORE_INVESTIGATION_REPORTS = [
   WONDERLAND_MINAMIGAOKA_REPORT,
   HINODE_ONOJO_REPORT,
   SUPER_DSTATION_CHIKUSHINO_REPORT,
@@ -71,6 +135,8 @@ const STORE_INVESTIGATION_REPORTS = [
   MJ_ARENA_KUKO_REPORT,
   PLAZA_HAKATA_REPORT,
 ];
+
+const STORE_INVESTIGATION_REPORTS = RAW_STORE_INVESTIGATION_REPORTS.map(withRank2Supplement);
 
 const REPORT_BY_STORE_ID = new Map(
   STORE_INVESTIGATION_REPORTS.map((report) => [String(report.storeId ?? "").trim(), report]),

@@ -80,13 +80,29 @@ function getRbBadgeClassName(rbText) {
   return "storeReportRbNeutral";
 }
 
-function MetricCell({
+function formatPairedRankColumnLabel(label, hasRank2) {
+  const text = String(label ?? "");
+  if (!hasRank2 || !text || /1位[／/]2位/.test(text)) {
+    return text;
+  }
+  if (/狙い台1位/.test(text)) {
+    return text.replace(/狙い台1位/g, "狙い台1位／2位");
+  }
+  if (/1位/.test(text)) {
+    return text.replace(/1位/g, "1位／2位");
+  }
+  return text;
+}
+
+function MetricContent({
   payout,
   samples,
   detail,
   subNote = "",
   highlightSmallSample = false,
   emphasizeRb = false,
+  rankTag = "",
+  rankTagTone = "first",
 }) {
   const extracted = emphasizeRb
     ? extractPrimaryRbMetric(detail)
@@ -101,6 +117,8 @@ function MetricCell({
         preserveWinRate: !hasMechanicalPayoutMetric(payout, subNote),
       })
     : "";
+  const isRank2SmallSample =
+    Boolean(highlightSmallSample) || /少数参考|単日参考/.test(String(samples ?? ""));
 
   return (
     <div
@@ -111,13 +129,32 @@ function MetricCell({
       }
     >
       <div className="storeReportMetricHead">
+        {rankTag ? (
+          <span
+            className={`storeReportRankTag ${
+              rankTagTone === "second" ? "storeReportRankTagSecond" : "storeReportRankTagFirst"
+            }`}
+          >
+            {rankTag}
+          </span>
+        ) : null}
         <span className={`storeReportMetricValue ${getPayoutClassName(payout)}`}>{payout}</span>
         {extracted.rbText ? (
           <span className={`storeReportRbValue ${getRbBadgeClassName(extracted.rbText)}`}>
             {extracted.rbText}
           </span>
         ) : null}
-        {samples ? <span className="storeReportMetricSample">{samples}</span> : null}
+        {samples ? (
+          <span
+            className={
+              isRank2SmallSample && rankTagTone === "second"
+                ? "storeReportMetricSample storeReportMetricSampleWarning"
+                : "storeReportMetricSample"
+            }
+          >
+            {samples}
+          </span>
+        ) : null}
       </div>
       {cleanedDetail ? <p className="storeReportMetricDetail">{cleanedDetail}</p> : null}
       {cleanedSubNote ? (
@@ -131,6 +168,57 @@ function MetricCell({
           {cleanedSubNote}
         </p>
       ) : null}
+    </div>
+  );
+}
+
+function MetricCell({
+  payout,
+  samples,
+  detail,
+  subNote = "",
+  highlightSmallSample = false,
+  emphasizeRb = false,
+  rank2 = null,
+}) {
+  if (!rank2) {
+    return (
+      <MetricContent
+        payout={payout}
+        samples={samples}
+        detail={detail}
+        subNote={subNote}
+        highlightSmallSample={highlightSmallSample}
+        emphasizeRb={emphasizeRb}
+      />
+    );
+  }
+
+  return (
+    <div className="storeReportMetricPair">
+      <div className="storeReportMetricRankBlock">
+        <MetricContent
+          payout={payout}
+          samples={samples}
+          detail={detail}
+          subNote={subNote}
+          highlightSmallSample={highlightSmallSample}
+          emphasizeRb={emphasizeRb}
+          rankTag="1位"
+          rankTagTone="first"
+        />
+      </div>
+      <div className="storeReportMetricRankBlock storeReportMetricRankBlockSecond">
+        <MetricContent
+          payout={rank2.payout}
+          samples={rank2.samples}
+          detail={rank2.detail}
+          highlightSmallSample={Boolean(rank2.smallSample)}
+          emphasizeRb={emphasizeRb}
+          rankTag="2位"
+          rankTagTone="second"
+        />
+      </div>
     </div>
   );
 }
@@ -200,16 +288,34 @@ function DaySectionContent({ section, showStanceColumn = false, statusBadge = ""
 
   const categoryRows = Array.isArray(section.categoryRows) ? section.categoryRows : [];
   const machineGroups = Array.isArray(section.machineGroups) ? section.machineGroups : [];
-  const categoryBlockTitle =
-    section.categoryBlockTitle || "4分野別まとめ（全台ベース vs 狙い台1位）";
+  const hasCategoryNextRank2 = categoryRows.some((row) => Boolean(row.nextRank2));
+  const hasMachineNextRank2 = machineGroups.some((group) =>
+    (group.machines ?? []).some((machine) => Boolean(machine.nextRank2)),
+  );
+  const hasMachineRecentRank2 = machineGroups.some((group) =>
+    (group.machines ?? []).some((machine) => Boolean(machine.recentRank2)),
+  );
+  const categoryBlockTitle = formatPairedRankColumnLabel(
+    section.categoryBlockTitle || "4分野別まとめ（全台ベース vs 狙い台1位）",
+    hasCategoryNextRank2,
+  );
   const unitsColumnLabel = section.unitsColumnLabel || "現行台数";
   const baseColumnLabel = section.baseColumnLabel || "全台ベース";
-  const nextColumnLabel = section.nextColumnLabel || "狙い台1位";
+  const nextColumnLabel = formatPairedRankColumnLabel(
+    section.nextColumnLabel || "狙い台1位",
+    hasCategoryNextRank2,
+  );
   const recentColumnLabel = section.recentColumnLabel || "直近期間抜粋";
   const machineBlockTitle = section.machineBlockTitle || "主力機種 個別成績";
   const machineBaseColumnLabel = section.machineBaseColumnLabel || baseColumnLabel;
-  const machineNextColumnLabel = section.machineNextColumnLabel || nextColumnLabel;
-  const machineRecentColumnLabel = section.machineRecentColumnLabel || "直近期間 狙い台1位";
+  const machineNextColumnLabel = formatPairedRankColumnLabel(
+    section.machineNextColumnLabel || section.nextColumnLabel || "狙い台1位",
+    hasMachineNextRank2,
+  );
+  const machineRecentColumnLabel = formatPairedRankColumnLabel(
+    section.machineRecentColumnLabel || "直近期間 狙い台1位",
+    hasMachineRecentRank2,
+  );
 
   return (
     <div className="storeReportTabBody">
@@ -266,12 +372,34 @@ function DaySectionContent({ section, showStanceColumn = false, statusBadge = ""
                           samples={row.nextSamples}
                           detail={row.nextDetail}
                           emphasizeRb={emphasizeRb}
+                          rank2={row.nextRank2 ?? null}
                         />
                       </td>
                       <td className="storeReportTextCell">
-                        {stripDiffAndWinRateFromTableText(row.recentDetail, {
-                          preserveWinRate: !hasMechanicalPayoutMetric("", row.recentDetail),
-                        })}
+                        {row.recentRank2 ? (
+                          <div className="storeReportMetricPair">
+                            <div className="storeReportMetricRankBlock">
+                              {stripDiffAndWinRateFromTableText(row.recentDetail, {
+                                preserveWinRate: !hasMechanicalPayoutMetric("", row.recentDetail),
+                              })}
+                            </div>
+                            <div className="storeReportMetricRankBlock storeReportMetricRankBlockSecond">
+                              <MetricContent
+                                payout={row.recentRank2.payout}
+                                samples={row.recentRank2.samples}
+                                detail={row.recentRank2.detail}
+                                highlightSmallSample={Boolean(row.recentRank2.smallSample)}
+                                emphasizeRb={emphasizeRb}
+                                rankTag="狙い台2位"
+                                rankTagTone="second"
+                              />
+                            </div>
+                          </div>
+                        ) : (
+                          stripDiffAndWinRateFromTableText(row.recentDetail, {
+                            preserveWinRate: !hasMechanicalPayoutMetric("", row.recentDetail),
+                          })
+                        )}
                       </td>
                       <td className="storeReportGradeCell">
                         <span className={`storeReportPill ${getPillToneClass(row.gradeTone)}`}>
@@ -342,6 +470,7 @@ function DaySectionContent({ section, showStanceColumn = false, statusBadge = ""
                                   subNote={machine.daySplit ?? ""}
                                   highlightSmallSample={Boolean(machine.hasSmallSampleWarning)}
                                   emphasizeRb={emphasizeRb}
+                                  rank2={machine.nextRank2 ?? null}
                                 />
                               </td>
                               <td>
@@ -350,6 +479,7 @@ function DaySectionContent({ section, showStanceColumn = false, statusBadge = ""
                                   samples={machine.recentSamples}
                                   detail={machine.recentDetail}
                                   emphasizeRb={emphasizeRb}
+                                  rank2={machine.recentRank2 ?? null}
                                 />
                               </td>
                               <td className="storeReportGradeCell">

@@ -4167,6 +4167,47 @@ a {
   min-width: 12.5rem;
 }
 
+.storeReportMetricPair {
+  display: grid;
+  gap: 6px;
+}
+
+.storeReportMetricRankBlock {
+  display: grid;
+  gap: 2px;
+}
+
+.storeReportMetricRankBlockSecond {
+  padding-top: 6px;
+  border-top: 1px dashed rgba(15, 23, 42, 0.14);
+}
+
+.storeReportRankTag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 0.67rem;
+  font-weight: 900;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.storeReportRankTagFirst {
+  background: rgba(37, 99, 165, 0.12);
+  color: var(--accent-strong);
+}
+
+.storeReportRankTagSecond {
+  background: rgba(15, 23, 42, 0.08);
+  color: #374151;
+}
+
+.storeReportMetricSampleWarning {
+  color: #92400e;
+}
+
 .storeReportMetricHead {
   display: flex;
   flex-wrap: wrap;
