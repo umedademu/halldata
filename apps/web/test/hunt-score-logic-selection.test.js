@@ -97,11 +97,11 @@ test("全店舗で古いCookieやv2保存Cookieが残っていても常に各店
     ["スーパーハリウッド1120", "super-hollywood-1120"],
     ["エムザス小笹店", "mzas-ozasa"],
     ["Eスペース600空港店", "espace-600-kuko"],
-    ["123博多店", "123-hakata"],
+    ["123博多店", "123-hakata-v2"],
     ["未登録テスト店舗", "apark"],
   ];
 
-  assert.equal(MIGRATED_STORE_DEFAULT_LOGIC_KEYS.size, 31);
+  assert.equal(MIGRATED_STORE_DEFAULT_LOGIC_KEYS.size, 32);
 
   for (const [storeName, expectedDefaultKey] of testStores) {
     const actualDefaultKey = getDefaultHuntScoreLogicKey(storeName);

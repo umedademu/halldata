@@ -1,3 +1,4 @@
+import { HAKATA_123_REPORT } from "./123-hakata.js";
 import { APARK_KASUGA_REPORT } from "./apark-kasuga.js";
 import { APARK_YAKATABARU_REPORT } from "./apark-yakatabaru.js";
 import { BEAM_HIKARI_REPORT } from "./beam-hikari.js";
@@ -136,6 +137,7 @@ const RAW_STORE_INVESTIGATION_REPORTS = [
   MJ_ARENA_KUKO_REPORT,
   PLAZA_HAKATA_REPORT,
   WONDERLAND_1188_FUKUOKAHIGASHI_REPORT,
+  HAKATA_123_REPORT,
 ];
 
 const STORE_INVESTIGATION_REPORTS = RAW_STORE_INVESTIGATION_REPORTS.map(withRank2Supplement);

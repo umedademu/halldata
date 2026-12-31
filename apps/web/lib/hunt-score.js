@@ -240,6 +240,14 @@ import {
   calculateWonderland1188FukuokahigashiHuntScore,
 } from "./store-common-logics/wonderland-1188-fukuokahigashi-v1.js";
 import {
+  HAKATA_123_V2_HISTORY_WINDOW_DAYS,
+  HAKATA_123_V2_LOGIC_KEY,
+  HAKATA_123_V2_LOGIC_NAME,
+  HAKATA_123_V2_WINDOW_DAYS,
+  buildHakata123V2Metrics,
+  calculateHakata123V2RawScore,
+} from "./store-common-logics/123-hakata-v2.js";
+import {
   HINODE_ONOJO_E_HISTORY_WINDOW_DAYS,
   HINODE_ONOJO_E_LOGIC_KEY,
   HINODE_ONOJO_E_LOGIC_NAME,
@@ -555,7 +563,7 @@ const OKIDOKI_TARGET_MACHINES = [
     name: "スマスロ 沖ドキ!DUO アンコール",
     aliases: ["スマスロ沖ドキ!DUOアンコール", "L沖ドキ!DUO アンコール"],
   },
-  { name: "沖ドキ！BLACK", aliases: ["沖ドキ!BLACK"] },
+  { name: "沖ドキ！BLACK", aliases: ["沖ドキ!BLACK", "沖ドキ！ＢＬＡＣＫ", "沖ドキ!ＢＬＡＣＫ"] },
   { name: "沖ドキ!ゴージャス 25Φ", aliases: ["沖ドキ!ゴージャス", "沖ドキ！ゴージャス"] },
   { name: "沖ドキ!ゴージャス 30Φ", aliases: [] },
   { name: "沖ドキ！DUO", aliases: ["沖ドキ！DUO-30", "沖ドキ!DUO", "沖ドキ!DUO-30"] },
@@ -1435,6 +1443,13 @@ const HUNT_SCORE_LOGIC_DEFINITIONS = [
     windowDays: 7,
     historyWindowDays: 60,
     scoreCalculator: calculate123HakataAHuntScore,
+  },
+  {
+    key: HAKATA_123_V2_LOGIC_KEY,
+    name: HAKATA_123_V2_LOGIC_NAME,
+    windowDays: HAKATA_123_V2_WINDOW_DAYS,
+    historyWindowDays: HAKATA_123_V2_HISTORY_WINDOW_DAYS,
+    scoreCalculator: calculateHakata123V2RawScore,
   },
   {
     key: "boom-tenjin",
@@ -2587,9 +2602,10 @@ const HUNT_SCORE_STORE_CONFIGS = [
   },
   {
     key: "123-hakata",
-    storeNames: ["123博多店"],
-    targetMachines: HAKATA_123_TARGET_MACHINES,
-    defaultLogicKey: "123-hakata",
+    storeNames: ["123博多店", "123博多", "１２３博多店", "１２３博多"],
+    targetMachines: APARK_KASUGA_TARGET_MACHINES,
+    defaultLogicKey: HAKATA_123_V2_LOGIC_KEY,
+    resetHistoryGapDays: 14,
   },
   {
     key: "boom-tenjin",
@@ -14805,6 +14821,8 @@ function calculateWindowMetrics(
     config?.logicKey === MJ_ARENA_SHIME_LOGIC_KEY;
   const needsWonderland1188FukuokahigashiMetrics =
     config?.logicKey === WONDERLAND_1188_FUKUOKAHIGASHI_LOGIC_KEY;
+  const needsHakata123V2Metrics =
+    config?.logicKey === HAKATA_123_V2_LOGIC_KEY;
 
   let targetRangeHistoryRowCount = 0;
   let recentSevenHighSettingCandidateCount = 0;
@@ -15202,6 +15220,13 @@ function calculateWindowMetrics(
         readWindowField,
       )
     : null;
+  const hakata123V2 = needsHakata123V2Metrics
+    ? buildHakata123V2Metrics(
+        historyWindowRows,
+        currentMachineName,
+        readWindowField,
+      )
+    : null;
 
   if (!includeMachineEvaluationMetrics) {
     return {
@@ -15327,6 +15352,7 @@ function calculateWindowMetrics(
       wonderlandOgoriMisawa,
       mjArenaShime,
       wonderland1188Fukuokahigashi,
+      hakata123V2,
       bbTotal,
       rbTotal,
       amuseAsakusaRbSetting7,
@@ -16527,6 +16553,7 @@ function calculateWindowMetrics(
     wonderlandMinamigaokaC,
     hinodeOnojoE,
     wonderland1188Fukuokahigashi,
+    hakata123V2,
     bbTotal,
     rbTotal,
     amuseAsakusaRbSetting7,
@@ -16920,7 +16947,8 @@ function buildSnapshotRowsForDate(
             config.logicKey === TAMAYA_OHASHI_V2_LOGIC_KEY ||
             config.logicKey === MJ_ARENA_SHIME_LOGIC_KEY ||
             config.logicKey === PLAZA3_V2_LOGIC_KEY ||
-            config.logicKey === WONDERLAND_1188_FUKUOKAHIGASHI_LOGIC_KEY) &&
+            config.logicKey === WONDERLAND_1188_FUKUOKAHIGASHI_LOGIC_KEY ||
+            config.logicKey === HAKATA_123_V2_LOGIC_KEY) &&
           Number.isFinite(rawHuntScore)
             ? rawHuntScore
             : huntScore,

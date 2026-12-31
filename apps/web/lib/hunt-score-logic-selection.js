@@ -31,6 +31,7 @@ export const MIGRATED_STORE_DEFAULT_LOGIC_KEYS = new Set([
   "wonderland-sue-c",
   "wonderland-ogori-misawa",
   "wonderland-1188-fukuokahigashi-v1",
+  "123-hakata-v2",
   "mj-arena-shime",
   "beam-hikari-store-common-v2",
   "mega-beam-asakura-a",
