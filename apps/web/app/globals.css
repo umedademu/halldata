@@ -1161,9 +1161,18 @@ a {
   gap: 10px;
 }
 
+.myHallControlLeft {
+  display: flex;
+  flex: 1 1 16rem;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 10px 16px;
+  min-width: 0;
+}
+
 .myHallOrderField {
   display: grid;
-  flex: 1 1 16rem;
+  flex: 0 1 auto;
   min-width: 0;
   min-inline-size: 0;
   gap: 7px;

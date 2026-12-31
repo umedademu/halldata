@@ -10,15 +10,9 @@ const REGION_POINT_DEFINITIONS = [
   },
   {
     prefectureName: "自宅",
-    areaName: "住所2",
-    optionLabel: "住所2（葛飾区青戸）",
-    latitude: 35.752541,
-    longitude: 139.854187,
-  },
-  {
-    prefectureName: "自宅",
+    // 旧住所2（葛飾区青戸）削除後も既存の那珂川市片縄1丁目選択を維持するため、内部識別名は住所3を保ちます。
     areaName: "住所3",
-    optionLabel: "住所3（那珂川市片縄1丁目）",
+    optionLabel: "住所2（那珂川市片縄1丁目）",
     latitude: 33.517452,
     longitude: 130.426926,
   },

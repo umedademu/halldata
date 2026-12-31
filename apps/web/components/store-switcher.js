@@ -8,6 +8,12 @@ import {
   normalizeStoreId,
   readSavedMyHallStoreIds,
 } from "./store-favorite-button";
+import {
+  TOKYO_STORES_HIDDEN,
+  TOKYO_STORES_VISIBILITY_CHANGE_EVENT,
+  filterVisibleStoresByTokyoVisibility,
+  readSavedTokyoStoresVisibility,
+} from "../lib/tokyo-store-visibility";
 
 function normalizeStoreOption(store) {
   const id = normalizeStoreId(store?.id);
@@ -18,6 +24,7 @@ function normalizeStoreOption(store) {
   return {
     id,
     storeName,
+    prefectureName: String(store?.prefectureName ?? "").trim(),
   };
 }
 
@@ -39,14 +46,16 @@ function StoreOption({ store, currentStoreId }) {
 export function StoreSwitcher({ stores = [], currentStoreId = "" }) {
   const router = useRouter();
   const [myHallStoreIds, setMyHallStoreIds] = useState([]);
+  const [tokyoStoresVisibility, setTokyoStoresVisibility] = useState(TOKYO_STORES_HIDDEN);
   const normalizedCurrentStoreId = normalizeStoreId(currentStoreId);
   const storeOptions = useMemo(
     () =>
-      stores
-        .map(normalizeStoreOption)
-        .filter(Boolean)
-        .sort(compareStoreOptions),
-    [stores],
+      filterVisibleStoresByTokyoVisibility(
+        stores.map(normalizeStoreOption).filter(Boolean).sort(compareStoreOptions),
+        tokyoStoresVisibility,
+        { preserveStoreId: normalizedCurrentStoreId },
+      ),
+    [normalizedCurrentStoreId, stores, tokyoStoresVisibility],
   );
   const storeById = useMemo(
     () => new Map(storeOptions.map((store) => [store.id, store])),
@@ -67,14 +76,22 @@ export function StoreSwitcher({ stores = [], currentStoreId = "" }) {
     const syncMyHallStoreIds = () => {
       setMyHallStoreIds(readSavedMyHallStoreIds());
     };
+    const syncTokyoStoresVisibility = () => {
+      setTokyoStoresVisibility(readSavedTokyoStoresVisibility());
+    };
 
     syncMyHallStoreIds();
+    syncTokyoStoresVisibility();
     window.addEventListener(MY_HALL_CHANGE_EVENT, syncMyHallStoreIds);
+    window.addEventListener(TOKYO_STORES_VISIBILITY_CHANGE_EVENT, syncTokyoStoresVisibility);
     window.addEventListener("storage", syncMyHallStoreIds);
+    window.addEventListener("storage", syncTokyoStoresVisibility);
 
     return () => {
       window.removeEventListener(MY_HALL_CHANGE_EVENT, syncMyHallStoreIds);
+      window.removeEventListener(TOKYO_STORES_VISIBILITY_CHANGE_EVENT, syncTokyoStoresVisibility);
       window.removeEventListener("storage", syncMyHallStoreIds);
+      window.removeEventListener("storage", syncTokyoStoresVisibility);
     };
   }, []);
 

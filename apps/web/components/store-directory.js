@@ -20,6 +20,15 @@ import {
   readRegionPoint,
   readStorePoint,
 } from "../lib/store-region-distance";
+import {
+  TOKYO_STORES_HIDDEN,
+  TOKYO_STORES_SHOWN,
+  TOKYO_STORES_VISIBILITY_CHANGE_EVENT,
+  filterVisibleStoresByTokyoVisibility,
+  normalizeTokyoStoresVisibility,
+  readSavedTokyoStoresVisibility,
+  saveTokyoStoresVisibility,
+} from "../lib/tokyo-store-visibility";
 
 const REGION_ORDER_MODE_STORAGE_KEY = "halldata-store-region-order-mode";
 const HOME_REGION_STORAGE_KEY = "halldata-home-region-key";
@@ -314,6 +323,7 @@ export function StoreDirectory({ completeStores, pendingStores }) {
   const [regionOrderMode, setRegionOrderMode] = useState(REGION_ORDER_NORMAL);
   const [homeRegionKey, setHomeRegionKey] = useState(DEFAULT_HOME_REGION_KEY);
   const [myHallOrderMode, setMyHallOrderMode] = useState(MY_HALL_ORDER_SAVED);
+  const [tokyoStoresVisibility, setTokyoStoresVisibility] = useState(TOKYO_STORES_HIDDEN);
   const [myHallStoreIds, setMyHallStoreIds] = useState([]);
   const [draggedMyHallStoreId, setDraggedMyHallStoreId] = useState("");
   const [dragOverMyHallStoreId, setDragOverMyHallStoreId] = useState("");
@@ -323,10 +333,18 @@ export function StoreDirectory({ completeStores, pendingStores }) {
     () => new Map(completeStores.map((store) => [normalizeStoreId(store.id), store])),
     [completeStores],
   );
+  const visibleCompleteStores = useMemo(
+    () => filterVisibleStoresByTokyoVisibility(completeStores, tokyoStoresVisibility),
+    [completeStores, tokyoStoresVisibility],
+  );
   const myHallStoreIdSet = useMemo(() => new Set(myHallStoreIds), [myHallStoreIds]);
-  const myHallStores = useMemo(
+  const allMyHallStores = useMemo(
     () => myHallStoreIds.map((storeId) => storeById.get(storeId)).filter(Boolean),
     [myHallStoreIds, storeById],
+  );
+  const myHallStores = useMemo(
+    () => filterVisibleStoresByTokyoVisibility(allMyHallStores, tokyoStoresVisibility),
+    [allMyHallStores, tokyoStoresVisibility],
   );
   const myHallStoreGroups = useMemo(
     () => buildStoreLocationGroups(myHallStores),
@@ -348,13 +366,13 @@ export function StoreDirectory({ completeStores, pendingStores }) {
   );
   const filteredStores = useMemo(() => {
     if (!normalizedQuery) {
-      return completeStores;
+      return visibleCompleteStores;
     }
 
-    return completeStores.filter((store) =>
+    return visibleCompleteStores.filter((store) =>
       normalizeText(store.storeName).includes(normalizedQuery),
     );
-  }, [completeStores, normalizedQuery]);
+  }, [visibleCompleteStores, normalizedQuery]);
   const favoriteFilteredStores = useMemo(
     () =>
       normalizedQuery
@@ -379,16 +397,26 @@ export function StoreDirectory({ completeStores, pendingStores }) {
   const isMyHallNearbyOrder = myHallOrderMode === MY_HALL_ORDER_NEAR_HOME && Boolean(homeRegionKey);
   const shouldOpenMatchedRegions = Boolean(normalizedQuery);
   const directoryTitle = myHallStores.length > 0 ? "その他の店舗" : "保存済み店舗";
+  const myHallEmptyText =
+    allMyHallStores.length > 0 && myHallStores.length === 0
+      ? "東京の店舗が非表示のため、表示中のお気に入り店舗はありません。"
+      : "店舗一覧の星を押すと、ここに店舗を固定できます。";
   const emptyListText =
     normalizedQuery && favoriteFilteredStores.length > 0
       ? "その他に一致する店舗はありません。"
       : normalizedQuery
         ? "該当する店舗はありません。"
-        : "その他の店舗はありません。";
+        : visibleCompleteStores.length === 0 && completeStores.length > 0
+          ? "東京の店舗が非表示になっています。"
+          : "その他の店舗はありません。";
 
   useEffect(() => {
     const syncMyHallStoreIds = () => {
       setMyHallStoreIds(readSavedMyHallStoreIds());
+    };
+
+    const syncTokyoStoresVisibility = () => {
+      setTokyoStoresVisibility(readSavedTokyoStoresVisibility());
     };
 
     const syncRegionOrder = () => {
@@ -419,14 +447,19 @@ export function StoreDirectory({ completeStores, pendingStores }) {
     };
 
     syncMyHallStoreIds();
+    syncTokyoStoresVisibility();
     syncRegionOrder();
     window.addEventListener(MY_HALL_CHANGE_EVENT, syncMyHallStoreIds);
+    window.addEventListener(TOKYO_STORES_VISIBILITY_CHANGE_EVENT, syncTokyoStoresVisibility);
     window.addEventListener("storage", syncMyHallStoreIds);
+    window.addEventListener("storage", syncTokyoStoresVisibility);
     window.addEventListener("storage", syncRegionOrder);
 
     return () => {
       window.removeEventListener(MY_HALL_CHANGE_EVENT, syncMyHallStoreIds);
+      window.removeEventListener(TOKYO_STORES_VISIBILITY_CHANGE_EVENT, syncTokyoStoresVisibility);
       window.removeEventListener("storage", syncMyHallStoreIds);
+      window.removeEventListener("storage", syncTokyoStoresVisibility);
       window.removeEventListener("storage", syncRegionOrder);
     };
   }, []);
@@ -443,6 +476,12 @@ export function StoreDirectory({ completeStores, pendingStores }) {
       event.target.value === MY_HALL_ORDER_NEAR_HOME ? MY_HALL_ORDER_NEAR_HOME : MY_HALL_ORDER_SAVED;
     setMyHallOrderMode(nextMode);
     saveStoredText(MY_HALL_ORDER_MODE_STORAGE_KEY, nextMode);
+  };
+
+  const handleTokyoStoresVisibilityChange = (event) => {
+    const nextVisibility = normalizeTokyoStoresVisibility(event.target.value);
+    setTokyoStoresVisibility(nextVisibility);
+    saveTokyoStoresVisibility(nextVisibility);
   };
 
   const handleHomeRegionChange = (event) => {
@@ -547,32 +586,59 @@ export function StoreDirectory({ completeStores, pendingStores }) {
             <span className="myHallCount">{myHallStores.length}店舗</span>
           </div>
           <div className="myHallControlRow">
-            {myHallStores.length > 0 ? (
+            <div className="myHallControlLeft">
+              {myHallStores.length > 0 ? (
+                <fieldset className="myHallOrderField">
+                  <legend>マイホールの並び</legend>
+                  <div className="myHallOrderOptions">
+                    <label
+                      className={[
+                        "myHallOrderOption",
+                        myHallOrderMode === MY_HALL_ORDER_SAVED ? "myHallOrderOptionActive" : "",
+                      ]
+                        .filter(Boolean)
+                        .join(" ")}
+                    >
+                      <input
+                        className="myHallOrderRadio"
+                        type="radio"
+                        name="myHallOrderMode"
+                        value={MY_HALL_ORDER_SAVED}
+                        checked={myHallOrderMode === MY_HALL_ORDER_SAVED}
+                        onChange={handleMyHallOrderModeChange}
+                      />
+                      <span>保存順</span>
+                    </label>
+                    <label
+                      className={[
+                        "myHallOrderOption",
+                        myHallOrderMode === MY_HALL_ORDER_NEAR_HOME
+                          ? "myHallOrderOptionActive"
+                          : "",
+                      ]
+                        .filter(Boolean)
+                        .join(" ")}
+                    >
+                      <input
+                        className="myHallOrderRadio"
+                        type="radio"
+                        name="myHallOrderMode"
+                        value={MY_HALL_ORDER_NEAR_HOME}
+                        checked={myHallOrderMode === MY_HALL_ORDER_NEAR_HOME}
+                        onChange={handleMyHallOrderModeChange}
+                      />
+                      <span>近い順</span>
+                    </label>
+                  </div>
+                </fieldset>
+              ) : null}
               <fieldset className="myHallOrderField">
-                <legend>マイホールの並び</legend>
+                <legend>東京の店舗</legend>
                 <div className="myHallOrderOptions">
                   <label
                     className={[
                       "myHallOrderOption",
-                      myHallOrderMode === MY_HALL_ORDER_SAVED ? "myHallOrderOptionActive" : "",
-                    ]
-                      .filter(Boolean)
-                      .join(" ")}
-                  >
-                    <input
-                      className="myHallOrderRadio"
-                      type="radio"
-                      name="myHallOrderMode"
-                      value={MY_HALL_ORDER_SAVED}
-                      checked={myHallOrderMode === MY_HALL_ORDER_SAVED}
-                      onChange={handleMyHallOrderModeChange}
-                    />
-                    <span>保存順</span>
-                  </label>
-                  <label
-                    className={[
-                      "myHallOrderOption",
-                      myHallOrderMode === MY_HALL_ORDER_NEAR_HOME
+                      tokyoStoresVisibility === TOKYO_STORES_HIDDEN
                         ? "myHallOrderOptionActive"
                         : "",
                     ]
@@ -582,16 +648,36 @@ export function StoreDirectory({ completeStores, pendingStores }) {
                     <input
                       className="myHallOrderRadio"
                       type="radio"
-                      name="myHallOrderMode"
-                      value={MY_HALL_ORDER_NEAR_HOME}
-                      checked={myHallOrderMode === MY_HALL_ORDER_NEAR_HOME}
-                      onChange={handleMyHallOrderModeChange}
+                      name="tokyoStoresVisibility"
+                      value={TOKYO_STORES_HIDDEN}
+                      checked={tokyoStoresVisibility === TOKYO_STORES_HIDDEN}
+                      onChange={handleTokyoStoresVisibilityChange}
                     />
-                    <span>近い順</span>
+                    <span>非表示</span>
+                  </label>
+                  <label
+                    className={[
+                      "myHallOrderOption",
+                      tokyoStoresVisibility === TOKYO_STORES_SHOWN
+                        ? "myHallOrderOptionActive"
+                        : "",
+                    ]
+                      .filter(Boolean)
+                      .join(" ")}
+                  >
+                    <input
+                      className="myHallOrderRadio"
+                      type="radio"
+                      name="tokyoStoresVisibility"
+                      value={TOKYO_STORES_SHOWN}
+                      checked={tokyoStoresVisibility === TOKYO_STORES_SHOWN}
+                      onChange={handleTokyoStoresVisibilityChange}
+                    />
+                    <span>表示</span>
                   </label>
                 </div>
               </fieldset>
-            ) : null}
+            </div>
             <label className="storeRegionControlField">
               <span>使用する住所</span>
               <select
@@ -679,7 +765,7 @@ export function StoreDirectory({ completeStores, pendingStores }) {
               </div>
             )
           ) : (
-            <p className="myHallEmpty">店舗一覧の星を押すと、ここに店舗を固定できます。</p>
+            <p className="myHallEmpty">{myHallEmptyText}</p>
           )}
         </section>
       ) : null}
