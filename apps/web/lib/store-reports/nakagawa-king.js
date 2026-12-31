@@ -120,7 +120,7 @@ export const NAKAGAWA_KING_REPORT = {
         baseDetail: "機械割推計不可（実差枚0日）・延べ367台・平均1,749G・RB 1/287.6",
         nextPayout: "勝率45.1%",
         nextSamples: "6日・有効381台 ※少数参考",
-        nextDetail: "機械割推計不可・延べ382台・平均1,980G・RB 1/277.6（沖ドキBLACKのみ54.4%［90台］）",
+        nextDetail: "機械割推計不可・延べ382台・平均1,980G・RB 1/277.6",
         recentDetail: "旧店舗共通ロジックは全日58日勝率41.9%（有効327件・ベース42.4%未満・後半37.8%へ失速）",
         grade: "C（差枚不明・特日差小）",
         gradeTone: "caution",

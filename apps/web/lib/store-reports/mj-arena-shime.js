@@ -500,7 +500,7 @@ export const MJ_ARENA_SHIME_REPORT = {
         units: "29台",
         basePayout: "101.08%",
         baseSamples: "457日・延べ8,847台",
-        baseDetail: "+68.3枚・勝率36.9%（転生2 103.38%［258日・1,385台］・獣王 102.77%［63日・188台］が高ベース）",
+        baseDetail: "+68.3枚・勝率36.9%",
         nextPayout: "102.43%",
         nextSamples: "455日・2,037件",
         nextDetail: "+174.4枚・勝率38.1%（横断1日1台 102.47%［455日］）",

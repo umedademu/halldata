@@ -90,7 +90,7 @@ export const SUPER_HOLLYWOOD_1120_REPORT = {
         basePayout: "100.61%",
         baseSamples: "10日・延べ1,056台（隠れ本命）",
         baseDetail:
-          "+74.4枚・勝率43.3%・RB 1/333.7（ネオアイム48台 100.86%［10日・末尾5＋ゾロ目］／登録0・8・15は100.01%［13日・延べ1,328台・RB 1/344.7］）",
+          "+74.4枚・勝率43.3%・RB 1/333.7（登録0・8・15は100.01%［13日・延べ1,328台・RB 1/344.7］）",
         nextPayout: "103.25%",
         nextSamples: "10日・10件（ネオアイム隠れ本命）",
         nextDetail:
@@ -112,7 +112,7 @@ export const SUPER_HOLLYWOOD_1120_REPORT = {
         nextDetail:
           "+100.0枚・前半99.48%／後半101.94%（全52機種全日99.84%［111日・p=0.0262］・現行の専用ロジックは全52機種98.99%で不発）",
         recentDetail:
-          "2026年13機種（L東京喰種40台・モンキーV20台等）は実差枚・換算とも0%で算出不可（21日・延べ2,583台・平均2,605G）",
+          "2026年13機種は実差枚・換算とも0%で算出不可（21日・延べ2,583台・平均2,605G）",
         grade: "C（グラフ差枚再取得待ち）",
         gradeTone: "caution",
       },
@@ -122,7 +122,7 @@ export const SUPER_HOLLYWOOD_1120_REPORT = {
         basePayout: "101.51%",
         baseSamples: "11日・延べ490台（第1期0のつく日）",
         baseDetail:
-          "+188.4枚・勝率43.1%（沖ドキG40台単体 102.11%［11日・p=0.0107］／隠れ本命23日100.07%［1,024台］／日ゾロ7日沖ドキG102.40% ※少数参考）",
+          "+188.4枚・勝率43.1%（隠れ本命23日 100.07%［1,024台］）",
         nextPayout: "111.13%",
         nextSamples: "10日・10件（第1期沖ドキG 0の日・沖ドキ向けの追加候補）",
         nextDetail:
@@ -143,7 +143,7 @@ export const SUPER_HOLLYWOOD_1120_REPORT = {
         nextSamples: "対象外（小台数・差枚なし）",
         nextDetail: "2026年スマスロハナビは狙い台1位 RB 1/386.2（39日・実差枚なし）",
         recentDetail:
-          "2026年2機種（スマスロハナビ・新ハナビ）は実差枚0%で算出不可（39日・延べ174台・RB 1/403.7）",
+          "2026年2機種は実差枚0%で算出不可（39日・延べ174台・RB 1/403.7）",
         grade: "D（戦力外・判定保留）",
         gradeTone: "neutral",
       },
@@ -343,7 +343,7 @@ export const SUPER_HOLLYWOOD_1120_REPORT = {
         basePayout: "99.87%",
         baseSamples: "39日・延べ3,856台",
         baseDetail:
-          "-15.7枚・勝率40.6%・RB 1/345.6（ネオアイム48台通常日ベース 100.09%［39日・RB 1/345.5］）",
+          "-15.7枚・勝率40.6%・RB 1/345.6",
         nextPayout: "102.14%",
         nextSamples: "38日・38件（ネオアイム通常日・現行の専用ロジック）",
         nextDetail:
@@ -371,7 +371,7 @@ export const SUPER_HOLLYWOOD_1120_REPORT = {
         units: "40台（沖ドキG現行）",
         basePayout: "99.62%",
         baseSamples: "85日・延べ3,783台（第1期）",
-        baseDetail: "-46.7枚・勝率43.5%（沖ドキG単体通常日ベース 99.74%［85日］）",
+        baseDetail: "-46.7枚・勝率43.5%",
         nextPayout: "103.47%",
         nextSamples: "85日・85件（第1期沖ドキG・沖ドキ向けの追加候補）",
         nextDetail: "内台＋凹み推移が通常日でも高再現（従来の汎用方式は99.02%［85件］）",

@@ -138,7 +138,7 @@ export const TAMAYA_ZASSHONOKUMA_REPORT = {
         nextPayout: "106.22%",
         nextSamples: "20日・20件（タコスロ409除外）",
         nextDetail:
-          "+926.4枚・勝率55.0%・RB 1/322.5（スマスロハナビ 100.69%［63件・RB 1/354.1］／アレックス 93.81%［12件・RB 1/410.4］）",
+          "+926.4枚・勝率55.0%・RB 1/322.5",
         recentDetail: "特定日 409除外ベース 99.95%（23日・409含む102.00%［133台・RB 1/346.3］）",
         grade: "B（タコスロ限定可）",
         gradeTone: "neutral",
@@ -553,7 +553,7 @@ export const TAMAYA_ZASSHONOKUMA_REPORT = {
         baseDetail: "-8.3枚・勝率38.6%・RB 1/427.3（409除外正味 99.22%［-57.8枚］）",
         nextPayout: "102.47%",
         nextSamples: "99日・99件（タコスロ409除外全日）",
-        nextDetail: "+240.8枚・勝率47.5%・RB 1/354.9（ハナビ全日99.37%［310件・RB 1/382.2］）",
+        nextDetail: "+240.8枚・勝率47.5%・RB 1/354.9",
         recentDetail: "通常日 409除外ベース 99.66%（86日・409含む102.05%［513台・RB 1/357.9］）",
         grade: "C（409依存・タコスロのみ）",
         gradeTone: "caution",

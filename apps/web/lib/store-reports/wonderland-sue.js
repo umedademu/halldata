@@ -687,7 +687,7 @@ export const WONDERLAND_SUE_REPORT = {
         basePayout: "99.60%",
         baseSamples: "359日・延べ3,410台",
         baseDetail:
-          "-33.1枚・勝率38.5%・RB 1/400.3（新ハナビ単体のみベース 100.91%［359日・延べ1,077台・RB 1/354.9］）",
+          "-33.1枚・勝率38.5%・RB 1/400.3",
         nextPayout: "99.83%",
         nextSamples: "359日・1,411件",
         nextDetail: "-14.4枚・勝率39.3%・RB 1/395.6（1・8のつく日専用推奨）",

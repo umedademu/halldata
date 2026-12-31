@@ -105,7 +105,7 @@ export const SUPER_DSTATION_CHIKUSHINO_REPORT = {
         basePayout: "100.60%",
         baseSamples: "38日・延べ4,109台（ボ換算）",
         baseDetail:
-          "+74.1枚・勝率41.8%・RB 1/330.1（主要7機種は 100.60%［3,949台］／ウルミラ・ミスターは完全回収）",
+          "+74.1枚・勝率41.8%・RB 1/330.1（主要7機種は 100.60%［3,949台］）",
         nextPayout: "101.17%",
         nextSamples: "38日・236件（ボ換算）",
         nextDetail:
@@ -121,7 +121,7 @@ export const SUPER_DSTATION_CHIKUSHINO_REPORT = {
         basePayout: "100.12%",
         baseSamples: "登録3・9 実グラフ2日・192台 ※少数参考",
         baseDetail:
-          "全12機種登録3・9（7日・946台）は平均3,003G・高内容率18.23%（7/23 L東京喰種26台 104.89% ※単日参考）",
+          "全12機種登録3・9（7日・946台）は平均3,003G・高内容率18.23%",
         nextPayout: "評価保留",
         nextSamples: "連続実グラフ34機種日のみ ※少数参考",
         nextDetail: "27日欠測＋5機種全面台番移動のため連続因果データ極少。グラフ差枚付き再蓄積で再検証必須",
@@ -135,7 +135,7 @@ export const SUPER_DSTATION_CHIKUSHINO_REPORT = {
         basePayout: "実差枚なし",
         baseSamples: "ハナハナ11日・208台／沖ドキ2日・68台 ※少数参考",
         baseDetail:
-          "ハナハナ3機種登録3・9：平均1,766G・RB 1/405.0・合算1/163.3（スターハナのみRB 1/318.6）／沖ドキ2機種は計9日のみで評価不能",
+          "ハナハナ3機種登録3・9：平均1,766G・RB 1/405.0・合算1/163.3／沖ドキ2機種は計9日のみで評価不能",
         nextPayout: "対象外",
         nextSamples: "ハナハナ147件（全日参考）",
         nextDetail: "直近2日総当り最少はRB 1/422.7（全台1/418.2より悪化・後半1/465.2）で再現クセなし",
@@ -396,7 +396,7 @@ export const SUPER_DSTATION_CHIKUSHINO_REPORT = {
         units: "116台（当時）",
         basePayout: "99.37%",
         baseSamples: "57日・延べ5,151台（ボ換算）",
-        baseDetail: "-74.1枚・勝率37.3%・RB 1/354.0（ネオアイムのみ通常日99.99%・Sアイム99.88%）",
+        baseDetail: "-74.1枚・勝率37.3%・RB 1/354.0",
         nextPayout: "101.12%",
         nextSamples: "57日・175件（ボ換算）",
         nextDetail: "+140.5枚・勝率48.6%・RB 1/325.9（実グラフ下限補正込みでも戦えるが特定日優先）",

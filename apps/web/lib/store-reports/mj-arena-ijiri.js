@@ -136,7 +136,7 @@ export const MJ_ARENA_IJIRI_REPORT = {
         units: "6台（現役3機種）",
         basePayout: "101.61%",
         baseSamples: "131日・延べ876台",
-        baseDetail: "RB 1/389.8（全4機種が2台設置・ディスクアップ技術介入依存が大きい）",
+        baseDetail: "RB 1/389.8（全4機種が2台設置・技術介入依存が大きい）",
         nextPayout: "102.19%",
         nextSamples: "131日・425件",
         nextDetail: "+238.4枚・勝率45.9%・RB 1/383.0（1の日102.46%［232件］／5の日101.72%［193件］）",

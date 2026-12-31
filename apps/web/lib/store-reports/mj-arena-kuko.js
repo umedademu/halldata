@@ -176,7 +176,7 @@ export const MJ_ARENA_KUKO_REPORT = {
         nextSamples: "59日・88件",
         nextDetail: "+579.4枚・勝率47.7%・RB 1/322.1（p=0.0130）",
         recentDetail:
-          "9の日ベース 102.57%（11日・55台・RB 1/329.3）／スマスロハナビ9日1位 104.18%（29日・29件）",
+          "9の日ベース 102.57%（11日・55台・RB 1/329.3）",
         grade: "A+（9の日穴場本命）",
         gradeTone: "strong",
       },
@@ -188,7 +188,7 @@ export const MJ_ARENA_KUKO_REPORT = {
         baseDetail: "+42.4枚・勝率38.9%・RB 1/339.4（p=0.032）",
         nextPayout: "101.74%",
         nextSamples: "59日・87件",
-        nextDetail: "+149.4枚・勝率43.7%・RB 1/337.8（ニューパルSP4 5日1位 103.99%［59日・59件］）",
+        nextDetail: "+149.4枚・勝率43.7%・RB 1/337.8",
         recentDetail: "5の日ベース 99.47%（10日・50台）／全日1位 100.49%（98日・196件）",
         grade: "B+（ニューパルSP4中心）",
         gradeTone: "good",
@@ -198,7 +198,7 @@ export const MJ_ARENA_KUKO_REPORT = {
         units: "205台",
         basePayout: "101.62%",
         baseSamples: "59日・延べ10,418台",
-        baseDetail: "+215.1枚・平均4,417G（p=0.002／ジャグ6＋沖ドキBLACK主役）",
+        baseDetail: "+215.1枚・平均4,417G（p=0.002／ジャグ6＋沖スロ主役）",
         nextPayout: "104.39%",
         nextSamples: "59日・783件",
         nextDetail:

@@ -484,7 +484,7 @@ export const WONDERLAND_OGORI_MISAWA_REPORT = {
         baseDetail: "+14.3枚・勝率35.0%・RB 1/359.6",
         nextPayout: "101.49%",
         nextSamples: "158日・790件",
-        nextDetail: "+163.9枚・勝率43.3%・RB 1/327.4（Sアイム除く4機種中心）",
+        nextDetail: "+163.9枚・勝率43.3%・RB 1/327.4",
         recentDetail:
           "通常ベース 100.39%（68日・3,604台・RB 1/359.1）／通常1位 101.97%（67日・335件）",
         grade: "S（毎日戦える穴場柱）",
@@ -525,7 +525,7 @@ export const WONDERLAND_OGORI_MISAWA_REPORT = {
         units: "2台（サンダー1台化済）",
         basePayout: "100.62%",
         baseSamples: "160日・延べ525台",
-        baseDetail: "+29.7枚・勝率37.1%・RB 1/415.0（サンダーVのBB上振れ牽引）",
+        baseDetail: "+29.7枚・勝率37.1%・RB 1/415.0",
         nextPayout: "100.86%",
         nextSamples: "158日・258件",
         nextDetail: "+41.4枚・勝率38.4%・RB 1/410.1",
