@@ -93,10 +93,25 @@ test("調査完了済みの全27店舗の調査レポートが重複なく登録
   assert.equal(getStoreInvestigationReport(null), null);
 });
 
-test("各店舗のステータス区分（新方式実装済み・本実装候補・更新待ち・見送り推奨）が正しく反映されている", () => {
-  assert.equal(getStoreInvestigationReport("store-865896c003d2")?.statusBadge, "本実装候補");
-  assert.equal(getStoreInvestigationReport("store-065aa3087019")?.statusBadge, "新方式実装済み");
-  assert.equal(getStoreInvestigationReport("store-fea2c4af16db")?.statusBadge, "新方式実装済み");
+test("各店舗のステータス区分（専用方式反映済み20・反映済み更新停止3・更新待ち2・見送り推奨2）が正しく反映されている", () => {
+  const reports = listStoreInvestigationReports();
+  const countByBadge = new Map();
+  for (const report of reports) {
+    countByBadge.set(report.statusBadge, (countByBadge.get(report.statusBadge) ?? 0) + 1);
+  }
+
+  assert.equal(countByBadge.get("専用方式反映済み"), 20);
+  assert.equal(countByBadge.get("反映済み・更新停止中"), 3);
+  assert.equal(countByBadge.get("条件付き有望・更新待ち"), 2);
+  assert.equal(countByBadge.get("見送り推奨"), 2);
+
+  assert.equal(getStoreInvestigationReport("store-865896c003d2")?.statusBadge, "専用方式反映済み");
+  assert.equal(getStoreInvestigationReport("store-065aa3087019")?.statusBadge, "専用方式反映済み");
+  assert.equal(getStoreInvestigationReport("store-fea2c4af16db")?.statusBadge, "専用方式反映済み");
+
+  assert.equal(getStoreInvestigationReport("store-319288762256")?.statusBadge, "反映済み・更新停止中");
+  assert.equal(getStoreInvestigationReport("store-d7d4f813ea38")?.statusBadge, "反映済み・更新停止中");
+  assert.equal(getStoreInvestigationReport("store-e079c6ec074a")?.statusBadge, "反映済み・更新停止中");
 
   assert.equal(getStoreInvestigationReport("store-91954c875a6a")?.statusBadge, "条件付き有望・更新待ち");
   assert.equal(getStoreInvestigationReport("store-d5fb2d273a83")?.statusBadge, "条件付き有望・更新待ち");
@@ -105,6 +120,34 @@ test("各店舗のステータス区分（新方式実装済み・本実装候�
   assert.equal(getStoreInvestigationReport("store-88004ce89cd0")?.statusBadge, "見送り推奨");
   assert.equal(getStoreInvestigationReport("store-ffbf859589b1")?.verdictTone, "caution");
   assert.equal(getStoreInvestigationReport("store-88004ce89cd0")?.verdictTone, "caution");
+});
+
+test("全27店舗レポートの表見出し・本文から旧切替前提・未反映表現・内部ロジック名が排除されている", () => {
+  const forbiddenPatterns = [
+    /現行専用式|現行式[A-Z0-9]|次期新方式|次期式|検証候補式|既定ロジック|既定の汎用|店舗既定|現行既定|反映予定|本実装候補/,
+    /比較・併用|切り替え可能/,
+    /\b(?:apark|apark-v\d+|wonderland-[a-z-]+|hinode-[a-z-]+|beam-hikari[a-z0-9-]*|tamaya-[a-z0-9-]+|mj-[a-z0-9-]+|plaza[a-z0-9-]*|slot-[a-z0-9-]+|super-hollywood[a-z0-9-]*|nakagawa-[a-z0-9-]+|king2-[a-z0-9-]+|espace-[a-z0-9-]+|mega-beam[a-z0-9-]*|CHIKU_JUG_v\d+|SH1120式|O-Interior|S-Rebound|WebME|BH_JUG|BH_AT)\b/,
+    /Aパーク春日式|南ヶ丘式|HINODE大野城式|玉屋雑餉隈式|MJアリーナ井尻式|MJアリーナ板付式|MJアリーナ志免式|MJアリーナ空港式|ワンダーランド須恵式|ワンダーランド百年橋式|ワンダーランド小郡三沢式|プラザ本店式|プラザ本店II式|プラザ3式|玉屋555大橋店式|スロットまるみつ大橋式|Aパーク屋形原式|SLOT玉屋222中尾式|メガビーム朝倉式|HINODE志免式|Eスペース600空港式|那珂川キング本店式|那珂川ゴールデンラッキー式|ビームヒカリ式|スーパーハリウッド1120式/,
+  ];
+
+  for (const report of listStoreInvestigationReports()) {
+    const serialized = JSON.stringify({
+      statusBadge: report.statusBadge,
+      verdictBadge: report.verdictBadge,
+      logicStatusNotice: report.logicStatusNotice,
+      quickCards: report.quickCards,
+      eventDaySection: report.eventDaySection,
+      normalDaySection: report.normalDaySection,
+      verificationSection: report.verificationSection,
+    });
+    for (const pattern of forbiddenPatterns) {
+      assert.doesNotMatch(
+        serialized,
+        pattern,
+        `${report.storeName}(${report.storeId}) に旧表現・未反映表現・内部ロジック名が残っています: ${pattern}`,
+      );
+    }
+  }
 });
 
 test("全27店舗レポートの必須構成・サンプル件数・RB確率・少数参考・一意キーが網羅されている", () => {

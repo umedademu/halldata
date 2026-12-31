@@ -176,15 +176,15 @@ function DaySectionContent({ section, showStanceColumn = false }) {
   const categoryRows = Array.isArray(section.categoryRows) ? section.categoryRows : [];
   const machineGroups = Array.isArray(section.machineGroups) ? section.machineGroups : [];
   const categoryBlockTitle =
-    section.categoryBlockTitle || "4分野別まとめ（全台ベース vs 次期新方式1位）";
+    section.categoryBlockTitle || "4分野別まとめ（全台ベース vs 狙い台1位）";
   const unitsColumnLabel = section.unitsColumnLabel || "現行台数";
-  const baseColumnLabel = section.baseColumnLabel || "全台ベース";
-  const nextColumnLabel = section.nextColumnLabel || "次期新方式1位";
-  const recentColumnLabel = section.recentColumnLabel || "新規期参考";
+  const baseColumnLabel = section.baseColumnLabel || "全台ベース（全期間）";
+  const nextColumnLabel = section.nextColumnLabel || "狙い台1位（全期間）";
+  const recentColumnLabel = section.recentColumnLabel || "直近新規期（抜粋）";
   const machineBlockTitle = section.machineBlockTitle || "主力機種 個別成績";
   const machineBaseColumnLabel = section.machineBaseColumnLabel || baseColumnLabel;
   const machineNextColumnLabel = section.machineNextColumnLabel || nextColumnLabel;
-  const machineRecentColumnLabel = section.machineRecentColumnLabel || "直近新規期 1位";
+  const machineRecentColumnLabel = section.machineRecentColumnLabel || "直近新規期 狙い台1位";
 
   return (
     <div className="storeReportTabBody">
