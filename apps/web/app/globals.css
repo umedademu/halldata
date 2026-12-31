@@ -4315,3 +4315,157 @@ a {
     font-size: 0.78rem;
   }
 }
+
+.reportsDirectoryPanel {
+  display: grid;
+  gap: 16px;
+  padding: 22px 24px;
+}
+
+.reportsDirectoryHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.reportsDirectorySearch {
+  display: grid;
+  gap: 5px;
+  min-width: min(100%, 280px);
+}
+
+.reportsDirectorySearchLabel {
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+.reportsDirectorySearchInput {
+  min-height: 2.4rem;
+  padding: 7px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #ffffff;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.88rem;
+}
+
+.reportsDirectorySearchInput:focus {
+  outline: 2px solid rgba(37, 99, 165, 0.25);
+  border-color: var(--accent);
+}
+
+.reportsDirectoryFilterBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.reportsDirectoryGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reportsDirectoryItem {
+  display: flex;
+}
+
+.reportsDirectoryCard {
+  display: grid;
+  align-content: start;
+  gap: 9px;
+  width: 100%;
+  padding: 15px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: #fbfcfd;
+  transition: border-color 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.reportsDirectoryCard:hover {
+  border-color: rgba(37, 99, 165, 0.36);
+  background: rgba(37, 99, 165, 0.04);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+}
+
+.reportsDirectoryCardTop {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.reportsDirectoryStoreHeading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+}
+
+.reportsDirectoryStoreName {
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 900;
+  line-height: 1.4;
+}
+
+.reportsDirectoryDistance {
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.reportsDirectoryJump {
+  color: var(--accent-strong);
+  font-size: 0.8rem;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.reportsDirectoryBadges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.reportsDirectoryMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 750;
+  line-height: 1.45;
+}
+
+.reportsDirectoryEmpty {
+  padding: 24px 12px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 750;
+}
+
+@media (max-width: 820px) {
+  .reportsDirectoryGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .reportsDirectoryPanel {
+    padding: 16px 14px;
+  }
+
+  .reportsDirectoryCard {
+    padding: 13px 14px;
+  }
+}

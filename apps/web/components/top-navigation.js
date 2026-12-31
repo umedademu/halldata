@@ -4,7 +4,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const NAV_ITEMS = [
-  { href: "/", label: "店舗選択", match: (pathname) => pathname === "/" || pathname.startsWith("/stores/") },
+  {
+    href: "/",
+    label: "店舗選択",
+    match: (pathname) =>
+      pathname === "/" ||
+      (pathname.startsWith("/stores/") && !/^\/stores\/[^/]+\/report(?:\/|$)/.test(pathname)),
+  },
   {
     href: "/store-cross-backtest",
     label: "店舗横断バックテスト",
@@ -16,6 +22,14 @@ const NAV_ITEMS = [
     match: (pathname) => pathname.startsWith("/store-cross-hunt-ranking"),
   },
   { href: "/updates", label: "更新情報", match: (pathname) => pathname.startsWith("/updates") },
+  {
+    href: "/reports",
+    label: "調査レポート",
+    match: (pathname) =>
+      pathname === "/reports" ||
+      pathname.startsWith("/reports/") ||
+      /^\/stores\/[^/]+\/report(?:\/|$)/.test(pathname),
+  },
 ];
 
 export function TopNavigation() {

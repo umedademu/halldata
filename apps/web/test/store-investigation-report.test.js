@@ -747,3 +747,33 @@ test("全28店舗の個別機種テーブルは例外なく1機種1行になっ�
   assert.equal(hinodeNormalNames.has("押忍!番長番付"), true);
   assert.equal(hinodeNormalNames.has("スマスロ バジリスク～甲賀忍法帖～Ⅳ"), true);
 });
+
+test("上部メニューの5つ目に「調査レポート」が追加され、一覧ページ(/reports)から各店舗レポートへ直接移動できる構成になっている", () => {
+  const topNavSource = fs.readFileSync(
+    path.join(WEB_ROOT, "components", "top-navigation.js"),
+    "utf8",
+  );
+  const labels = [...topNavSource.matchAll(/label:\s*"([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(labels, [
+    "店舗選択",
+    "店舗横断バックテスト",
+    "店舗横断狙い度",
+    "更新情報",
+    "調査レポート",
+  ]);
+  assert.match(topNavSource, /href:\s*"\/reports"/);
+
+  const reportsPageSource = fs.readFileSync(
+    path.join(WEB_ROOT, "app", "reports", "page.js"),
+    "utf8",
+  );
+  assert.match(reportsPageSource, /listStoreInvestigationReports/);
+  assert.match(reportsPageSource, /StoreReportsDirectory/);
+
+  const directorySource = fs.readFileSync(
+    path.join(WEB_ROOT, "components", "store-reports-directory.js"),
+    "utf8",
+  );
+  assert.match(directorySource, /href=\{`\/stores\/\$\{item\.storeId\}\/report`\}/);
+  assert.doesNotMatch(directorySource, /from\s+["']\.\.\/lib\/store-reports/);
+});

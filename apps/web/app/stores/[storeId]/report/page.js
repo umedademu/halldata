@@ -111,6 +111,9 @@ export default async function StoreReportPage({ params }) {
             </div>
           ) : null}
           <div className="heroLinks simpleHeroLinks">
+            <Link href="/reports" className="externalLink">
+              調査レポート一覧へ
+            </Link>
             <Link href={`/stores/${store.id}`} className="externalLink">
               店舗ページへ戻る
             </Link>

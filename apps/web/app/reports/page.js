@@ -1,0 +1,87 @@
+import Link from "next/link";
+
+import { StoreReportsDirectory } from "../../components/store-reports-directory";
+import { listStoreInvestigationReports } from "../../lib/store-reports";
+
+export const metadata = {
+  title: "調査レポート",
+};
+
+const STATUS_DISPLAY_ORDER = [
+  "専用方式反映済み",
+  "反映済み・更新停止中",
+  "条件付き有望・更新待ち",
+  "見送り推奨",
+];
+
+function extractDistanceLabel(locationSummary) {
+  const match = String(locationSummary ?? "").match(/直線\s*([0-9]+(?:\.[0-9]+)?)\s*km/i);
+  return match ? `${match[1]}km` : "";
+}
+
+function extractAreaLabel(locationSummary) {
+  const text = String(locationSummary ?? "").trim();
+  if (!text) {
+    return "";
+  }
+  const beforeParen = text.split(/[（(]/)[0].trim();
+  const cityMatch = beforeParen.match(
+    /(?:福岡県|佐賀県|大分県|熊本県|長崎県|宮崎県|鹿児島県|東京都)?([^都道府県]+?(?:市[^市区町村]+区|市|郡[^町村]+[町村]|区))/,
+  );
+  if (cityMatch) {
+    return cityMatch[1];
+  }
+  return beforeParen;
+}
+
+export default function ReportsIndexPage() {
+  const reports = listStoreInvestigationReports();
+
+  const items = reports.map((report) => ({
+    storeId: report.storeId,
+    storeName: report.storeName,
+    statusBadge: report.statusBadge,
+    statusTone: report.statusTone ?? "",
+    verdictBadge: report.verdictBadge ?? "",
+    verdictTone: report.verdictTone ?? "neutral",
+    eventDayLabel: report.eventDayTabLabel || report.eventDaySection?.tabLabel || "特定日",
+    analyzedDate: report.analyzedDate ?? "",
+    distanceLabel: extractDistanceLabel(report.locationSummary),
+    areaLabel: extractAreaLabel(report.locationSummary),
+  }));
+
+  const countMap = new Map();
+  for (const item of items) {
+    countMap.set(item.statusBadge, (countMap.get(item.statusBadge) ?? 0) + 1);
+  }
+
+  const orderedStatuses = [
+    ...STATUS_DISPLAY_ORDER.filter((status) => countMap.has(status)),
+    ...[...countMap.keys()].filter((status) => !STATUS_DISPLAY_ORDER.includes(status)),
+  ];
+  const statusCounts = orderedStatuses.map((statusBadge) => ({
+    statusBadge,
+    count: countMap.get(statusBadge) ?? 0,
+  }));
+
+  return (
+    <main className="pageStack">
+      <section className="heroPanel">
+        <div className="heroCopy">
+          <h1 className="pageTitle pageTitleCompact">調査レポート</h1>
+          <p className="leadText">
+            調査レポートが公開されている全{items.length}
+            店舗の一覧です。店舗を選ぶと、各店舗の調査レポートページへ直接移動できます。
+          </p>
+          <div className="heroLinks simpleHeroLinks">
+            <Link href="/" className="externalLink">
+              店舗選択へ戻る
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <StoreReportsDirectory items={items} statusCounts={statusCounts} />
+    </main>
+  );
+}
