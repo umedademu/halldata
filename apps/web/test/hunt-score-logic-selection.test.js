@@ -76,11 +76,15 @@ test("全店舗で古いCookieやv2保存Cookieが残っていても常に各店
     ["スロットまるみつ大橋店", "slot-marumitsu-ohashi-c"],
     ["プラザ天神", "plaza-tenjin"],
     ["プラザ本店", "plaza-honten"],
+    ["プラザ本店II", "plaza-honten-ii"],
     ["HINODE大野城店", "hinode-onojo-f"],
     ["玉屋409雑餉隈", "tamaya-zasshonokuma-v3"],
+    ["玉屋555大橋店", "tamaya-ohashi-v2"],
     ["ワンダーランド南ヶ丘店", "wonderland-minamigaoka-d"],
     ["ワンダーランド百年橋店", "wonderland-hyakunebashi"],
     ["ワンダーランド須恵店", "wonderland-sue-c"],
+    ["ワンダーランド小郡三沢店", "wonderland-ogori-misawa"],
+    ["MJアリーナ志免店", "mj-arena-shime"],
     ["ビームヒカリ", "beam-hikari-store-common-v2"],
     ["荒江プラザ", "arae-plaza"],
     ["那珂川キング本店", "nakagawa-king"],
@@ -91,7 +95,7 @@ test("全店舗で古いCookieやv2保存Cookieが残っていても常に各店
     ["未登録テスト店舗", "apark"],
   ];
 
-  assert.equal(MIGRATED_STORE_DEFAULT_LOGIC_KEYS.size, 23);
+  assert.equal(MIGRATED_STORE_DEFAULT_LOGIC_KEYS.size, 27);
 
   for (const [storeName, expectedDefaultKey] of testStores) {
     const actualDefaultKey = getDefaultHuntScoreLogicKey(storeName);

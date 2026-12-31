@@ -6457,6 +6457,11 @@ const MACHINE_EVALUATION_DEFINITIONS = [
         "tamaya-ohashi-neo-free-continuation",
       ),
       buildLogicVariant(
+        "tamaya-ohashi-neo-aim-v2",
+        "玉屋555大橋店_ネオアイムEX_全日共通_継続本物感スコア v2",
+        "tamaya-ohashi-neo-weak-rb300",
+      ),
+      buildLogicVariant(
         "tamaya-honten-neo-aim",
         "玉屋本店_ネオアイムEX_低稼働REG枯れ返済ロジック_v1",
         "tamaya-honten-neo-main305",
@@ -12671,11 +12676,11 @@ const MACHINE_EVALUATION_DEFINITIONS = [
       buildCondition(
         "tamaya-ohashi-neo-free-best",
         "自由_継続最本命",
-        "対象8日 / 選択9台 / RB1/265.5 / 合算1/136.7 / 平均+195.8枚 / 機械割101.29% / 平均56 48.5% / 56>=50 44.4% / 56<30 22.2% / 9台のみで過剰最適化注意",
+        "対象28日 / 選択49台 / RB1/293.3 / 機械割102.14%（全3期間プラス・新主軸維持）",
         {
           requiredFlags: ["tamayaOhashiNeoHistoryReady", "tamayaOhashiNeoFreeBest"],
         },
-        ["tamaya-ohashi-neo-aim"],
+        ["tamaya-ohashi-neo-aim", "tamaya-ohashi-neo-aim-v2"],
       ),
       buildCondition(
         "tamaya-ohashi-neo-free-strong",
@@ -12684,16 +12689,16 @@ const MACHINE_EVALUATION_DEFINITIONS = [
         {
           requiredFlags: ["tamayaOhashiNeoHistoryReady", "tamayaOhashiNeoFreeStrong"],
         },
-        ["tamaya-ohashi-neo-aim"],
+        ["tamaya-ohashi-neo-aim", "tamaya-ohashi-neo-aim-v2"],
       ),
       buildCondition(
         "tamaya-ohashi-neo-free-continuation",
         "自由_継続本命",
-        "対象26日 / 選択30台 / RB1/286.4 / 合算1/138.6 / 平均+273.2枚 / 機械割101.91% / 平均56 39.9% / 56>=50 30.0% / 56<30 40.0% / 点数より優先する主軸条件",
+        "対象69日 / 選択122台 / RB1/306.1 / 機械割101.42%（補助条件）",
         {
           requiredFlags: ["tamayaOhashiNeoHistoryReady", "tamayaOhashiNeoFreeContinuation"],
         },
-        ["tamaya-ohashi-neo-aim"],
+        ["tamaya-ohashi-neo-aim", "tamaya-ohashi-neo-aim-v2"],
       ),
       buildCondition(
         "tamaya-ohashi-neo-best-rb270",
@@ -12702,7 +12707,7 @@ const MACHINE_EVALUATION_DEFINITIONS = [
         {
           requiredFlags: ["tamayaOhashiNeoHistoryReady", "tamayaOhashiNeoFreeBest"],
         },
-        ["tamaya-ohashi-neo-aim"],
+        ["tamaya-ohashi-neo-aim", "tamaya-ohashi-neo-aim-v2"],
       ),
       buildCondition(
         "tamaya-ohashi-neo-strong-rb280",
@@ -12711,7 +12716,7 @@ const MACHINE_EVALUATION_DEFINITIONS = [
         {
           requiredFlags: ["tamayaOhashiNeoHistoryReady", "tamayaOhashiNeoFreeStrong"],
         },
-        ["tamaya-ohashi-neo-aim"],
+        ["tamaya-ohashi-neo-aim", "tamaya-ohashi-neo-aim-v2"],
       ),
       buildCondition(
         "tamaya-ohashi-neo-main-rb290",
@@ -12720,12 +12725,12 @@ const MACHINE_EVALUATION_DEFINITIONS = [
         {
           requiredFlags: ["tamayaOhashiNeoHistoryReady", "tamayaOhashiNeoFreeContinuation"],
         },
-        ["tamaya-ohashi-neo-aim"],
+        ["tamaya-ohashi-neo-aim", "tamaya-ohashi-neo-aim-v2"],
       ),
       buildCondition(
         "tamaya-ohashi-neo-weak-rb300",
         "弱め本命RB300",
-        "対象18日 / 選択25台 / 総G113,686 / BB1/262.6 / RB1/290.0 / 合算1/137.8 / 平均+386.4枚 / 機械割102.83% / 勝率48.0% / 平均56 38.5% / 中央56 30.5% / 56>=70 16.0% / 56>=50 32.0% / 56<30 48.0% / 設定4以下>=70 48.0% / RB<=300 44.0% / RB>400 32.0% / 合成<=130 28.0% / 合成<=140 40.0%",
+        "対象53日 / 選択97台 / RB1/299.8 / 機械割102.92%（既存・夏・新規3期間すべてプラス・特定日106.72%・通常日102.46%の新主軸条件）",
         {
           minScore: 70,
           requiredFlags: [
@@ -12734,18 +12739,18 @@ const MACHINE_EVALUATION_DEFINITIONS = [
             "tamayaOhashiNeoAngle5AtLeast140",
           ],
         },
-        ["tamaya-ohashi-neo-aim"],
+        ["tamaya-ohashi-neo-aim", "tamaya-ohashi-neo-aim-v2"],
       ),
       buildCondition(
         "tamaya-ohashi-neo-wide-rb310",
         "広めRB310",
-        "対象32日 / 選択47台 / 総G218,006 / BB1/262.0 / RB1/308.4 / 合算1/141.7 / 平均+282.9枚 / 機械割102.03% / 勝率53.2% / 平均56 33.6% / 中央56 23.2% / 56>=70 14.9% / 56>=50 27.7% / 56<30 59.6% / 設定4以下>=70 59.6% / RB<=300 34.0% / RB>400 42.6% / 合成<=130 17.0% / 合成<=140 38.3%",
+        "対象105日 / 選択195台 / RB1/309.8 / 機械割102.12%（スコア75点以上・危険0・処遇未完）",
         {
           minScore: 75,
           maxDanger: 0,
           requiredFlags: ["tamayaOhashiNeoHistoryReady", "tamayaOhashiNeoNoComplete"],
         },
-        ["tamaya-ohashi-neo-aim"],
+        ["tamaya-ohashi-neo-aim", "tamaya-ohashi-neo-aim-v2"],
       ),
       buildCondition(
         "tamaya-ohashi-neo-near-reaction",
@@ -12763,7 +12768,7 @@ const MACHINE_EVALUATION_DEFINITIONS = [
         {
           requiredFlags: ["tamayaOhashiNeoHistoryShort"],
         },
-        ["tamaya-ohashi-neo-aim"],
+        ["tamaya-ohashi-neo-aim", "tamaya-ohashi-neo-aim-v2"],
       ),
       buildCondition(
         "tamaya-ohashi-neo-watch-previous-deep",
@@ -12781,7 +12786,7 @@ const MACHINE_EVALUATION_DEFINITIONS = [
         {
           requiredFlags: ["tamayaOhashiNeoHistoryReady", "tamayaOhashiNeoFiveDeepSink"],
         },
-        ["tamaya-ohashi-neo-aim"],
+        ["tamaya-ohashi-neo-aim", "tamaya-ohashi-neo-aim-v2"],
       ),
       buildCondition(
         "tamaya-ohashi-neo-watch-seven-deep",
@@ -12790,7 +12795,7 @@ const MACHINE_EVALUATION_DEFINITIONS = [
         {
           requiredFlags: ["tamayaOhashiNeoHistoryReady", "tamayaOhashiNeoSevenDeepSink"],
         },
-        ["tamaya-ohashi-neo-aim"],
+        ["tamaya-ohashi-neo-aim", "tamaya-ohashi-neo-aim-v2"],
       ),
       buildCondition(
         "tamaya-ohashi-neo-watch-low-content",
@@ -12799,16 +12804,16 @@ const MACHINE_EVALUATION_DEFINITIONS = [
         {
           requiredFlags: ["tamayaOhashiNeoHistoryReady", "tamayaOhashiNeoLowContentContinuous"],
         },
-        ["tamaya-ohashi-neo-aim"],
+        ["tamaya-ohashi-neo-aim", "tamaya-ohashi-neo-aim-v2"],
       ),
       buildCondition(
         "tamaya-ohashi-neo-watch-treatment-done",
         "見送り_処遇完了",
-        "21日差枚+7,200枚以上、または10万G以上で+3,000枚以上は見えすぎ処遇完了として警告",
+        "21日差枚+10,000枚以上（旧v1は+7,200枚以上／10万G+3,000枚以上）は見えすぎ処遇完了として警告",
         {
           requiredFlags: ["tamayaOhashiNeoHistoryReady", "tamayaOhashiNeoTreatmentAnyDone"],
         },
-        ["tamaya-ohashi-neo-aim"],
+        ["tamaya-ohashi-neo-aim", "tamaya-ohashi-neo-aim-v2"],
       ),
       buildCondition(
         "tamaya-ohashi-neo-watch-low-activity",
@@ -12817,7 +12822,7 @@ const MACHINE_EVALUATION_DEFINITIONS = [
         {
           requiredFlags: ["tamayaOhashiNeoHistoryReady", "tamayaOhashiNeoLowActivity"],
         },
-        ["tamaya-ohashi-neo-aim"],
+        ["tamaya-ohashi-neo-aim", "tamaya-ohashi-neo-aim-v2"],
       ),
       buildCondition(
         "tamaya-ohashi-neo-watch-danger2",
@@ -12827,7 +12832,7 @@ const MACHINE_EVALUATION_DEFINITIONS = [
           minDanger: 2,
           requiredFlags: ["tamayaOhashiNeoHistoryReady"],
         },
-        ["tamaya-ohashi-neo-aim"],
+        ["tamaya-ohashi-neo-aim", "tamaya-ohashi-neo-aim-v2"],
       ),
       buildCondition(
         "tamaya-honten-neo-watch-history-short",
@@ -16121,20 +16126,16 @@ function getDefaultSetting(definition, storeName) {
     defaultLogic = findLogicDefinition(definition, "plaza-tenjin-neo-aim");
   } else if (isPlazaHontenStore(storeName) && definition.machineKey === "neo-aim") {
     defaultLogic = findLogicDefinition(definition, "plaza-honten-neo-aim-v2");
-  } else if (isPlazaHontenIIStore(storeName) && definition.machineKey === "neo-aim") {
-    defaultLogic = findLogicDefinition(definition, "plaza-honten-ii-neo-aim");
   } else if (isPlaza3Store(storeName) && definition.machineKey === "neo-aim") {
     defaultLogic = findLogicDefinition(definition, "plaza3-neo-aim");
   } else if (isTamayaOhashiStore(storeName) && definition.machineKey === "neo-aim") {
-    defaultLogic = findLogicDefinition(definition, "tamaya-ohashi-neo-aim");
+    defaultLogic = findLogicDefinition(definition, "tamaya-ohashi-neo-aim-v2");
   } else if (isTamayaHontenStore(storeName) && definition.machineKey === "neo-aim") {
     defaultLogic = findLogicDefinition(definition, "tamaya-honten-neo-aim");
   } else if (isSuperHollywood1120Store(storeName) && definition.machineKey === "neo-aim") {
     defaultLogic = findLogicDefinition(definition, "super-hollywood-1120-neo-aim");
   } else if (isCarol96TsubukuStore(storeName) && definition.machineKey === "neo-aim") {
     defaultLogic = findLogicDefinition(definition, "carol96-tsubuku-neo-aim");
-  } else if (isSlotMarumitsuOhashiStore(storeName) && definition.machineKey === "neo-aim") {
-    defaultLogic = findLogicDefinition(definition, "slot-marumitsu-ohashi-neo-aim");
   } else if (isBeamHikariStore(storeName) && definition.machineKey === "neo-aim") {
     defaultLogic = findLogicDefinition(definition, "beam-hikari-neo-aim-v2");
   } else if (isBeamHikariStore(storeName) && definition.machineKey === "million-god") {
@@ -18768,7 +18769,8 @@ function buildMachineSpecificFeatureState(definition, metrics, features, row = n
       };
     }
 
-    if (activeLogicKey === "tamaya-ohashi-neo-aim") {
+    if (activeLogicKey === "tamaya-ohashi-neo-aim" || activeLogicKey === "tamaya-ohashi-neo-aim-v2") {
+      const isTamayaOhashiNeoV2 = activeLogicKey === "tamaya-ohashi-neo-aim-v2";
       const tamayaRecentFiveBonusTotal = readNumber(metrics.recentFiveBonusTotal);
       const tamayaRecentFiveRbTotal = readNumber(metrics.recentFiveRbTotal);
       const tamayaRecentFiveBbTotal = Math.max(0, tamayaRecentFiveBonusTotal - tamayaRecentFiveRbTotal);
@@ -18790,14 +18792,20 @@ function buildMachineSpecificFeatureState(definition, metrics, features, row = n
         features.recentFiveCombinedDenominator <= 145 && features.recentFiveRbDenominator <= 340;
       const tamayaOhashiNeoStrongBonus =
         features.recentFiveCombinedDenominator <= 135 && features.recentFiveRbDenominator <= 300;
-      const tamayaOhashiNeoVisibleTreatmentDone =
-        recentTwentyOneGamesTotal >= 100000 && recentTwentyOneNetTotal >= 3000;
-      const tamayaOhashiNeoTreatmentDone = recentTwentyOneNetTotal >= 7200;
+      const tamayaOhashiNeoVisibleTreatmentDone = isTamayaOhashiNeoV2
+        ? false
+        : recentTwentyOneGamesTotal >= 100000 && recentTwentyOneNetTotal >= 3000;
+      const tamayaOhashiNeoTreatmentDone = isTamayaOhashiNeoV2
+        ? recentTwentyOneNetTotal >= 10000
+        : recentTwentyOneNetTotal >= 7200;
       const tamayaOhashiNeoTreatmentAnyDone =
         tamayaOhashiNeoTreatmentDone || tamayaOhashiNeoVisibleTreatmentDone;
-      const tamayaOhashiNeoUnpaid =
-        recentTwentyOneNetTotal < 5500 && !tamayaOhashiNeoVisibleTreatmentDone;
-      const tamayaOhashiNeoPreviousDeepDanger = previousDifference <= -1300;
+      const tamayaOhashiNeoUnpaid = isTamayaOhashiNeoV2
+        ? recentTwentyOneNetTotal < 10000
+        : recentTwentyOneNetTotal < 5500 && !tamayaOhashiNeoVisibleTreatmentDone;
+      const tamayaOhashiNeoPreviousDeepDanger = isTamayaOhashiNeoV2
+        ? false
+        : previousDifference <= -1300;
       const tamayaOhashiNeoFiveDeepSink = recentFiveNetTotal <= -3500;
       const tamayaOhashiNeoSevenDeepSink = recentSevenNetTotal <= -4300;
       const tamayaOhashiNeoDeepSinkDanger =
@@ -18807,21 +18815,31 @@ function buildMachineSpecificFeatureState(definition, metrics, features, row = n
         features.recentThreeCombinedDenominator >= 200 && recentThreeGamesTotal >= 7000;
       const tamayaOhashiNeoLowActivity =
         recentSevenGamesTotal < 12000 || recentFourteenGamesTotal < 26000;
-      const tamayaOhashiNeoLongNeglect =
-        Number.isFinite(daysSinceMachineHighContent) &&
-        daysSinceMachineHighContent > 60 &&
-        recentFourteenGamesTotal < 32000;
-      const dangerFlags = [
-        tamayaOhashiNeoPreviousDeepDanger,
-        tamayaOhashiNeoDeepSinkDanger,
-        tamayaOhashiNeoLowContentContinuous,
-        tamayaOhashiNeoTreatmentDone,
-        tamayaOhashiNeoVisibleTreatmentDone,
-        tamayaOhashiNeoLowActivity,
-        tamayaOhashiNeoLongNeglect,
-      ];
+      const tamayaOhashiNeoLongNeglect = isTamayaOhashiNeoV2
+        ? false
+        : Number.isFinite(daysSinceMachineHighContent) &&
+          daysSinceMachineHighContent > 60 &&
+          recentFourteenGamesTotal < 32000;
+      const dangerFlags = isTamayaOhashiNeoV2
+        ? [
+            tamayaOhashiNeoDeepSinkDanger,
+            tamayaOhashiNeoLowContentContinuous,
+            tamayaOhashiNeoTreatmentDone,
+            tamayaOhashiNeoLowActivity,
+          ]
+        : [
+            tamayaOhashiNeoPreviousDeepDanger,
+            tamayaOhashiNeoDeepSinkDanger,
+            tamayaOhashiNeoLowContentContinuous,
+            tamayaOhashiNeoTreatmentDone,
+            tamayaOhashiNeoVisibleTreatmentDone,
+            tamayaOhashiNeoLowActivity,
+            tamayaOhashiNeoLongNeglect,
+          ];
       const dangerCount = dangerFlags.filter(Boolean).length;
-      const tamayaOhashiNeoNearReaction = adjacentMachineNetTotal3 <= -3800 && dangerCount === 0;
+      const tamayaOhashiNeoNearReaction = isTamayaOhashiNeoV2
+        ? false
+        : adjacentMachineNetTotal3 <= -3800 && dangerCount === 0;
       const tamayaOhashiNeoFreeContinuation =
         tamayaOhashiNeoHighGames5 && tamayaOhashiNeoHighContentContinuation;
       const tamayaOhashiNeoFreeStrong =
@@ -18841,6 +18859,7 @@ function buildMachineSpecificFeatureState(definition, metrics, features, row = n
       return {
         ...features,
         tamayaOhashiNeoP56Hist5,
+        tamayaOhashiNeoIsCorner: Boolean(metrics.tamayaOhashiNeoIsCorner),
         tamayaOhashiNeoHistoryReady,
         tamayaOhashiNeoHistoryShort,
         tamayaOhashiNeoHighGames5,
@@ -31594,6 +31613,98 @@ function calculateMachineScore(definition, metrics, features) {
       return Math.round(clamp(score, 0, 100));
     }
 
+    if (activeLogicKey === "tamaya-ohashi-neo-aim-v2") {
+      if (historyRowCount < 21) {
+        return 35;
+      }
+      const p56Hist5 = Number.isFinite(features.tamayaOhashiNeoP56Hist5)
+        ? features.tamayaOhashiNeoP56Hist5
+        : null;
+      let score = 28;
+
+      score += scoreAtLeast(recentFiveGamesTotal, [
+        { minimum: 28000, points: 15 },
+        { minimum: 25000, points: 13 },
+        { minimum: 20000, points: 9 },
+        { minimum: 15000, points: 5 },
+      ]);
+      if (recentFiveGamesTotal < 10000) {
+        score -= 8;
+      }
+
+      if (features.recentFiveCombinedDenominator <= 135 && features.recentFiveRbDenominator <= 300) {
+        score += 24;
+      } else if (features.recentFiveCombinedDenominator <= 138 && features.recentFiveRbDenominator <= 320) {
+        score += 18;
+      } else if (features.recentFiveCombinedDenominator <= 145 && features.recentFiveRbDenominator <= 340) {
+        score += 12;
+      } else if (features.recentFiveCombinedDenominator <= 155 && features.recentFiveRbDenominator <= 370) {
+        score += 5;
+      }
+
+      if (features.recentSevenCombinedDenominator <= 140) {
+        score += 8;
+      } else if (features.recentSevenCombinedDenominator <= 145) {
+        score += 5;
+      } else if (features.recentSevenCombinedDenominator >= 170) {
+        score -= 8;
+      }
+
+      if (Number.isFinite(p56Hist5)) {
+        if (p56Hist5 >= 0.45) {
+          score += 7;
+        } else if (p56Hist5 >= 0.25) {
+          score += 4;
+        } else if (p56Hist5 < 0.05 && recentFiveGamesTotal >= 15000) {
+          score -= 5;
+        }
+      }
+
+      score += scoreAtLeast(recentFiveNetTotal, [
+        { minimum: 4300, points: 10 },
+        { minimum: 3000, points: 8 },
+        { minimum: 1500, points: 4 },
+      ]);
+      if (recentThreeNetTotal >= 2500) {
+        score += 4;
+      }
+      if (features.recentFiveAngle >= 140 && recentFiveGamesTotal >= 18000) {
+        score += 4;
+      }
+      score += recentSevenMachineHighContentCount >= 3 ? 5 : recentSevenMachineHighContentCount >= 2 ? 3 : 0;
+
+      if (recentFiveNetTotal <= -3500) {
+        score -= 14;
+      } else if (recentFiveNetTotal <= -2500) {
+        score -= 9;
+      }
+      if (recentSevenNetTotal <= -4300) {
+        score -= 12;
+      } else if (recentSevenNetTotal <= -3300) {
+        score -= 8;
+      }
+      if (recentFourteenNetTotal <= -6000) {
+        score -= 8;
+      }
+      if (features.recentThreeCombinedDenominator >= 200 && recentThreeGamesTotal >= 7000) {
+        score -= 6;
+      }
+      if (recentTwentyOneNetTotal >= 10000) {
+        score -= 8;
+      }
+      if (recentSevenGamesTotal < 12000) {
+        score -= 8;
+      }
+      if (recentFourteenGamesTotal < 26000) {
+        score -= 5;
+      }
+      if (features.tamayaOhashiNeoIsCorner) {
+        score -= 5;
+      }
+
+      return Math.round(clamp(score, 0, 100));
+    }
+
     if (activeLogicKey === "tamaya-ohashi-neo-aim") {
       const p56Hist5 = Number.isFinite(features.tamayaOhashiNeoP56Hist5)
         ? features.tamayaOhashiNeoP56Hist5
@@ -43552,6 +43663,22 @@ function buildEvaluationForRowWithSetting(row, definition, setting, options = {}
         isAmuseAsakusaEventDate(targetDate, row, options),
         options,
       ),
+    };
+  } else if (logic.key === "tamaya-ohashi-neo-aim-v2") {
+    const sameMachineSlots = (Array.isArray(options?.snapshot?.rows) ? options.snapshot.rows : [])
+      .filter((candidate) => normalizeText(candidate?.machineName) === normalizeText(row?.machineName))
+      .map((candidate) => Number(candidate?.slotNumber))
+      .filter(Number.isFinite);
+    const uniqueSortedSlots = [...new Set(sameMachineSlots)].sort((a, b) => a - b);
+    const currentSlotInt = Number(row?.slotNumber);
+    const isRelativeCorner =
+      uniqueSortedSlots.length >= 4 &&
+      Number.isFinite(currentSlotInt) &&
+      (currentSlotInt === uniqueSortedSlots[0] ||
+        currentSlotInt === uniqueSortedSlots[uniqueSortedSlots.length - 1]);
+    metrics = {
+      ...baseMetrics,
+      tamayaOhashiNeoIsCorner: isRelativeCorner,
     };
   }
   const features = buildMachineSpecificFeatureState(runtimeDefinition, metrics, buildFeatureState(metrics), row);

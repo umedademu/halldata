@@ -7,6 +7,7 @@ import {
   getHuntScoreLogicDetail,
   listHuntScoreLogicOptions,
 } from "../lib/hunt-score.js";
+import { buildStoreMachineEvaluationSettings } from "../lib/machine-evaluation.js";
 
 function createRow(machineName, targetDate, slotNumber, { diff, games, bb, rb, extra = {} }) {
   return {
@@ -41,6 +42,14 @@ test("スロットまるみつ大橋店の既定共通ロジックが スロッ�
   );
   assert.ok(options.some((option) => option.key === "slot-marumitsu-ohashi-a"));
   assert.ok(options.some((option) => option.key === "slot-marumitsu-ohashi-b"));
+
+  // 崩壊した旧ネオアイム専用(v1)は既定割当を解除し式C一本化されている
+  const meSettings = buildStoreMachineEvaluationSettings("スロットまるみつ大橋店", [
+    "ネオアイムジャグラーEX",
+  ]);
+  assert.equal(meSettings.length, 1);
+  assert.equal(meSettings[0].defaultLogicKey, "");
+  assert.equal(meSettings[0].logicKey, "");
 });
 
 test("スロットまるみつ大橋式Cはジャグラー系の連敗・急沈み・好調後冷却を正しく計算し推定モードや事前計算列に依存しない", () => {
