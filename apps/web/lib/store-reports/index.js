@@ -1,10 +1,71 @@
+import { APARK_KASUGA_REPORT } from "./apark-kasuga.js";
+import { APARK_YAKATABARU_REPORT } from "./apark-yakatabaru.js";
+import { BEAM_HIKARI_REPORT } from "./beam-hikari.js";
+import { ESPACE_KUKO_REPORT } from "./espace-kuko.js";
+import { HINODE_ONOJO_REPORT } from "./hinode-onojo.js";
+import { HINODE_SHIME_REPORT } from "./hinode-shime.js";
+import { KING2_REPORT } from "./king2.js";
+import { MEGA_BEAM_ASAKURA_REPORT } from "./mega-beam-asakura.js";
+import { MJ_ARENA_IJIRI_REPORT } from "./mj-arena-ijiri.js";
+import { MJ_ARENA_ITAZUKE_REPORT } from "./mj-arena-itazuke.js";
+import { MJ_ARENA_KUKO_REPORT } from "./mj-arena-kuko.js";
+import { MJ_ARENA_SHIME_REPORT } from "./mj-arena-shime.js";
+import { NAKAGAWA_GOLDEN_LUCKY_REPORT } from "./nakagawa-golden-lucky.js";
+import { NAKAGAWA_KING_REPORT } from "./nakagawa-king.js";
+import { PLAZA_HONTEN_2_REPORT } from "./plaza-honten-2.js";
+import { PLAZA_HONTEN_REPORT } from "./plaza-honten.js";
+import { PLAZA3_REPORT } from "./plaza3.js";
+import { SLOT_MARUMITSU_OHASHI_REPORT } from "./slot-marumitsu-ohashi.js";
+import { SLOT_TAMAYA_NAKAO_REPORT } from "./slot-tamaya-nakao.js";
+import { SUPER_DSTATION_CHIKUSHINO_REPORT } from "./super-dstation-chikushino.js";
+import { SUPER_HOLLYWOOD_1120_REPORT } from "./super-hollywood-1120.js";
+import { TAMAYA_OHASHI_REPORT } from "./tamaya-ohashi.js";
+import { TAMAYA_ZASSHONOKUMA_REPORT } from "./tamaya-zasshonokuma.js";
 import { WONDERLAND_HYAKUNEBASHI_REPORT } from "./wonderland-hyakunebashi.js";
+import { WONDERLAND_MINAMIGAOKA_REPORT } from "./wonderland-minamigaoka.js";
+import { WONDERLAND_OGORI_MISAWA_REPORT } from "./wonderland-ogori-misawa.js";
+import { WONDERLAND_SUE_REPORT } from "./wonderland-sue.js";
+
+export {
+  classifyJugglerRbTone,
+  extractPrimaryRbMetric,
+  isJugglerReportLabel,
+  parseRbDenominator,
+} from "./format-helpers.js";
 
 function normalizeStoreText(value) {
   return String(value ?? "").trim().replace(/\s+/g, "").toLocaleLowerCase("ja");
 }
 
-const STORE_INVESTIGATION_REPORTS = [WONDERLAND_HYAKUNEBASHI_REPORT];
+const STORE_INVESTIGATION_REPORTS = [
+  WONDERLAND_MINAMIGAOKA_REPORT,
+  HINODE_ONOJO_REPORT,
+  SUPER_DSTATION_CHIKUSHINO_REPORT,
+  BEAM_HIKARI_REPORT,
+  SUPER_HOLLYWOOD_1120_REPORT,
+  TAMAYA_ZASSHONOKUMA_REPORT,
+  APARK_KASUGA_REPORT,
+  MJ_ARENA_IJIRI_REPORT,
+  KING2_REPORT,
+  MJ_ARENA_ITAZUKE_REPORT,
+  NAKAGAWA_KING_REPORT,
+  NAKAGAWA_GOLDEN_LUCKY_REPORT,
+  WONDERLAND_SUE_REPORT,
+  PLAZA_HONTEN_REPORT,
+  PLAZA_HONTEN_2_REPORT,
+  TAMAYA_OHASHI_REPORT,
+  SLOT_MARUMITSU_OHASHI_REPORT,
+  WONDERLAND_OGORI_MISAWA_REPORT,
+  MJ_ARENA_SHIME_REPORT,
+  APARK_YAKATABARU_REPORT,
+  SLOT_TAMAYA_NAKAO_REPORT,
+  MEGA_BEAM_ASAKURA_REPORT,
+  PLAZA3_REPORT,
+  HINODE_SHIME_REPORT,
+  WONDERLAND_HYAKUNEBASHI_REPORT,
+  ESPACE_KUKO_REPORT,
+  MJ_ARENA_KUKO_REPORT,
+];
 
 const REPORT_BY_STORE_ID = new Map(
   STORE_INVESTIGATION_REPORTS.map((report) => [String(report.storeId ?? "").trim(), report]),
@@ -47,56 +108,3 @@ export function hasStoreInvestigationReport(storeOrIdentity) {
 export function listStoreInvestigationReports() {
   return [...STORE_INVESTIGATION_REPORTS];
 }
-
-export function isJugglerReportLabel(label) {
-  return /ジャグラー/.test(String(label ?? ""));
-}
-
-export function extractPrimaryRbMetric(detailText) {
-  const source = String(detailText ?? "");
-  const match = source.match(/(?:・)?(RB\s*1\/\d+(?:\.\d+)?)/);
-  if (!match) {
-    return {
-      rbText: "",
-      remainingDetail: source,
-    };
-  }
-
-  const rbText = match[1].replace(/\s+/g, " ").trim();
-  const matchIndex = match.index ?? 0;
-  const before = source.slice(0, matchIndex);
-  const after = source.slice(matchIndex + match[0].length);
-  const joined = `${before}${after}`
-    .replace(/^[・\s]+/, "")
-    .replace(/[・\s]+$/, "")
-    .replace(/・{2,}/g, "・")
-    .replace(/・（/g, "（");
-
-  return {
-    rbText,
-    remainingDetail: joined,
-  };
-}
-
-export function parseRbDenominator(rbText) {
-  const match = String(rbText ?? "").match(/1\/(\d+(?:\.\d+)?)/);
-  return match ? Number(match[1]) : Number.NaN;
-}
-
-export function classifyJugglerRbTone(rbText) {
-  const denominator = parseRbDenominator(rbText);
-  if (!Number.isFinite(denominator)) {
-    return "neutral";
-  }
-  if (denominator <= 300) {
-    return "strong";
-  }
-  if (denominator <= 330) {
-    return "positive";
-  }
-  if (denominator >= 370) {
-    return "negative";
-  }
-  return "neutral";
-}
-

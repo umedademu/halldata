@@ -1,9 +1,11 @@
 export const WONDERLAND_HYAKUNEBASHI_REPORT = {
   storeId: "store-865896c003d2",
   storeName: "ワンダーランド百年橋店",
-  statusBadge: "試験掲載",
+  statusBadge: "本実装候補",
   verdictBadge: "特定日超強・通常日も戦える",
   verdictTone: "strong",
+  eventDayTabLabel: "特定日（1・6・ゾロ目）",
+  detailPanelTitle: "特定日・通常日 主力18機種別成績と検証詳細",
   analyzedDate: "2026-12-31",
   periodSummary: "2026-02-04〜2026-12-29（231営業日・実差枚100%／最新日12/30除外）",
   locationSummary: "福岡県福岡市南区那の川1-1-1（太宰府市朱雀1丁目から直線 12.14 km・パチスロ約345〜387台規模）",
@@ -57,6 +59,8 @@ export const WONDERLAND_HYAKUNEBASHI_REPORT = {
   ],
   eventDaySection: {
     title: "特定日（1のつく日・6のつく日・月日ゾロ目）",
+    machineBlockTitle: "主力18機種 個別成績",
+    machineRecentColumnLabel: "直近新規期98日 1位",
     subtitle:
       "評価55日（1のつく日26日・6のつく日24日・月日ゾロ目7日［重複含む］）／ 主力18機種ベース 101.62%（延べ8,772台・+258.5枚） → 次期新方式1位 103.12%（55日・878件・+580.4枚・勝率53.0%）",
     highlightChips: [
@@ -414,6 +418,8 @@ export const WONDERLAND_HYAKUNEBASHI_REPORT = {
   },
   normalDaySection: {
     title: "通常日（1・6のつく日・月日ゾロ目以外）",
+    machineBlockTitle: "主力18機種 個別成績",
+    machineRecentColumnLabel: "直近新規期98日 1位",
     subtitle:
       "ベース評価176日（延べ28,143台・99.71%・-23.6枚）／ 予測評価174日（次期新方式1位 100.40%［2,798件］・75点以上＆1位 101.06%［168日・983件］）",
     highlightChips: [
@@ -787,6 +793,16 @@ export const WONDERLAND_HYAKUNEBASHI_REPORT = {
     ],
   },
   verificationSection: {
+    eventDayAuditTitle: "特定日裏取り（口コミ・登録日 vs 実データ231日）",
+    auditColumns: {
+      label: "日区分・候補日",
+      overall: "全67機種（既存132日）",
+      main: "主力18機種（全231日）",
+      periodSplit: "既存期 vs 新規期",
+      jugglerRb: "ジャグラー6（RB確率）",
+      verdict: "判定",
+    },
+    habitSectionTitle: "毎日貫通「日付末尾＝台番末尾一致」の実測ハイライト",
     eventDayAuditRows: [
       {
         label: "登録特定日（1・6・ゾロ目）",

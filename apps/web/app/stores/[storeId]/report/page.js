@@ -78,7 +78,11 @@ export default async function StoreReportPage({ params }) {
           <div className="storeReportLabelRow">
             <h1 className="pageTitle pageTitleCompact">調査レポート</h1>
             {report?.statusBadge ? (
-              <span className="storeReportPill storeReportPillTest">{report.statusBadge}</span>
+              <span
+                className={`storeReportPill ${report.statusTone ? getVerdictPillClass(report.statusTone) : "storeReportPillTest"}`}
+              >
+                {report.statusBadge}
+              </span>
             ) : null}
             {report?.verdictBadge ? (
               <span className={`storeReportPill ${getVerdictPillClass(report.verdictTone)}`}>

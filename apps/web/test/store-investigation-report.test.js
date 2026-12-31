@@ -1,6 +1,15 @@
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
 
+import {
+  classifyJugglerRbTone as classifyJugglerRbToneFromHelpers,
+  extractPrimaryRbMetric as extractPrimaryRbMetricFromHelpers,
+  isJugglerReportLabel as isJugglerReportLabelFromHelpers,
+  parseRbDenominator as parseRbDenominatorFromHelpers,
+} from "../lib/store-reports/format-helpers.js";
 import {
   classifyJugglerRbTone,
   extractPrimaryRbMetric,
@@ -8,43 +17,254 @@ import {
   hasStoreInvestigationReport,
   isJugglerReportLabel,
   listStoreInvestigationReports,
+  parseRbDenominator,
 } from "../lib/store-reports/index.js";
 
-test("試験掲載中の店舗調査レポートはワンダーランド百年橋店のみ取得できる", () => {
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const WEB_ROOT = path.resolve(__dirname, "..");
+
+const EXPECTED_STORES = [
+  { storeId: "store-065aa3087019", storeName: "ワンダーランド南ヶ丘店" },
+  { storeId: "store-fea2c4af16db", storeName: "HINODE大野城店" },
+  { storeId: "store-91954c875a6a", storeName: "スーパーDステーション39筑紫野店" },
+  { storeId: "store-dcf4251c5115", storeName: "ビームヒカリ" },
+  { storeId: "store-d5fb2d273a83", storeName: "スーパーハリウッド1120" },
+  { storeId: "store-880c56e5f43d", storeName: "玉屋409雑餉隈" },
+  { storeId: "store-e0f6c17d91d1", storeName: "Aパーク春日店" },
+  { storeId: "store-7c786b894240", storeName: "MJアリーナ井尻店" },
+  { storeId: "store-ffbf859589b1", storeName: "キング2" },
+  { storeId: "store-fea79707ee29", storeName: "MJアリーナ板付店" },
+  { storeId: "store-88004ce89cd0", storeName: "那珂川キング本店" },
+  { storeId: "store-4823f416c1a9", storeName: "那珂川ゴールデンラッキー" },
+  { storeId: "store-04bf3fcc7ac4", storeName: "ワンダーランド須恵店" },
+  { storeId: "store-6755cabccb31", storeName: "プラザ本店" },
+  { storeId: "store-fb750ebf992a", storeName: "プラザ本店II" },
+  { storeId: "store-2b7418153cd1", storeName: "玉屋555大橋店" },
+  { storeId: "store-319288762256", storeName: "スロットまるみつ大橋店" },
+  { storeId: "store-b699c7aad4e0", storeName: "ワンダーランド小郡三沢店" },
+  { storeId: "store-5e2b4d9d9b6b", storeName: "MJアリーナ志免店" },
+  { storeId: "store-bc6630fd9416", storeName: "A-PARK屋形原" },
+  { storeId: "store-92468d93ec57", storeName: "SLOT玉屋222中尾" },
+  { storeId: "store-d7d4f813ea38", storeName: "メガビーム朝倉999" },
+  { storeId: "store-8e32538c8a50", storeName: "プラザ3" },
+  { storeId: "store-7ad3fe23ee77", storeName: "HINODE志免店" },
+  { storeId: "store-865896c003d2", storeName: "ワンダーランド百年橋店" },
+  { storeId: "store-e079c6ec074a", storeName: "Eスペース600空港店" },
+  { storeId: "store-989ff7880e17", storeName: "MJアリーナ空港店" },
+];
+
+const NUMERIC_PAYOUT_PATTERN = /^-?\d+(?:\.\d+)?%$/;
+
+function assertUniqueKeys(values, contextLabel) {
+  const seen = new Set();
+  for (const value of values) {
+    assert.equal(seen.has(value), false, `重複キーを検出: ${contextLabel} -> ${value}`);
+    seen.add(value);
+  }
+}
+
+test("調査完了済みの全27店舗の調査レポートが重複なく登録され、ID・店舗名のどちらでも取得できる", () => {
   const reports = listStoreInvestigationReports();
-  assert.equal(reports.length, 1);
-  assert.equal(reports[0].storeId, "store-865896c003d2");
-  assert.equal(reports[0].storeName, "ワンダーランド百年橋店");
+  assert.equal(reports.length, 27);
 
-  const byId = getStoreInvestigationReport({ id: "store-865896c003d2" });
-  const byName = getStoreInvestigationReport({ storeName: "ワンダーランド百年橋店" });
-  const byString = getStoreInvestigationReport("store-865896c003d2");
+  const ids = reports.map((report) => report.storeId);
+  const names = reports.map((report) => report.storeName);
+  assertUniqueKeys(ids, "storeId");
+  assertUniqueKeys(names, "storeName");
 
-  assert.ok(byId);
-  assert.equal(byId, byName);
-  assert.equal(byId, byString);
-  assert.equal(hasStoreInvestigationReport({ id: "store-865896c003d2" }), true);
+  for (const expected of EXPECTED_STORES) {
+    const byIdObject = getStoreInvestigationReport({ id: expected.storeId });
+    const byNameObject = getStoreInvestigationReport({ storeName: expected.storeName });
+    const byIdString = getStoreInvestigationReport(expected.storeId);
+    const byNameString = getStoreInvestigationReport(expected.storeName);
 
-  assert.equal(getStoreInvestigationReport({ id: "store-other", storeName: "Aパーク春日店" }), null);
-  assert.equal(hasStoreInvestigationReport({ id: "store-other", storeName: "ワンダーランド南ヶ丘店" }), false);
+    assert.ok(byIdObject, `${expected.storeName} (${expected.storeId}) が取得できること`);
+    assert.equal(byIdObject.storeId, expected.storeId);
+    assert.equal(byIdObject.storeName, expected.storeName);
+    assert.equal(byIdObject, byNameObject);
+    assert.equal(byIdObject, byIdString);
+    assert.equal(byIdObject, byNameString);
+    assert.equal(hasStoreInvestigationReport({ id: expected.storeId }), true);
+  }
+
+  assert.equal(getStoreInvestigationReport({ id: "store-unregistered", storeName: "未登録テスト店" }), null);
+  assert.equal(hasStoreInvestigationReport({ id: "store-unregistered", storeName: "未登録テスト店" }), false);
+  assert.equal(getStoreInvestigationReport(""), null);
+  assert.equal(getStoreInvestigationReport(null), null);
 });
 
-test("ワンダーランド百年橋店レポートは特定日・通常日とも主力18機種・サンプル件数・RB確率を網羅している", () => {
+test("各店舗のステータス区分（新方式実装済み・本実装候補・更新待ち・見送り推奨）が正しく反映されている", () => {
+  assert.equal(getStoreInvestigationReport("store-865896c003d2")?.statusBadge, "本実装候補");
+  assert.equal(getStoreInvestigationReport("store-065aa3087019")?.statusBadge, "新方式実装済み");
+  assert.equal(getStoreInvestigationReport("store-fea2c4af16db")?.statusBadge, "新方式実装済み");
+
+  assert.equal(getStoreInvestigationReport("store-91954c875a6a")?.statusBadge, "条件付き有望・更新待ち");
+  assert.equal(getStoreInvestigationReport("store-d5fb2d273a83")?.statusBadge, "条件付き有望・更新待ち");
+
+  assert.equal(getStoreInvestigationReport("store-ffbf859589b1")?.statusBadge, "見送り推奨");
+  assert.equal(getStoreInvestigationReport("store-88004ce89cd0")?.statusBadge, "見送り推奨");
+  assert.equal(getStoreInvestigationReport("store-ffbf859589b1")?.verdictTone, "caution");
+  assert.equal(getStoreInvestigationReport("store-88004ce89cd0")?.verdictTone, "caution");
+});
+
+test("全27店舗レポートの必須構成・サンプル件数・RB確率・少数参考・一意キーが網羅されている", () => {
+  const reports = listStoreInvestigationReports();
+
+  for (const report of reports) {
+    const label = `${report.storeName}(${report.storeId})`;
+    assert.ok(report.statusBadge, `${label}: statusBadge`);
+    assert.ok(report.verdictBadge, `${label}: verdictBadge`);
+    assert.ok(report.verdictTone, `${label}: verdictTone`);
+    assert.ok(report.analyzedDate, `${label}: analyzedDate`);
+    assert.ok(report.periodSummary, `${label}: periodSummary`);
+    assert.ok(report.locationSummary, `${label}: locationSummary`);
+    assert.ok(report.logicStatusNotice, `${label}: logicStatusNotice`);
+    assert.ok(
+      report.eventDayTabLabel || report.eventDaySection?.tabLabel,
+      `${label}: 特定日タブ見出し`,
+    );
+
+    assert.equal(report.quickCards.length, 4, `${label}: 要点カードは4枚`);
+    assertUniqueKeys(
+      report.quickCards.map((card) => card.id),
+      `${label} quickCards.id`,
+    );
+    assert.ok(
+      report.quickCards.some((card) => card.id === "morning-lineup"),
+      `${label}: 朝の抽選・並びカードが存在すること`,
+    );
+    for (const card of report.quickCards) {
+      assert.ok(card.eyebrow && card.headline && card.highlight, `${label}: card ${card.id}`);
+      assert.ok(Array.isArray(card.bullets) && card.bullets.length > 0, `${label}: bullets`);
+      assertUniqueKeys(card.bullets, `${label} card.${card.id}.bullets`);
+    }
+
+    for (const [sectionKey, section] of [
+      ["eventDaySection", report.eventDaySection],
+      ["normalDaySection", report.normalDaySection],
+    ]) {
+      assert.ok(section?.title, `${label}.${sectionKey}.title`);
+      assert.ok(section?.subtitle, `${label}.${sectionKey}.subtitle`);
+      assert.ok(
+        Array.isArray(section.categoryRows) && section.categoryRows.length > 0,
+        `${label}.${sectionKey}.categoryRows`,
+      );
+      assertUniqueKeys(
+        section.categoryRows.map((row) => row.category),
+        `${label}.${sectionKey}.categoryRows`,
+      );
+      if (Array.isArray(section.highlightChips)) {
+        assertUniqueKeys(section.highlightChips, `${label}.${sectionKey}.highlightChips`);
+      }
+
+      for (const row of section.categoryRows) {
+        if (isJugglerReportLabel(row.category)) {
+          assert.equal(
+            /非ジャグ|合計|スマスロ|沖スロ|ハナハナ|その他/.test(row.category),
+            false,
+            `${label}.${sectionKey}: 非ジャグラー行がジャグラー判定に混入 -> ${row.category}`,
+          );
+        }
+        if (NUMERIC_PAYOUT_PATTERN.test(String(row.basePayout ?? "").trim())) {
+          assert.ok(String(row.baseSamples ?? "").trim(), `${label}.${sectionKey}.${row.category}.baseSamples`);
+        }
+        if (NUMERIC_PAYOUT_PATTERN.test(String(row.nextPayout ?? "").trim())) {
+          assert.ok(String(row.nextSamples ?? "").trim(), `${label}.${sectionKey}.${row.category}.nextSamples`);
+        }
+      }
+
+      assert.ok(
+        Array.isArray(section.machineGroups) && section.machineGroups.length > 0,
+        `${label}.${sectionKey}.machineGroups`,
+      );
+      assertUniqueKeys(
+        section.machineGroups.map((group) => group.groupTitle),
+        `${label}.${sectionKey}.machineGroups`,
+      );
+
+      for (const group of section.machineGroups) {
+        const isJugglerGroup = isJugglerReportLabel(group.groupTitle);
+        if (isJugglerGroup) {
+          assert.equal(
+            /非ジャグ|スマスロ|沖スロ|ハナハナ|その他/.test(group.groupTitle),
+            false,
+            `${label}.${sectionKey}: 非ジャグラーグループがジャグラー判定に混入 -> ${group.groupTitle}`,
+          );
+        }
+        assert.ok(Array.isArray(group.machines) && group.machines.length > 0, `${label}.${sectionKey}.${group.groupTitle}`);
+        assertUniqueKeys(
+          group.machines.map((machine) => machine.name),
+          `${label}.${sectionKey}.${group.groupTitle}.machines`,
+        );
+
+        for (const machine of group.machines) {
+          for (const [payoutKey, samplesKey] of [
+            ["basePayout", "baseSamples"],
+            ["nextPayout", "nextSamples"],
+            ["recentPayout", "recentSamples"],
+          ]) {
+            if (NUMERIC_PAYOUT_PATTERN.test(String(machine[payoutKey] ?? "").trim())) {
+              assert.ok(
+                String(machine[samplesKey] ?? "").trim(),
+                `${label}.${sectionKey}.${machine.name}.${samplesKey} が空`,
+              );
+            }
+          }
+
+          if (isJugglerGroup && NUMERIC_PAYOUT_PATTERN.test(String(machine.basePayout ?? "").trim())) {
+            const extracted = extractPrimaryRbMetric(machine.baseDetail);
+            assert.ok(
+              extracted.rbText,
+              `${label}.${sectionKey}.${machine.name}.baseDetail にRB確率が必要: ${machine.baseDetail}`,
+            );
+          }
+
+          if (machine.daySplit && /少数参考|単日参考/.test(machine.daySplit)) {
+            assert.equal(
+              machine.hasSmallSampleWarning,
+              true,
+              `${label}.${sectionKey}.${machine.name}: daySplitに少数/単日参考があるのにhasSmallSampleWarningが未設定`,
+            );
+          }
+        }
+      }
+    }
+
+    const verification = report.verificationSection;
+    assert.ok(verification, `${label}: verificationSection`);
+    assert.ok(
+      Array.isArray(verification.eventDayAuditRows) && verification.eventDayAuditRows.length > 0,
+      `${label}: eventDayAuditRows`,
+    );
+    assertUniqueKeys(
+      verification.eventDayAuditRows.map((row) => row.label),
+      `${label}.eventDayAuditRows`,
+    );
+    assert.equal(verification.storeTraits?.length, 4, `${label}: 4つの店舗特性が揃っていること`);
+    assertUniqueKeys(
+      verification.storeTraits.map((trait) => trait.title),
+      `${label}.storeTraits`,
+    );
+    assert.ok(
+      Array.isArray(verification.cautions) && verification.cautions.length > 0,
+      `${label}: cautions`,
+    );
+    assertUniqueKeys(verification.cautions, `${label}.cautions`);
+
+    const habitNotes = verification.habitNotes ?? verification.tailRotationNotes ?? [];
+    assert.ok(Array.isArray(habitNotes) && habitNotes.length > 0, `${label}: habitNotes`);
+    assertUniqueKeys(habitNotes, `${label}.habitNotes`);
+  }
+});
+
+test("ワンダーランド百年橋店レポートは特定日・通常日とも主力18機種・RB確率・少数参考を網羅している", () => {
   const report = getStoreInvestigationReport("store-865896c003d2");
   assert.ok(report);
-  assert.equal(report.quickCards.length, 4);
 
   for (const section of [report.eventDaySection, report.normalDaySection]) {
     const allMachines = section.machineGroups.flatMap((group) => group.machines);
     assert.equal(allMachines.length, 18);
 
-    for (const machine of allMachines) {
-      assert.match(machine.baseSamples, /日/);
-      assert.match(machine.nextSamples, /件/);
-      assert.match(machine.recentSamples, /件/);
-    }
-
-    // ジャグラー・沖スロ・その他AタイプはすべてRB確率を含むこと
     const rbRequiredGroups = section.machineGroups.filter(
       (group) => !group.groupTitle.includes("スマスロ・AT"),
     );
@@ -58,13 +278,27 @@ test("ワンダーランド百年橋店レポートは特定日・通常日と�
     }
   }
 
-  // 新ハナビの10件未満内訳に少数参考表示があること
   const shinHanabiEvent = report.eventDaySection.machineGroups
     .flatMap((group) => group.machines)
     .find((machine) => machine.name === "新ハナビ");
   assert.ok(shinHanabiEvent);
   assert.match(shinHanabiEvent.daySplit, /少数参考/);
   assert.equal(shinHanabiEvent.hasSmallSampleWarning, true);
+});
+
+test("クライアントコンポーネントは format-helpers のみ参照し、全店舗データをバンドルへ同梱しない", () => {
+  const componentSource = fs.readFileSync(
+    path.join(WEB_ROOT, "components", "store-investigation-report.js"),
+    "utf8",
+  );
+  assert.match(componentSource, /from\s+["']\.\.\/lib\/store-reports\/format-helpers["']/);
+  assert.doesNotMatch(componentSource, /from\s+["']\.\.\/lib\/store-reports(?:\/index(?:\.js)?)?["']/);
+
+  // format-helpers.js と index.js の再エクスポートが同一関数であること
+  assert.equal(isJugglerReportLabel, isJugglerReportLabelFromHelpers);
+  assert.equal(extractPrimaryRbMetric, extractPrimaryRbMetricFromHelpers);
+  assert.equal(parseRbDenominator, parseRbDenominatorFromHelpers);
+  assert.equal(classifyJugglerRbTone, classifyJugglerRbToneFromHelpers);
 });
 
 test("ジャグラーシリーズのみRB確率強調の対象になり、抽出と色分け判定が正しく動く", () => {
@@ -87,6 +321,7 @@ test("ジャグラーシリーズのみRB確率強調の対象になり、抽出
     "+184.2枚・勝率44.5%（1の日 101.48%［26日・1,983台・RB 1/323.7］）",
   );
 
+  assert.equal(parseRbDenominator("RB 1/291.5"), 291.5);
   assert.equal(classifyJugglerRbTone("RB 1/291.5"), "strong");
   assert.equal(classifyJugglerRbTone("RB 1/323.6"), "positive");
   assert.equal(classifyJugglerRbTone("RB 1/348.9"), "neutral");

@@ -6,17 +6,30 @@ import {
   classifyJugglerRbTone,
   extractPrimaryRbMetric,
   isJugglerReportLabel,
-} from "../lib/store-reports";
+} from "../lib/store-reports/format-helpers";
 
-const DETAIL_TABS = [
-  { key: "event", label: "特定日（1・6・ゾロ目）" },
-  { key: "normal", label: "通常日" },
-  { key: "verification", label: "特定日裏取り・特性・注意点" },
-  { key: "all", label: "すべて表示" },
-];
+function buildDetailTabs(report) {
+  const eventLabel =
+    report?.eventDayTabLabel || report?.eventDaySection?.tabLabel || "特定日";
+  const normalLabel =
+    report?.normalDayTabLabel || report?.normalDaySection?.tabLabel || "通常日";
+  const verificationLabel =
+    report?.verificationTabLabel ||
+    report?.verificationSection?.tabLabel ||
+    "特定日裏取り・特性・注意点";
+
+  return [
+    { key: "event", label: eventLabel },
+    { key: "normal", label: normalLabel },
+    { key: "verification", label: verificationLabel },
+    { key: "all", label: "すべて表示" },
+  ];
+}
 
 function parsePayoutNumber(payoutText) {
-  const match = String(payoutText ?? "").match(/(-?\d+(?:\.\d+)?)/);
+  const match = String(payoutText ?? "")
+    .trim()
+    .match(/^(-?\d+(?:\.\d+)?)%$/);
   return match ? Number(match[1]) : Number.NaN;
 }
 
@@ -112,30 +125,67 @@ function MetricCell({
 }
 
 function JugglerAuditCell({ text }) {
-  const source = String(text ?? "");
-  const match = source.match(/^(-?\d+(?:\.\d+)?%)（(RB\s*1\/\d+(?:\.\d+)?)([^）]*)）$/);
-  if (!match) {
-    return <span className="storeReportTextCell">{source}</span>;
+  const source = String(text ?? "").trim();
+  const payoutWithParen = source.match(/^(-?\d+(?:\.\d+)?%)（([^）]+)）$/);
+  if (payoutWithParen) {
+    const [, payoutText, innerText] = payoutWithParen;
+    const extracted = extractPrimaryRbMetric(innerText);
+    if (extracted.rbText) {
+      return (
+        <div className="storeReportMetricCell storeReportMetricCellWithRb">
+          <div className="storeReportMetricHead">
+            <span className={`storeReportMetricValue ${getPayoutClassName(payoutText)}`}>
+              {payoutText}
+            </span>
+            <span className={`storeReportRbValue ${getRbBadgeClassName(extracted.rbText)}`}>
+              {extracted.rbText}
+            </span>
+          </div>
+          {extracted.remainingDetail ? (
+            <p className="storeReportMetricDetail">{extracted.remainingDetail}</p>
+          ) : null}
+        </div>
+      );
+    }
   }
 
-  const [, payoutText, rawRbText, extraText] = match;
-  const rbText = rawRbText.replace(/\s+/g, " ").trim();
-  const extraNote = extraText.trim();
-
-  return (
-    <div className="storeReportMetricCell storeReportMetricCellWithRb">
-      <div className="storeReportMetricHead">
-        <span className={`storeReportMetricValue ${getPayoutClassName(payoutText)}`}>
-          {payoutText}
-        </span>
-        <span className={`storeReportRbValue ${getRbBadgeClassName(rbText)}`}>{rbText}</span>
+  const standaloneRb = extractPrimaryRbMetric(source);
+  if (standaloneRb.rbText && !/^(-?\d+(?:\.\d+)?%)/.test(source)) {
+    return (
+      <div className="storeReportMetricCell storeReportMetricCellWithRb">
+        <div className="storeReportMetricHead">
+          <span className={`storeReportRbValue ${getRbBadgeClassName(standaloneRb.rbText)}`}>
+            {standaloneRb.rbText}
+          </span>
+        </div>
+        {standaloneRb.remainingDetail ? (
+          <p className="storeReportMetricDetail">{standaloneRb.remainingDetail}</p>
+        ) : null}
       </div>
-      {extraNote ? <p className="storeReportMetricDetail">{extraNote}</p> : null}
-    </div>
-  );
+    );
+  }
+
+  return <span className="storeReportTextCell">{source}</span>;
 }
 
 function DaySectionContent({ section, showStanceColumn = false }) {
+  if (!section) {
+    return null;
+  }
+
+  const categoryRows = Array.isArray(section.categoryRows) ? section.categoryRows : [];
+  const machineGroups = Array.isArray(section.machineGroups) ? section.machineGroups : [];
+  const categoryBlockTitle =
+    section.categoryBlockTitle || "4分野別まとめ（全台ベース vs 次期新方式1位）";
+  const unitsColumnLabel = section.unitsColumnLabel || "現行台数";
+  const baseColumnLabel = section.baseColumnLabel || "全台ベース";
+  const nextColumnLabel = section.nextColumnLabel || "次期新方式1位";
+  const recentColumnLabel = section.recentColumnLabel || "新規期参考";
+  const machineBlockTitle = section.machineBlockTitle || "主力機種 個別成績";
+  const machineBaseColumnLabel = section.machineBaseColumnLabel || baseColumnLabel;
+  const machineNextColumnLabel = section.machineNextColumnLabel || nextColumnLabel;
+  const machineRecentColumnLabel = section.machineRecentColumnLabel || "直近新規期 1位";
+
   return (
     <div className="storeReportTabBody">
       <div className="storeReportSectionIntro">
@@ -152,203 +202,238 @@ function DaySectionContent({ section, showStanceColumn = false }) {
         ) : null}
       </div>
 
-      <div className="storeReportSubBlock">
-        <h4 className="storeReportBlockTitle">4分野別まとめ（全台ベース vs 次期新方式1位）</h4>
-        <div className="tableScroller">
-          <table className="directoryTable storeReportTable">
-            <thead>
-              <tr>
-                <th>分野</th>
-                <th>現行台数</th>
-                <th>全台ベース</th>
-                <th>次期新方式1位</th>
-                <th>新規期参考</th>
-                <th>評価</th>
-              </tr>
-            </thead>
-            <tbody>
-              {section.categoryRows.map((row) => {
-                const emphasizeRb = isJugglerReportLabel(row.category);
-                return (
-                  <tr key={row.category} className={row.isTotal ? "storeReportTotalRow" : undefined}>
-                    <td className="storeReportNameCell">{row.category}</td>
-                    <td className="storeReportUnitsCell">{row.units}</td>
-                    <td>
-                      <MetricCell
-                        payout={row.basePayout}
-                        samples={row.baseSamples}
-                        detail={row.baseDetail}
-                        emphasizeRb={emphasizeRb}
-                      />
-                    </td>
-                    <td>
-                      <MetricCell
-                        payout={row.nextPayout}
-                        samples={row.nextSamples}
-                        detail={row.nextDetail}
-                        emphasizeRb={emphasizeRb}
-                      />
-                    </td>
-                    <td className="storeReportTextCell">{row.recentDetail}</td>
-                    <td className="storeReportGradeCell">
-                      <span className={`storeReportPill ${getPillToneClass(row.gradeTone)}`}>
-                        {row.grade}
-                      </span>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+      {categoryRows.length > 0 ? (
+        <div className="storeReportSubBlock">
+          <h4 className="storeReportBlockTitle">{categoryBlockTitle}</h4>
+          <div className="tableScroller">
+            <table className="directoryTable storeReportTable">
+              <thead>
+                <tr>
+                  <th>分野</th>
+                  <th>{unitsColumnLabel}</th>
+                  <th>{baseColumnLabel}</th>
+                  <th>{nextColumnLabel}</th>
+                  <th>{recentColumnLabel}</th>
+                  <th>評価</th>
+                </tr>
+              </thead>
+              <tbody>
+                {categoryRows.map((row) => {
+                  const emphasizeRb = isJugglerReportLabel(row.category);
+                  return (
+                    <tr
+                      key={row.category}
+                      className={row.isTotal ? "storeReportTotalRow" : undefined}
+                    >
+                      <td className="storeReportNameCell">{row.category}</td>
+                      <td className="storeReportUnitsCell">{row.units}</td>
+                      <td>
+                        <MetricCell
+                          payout={row.basePayout}
+                          samples={row.baseSamples}
+                          detail={row.baseDetail}
+                          emphasizeRb={emphasizeRb}
+                        />
+                      </td>
+                      <td>
+                        <MetricCell
+                          payout={row.nextPayout}
+                          samples={row.nextSamples}
+                          detail={row.nextDetail}
+                          emphasizeRb={emphasizeRb}
+                        />
+                      </td>
+                      <td className="storeReportTextCell">{row.recentDetail}</td>
+                      <td className="storeReportGradeCell">
+                        <span className={`storeReportPill ${getPillToneClass(row.gradeTone)}`}>
+                          {row.grade}
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         </div>
-      </div>
+      ) : null}
 
-      <div className="storeReportSubBlock">
-        <h4 className="storeReportBlockTitle">主力18機種 個別成績</h4>
-        <div className="storeReportGroupStack">
-          {section.machineGroups.map((group) => {
-            const emphasizeRb = isJugglerReportLabel(group.groupTitle);
-            return (
-              <div key={group.groupTitle} className="storeReportMachineGroup">
-                <p className="storeReportGroupTitle">{group.groupTitle}</p>
-                <div className="tableScroller">
-                  <table className="directoryTable storeReportTable storeReportMachineTable">
-                    <thead>
-                      <tr>
-                        <th>機種名</th>
-                        <th>台数</th>
-                        <th>全台ベース</th>
-                        <th>次期新方式1位</th>
-                        <th>直近新規期98日 1位</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {group.machines.map((machine) => (
-                        <tr key={machine.name}>
-                          <td className="storeReportNameCell">
-                            <div className="storeReportMachineNameWrap">
-                              <span className="storeReportMachineName">{machine.name}</span>
-                              {showStanceColumn && machine.stance ? (
-                                <span
-                                  className={`storeReportPill storeReportPillCompact ${getPillToneClass(machine.stanceTone)}`}
-                                >
-                                  {machine.stance}
-                                </span>
-                              ) : null}
-                              {machine.note ? (
-                                <span className="storeReportMachineNote">{machine.note}</span>
-                              ) : null}
-                            </div>
-                          </td>
-                          <td className="storeReportUnitsCell">{machine.units}</td>
-                          <td>
-                            <MetricCell
-                              payout={machine.basePayout}
-                              samples={machine.baseSamples}
-                              detail={machine.baseDetail}
-                              emphasizeRb={emphasizeRb}
-                            />
-                          </td>
-                          <td>
-                            <MetricCell
-                              payout={machine.nextPayout}
-                              samples={machine.nextSamples}
-                              detail={machine.nextDetail}
-                              subNote={machine.daySplit ?? ""}
-                              highlightSmallSample={Boolean(machine.hasSmallSampleWarning)}
-                              emphasizeRb={emphasizeRb}
-                            />
-                          </td>
-                          <td>
-                            <MetricCell
-                              payout={machine.recentPayout}
-                              samples={machine.recentSamples}
-                              detail={machine.recentDetail}
-                              emphasizeRb={emphasizeRb}
-                            />
-                          </td>
+      {machineGroups.length > 0 ? (
+        <div className="storeReportSubBlock">
+          <h4 className="storeReportBlockTitle">{machineBlockTitle}</h4>
+          <div className="storeReportGroupStack">
+            {machineGroups.map((group) => {
+              const emphasizeRb = isJugglerReportLabel(group.groupTitle);
+              return (
+                <div key={group.groupTitle} className="storeReportMachineGroup">
+                  <p className="storeReportGroupTitle">{group.groupTitle}</p>
+                  <div className="tableScroller">
+                    <table className="directoryTable storeReportTable storeReportMachineTable">
+                      <thead>
+                        <tr>
+                          <th>機種名</th>
+                          <th>台数</th>
+                          <th>{machineBaseColumnLabel}</th>
+                          <th>{machineNextColumnLabel}</th>
+                          <th>{machineRecentColumnLabel}</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                      </thead>
+                      <tbody>
+                        {group.machines.map((machine) => (
+                          <tr key={machine.name}>
+                            <td className="storeReportNameCell">
+                              <div className="storeReportMachineNameWrap">
+                                <span className="storeReportMachineName">{machine.name}</span>
+                                {showStanceColumn && machine.stance ? (
+                                  <span
+                                    className={`storeReportPill storeReportPillCompact ${getPillToneClass(machine.stanceTone)}`}
+                                  >
+                                    {machine.stance}
+                                  </span>
+                                ) : null}
+                                {machine.note ? (
+                                  <span className="storeReportMachineNote">{machine.note}</span>
+                                ) : null}
+                              </div>
+                            </td>
+                            <td className="storeReportUnitsCell">{machine.units}</td>
+                            <td>
+                              <MetricCell
+                                payout={machine.basePayout}
+                                samples={machine.baseSamples}
+                                detail={machine.baseDetail}
+                                emphasizeRb={emphasizeRb}
+                              />
+                            </td>
+                            <td>
+                              <MetricCell
+                                payout={machine.nextPayout}
+                                samples={machine.nextSamples}
+                                detail={machine.nextDetail}
+                                subNote={machine.daySplit ?? ""}
+                                highlightSmallSample={Boolean(machine.hasSmallSampleWarning)}
+                                emphasizeRb={emphasizeRb}
+                              />
+                            </td>
+                            <td>
+                              <MetricCell
+                                payout={machine.recentPayout}
+                                samples={machine.recentSamples}
+                                detail={machine.recentDetail}
+                                emphasizeRb={emphasizeRb}
+                              />
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
-      </div>
+      ) : null}
     </div>
   );
 }
 
 function VerificationContent({ verification }) {
+  if (!verification) {
+    return null;
+  }
+
+  const auditTitle =
+    verification.eventDayAuditTitle || "特定日裏取り（口コミ・登録日 vs 実データ）";
+  const auditColumns = verification.auditColumns ?? {};
+  const auditRows = Array.isArray(verification.eventDayAuditRows)
+    ? verification.eventDayAuditRows
+    : [];
+  const habitSectionTitle =
+    verification.habitSectionTitle || "店舗特有のクセ・仕掛けの実測ハイライト";
+  const habitNotes = Array.isArray(verification.habitNotes)
+    ? verification.habitNotes
+    : Array.isArray(verification.tailRotationNotes)
+      ? verification.tailRotationNotes
+      : [];
+  const storeTraits = Array.isArray(verification.storeTraits) ? verification.storeTraits : [];
+  const cautions = Array.isArray(verification.cautions) ? verification.cautions : [];
+
   return (
     <div className="storeReportTabBody">
-      <div className="storeReportSubBlock">
-        <h3 className="storeReportSubHeading">特定日裏取り（口コミ・登録日 vs 実データ231日）</h3>
-        <div className="tableScroller">
-          <table className="directoryTable storeReportTable">
-            <thead>
-              <tr>
-                <th>日区分・候補日</th>
-                <th>全67機種（既存132日）</th>
-                <th>主力18機種（全231日）</th>
-                <th>既存期 vs 新規期</th>
-                <th>ジャグラー6（RB確率）</th>
-                <th>判定</th>
-              </tr>
-            </thead>
-            <tbody>
-              {verification.eventDayAuditRows.map((row) => (
-                <tr key={row.label}>
-                  <td className="storeReportNameCell">{row.label}</td>
-                  <td className="storeReportTextCell">{row.all67Old}</td>
-                  <td className="storeReportTextCell">{row.main18All}</td>
-                  <td className="storeReportTextCell">{row.oldVsNew}</td>
-                  <td>
-                    <JugglerAuditCell text={row.jugglerRb} />
-                  </td>
-                  <td className="storeReportGradeCell">
-                    <span className={`storeReportPill ${getPillToneClass(row.verdictTone)}`}>
-                      {row.verdict}
-                    </span>
-                  </td>
+      {auditRows.length > 0 ? (
+        <div className="storeReportSubBlock">
+          <h3 className="storeReportSubHeading">{auditTitle}</h3>
+          <div className="tableScroller">
+            <table className="directoryTable storeReportTable">
+              <thead>
+                <tr>
+                  <th>{auditColumns.label || "日区分・候補日"}</th>
+                  <th>{auditColumns.overall || "全体ベース"}</th>
+                  <th>{auditColumns.main || "主力機種ベース"}</th>
+                  <th>{auditColumns.periodSplit || "既存期 vs 新規期"}</th>
+                  <th>{auditColumns.jugglerRb || "ジャグラー（RB確率）"}</th>
+                  <th>{auditColumns.verdict || "判定"}</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {auditRows.map((row) => (
+                  <tr key={row.label}>
+                    <td className="storeReportNameCell">{row.label}</td>
+                    <td className="storeReportTextCell">{row.overall ?? row.all67Old ?? "—"}</td>
+                    <td className="storeReportTextCell">{row.main ?? row.main18All ?? "—"}</td>
+                    <td className="storeReportTextCell">{row.periodSplit ?? row.oldVsNew ?? "—"}</td>
+                    <td>
+                      <JugglerAuditCell text={row.jugglerRb} />
+                    </td>
+                    <td className="storeReportGradeCell">
+                      <span className={`storeReportPill ${getPillToneClass(row.verdictTone)}`}>
+                        {row.verdict}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
-      </div>
+      ) : null}
 
-      <div className="storeReportSubBlock">
-        <h3 className="storeReportSubHeading">毎日貫通「日付末尾＝台番末尾一致」の実測ハイライト</h3>
-        <ul className="storeReportBulletList">
-          {verification.tailRotationNotes.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ul>
-      </div>
-
-      <div className="storeReportSubBlock">
-        <h3 className="storeReportSubHeading">4つの店舗特性の判定</h3>
-        <div className="storeReportTraitGrid">
-          {verification.storeTraits.map((trait) => (
-            <article key={trait.title} className="storeReportTraitCard">
-              <h4>{trait.title}</h4>
-              <p>{trait.body}</p>
-            </article>
-          ))}
+      {habitNotes.length > 0 ? (
+        <div className="storeReportSubBlock">
+          <h3 className="storeReportSubHeading">{habitSectionTitle}</h3>
+          <ul className="storeReportBulletList">
+            {habitNotes.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
         </div>
-      </div>
+      ) : null}
 
-      <div className="storeReportSubBlock">
-        <h3 className="storeReportSubHeading">運用・データ品質上の注意点</h3>
-        <ul className="storeReportBulletList">
-          {verification.cautions.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ul>
-      </div>
+      {storeTraits.length > 0 ? (
+        <div className="storeReportSubBlock">
+          <h3 className="storeReportSubHeading">4つの店舗特性の判定</h3>
+          <div className="storeReportTraitGrid">
+            {storeTraits.map((trait) => (
+              <article key={trait.title} className="storeReportTraitCard">
+                <h4>{trait.title}</h4>
+                <p>{trait.body}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      ) : null}
+
+      {cautions.length > 0 ? (
+        <div className="storeReportSubBlock">
+          <h3 className="storeReportSubHeading">運用・データ品質上の注意点</h3>
+          <ul className="storeReportBulletList">
+            {cautions.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -359,6 +444,10 @@ export function StoreInvestigationReport({ report }) {
   if (!report) {
     return null;
   }
+
+  const detailTabs = buildDetailTabs(report);
+  const detailPanelTitle =
+    report.detailPanelTitle || "特定日・通常日 主力機種別成績と検証詳細";
 
   return (
     <>
@@ -394,12 +483,12 @@ export function StoreInvestigationReport({ report }) {
         <div className="tablePanelHeader">
           <div>
             <p className="sectionLabel">詳細データ</p>
-            <h2 className="tablePanelTitle">特定日・通常日 主力18機種別成績と検証詳細</h2>
+            <h2 className="tablePanelTitle">{detailPanelTitle}</h2>
           </div>
         </div>
 
         <div className="storeReportTabs" role="tablist" aria-label="調査レポート詳細の切り替え">
-          {DETAIL_TABS.map((tab) => {
+          {detailTabs.map((tab) => {
             const isSelected = activeTab === tab.key;
             return (
               <button
