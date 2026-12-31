@@ -287,12 +287,10 @@ function StoreListItem({
     .filter(Boolean)
     .join(" ");
   const normalizedMetaText = String(metaText ?? "").trim();
-  const hasReportBadge = Boolean(store?.hasInvestigationReport);
   const linkClassName = [
     "plainStoreLink",
     "storeRowLink",
     normalizedMetaText ? "storeRowLinkWithMeta" : "",
-    hasReportBadge ? "storeRowLinkWithBadge" : "",
   ]
     .filter(Boolean)
     .join(" ");
@@ -306,13 +304,10 @@ function StoreListItem({
       ) : null}
       <StoreFavoriteButton store={store} isFavorite={isFavorite} onToggle={onToggle} />
       <Link href={`/stores/${store.id}`} className={linkClassName} draggable={false}>
-        {normalizedMetaText || hasReportBadge ? (
+        {normalizedMetaText ? (
           <>
-            <span className="storeRowNameLine">
-              <span className="storeRowName">{store.storeName}</span>
-              {hasReportBadge ? <span className="storeReportBadge">調査レポート</span> : null}
-            </span>
-            {normalizedMetaText ? <span className="storeRowMeta">{normalizedMetaText}</span> : null}
+            <span className="storeRowName">{store.storeName}</span>
+            <span className="storeRowMeta">{normalizedMetaText}</span>
           </>
         ) : (
           store.storeName
