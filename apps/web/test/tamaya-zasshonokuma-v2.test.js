@@ -26,10 +26,10 @@ function shiftDate(dateText, days) {
   return date.toISOString().slice(0, 10);
 }
 
-test("玉屋409雑餉隈の既定共通ロジックが 玉屋雑餉隈式v2 に設定され既存ロジックも残っている", () => {
-  assert.equal(getDefaultHuntScoreLogicKey("玉屋409雑餉隈"), "tamaya-zasshonokuma-v2");
-  assert.equal(getDefaultHuntScoreLogicKey("玉屋雑餉隈"), "tamaya-zasshonokuma-v2");
-  assert.equal(getDefaultHuntScoreLogicKey("玉屋雑餉隈店"), "tamaya-zasshonokuma-v2");
+test("玉屋雑餉隈式v2が選択肢として維持されており既定は玉屋雑餉隈式v3へ引き継がれている", () => {
+  assert.equal(getDefaultHuntScoreLogicKey("玉屋409雑餉隈"), "tamaya-zasshonokuma-v3");
+  assert.equal(getDefaultHuntScoreLogicKey("玉屋雑餉隈"), "tamaya-zasshonokuma-v3");
+  assert.equal(getDefaultHuntScoreLogicKey("玉屋雑餉隈店"), "tamaya-zasshonokuma-v3");
 
   const detail = getHuntScoreLogicDetail("tamaya-zasshonokuma-v2");
   assert.equal(detail.key, "tamaya-zasshonokuma-v2");
@@ -84,7 +84,7 @@ test("玉屋雑餉隈式v2はジャグラー系の2-3日前急沈み・4日前�
   rows.push(createRow("ネオアイムジャグラーEX", dates[5], 71, { diff: -1500, games: 2500, bb: 4, rb: 3 }));
   rows.push(createRow("ネオアイムジャグラーEX", dates[6], 71, { diff: -1200, games: 2200, bb: 3, rb: 3 }));
 
-  const snapsBonusFalse = buildHuntScoreSnapshots(rows, rows, "玉屋409雑餉隈", "", "minrepo", {
+  const snapsBonusFalse = buildHuntScoreSnapshots(rows, rows, "玉屋409雑餉隈", "tamaya-zasshonokuma-v2", "minrepo", {
     targetDate: "2026-06-07",
     settingEstimateMode: "bonus",
     includeMachineEvaluationMetrics: false,

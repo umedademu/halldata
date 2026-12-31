@@ -69,23 +69,25 @@ test("全店舗で古いCookieやv2保存Cookieが残っていても常に各店
     ["GOGOアリーナ天神", "gogo-v2"],
     ["MJアリーナ干隈店", "mj-arena-hoshiguma"],
     ["MJアリーナ井尻店", "mj-arena-ijiri-c"],
+    ["MJアリーナ空港店", "mj-arena-airport-c"],
     ["プラザ3", "plaza3"],
-    ["Aパーク春日店", "apark-v3"],
+    ["Aパーク春日店", "apark-v31"],
     ["スロットまるみつ大橋店", "slot-marumitsu-ohashi-c"],
     ["プラザ天神", "plaza-tenjin"],
     ["HINODE大野城店", "hinode-onojo-f"],
-    ["玉屋409雑餉隈", "tamaya-zasshonokuma-v2"],
+    ["玉屋409雑餉隈", "tamaya-zasshonokuma-v3"],
     ["ワンダーランド南ヶ丘店", "wonderland-minamigaoka-d"],
+    ["ワンダーランド百年橋店", "wonderland-hyakunebashi"],
+    ["ビームヒカリ", "beam-hikari-store-common-v2"],
     ["荒江プラザ", "arae-plaza"],
     ["那珂川キング本店", "nakagawa-king"],
     ["スーパーハリウッド1120", "super-hollywood-1120"],
     ["エムザス小笹店", "mzas-ozasa"],
     ["123博多店", "123-hakata"],
-    ["ビームヒカリ", "beam-hikari-store-common-v1"],
     ["未登録テスト店舗", "apark"],
   ];
 
-  assert.equal(MIGRATED_STORE_DEFAULT_LOGIC_KEYS.size, 16);
+  assert.equal(MIGRATED_STORE_DEFAULT_LOGIC_KEYS.size, 19);
 
   for (const [storeName, expectedDefaultKey] of testStores) {
     const actualDefaultKey = getDefaultHuntScoreLogicKey(storeName);
@@ -223,7 +225,7 @@ test("機種別評価はロジックを既定ベスト1本へ固定しつつ、�
 
 test("店舗横断バックテストは各店舗それぞれのベスト既定ロジックで計算・事前計算再利用・クライアント絞込が整合する", () => {
   const stores = [
-    { id: "store-apark-kasuga", storeName: "Aパーク春日店", expectedLogicKey: "apark-v3" },
+    { id: "store-apark-kasuga", storeName: "Aパーク春日店", expectedLogicKey: "apark-v31" },
     {
       id: "store-wl-minamigaoka",
       storeName: "ワンダーランド南ヶ丘店",
@@ -355,7 +357,7 @@ test("店舗横断バックテストは各店舗それぞれのベスト既定�
       allMachineOptions: [
         { name: "マイジャグラーV", earliestDate: "2026-06-01", latestDate: "2026-06-14", slotCount: 2 },
       ],
-      huntScoreLogicKeys: ["apark-v3"],
+      huntScoreLogicKeys: ["apark-v31"],
       scoreDifferenceMode: "bonus",
       settingEstimateMode: "bonus",
       beamHikariNeoSpatialSelectionEnabled: false,

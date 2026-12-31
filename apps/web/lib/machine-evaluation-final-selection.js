@@ -2,6 +2,14 @@ const BEAM_HIKARI_STORE_NAME = "ビームヒカリ";
 const BEAM_HIKARI_STORE_COMMON_SIMPLE_LOGIC_KEY = "beam-hikari-store-common-v1s";
 const BEAM_HIKARI_NEO_FINAL_CONDITION_KEY = "neo-aim-beam-hikari-spatial-integrated";
 const BEAM_HIKARI_NEO_FINAL_SELECTOR_KEY = "beam-hikari-neo-spatial-integrated-v1";
+const BEAM_HIKARI_NEO_V2_LOGIC_KEY = "beam-hikari-neo-aim-v2";
+const BEAM_HIKARI_NEO_V2_FINAL_SELECTOR_KEY = "beam-hikari-neo-spatial-integrated-v2";
+const BEAM_HIKARI_NEO_V2_FINAL_BACKTEST = {
+  backtestLabel:
+    "全286日 / 286台 / RB1/272.3 / 合算1/131.1 / 平均+778.8枚 / 機械割104.57% / 勝率61.2%",
+  backtestPayoutRate: 104.57,
+  backtestRbDenominator: 272.3,
+};
 const BEAM_HIKARI_NEO_LOGIC_KEYS = new Set([
   "beam-hikari-neo-aim",
   "beam-hikari-neo-aim-normal",
@@ -486,13 +494,71 @@ function decorateBeamHikariNeoRows(rows, evaluationKey, selection) {
   });
 }
 
+function decorateBeamHikariNeoV2Rows(rows, evaluationKey) {
+  return rows.map((row) => {
+    const evaluation = row?.[evaluationKey];
+    if (evaluation?.logicKey !== BEAM_HIKARI_NEO_V2_LOGIC_KEY) {
+      return row;
+    }
+    const features = evaluation.features ?? {};
+    const ready = features.beamHikariNeoV2HistoryReady === true;
+    const finalRank = readFiniteNumber(features.beamHikariNeoV2SpatialRank, evaluation.rank ?? BEAM_HIKARI_NEO_MACHINE_COUNT);
+    const selected = ready && finalRank === 1;
+    const finalSelection = {
+      selectorKey: BEAM_HIKARI_NEO_V2_FINAL_SELECTOR_KEY,
+      enabled: true,
+      selected,
+      method: ready ? "spatial-v2" : "warmup",
+      status: selected ? "全日2列空間1位で採用" : ready ? "全日2列空間の次点" : "履歴不足",
+      isEventDate: features.beamHikariNeoV2IsEventDate === true,
+      finalRank,
+      rbGateCandidate: false,
+      spatialCandidate: features.beamHikariNeoV2SpatialCandidate === true,
+      placementSize: readFiniteNumber(features.beamHikariNeoV2PlacementSize),
+      support: readFiniteNumber(features.beamHikariNeoV2SpatialSupport),
+      supportRatio: readFiniteNumber(features.beamHikariNeoV2SupportRatio),
+      supportRatioMinimum: null,
+      baseValue: readFiniteNumber(features.beamHikariNeoV2RawScore),
+      machineRank: finalRank,
+      commonRank: null,
+    };
+    return {
+      ...row,
+      [evaluationKey]: {
+        ...evaluation,
+        rank: ready ? finalRank : null,
+        finalSelection,
+        bestMatchedBacktestPayoutRate: selected
+          ? BEAM_HIKARI_NEO_V2_FINAL_BACKTEST.backtestPayoutRate
+          : evaluation.bestMatchedBacktestPayoutRate ?? null,
+        features: {
+          ...features,
+          beamHikariNeoFinalSelectionEnabled: true,
+          beamHikariNeoFinalSelected: selected,
+          beamHikariNeoSpatialSupport: finalSelection.support,
+          beamHikariNeoSpatialSupportRatio: finalSelection.supportRatio,
+          beamHikariNeoFinalSelectionRank: finalRank,
+        },
+      },
+    };
+  });
+}
+
 export function applyBeamHikariNeoFinalSelection(snapshot, options = {}, evaluationKey = "machineEvaluation") {
-  if (options?.beamHikariNeoSpatialSelectionEnabled !== true) {
+  const rows = Array.isArray(snapshot?.rows) ? snapshot.rows : [];
+  if (!isBeamHikariStore(options?.storeName) || rows.length === 0) {
     return snapshot;
   }
 
-  const rows = Array.isArray(snapshot?.rows) ? snapshot.rows : [];
-  if (!isBeamHikariStore(options?.storeName) || rows.length === 0) {
+  const v2Rows = rows.filter((row) => row?.[evaluationKey]?.logicKey === BEAM_HIKARI_NEO_V2_LOGIC_KEY);
+  if (v2Rows.length > 0) {
+    return {
+      ...snapshot,
+      rows: decorateBeamHikariNeoV2Rows(rows, evaluationKey),
+    };
+  }
+
+  if (options?.beamHikariNeoSpatialSelectionEnabled !== true) {
     return snapshot;
   }
 
@@ -542,11 +608,15 @@ export function applyMachineEvaluationFinalSelection(
 }
 
 export function applyMachineEvaluationFinalSelectionRankingOrder(snapshot, options = {}) {
-  if (options?.beamHikariNeoSpatialSelectionEnabled !== true) {
+  const rows = Array.isArray(snapshot?.rows) ? snapshot.rows : [];
+  const hasV2FinalSelection = rows.some(
+    (row) =>
+      row?.machineEvaluation?.finalSelection?.selectorKey === BEAM_HIKARI_NEO_V2_FINAL_SELECTOR_KEY,
+  );
+  if (!hasV2FinalSelection && options?.beamHikariNeoSpatialSelectionEnabled !== true) {
     return snapshot;
   }
 
-  const rows = Array.isArray(snapshot?.rows) ? snapshot.rows : [];
   const targetEntries = rows
     .map((row, index) => ({
       index,
@@ -556,7 +626,8 @@ export function applyMachineEvaluationFinalSelectionRankingOrder(snapshot, optio
     .filter(
       (entry) =>
         entry.selection?.enabled === true &&
-        entry.selection?.selectorKey === BEAM_HIKARI_NEO_FINAL_SELECTOR_KEY,
+        (entry.selection?.selectorKey === BEAM_HIKARI_NEO_FINAL_SELECTOR_KEY ||
+          entry.selection?.selectorKey === BEAM_HIKARI_NEO_V2_FINAL_SELECTOR_KEY),
     );
   if (targetEntries.length < 2) {
     return snapshot;

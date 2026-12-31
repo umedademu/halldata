@@ -728,8 +728,8 @@ test("事前計算スナップショットの生成・検証・複数ロジッ�
       [102, "マイジャグラーV"],
       [201, "ネオアイムジャグラーEX"],
       [202, "ネオアイムジャグラーEX"],
-      [301, "ゴーゴージャグラー３"],
-      [302, "ゴーゴージャグラー３"],
+      [301, "ファンキージャグラー２ＫＴ"],
+      [302, "ファンキージャグラー２ＫＴ"],
     ]) {
       rows.push(
         buildSlotRow({
@@ -761,12 +761,12 @@ test("事前計算スナップショットの生成・検証・複数ロジッ�
     machines: [
       { machineName: "マイジャグラーV", earliestDate: "2026-06-01", latestDate: "2026-06-16", slotCount: 2 },
       { machineName: "ネオアイムジャグラーEX", earliestDate: "2026-06-01", latestDate: "2026-06-16", slotCount: 2 },
-      { machineName: "ゴーゴージャグラー３", earliestDate: "2026-06-01", latestDate: "2026-06-16", slotCount: 2 },
+      { machineName: "ファンキージャグラー２ＫＴ", earliestDate: "2026-06-01", latestDate: "2026-06-16", slotCount: 2 },
     ],
   };
 
   assert.deepEqual(listDefaultPrecomputeLogicKeysForStore("ビームヒカリ"), [
-    "beam-hikari-store-common-v1",
+    "beam-hikari-store-common-v2",
   ]);
   assert.equal(
     buildPrecomputedBacktestSnapshotPath("store-test-apark", "apark", "bonus", "bonus"),
@@ -791,7 +791,7 @@ test("事前計算スナップショットの生成・検証・複数ロジッ�
   const [aparkFile, lossDaysFile] = precomputedFiles;
   const defaultEvalSettings = buildStoreMachineEvaluationSettings(
     "Aパーク春日店",
-    ["マイジャグラーV", "ネオアイムジャグラーEX", "ゴーゴージャグラー３"],
+    ["マイジャグラーV", "ネオアイムジャグラーEX", "ファンキージャグラー２ＫＴ"],
     {},
   );
   const expectedEvalSig = buildMachineEvaluationSettingsSignature(defaultEvalSettings);
@@ -911,7 +911,7 @@ test("事前計算スナップショットの生成・検証・複数ロジッ�
     startDate: "2026-06-05",
     endDate: "2026-06-16",
     machineNames: ["マイジャグラーV", "ネオアイムジャグラーEX"],
-    machineOrder: ["マイジャグラーV", "ネオアイムジャグラーEX", "ゴーゴージャグラー３"],
+    machineOrder: ["マイジャグラーV", "ネオアイムジャグラーEX", "ファンキージャグラー２ＫＴ"],
     machineTouched: true,
     huntScoreLogicKeys: ["apark", "loss-days-5"],
     logicConditionMode: "and",

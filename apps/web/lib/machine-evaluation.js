@@ -6131,6 +6131,11 @@ const MACHINE_EVALUATION_DEFINITIONS = [
         "mega-beam-asakura-neo-wide55",
       ),
       buildLogicVariant(
+        "beam-hikari-neo-aim-v2",
+        "ネオアイムビームヒカリ式v2（100点＋全日2列空間）",
+        "beam-hikari-neo-v2-spatial-rank1",
+      ),
+      buildLogicVariant(
         "beam-hikari-neo-aim",
         "ネオアイムビームヒカリ式（RB優先＋全体配置）",
         "beam-hikari-spatial-integrated",
@@ -13631,6 +13636,91 @@ const MACHINE_EVALUATION_DEFINITIONS = [
         ["beam-hikari-neo-aim", "beam-hikari-neo-aim-normal", "beam-hikari-neo-aim-event"],
       ),
       buildCondition(
+        "beam-hikari-neo-v2-spatial-rank1",
+        "本命：全日2列空間1位（毎日1台）",
+        "286日 / 286台 / 104.57% / RB1/272.3 / 合算1/131.1 / 平均+778.8枚 / 勝率61.2%",
+        {
+          rankMax: 1,
+          requiredFlags: ["beamHikariNeoV2HistoryReady"],
+        },
+        ["beam-hikari-neo-aim-v2"],
+      ),
+      buildCondition(
+        "beam-hikari-neo-v2-spatial-rank1-danger0",
+        "本命厳選：空間1位＋危険0",
+        "278日 / 278台 / 104.62% / RB1/273.1 / 合算1/131.1 / 平均+788.8枚 / 勝率62.6%",
+        {
+          rankMax: 1,
+          maxDanger: 0,
+          requiredFlags: ["beamHikariNeoV2HistoryReady"],
+        },
+        ["beam-hikari-neo-aim-v2"],
+      ),
+      buildCondition(
+        "beam-hikari-neo-v2-spatial-strong",
+        "強：空間1位＋2連敗以上＋前2日角度-300以下＋危険0",
+        "224日 / 224台 / 104.68% / RB1/273.1 / 合算1/130.9 / 平均+794.7枚 / 勝率63.4%",
+        {
+          rankMax: 1,
+          maxDanger: 0,
+          requiredFlags: ["beamHikariNeoV2HistoryReady", "beamHikariNeoV2StrongCondition"],
+        },
+        ["beam-hikari-neo-aim-v2"],
+      ),
+      buildCondition(
+        "beam-hikari-neo-v2-free-max1",
+        "最本命・自由MAX①：空間1位＋前日高内容同列隣＋危険0",
+        "116日 / 116台 / 104.70% / RB1/274.3 / 合算1/131.0 / 平均+852.1枚 / 勝率69.8%",
+        {
+          rankMax: 1,
+          maxDanger: 0,
+          requiredFlags: ["beamHikariNeoV2HistoryReady", "beamHikariNeoV2Adj1PrevHc"],
+        },
+        ["beam-hikari-neo-aim-v2"],
+      ),
+      buildCondition(
+        "beam-hikari-neo-v2-free-max2",
+        "自由MAX②：空間1位＋前2日ボ22回以下＋2連敗以上＋危険0",
+        "251日 / 251台 / 104.67% / RB1/273.6 / 合算1/131.0 / 平均+790.4枚 / 勝率62.2%",
+        {
+          rankMax: 1,
+          maxDanger: 0,
+          requiredFlags: ["beamHikariNeoV2HistoryReady", "beamHikariNeoV2FreeMax2"],
+        },
+        ["beam-hikari-neo-aim-v2"],
+      ),
+      buildCondition(
+        "beam-hikari-neo-v2-spatial-top2",
+        "準本命：全日2列空間上位2位以内",
+        "286日 / 572台 / 103.66% / RB1/276.8 / 合算1/133.6 / 平均+616.5枚 / 勝率60.5%",
+        {
+          rankMax: 2,
+          requiredFlags: ["beamHikariNeoV2HistoryReady"],
+        },
+        ["beam-hikari-neo-aim-v2"],
+      ),
+      buildCondition(
+        "beam-hikari-neo-v2-spatial-top3",
+        "広め：全日2列空間上位3位以内",
+        "286日 / 858台 / 103.37% / RB1/280.6 / 合算1/134.8 / 平均+553.3枚 / 勝率59.3%",
+        {
+          rankMax: 3,
+          requiredFlags: ["beamHikariNeoV2HistoryReady"],
+        },
+        ["beam-hikari-neo-aim-v2"],
+      ),
+      buildCondition(
+        "beam-hikari-neo-v2-single80-danger0",
+        "単体列：単体80点以上＋危険0",
+        "485台 / 103.10% / RB1/290.4 / 合算1/136.7 / 平均+464.0枚 / 勝率55.1%",
+        {
+          minScore: 80,
+          maxDanger: 0,
+          requiredFlags: ["beamHikariNeoV2HistoryReady"],
+        },
+        ["beam-hikari-neo-aim-v2"],
+      ),
+      buildCondition(
         "beam-hikari-compromise-low-exposure",
         "妥協：2日低稼働不遇",
         "501件 / 102.90% / RB1/293.9 / p56 30.1%",
@@ -15852,8 +15942,6 @@ function getDefaultSetting(definition, storeName) {
     defaultLogic = findLogicDefinition(definition, "mj-kurume-gogo");
   } else if (isMjArenaKurumeStore(storeName) && definition.machineKey === "neo-aim") {
     defaultLogic = findLogicDefinition(definition, "mj-kurume-neo-aim");
-  } else if (isMjArenaAirportStore(storeName) && definition.machineKey === "neo-aim") {
-    defaultLogic = findLogicDefinition(definition, "mj-airport-neo-aim");
   } else if (isMjArenaItazukeStore(storeName) && definition.machineKey === "neo-aim") {
     defaultLogic = findLogicDefinition(definition, MJ_ITAZUKE_NEO_AIM_LOGIC_KEY);
   } else if (isMegaBeamAsakuraStore(storeName) && definition.machineKey === "neo-aim") {
@@ -16015,17 +16103,11 @@ function getDefaultSetting(definition, storeName) {
   } else if (isSlotMarumitsuOhashiStore(storeName) && definition.machineKey === "neo-aim") {
     defaultLogic = findLogicDefinition(definition, "slot-marumitsu-ohashi-neo-aim");
   } else if (isBeamHikariStore(storeName) && definition.machineKey === "neo-aim") {
-    defaultLogic = findLogicDefinition(definition, "beam-hikari-neo-aim");
-  } else if (isBeamHikariStore(storeName) && definition.machineKey === "okidoki-gorgeous30") {
-    defaultLogic = findLogicDefinition(definition, "beam-hikari-okidoki-gorgeous30");
-  } else if (isBeamHikariStore(storeName) && definition.machineKey === "okidoki-black") {
-    defaultLogic = findLogicDefinition(definition, "beam-hikari-okidoki-black");
+    defaultLogic = findLogicDefinition(definition, "beam-hikari-neo-aim-v2");
   } else if (isBeamHikariStore(storeName) && definition.machineKey === "million-god") {
     defaultLogic = findLogicDefinition(definition, "beam-hikari-million-god");
   } else if (isBeamHikariStore(storeName) && definition.machineKey === "tokyo-ghoul") {
     defaultLogic = findLogicDefinition(definition, "beam-hikari-tokyo-ghoul");
-  } else if (isBeamHikariStore(storeName) && definition.machineKey === "valvrave2") {
-    defaultLogic = findLogicDefinition(definition, "beam-hikari-valvrave2");
   } else if (isBeamHikariStore(storeName) && definition.machineKey === "kabaneri-kaimon") {
     defaultLogic = findLogicDefinition(definition, "beam-hikari-kabaneri-kaimon");
   } else if (isBeamHikariStore(storeName) && definition.machineKey === "funky") {
@@ -16044,10 +16126,6 @@ function getDefaultSetting(definition, storeName) {
     defaultLogic = findLogicDefinition(definition, "beam-hikari-monkey");
   } else if (isBeamHikariStore(storeName) && definition.machineKey === "hokuto-tensei") {
     defaultLogic = findLogicDefinition(definition, "beam-hikari-hokuto-tensei");
-  } else if (isBeamHikariStore(storeName) && definition.machineKey === "hokuto-base") {
-    defaultLogic = findLogicDefinition(definition, "beam-hikari-hokuto-base");
-  } else if (isBeamHikariStore(storeName) && definition.machineKey === "smart-hanabi") {
-    defaultLogic = findLogicDefinition(definition, "beam-hikari-smart-hanabi");
   } else if (isAparkYakatabaruStore(storeName) && definition.machineKey === "neo-aim") {
     defaultLogic = findLogicDefinition(definition, "apark-yakatabaru-neo-aim");
   } else if (isAparkYakatabaruStore(storeName) && definition.machineKey === "my") {
@@ -16058,8 +16136,10 @@ function getDefaultSetting(definition, storeName) {
     defaultLogic = findLogicDefinition(definition, "apark-yakatabaru-happy");
   } else if (isAparkYakatabaruStore(storeName) && definition.machineKey === "ultra-miracle") {
     defaultLogic = findLogicDefinition(definition, "apark-yakatabaru-ultra-miracle");
-  } else if (isAparkKasugaStore(storeName)) {
-    defaultLogic = findLogicDefinition(definition, definition.logicKey);
+  } else if (isAparkKasugaStore(storeName) && definition.machineKey === "funky") {
+    defaultLogic = findLogicDefinition(definition, "apark-funky");
+  } else if (isAparkKasugaStore(storeName) && definition.machineKey === "monkey") {
+    defaultLogic = findLogicDefinition(definition, "apark-monkey");
   }
 
   if (!defaultLogic) {
@@ -25218,6 +25298,41 @@ function buildMachineSpecificFeatureState(definition, metrics, features, row = n
         dangerCount: dangerFlags.filter(Boolean).length,
       };
     };
+
+    if (activeLogicKey === "beam-hikari-neo-aim-v2") {
+      const v2 = metrics?.beamHikariNeoAimV2 ?? null;
+      const beamHikariNeoV2HistoryReady = v2?.historyReady === true;
+      const dangerCount = Number.isFinite(v2?.dangerCount) ? v2.dangerCount : 0;
+      const ls = Number.isFinite(v2?.ls) ? v2.ls : 0;
+      const ang2 = Number.isFinite(v2?.ang2) ? v2.ang2 : 0;
+      const bon2 = Number.isFinite(v2?.bon2) ? v2.bon2 : 999;
+      const beamHikariNeoV2StrongCondition = ls >= 2 && ang2 <= -300;
+      const beamHikariNeoV2Adj1PrevHc = v2?.adj1PrevHc === true;
+      const beamHikariNeoV2FreeMax2 = bon2 <= 22 && ls >= 2;
+      return {
+        ...features,
+        beamHikariNeoV2HistoryReady,
+        beamHikariNeoV2SpatialRank: Number.isFinite(v2?.spatialRank) ? v2.spatialRank : null,
+        beamHikariNeoV2SpatialSupport: Number.isFinite(v2?.spatialSupport) ? v2.spatialSupport : null,
+        beamHikariNeoV2SpatialCandidate: v2?.spatialCandidate === true,
+        beamHikariNeoV2SupportRatio: Number.isFinite(v2?.supportRatio) ? v2.supportRatio : null,
+        beamHikariNeoV2PlacementSize: Number.isFinite(v2?.placementSize) ? v2.placementSize : null,
+        beamHikariNeoV2IsEventDate: v2?.isEventDate === true,
+        beamHikariNeoV2RawScore: Number.isFinite(v2?.rawScore) ? v2.rawScore : 0,
+        beamHikariNeoV2DispScore: Number.isFinite(v2?.dispScore) ? v2.dispScore : 0,
+        beamHikariNeoV2StrongCondition,
+        beamHikariNeoV2Adj1PrevHc,
+        beamHikariNeoV2FreeMax2,
+        treatmentDone: dangerCount > 0,
+        lowConfidence: !beamHikariNeoV2HistoryReady,
+        boostCount:
+          (ls >= 2 ? 1 : 0) +
+          (ang2 <= -300 ? 1 : 0) +
+          (bon2 <= 22 ? 1 : 0) +
+          (beamHikariNeoV2Adj1PrevHc ? 1 : 0),
+        dangerCount,
+      };
+    }
 
     if (activeLogicKey === "beam-hikari-neo-aim") {
       return buildBeamHikariNeoFeatureState(activeLogicKey);
@@ -36446,6 +36561,17 @@ function calculateMachineScore(definition, metrics, features) {
       );
     }
 
+    if (activeLogicKey === "beam-hikari-neo-aim-v2") {
+      const v2 = metrics?.beamHikariNeoAimV2 ?? null;
+      if (!v2 || v2.historyReady !== true) {
+        return { score: 0, rawScore: 0 };
+      }
+      return {
+        score: Number.isFinite(v2.dispScore) ? v2.dispScore : 0,
+        rawScore: Number.isFinite(v2.rawScore) ? v2.rawScore : 0,
+      };
+    }
+
     if (
       activeLogicKey === "beam-hikari-neo-aim" ||
       activeLogicKey === "beam-hikari-neo-aim-event" ||
@@ -43053,9 +43179,7 @@ function buildBeamHikariDateSetting(definition, dateText, options = {}) {
   const isEventDate = applyMachineEvaluationDayMode(isBeamHikariEventDate(dateText), options);
   const logicKey =
     definition?.machineKey === "neo-aim"
-      ? isEventDate
-        ? "beam-hikari-neo-aim-event"
-        : "beam-hikari-neo-aim-normal"
+      ? "beam-hikari-neo-aim-v2"
       : definition?.machineKey === "funky"
         ? isEventDate
           ? "beam-hikari-funky-event"
@@ -43088,10 +43212,6 @@ function buildBeamHikariDateSetting(definition, dateText, options = {}) {
                     ? isEventDate
                       ? "beam-hikari-hokuto-tensei-event"
                       : "beam-hikari-hokuto-tensei-normal"
-                    : definition?.machineKey === "hokuto-base"
-                      ? isEventDate
-                        ? "beam-hikari-hokuto-base-event"
-                        : "beam-hikari-hokuto-base-normal"
         : "";
   if (!logicKey) {
     return null;
@@ -43281,7 +43401,6 @@ function resolveRankingDateSpecificSetting(definition, setting, options = {}) {
       "ultra-miracle",
       "monkey",
       "hokuto-tensei",
-      "hokuto-base",
     ].includes(definition?.machineKey)
   ) {
     return setting;
@@ -43291,6 +43410,16 @@ function resolveRankingDateSpecificSetting(definition, setting, options = {}) {
 }
 
 function resolveRankingBaseSetting(definition, setting, options = {}) {
+  if (
+    isBeamHikariStore(options?.storeName) &&
+    ((definition?.machineKey === "monkey" && setting?.logicKey === "beam-hikari-monkey") ||
+      (definition?.machineKey === "hokuto-tensei" &&
+        setting?.logicKey === "beam-hikari-hokuto-tensei"))
+  ) {
+    const targetDate = readRankingTargetDate(options?.snapshot);
+    return buildBeamHikariDateSetting(definition, targetDate, options) ?? setting;
+  }
+
   if (
     options?.dateSpecificRanking &&
     isBeamHikariStore(options?.storeName) &&
@@ -43304,18 +43433,13 @@ function resolveRankingBaseSetting(definition, setting, options = {}) {
       "ultra-miracle",
       "monkey",
       "hokuto-tensei",
-      "hokuto-base",
-      "smart-hanabi",
-      "okidoki-gorgeous30",
-      "okidoki-black",
       "million-god",
       "tokyo-ghoul",
-      "valvrave2",
       "kabaneri-kaimon",
     ].includes(definition?.machineKey)
   ) {
     const baseLogicKeyByMachineKey = {
-      "neo-aim": "beam-hikari-neo-aim",
+      "neo-aim": "beam-hikari-neo-aim-v2",
       funky: "beam-hikari-funky",
       gogo: "beam-hikari-gogo",
       my: "beam-hikari-my",
@@ -43324,13 +43448,8 @@ function resolveRankingBaseSetting(definition, setting, options = {}) {
       "ultra-miracle": "beam-hikari-ultra",
       monkey: "beam-hikari-monkey",
       "hokuto-tensei": "beam-hikari-hokuto-tensei",
-      "hokuto-base": "beam-hikari-hokuto-base",
-      "smart-hanabi": "beam-hikari-smart-hanabi",
-      "okidoki-gorgeous30": "beam-hikari-okidoki-gorgeous30",
-      "okidoki-black": "beam-hikari-okidoki-black",
       "million-god": "beam-hikari-million-god",
       "tokyo-ghoul": "beam-hikari-tokyo-ghoul",
-      "valvrave2": "beam-hikari-valvrave2",
       "kabaneri-kaimon": "beam-hikari-kabaneri-kaimon",
     };
     const logic = findLogicDefinition(definition, baseLogicKeyByMachineKey[definition.machineKey]);
@@ -43493,20 +43612,6 @@ function buildDaySpecificEvaluationForRow(row, options = {}) {
     };
   }
 
-  if (isMjArenaAirportStore(options?.storeName) && definition?.machineKey === "neo-aim") {
-    const isEventDate = applyMachineEvaluationDayMode(readTargetEventFlag(row) === true, options);
-    const setting = buildMjArenaAirportDateSetting(definition, isEventDate);
-    const evaluation = buildEvaluationForRowWithSetting(row, definition, setting, options);
-    if (!evaluation) {
-      return null;
-    }
-
-    return {
-      ...evaluation,
-      displayLabel: isEventDate ? "特定日" : "通常日",
-    };
-  }
-
   if (isPlaza3Store(options?.storeName) && definition?.machineKey === "neo-aim") {
     const isEventDate = applyMachineEvaluationDayMode(readTargetEventFlag(row) === true, options);
     const setting = buildPlaza3DateSetting(definition, isEventDate);
@@ -43561,7 +43666,6 @@ function buildDaySpecificEvaluationForRow(row, options = {}) {
       "ultra-miracle",
       "monkey",
       "hokuto-tensei",
-      "hokuto-base",
     ].includes(definition?.machineKey)
   ) {
     return null;
@@ -43615,9 +43719,101 @@ function readBestMatchedBacktestPayoutRate(matchedConditions) {
   return values.length > 0 ? Math.max(...values) : null;
 }
 
+const BEAM_HIKARI_AT_WARMUP_FALLBACK_LOGIC_KEYS = new Set([
+  "beam-hikari-million-god",
+  "beam-hikari-monkey",
+  "beam-hikari-monkey-normal",
+  "beam-hikari-monkey-event",
+  "beam-hikari-hokuto-tensei",
+  "beam-hikari-hokuto-tensei-normal",
+  "beam-hikari-hokuto-tensei-event",
+]);
+
+function applyBeamHikariAtWarmupFallback(rows, evaluationKey = "machineEvaluation") {
+  const groupsByMachine = new Map();
+  for (let index = 0; index < rows.length; index += 1) {
+    const row = rows[index];
+    const evaluation = row?.[evaluationKey];
+    if (!evaluation || !BEAM_HIKARI_AT_WARMUP_FALLBACK_LOGIC_KEYS.has(evaluation.logicKey)) {
+      continue;
+    }
+    const machineKey = normalizeText(row?.machineName);
+    if (!groupsByMachine.has(machineKey)) {
+      groupsByMachine.set(machineKey, []);
+    }
+    groupsByMachine.get(machineKey).push(index);
+  }
+
+  let updatedRows = rows;
+  for (const indexes of groupsByMachine.values()) {
+    if (indexes.length === 0) {
+      continue;
+    }
+    const allZero = indexes.every(
+      (idx) => (readNullableNumber(rows[idx]?.[evaluationKey]?.score) ?? 0) <= 0,
+    );
+    if (!allZero) {
+      continue;
+    }
+    const hasPositiveFallback = indexes.some(
+      (idx) =>
+        (readNullableNumber(rows[idx]?.machineEvaluationMetrics?.beamHikariAtV2AScore) ?? 0) > 0,
+    );
+    if (!hasPositiveFallback) {
+      continue;
+    }
+    if (updatedRows === rows) {
+      updatedRows = [...rows];
+    }
+    for (const idx of indexes) {
+      const row = updatedRows[idx];
+      const evaluation = row[evaluationKey];
+      const v2aRaw = readNullableNumber(row?.machineEvaluationMetrics?.beamHikariAtV2AScore);
+      if (v2aRaw === null) {
+        continue;
+      }
+      updatedRows[idx] = {
+        ...row,
+        [evaluationKey]: {
+          ...evaluation,
+          score: Math.round(clamp(v2aRaw, 0, 100)),
+          rawScore: v2aRaw,
+          features: {
+            ...(evaluation.features ?? {}),
+            beamHikariAtWarmupFallback: true,
+          },
+        },
+      };
+    }
+  }
+  return updatedRows;
+}
+
 function compareMachineEvaluationRows(left, right, evaluationKey = "machineEvaluation") {
-  const leftScore = readNullableNumber(left?.[evaluationKey]?.score);
-  const rightScore = readNullableNumber(right?.[evaluationKey]?.score);
+  const leftEval = left?.[evaluationKey];
+  const rightEval = right?.[evaluationKey];
+  if (
+    leftEval?.logicKey === "beam-hikari-neo-aim-v2" &&
+    rightEval?.logicKey === "beam-hikari-neo-aim-v2"
+  ) {
+    const leftSpatialRank = readNullableNumber(leftEval?.features?.beamHikariNeoV2SpatialRank);
+    const rightSpatialRank = readNullableNumber(rightEval?.features?.beamHikariNeoV2SpatialRank);
+    if (leftSpatialRank !== null && rightSpatialRank !== null && leftSpatialRank !== rightSpatialRank) {
+      return leftSpatialRank - rightSpatialRank;
+    }
+  }
+  if (
+    leftEval?.features?.beamHikariAtWarmupFallback === true &&
+    rightEval?.features?.beamHikariAtWarmupFallback === true
+  ) {
+    const leftRaw = readNullableNumber(leftEval?.rawScore);
+    const rightRaw = readNullableNumber(rightEval?.rawScore);
+    if (leftRaw !== null && rightRaw !== null && Math.abs(rightRaw - leftRaw) > 0.000000001) {
+      return rightRaw - leftRaw;
+    }
+  }
+  const leftScore = readNullableNumber(leftEval?.score);
+  const rightScore = readNullableNumber(rightEval?.score);
   if (leftScore !== null || rightScore !== null) {
     const scoreDiff = (rightScore ?? Number.NEGATIVE_INFINITY) - (leftScore ?? Number.NEGATIVE_INFINITY);
     if (Math.abs(scoreDiff) > 0.000000001) {
@@ -43633,7 +43829,7 @@ function compareMachineEvaluationRows(left, right, evaluationKey = "machineEvalu
   );
 }
 
-function attachMachineEvaluationRanks(rows, evaluationKey = "machineEvaluation") {
+function attachMachineEvaluationRanks(rows, evaluationKey = "machineEvaluation", options = {}) {
   const rowsByMachineName = new Map();
 
   for (const row of rows) {
@@ -43679,6 +43875,12 @@ function attachMachineEvaluationRanks(rows, evaluationKey = "machineEvaluation")
     if (
       row[evaluationKey]?.logicKey === WONDERLAND_MINAMIGAOKA_GOGO_LOGIC_KEY &&
       !row[evaluationKey]?.features?.wonderlandMinamigaokaGogoHistoryReady
+    ) {
+      continue;
+    }
+    if (
+      row[evaluationKey]?.logicKey === "beam-hikari-neo-aim-v2" &&
+      !row[evaluationKey]?.features?.beamHikariNeoV2HistoryReady
     ) {
       continue;
     }
@@ -43777,7 +43979,9 @@ function attachMachineEvaluationRanks(rows, evaluationKey = "machineEvaluation")
       updatedEvaluation.logicKey === WONDERLAND_MINAMIGAOKA_MISTER_LOGIC_KEY ||
       updatedEvaluation.logicKey === WONDERLAND_MINAMIGAOKA_GIRLS_LOGIC_KEY ||
       updatedEvaluation.logicKey === WONDERLAND_MINAMIGAOKA_HAPPY_LOGIC_KEY ||
-      updatedEvaluation.logicKey === "wonderland-minamigaoka-hokuto-tensei";
+      updatedEvaluation.logicKey === "wonderland-minamigaoka-hokuto-tensei" ||
+      updatedEvaluation.logicKey === "beam-hikari-neo-aim-v2" ||
+      updatedEvaluation.features?.beamHikariAtWarmupFallback === true;
     const useDenseRank =
       updatedEvaluation.logicKey === WONDERLAND_MINAMIGAOKA_FUNKY_LOGIC_KEY ||
       updatedEvaluation.logicKey === "hinode-onojo-my" ||
@@ -43812,18 +44016,29 @@ function attachMachineEvaluationRanks(rows, evaluationKey = "machineEvaluation")
         nextGap: 0,
       };
     }
-    const matchedConditions = buildMatchedConditionSummaries(
-      definition,
-      rankedEvaluation.logicKey,
-      rankedEvaluation,
-      row,
-    );
-    const matchesAdoption = applyMachineEvaluationBacktestAdoptionOverride(
-      row,
-      rankedEvaluation,
-      condition,
-      matchesCondition(condition?.matcher, rankedEvaluation),
-    );
+    const suppressBeamHikariTokyoGhoulNormalDay =
+      rankedEvaluation.logicKey === "beam-hikari-tokyo-ghoul" &&
+      isBeamHikariStore(options?.storeName) &&
+      !applyMachineEvaluationDayMode(
+        isBeamHikariEventDate(readRankingTargetDate(options?.snapshot)),
+        options,
+      );
+    const matchedConditions = suppressBeamHikariTokyoGhoulNormalDay
+      ? []
+      : buildMatchedConditionSummaries(
+          definition,
+          rankedEvaluation.logicKey,
+          rankedEvaluation,
+          row,
+        );
+    const matchesAdoption = suppressBeamHikariTokyoGhoulNormalDay
+      ? false
+      : applyMachineEvaluationBacktestAdoptionOverride(
+          row,
+          rankedEvaluation,
+          condition,
+          matchesCondition(condition?.matcher, rankedEvaluation),
+        );
     return {
       ...row,
       [evaluationKey]: {
@@ -43855,15 +44070,21 @@ export function decorateSnapshotsWithMachineEvaluation(snapshots, settingRows = 
         snapshot,
       }),
     }));
+    const rowsWithWarmupFallback = applyBeamHikariAtWarmupFallback(
+      applyBeamHikariAtWarmupFallback(rowsWithEvaluation, "machineEvaluation"),
+      "machineEvaluationDaySpecific",
+    );
     const rowsWithMachineEvaluationRanks = attachMachineEvaluationRanks(
-      rowsWithEvaluation,
+      rowsWithWarmupFallback,
       "machineEvaluation",
+      { ...options, snapshot },
     );
     const snapshotWithEvaluationRanks = {
       ...snapshot,
       rows: attachMachineEvaluationRanks(
         rowsWithMachineEvaluationRanks,
         "machineEvaluationDaySpecific",
+        { ...options, snapshot },
       ),
     };
     const snapshotWithFinalSelection = applyMachineEvaluationFinalSelection(

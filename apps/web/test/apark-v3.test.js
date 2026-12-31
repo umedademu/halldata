@@ -20,8 +20,8 @@ function createRow(machineName, targetDate, slotNumber, { diff, games, bb, rb })
   };
 }
 
-test("Aパーク春日店の既定共通ロジックが Aパーク春日式v3.0 に設定され既存ロジックも維持されている", () => {
-  assert.equal(getDefaultHuntScoreLogicKey("Aパーク春日店"), "apark-v3");
+test("Aパーク春日式v3.0が選択肢として維持されており既定はAパーク春日式v3.1へ引き継がれている", () => {
+  assert.equal(getDefaultHuntScoreLogicKey("Aパーク春日店"), "apark-v31");
 
   const detail = getHuntScoreLogicDetail("apark-v3");
   assert.equal(detail.key, "apark-v3");
@@ -75,7 +75,7 @@ test("Aパーク春日式v3.0はジャグラー系の連敗・未返済・BIG欠
     );
   }
 
-  const snapsBonusFalse = buildHuntScoreSnapshots(rows, rows, "Aパーク春日店", "", "minrepo", {
+  const snapsBonusFalse = buildHuntScoreSnapshots(rows, rows, "Aパーク春日店", "apark-v3", "minrepo", {
     targetDate: "2026-06-07",
     settingEstimateMode: "bonus",
     includeMachineEvaluationMetrics: false,

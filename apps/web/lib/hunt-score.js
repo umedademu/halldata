@@ -22,6 +22,40 @@ import {
   calculateAparkKasugaV3HuntScore,
 } from "./store-common-logics/apark-v3.js";
 import {
+  APARK_KASUGA_V31_HISTORY_WINDOW_DAYS,
+  APARK_KASUGA_V31_LOGIC_KEY,
+  APARK_KASUGA_V31_LOGIC_NAME,
+  APARK_KASUGA_V31_WINDOW_DAYS,
+  buildAparkKasugaV31Metrics,
+  calculateAparkKasugaV31HuntScore,
+} from "./store-common-logics/apark-v31.js";
+import {
+  BEAM_HIKARI_V2_HISTORY_WINDOW_DAYS,
+  BEAM_HIKARI_V2_LOGIC_KEY,
+  BEAM_HIKARI_V2_LOGIC_NAME,
+  BEAM_HIKARI_V2_WINDOW_DAYS,
+  buildBeamHikariAtV2AScoreByDate,
+  buildBeamHikariNeoAimV2ByDate,
+  buildBeamHikariV2ScoreByDate,
+  calculateBeamHikariV2HuntScore,
+} from "./store-common-logics/beam-hikari-v2.js";
+import {
+  MJ_ARENA_AIRPORT_C_HISTORY_WINDOW_DAYS,
+  MJ_ARENA_AIRPORT_C_LOGIC_KEY,
+  MJ_ARENA_AIRPORT_C_LOGIC_NAME,
+  MJ_ARENA_AIRPORT_C_WINDOW_DAYS,
+  buildMjArenaAirportCScoreByDate,
+  calculateMjArenaAirportCHuntScore,
+} from "./store-common-logics/mj-arena-airport-c.js";
+import {
+  WONDERLAND_HYAKUNEBASHI_HISTORY_WINDOW_DAYS,
+  WONDERLAND_HYAKUNEBASHI_LOGIC_KEY,
+  WONDERLAND_HYAKUNEBASHI_LOGIC_NAME,
+  WONDERLAND_HYAKUNEBASHI_WINDOW_DAYS,
+  buildWonderlandHyakunebashiScoreByDate,
+  calculateWonderlandHyakunebashiHuntScore,
+} from "./store-common-logics/wonderland-hyakunebashi.js";
+import {
   PLAZA_HAKATA_V2_HISTORY_WINDOW_DAYS,
   PLAZA_HAKATA_V2_LOGIC_KEY,
   PLAZA_HAKATA_V2_LOGIC_NAME,
@@ -62,6 +96,15 @@ import {
   buildTamayaZasshonokumaV2Metrics,
   calculateTamayaZasshonokumaV2HuntScore,
 } from "./store-common-logics/tamaya-zasshonokuma-v2.js";
+import {
+  TAMAYA_ZASSHONOKUMA_V3_HISTORY_WINDOW_DAYS,
+  TAMAYA_ZASSHONOKUMA_V3_LOGIC_KEY,
+  TAMAYA_ZASSHONOKUMA_V3_LOGIC_NAME,
+  TAMAYA_ZASSHONOKUMA_V3_WINDOW_DAYS,
+  buildTamayaZasshonokumaV3MachineBaselinesByDate,
+  buildTamayaZasshonokumaV3Metrics,
+  calculateTamayaZasshonokumaV3HuntScore,
+} from "./store-common-logics/tamaya-zasshonokuma-v3.js";
 import {
   MJ_ARENA_IJIRI_C_HISTORY_WINDOW_DAYS,
   MJ_ARENA_IJIRI_C_LOGIC_KEY,
@@ -264,6 +307,48 @@ const OTHER_TARGET_MACHINES = [
     name: "A-SLOT+異世界かるてっとBT",
     aliases: ["A-SLOT+ 異世界かるてっとBT", "A-SLOT+異世界かるてっとＢＴ"],
   },
+  {
+    name: "L戦国乙女5 業火を穿つ宿焔の双刃",
+    aliases: ["L戦国乙女5", "スマスロ戦国乙女5"],
+  },
+  {
+    name: "スマスロ リコリス・リコイル",
+    aliases: ["スマスロリコリス・リコイル", "Lリコリス・リコイル"],
+  },
+  {
+    name: "Lパチスロからくりサーカス2",
+    aliases: ["L パチスロからくりサーカス2", "Lパチスロからくりサーカス２"],
+  },
+  {
+    name: "スマスロ ゴッドイーター リザレクション",
+    aliases: ["スマスロゴッドイーターリザレクション"],
+  },
+  {
+    name: "スマスロ モンスターハンターライズ",
+    aliases: ["スマスロモンスターハンターライズ"],
+  },
+  {
+    name: "スマスロ モンスターハンターライズ:サンブレイク",
+    aliases: ["スマスロモンスターハンターライズ:サンブレイク"],
+  },
+  {
+    name: "Lパチスロ ゴジラ対エヴァンゲリオン2",
+    aliases: ["Lパチスロゴジラ対エヴァンゲリオン2", "Lパチスロ ゴジラ対エヴァンゲリオン２"],
+  },
+  {
+    name: "スロット ソードアート・オンラインⅡ",
+    aliases: ["スロット ソードアート・オンライン2", "スマスロ ソードアート・オンラインⅡ"],
+  },
+  { name: "押忍!番長番付", aliases: ["押忍！番長番付"] },
+  {
+    name: "スマスロ バジリスク～甲賀忍法帖～Ⅳ",
+    aliases: ["スマスロ バジリスク～甲賀忍法帖～4", "スマスロバジリスク～甲賀忍法帖～Ⅳ"],
+  },
+  { name: "L聖闘士星矢 黄金十二宮", aliases: ["L 聖闘士星矢 黄金十二宮"] },
+  { name: "スマスロ タコスロ", aliases: ["スマスロタコスロ"] },
+  { name: "アレックス ブライト", aliases: ["アレックスブライト"] },
+  { name: "LBパチスロ1000ちゃんA", aliases: ["LBパチスロ 1000ちゃんA"] },
+  { name: "翔べ！ハーレムエース", aliases: ["翔べ!ハーレムエース"] },
 ];
 
 const OKIDOKI_TARGET_MACHINES = [
@@ -982,6 +1067,13 @@ const HUNT_SCORE_LOGIC_DEFINITIONS = [
     scoreCalculator: calculateAparkKasugaV3HuntScore,
   },
   {
+    key: APARK_KASUGA_V31_LOGIC_KEY,
+    name: APARK_KASUGA_V31_LOGIC_NAME,
+    windowDays: APARK_KASUGA_V31_WINDOW_DAYS,
+    historyWindowDays: APARK_KASUGA_V31_HISTORY_WINDOW_DAYS,
+    scoreCalculator: calculateAparkKasugaV31HuntScore,
+  },
+  {
     key: "million-tobu-nerima",
     name: "ミリオン東武練馬式",
     windowDays: 7,
@@ -1065,6 +1157,13 @@ const HUNT_SCORE_LOGIC_DEFINITIONS = [
     scoreCalculator: calculateTamayaZasshonokumaV2HuntScore,
   },
   {
+    key: TAMAYA_ZASSHONOKUMA_V3_LOGIC_KEY,
+    name: TAMAYA_ZASSHONOKUMA_V3_LOGIC_NAME,
+    windowDays: TAMAYA_ZASSHONOKUMA_V3_WINDOW_DAYS,
+    historyWindowDays: TAMAYA_ZASSHONOKUMA_V3_HISTORY_WINDOW_DAYS,
+    scoreCalculator: calculateTamayaZasshonokumaV3HuntScore,
+  },
+  {
     key: "tamaya-ohashi",
     name: "玉屋555大橋店式",
     windowDays: 7,
@@ -1118,6 +1217,13 @@ const HUNT_SCORE_LOGIC_DEFINITIONS = [
     scoreCalculator: calculateBeamHikariStoreCommonSimpleHuntScore,
   },
   {
+    key: BEAM_HIKARI_V2_LOGIC_KEY,
+    name: BEAM_HIKARI_V2_LOGIC_NAME,
+    windowDays: BEAM_HIKARI_V2_WINDOW_DAYS,
+    historyWindowDays: BEAM_HIKARI_V2_HISTORY_WINDOW_DAYS,
+    scoreCalculator: calculateBeamHikariV2HuntScore,
+  },
+  {
     key: "mj-arena-ijiri-a",
     name: "MJアリーナ井尻式A",
     windowDays: 7,
@@ -1151,6 +1257,13 @@ const HUNT_SCORE_LOGIC_DEFINITIONS = [
     windowDays: 7,
     historyWindowDays: 90,
     scoreCalculator: calculateMjArenaAirportBHuntScore,
+  },
+  {
+    key: MJ_ARENA_AIRPORT_C_LOGIC_KEY,
+    name: MJ_ARENA_AIRPORT_C_LOGIC_NAME,
+    windowDays: MJ_ARENA_AIRPORT_C_WINDOW_DAYS,
+    historyWindowDays: MJ_ARENA_AIRPORT_C_HISTORY_WINDOW_DAYS,
+    scoreCalculator: calculateMjArenaAirportCHuntScore,
   },
   {
     key: MJ_ARENA_HOSHIGUMA_LOGIC_KEY,
@@ -1207,6 +1320,13 @@ const HUNT_SCORE_LOGIC_DEFINITIONS = [
     windowDays: WONDERLAND_MINAMIGAOKA_D_WINDOW_DAYS,
     historyWindowDays: WONDERLAND_MINAMIGAOKA_D_HISTORY_WINDOW_DAYS,
     scoreCalculator: calculateWonderlandMinamigaokaDHuntScore,
+  },
+  {
+    key: WONDERLAND_HYAKUNEBASHI_LOGIC_KEY,
+    name: WONDERLAND_HYAKUNEBASHI_LOGIC_NAME,
+    windowDays: WONDERLAND_HYAKUNEBASHI_WINDOW_DAYS,
+    historyWindowDays: WONDERLAND_HYAKUNEBASHI_HISTORY_WINDOW_DAYS,
+    scoreCalculator: calculateWonderlandHyakunebashiHuntScore,
   },
   {
     key: "wonderland-sue-a",
@@ -1308,7 +1428,7 @@ const HUNT_SCORE_STORE_CONFIGS = [
     key: "apark-kasuga",
     storeNames: ["Aパーク春日店"],
     targetMachines: APARK_KASUGA_TARGET_MACHINES,
-    defaultLogicKey: APARK_KASUGA_V3_LOGIC_KEY,
+    defaultLogicKey: APARK_KASUGA_V31_LOGIC_KEY,
   },
   {
     key: "jumbo",
@@ -1394,7 +1514,7 @@ const HUNT_SCORE_STORE_CONFIGS = [
     key: "tamaya-zasshonokuma",
     storeNames: ["玉屋409雑餉隈", "玉屋雑餉隈", "玉屋雑餉隈店"],
     targetMachines: TAMAYA_ZASSHONOKUMA_TARGET_MACHINES,
-    defaultLogicKey: TAMAYA_ZASSHONOKUMA_V2_LOGIC_KEY,
+    defaultLogicKey: TAMAYA_ZASSHONOKUMA_V3_LOGIC_KEY,
   },
   {
     key: "hinode-onojo",
@@ -2126,7 +2246,7 @@ const HUNT_SCORE_STORE_CONFIGS = [
     key: "beam-hikari",
     storeNames: ["ビームヒカリ店", "ビームヒカリ", "BEAM HIKARI", "BEAMHIKARI", "ＢＥＡＭヒカリ店"],
     targetMachines: BEAM_HIKARI_TARGET_MACHINES,
-    defaultLogicKey: BEAM_HIKARI_STORE_COMMON_LOGIC_KEY,
+    defaultLogicKey: BEAM_HIKARI_V2_LOGIC_KEY,
     machineHighContentRules: {
       "ネオアイムジャグラーEX": "beam-hikari-neo-aim-content",
       "ネオアイムジャグラーＥＸ": "beam-hikari-neo-aim-content",
@@ -2214,12 +2334,18 @@ const HUNT_SCORE_STORE_CONFIGS = [
   {
     key: "mj-arena-airport",
     storeNames: ["MJアリーナ空港店", "MJアリーナ空港", "ＭＪアリーナ空港店", "ＭＪアリーナ空港"],
-    targetMachines: MJ_ARENA_AIRPORT_TARGET_MACHINES,
-    defaultLogicKey: "mj-arena-airport-a",
+    targetMachines: APARK_KASUGA_TARGET_MACHINES,
+    defaultLogicKey: MJ_ARENA_AIRPORT_C_LOGIC_KEY,
     machineHighContentRules: {
       "ネオアイムジャグラーEX": "mj-arena-airport-neo-aim",
       "ネオアイムジャグラーＥＸ": "mj-arena-airport-neo-aim",
     },
+  },
+  {
+    key: "wonderland-hyakunebashi",
+    storeNames: ["ワンダーランド百年橋店", "ワンダーランド百年橋"],
+    targetMachines: APARK_KASUGA_TARGET_MACHINES,
+    defaultLogicKey: WONDERLAND_HYAKUNEBASHI_LOGIC_KEY,
   },
   {
     key: "mj-arena-hoshiguma",
@@ -14201,12 +14327,16 @@ function calculateWindowMetrics(
     config?.logicKey === APARK_YAKATABARU_C_LOGIC_KEY;
   const needsAparkKasugaV3Metrics =
     config?.logicKey === APARK_KASUGA_V3_LOGIC_KEY;
+  const needsAparkKasugaV31Metrics =
+    config?.logicKey === APARK_KASUGA_V31_LOGIC_KEY;
   const needsPlaza3Metrics =
     config?.logicKey === PLAZA3_LOGIC_KEY;
   const needsGogoV2Metrics =
     config?.logicKey === GOGO_V2_LOGIC_KEY;
   const needsTamayaZasshonokumaV2Metrics =
     config?.logicKey === TAMAYA_ZASSHONOKUMA_V2_LOGIC_KEY;
+  const needsTamayaZasshonokumaV3Metrics =
+    config?.logicKey === TAMAYA_ZASSHONOKUMA_V3_LOGIC_KEY;
   const needsMjArenaIjiriCMetrics =
     config?.logicKey === MJ_ARENA_IJIRI_C_LOGIC_KEY;
   const needsMjArenaHoshigumaMetrics =
@@ -14515,6 +14645,11 @@ function calculateWindowMetrics(
         readWindowField,
       })
     : null;
+  const aparkKasugaV31 = needsAparkKasugaV31Metrics
+    ? buildAparkKasugaV31Metrics(historyWindowRows, currentMachineName, {
+        readWindowField,
+      })
+    : null;
   const plaza3 = needsPlaza3Metrics
     ? buildPlaza3Metrics(historyWindowRows, row, currentMachineName, {
         readWindowField,
@@ -14532,6 +14667,11 @@ function calculateWindowMetrics(
     : null;
   const tamayaZasshonokumaV2 = needsTamayaZasshonokumaV2Metrics
     ? buildTamayaZasshonokumaV2Metrics(historyWindowRows, currentMachineName, {
+        readWindowField,
+      })
+    : null;
+  const tamayaZasshonokumaV3 = needsTamayaZasshonokumaV3Metrics
+    ? buildTamayaZasshonokumaV3Metrics(historyWindowRows, currentMachineName, {
         readWindowField,
       })
     : null;
@@ -14676,9 +14816,11 @@ function calculateWindowMetrics(
       beamHikariStoreCommonDaysSinceStrongHighContent,
       aparkYakatabaruC,
       aparkKasugaV3,
+      aparkKasugaV31,
       plaza3,
       gogoV2,
       tamayaZasshonokumaV2,
+      tamayaZasshonokumaV3,
       mjArenaIjiriC,
       mjArenaHoshiguma,
       slotMarumitsuOhashiC,
@@ -15871,9 +16013,11 @@ function calculateWindowMetrics(
     beamHikariStoreCommonDaysSinceStrongHighContent,
     aparkYakatabaruC,
     aparkKasugaV3,
+    aparkKasugaV31,
     plaza3,
     gogoV2,
     tamayaZasshonokumaV2,
+    tamayaZasshonokumaV3,
     mjArenaIjiriC,
     mjArenaHoshiguma,
     slotMarumitsuOhashiC,
@@ -16094,12 +16238,26 @@ function buildSnapshotRowsForDate(
           ) ?? metrics
         : metrics;
 
+    const beamHikariCandidateKey = `${String(normalizeHuntScoreMachineName(row?.machine_name, config) ?? "").trim()}\u0000${String(row?.slot_number ?? "").trim()}`;
+    const beamHikariNeoAimV2 =
+      snapshotOptions?.beamHikariNeoAimV2ByDate?.get(baseDate)?.get(beamHikariCandidateKey) ?? null;
+    const beamHikariAtV2AScore =
+      snapshotOptions?.beamHikariAtV2AScoreByDate?.get(baseDate)?.get(beamHikariCandidateKey) ?? null;
+    const enrichedMachineEvaluationMetrics =
+      machineEvaluationMetrics && (beamHikariNeoAimV2 !== null || beamHikariAtV2AScore !== null)
+        ? {
+            ...machineEvaluationMetrics,
+            ...(beamHikariNeoAimV2 !== null ? { beamHikariNeoAimV2 } : {}),
+            ...(beamHikariAtV2AScore !== null ? { beamHikariAtV2AScore } : {}),
+          }
+        : machineEvaluationMetrics;
+
     return {
       row,
       rowKey: buildRowKey(row, config),
       candidateKey,
       metrics,
-      machineEvaluationMetrics,
+      machineEvaluationMetrics: enrichedMachineEvaluationMetrics,
     };
   });
   const validCandidates = candidates.filter((candidate) => candidate.metrics);
@@ -16123,6 +16281,14 @@ function buildSnapshotRowsForDate(
       snapshotOptions?.gogoV2MachineContext?.machineDateIndexByMachine ?? null,
     tamayaZasshonokumaV2MachineBaselines:
       snapshotOptions?.tamayaZasshonokumaV2MachineBaselinesByDate?.get(baseDate) ?? null,
+    tamayaZasshonokumaV3MachineBaselines:
+      snapshotOptions?.tamayaZasshonokumaV3MachineBaselinesByDate?.get(baseDate) ?? null,
+    mjArenaAirportCScoreByCandidateKey:
+      snapshotOptions?.mjArenaAirportCScoreByDate?.get(baseDate) ?? null,
+    wonderlandHyakunebashiScoreByCandidateKey:
+      snapshotOptions?.wonderlandHyakunebashiScoreByDate?.get(baseDate) ?? null,
+    beamHikariV2ScoreByCandidateKey:
+      snapshotOptions?.beamHikariV2ScoreByDate?.get(baseDate) ?? null,
     mjArenaHoshigumaMachineBaselines:
       snapshotOptions?.mjArenaHoshigumaMachineBaselinesByDate?.get(baseDate) ?? null,
     slotMarumitsuOhashiCMachineBaselines:
@@ -16183,6 +16349,8 @@ function buildSnapshotRowsForDate(
         huntScoreSortValue:
           (config.logicKey === "amuse-asakusa" ||
             config.logicKey === APARK_KASUGA_V3_LOGIC_KEY ||
+            config.logicKey === APARK_KASUGA_V31_LOGIC_KEY ||
+            config.logicKey === BEAM_HIKARI_V2_LOGIC_KEY ||
             config.logicKey === MJ_ARENA_HOSHIGUMA_LOGIC_KEY ||
             config.logicKey === ARAE_PLAZA_LOGIC_KEY ||
             config.logicKey === WONDERLAND_MINAMIGAOKA_D_LOGIC_KEY) &&
@@ -16401,6 +16569,78 @@ export function buildHuntScoreSnapshots(
           readRawRowEffectiveRbCount,
         })
       : null;
+  const tamayaZasshonokumaV3MachineBaselinesByDate =
+    config.logicKey === TAMAYA_ZASSHONOKUMA_V3_LOGIC_KEY
+      ? buildTamayaZasshonokumaV3MachineBaselinesByDate(businessDates, rowsByDate, config, {
+          hasMeaningfulResult,
+          normalizeHuntScoreMachineName,
+          readNumber,
+          readRawRowEffectiveBbCount,
+          readRawRowEffectiveRbCount,
+        })
+      : null;
+  const mjArenaAirportCScoreByDate =
+    config.logicKey === MJ_ARENA_AIRPORT_C_LOGIC_KEY
+      ? buildMjArenaAirportCScoreByDate(businessDates, dateIndexes, rowsByDate, config, {
+          normalizeMachineName: (machineName) => normalizeHuntScoreMachineName(machineName, config),
+          readDifferenceValue: (row, machineName) =>
+            readHuntScoreDifferenceValue(row, config.differenceMode, machineName),
+          hasMeaningfulResult,
+        })
+      : null;
+  const wonderlandHyakunebashiScoreByDate =
+    config.logicKey === WONDERLAND_HYAKUNEBASHI_LOGIC_KEY
+      ? buildWonderlandHyakunebashiScoreByDate(businessDates, dateIndexes, rowsByDate, config, {
+          normalizeMachineName: (machineName) => normalizeHuntScoreMachineName(machineName, config),
+          readDifferenceValue: (row, machineName) =>
+            readHuntScoreDifferenceValue(row, config.differenceMode, machineName),
+          hasMeaningfulResult,
+          readEffectiveBbCount: readRawRowEffectiveBbCount,
+          readEffectiveRbCount: readRawRowEffectiveRbCount,
+        })
+      : null;
+  const beamHikariV2Helpers = {
+    normalizeMachineName: (machineName) => normalizeHuntScoreMachineName(machineName, config),
+    readDifferenceValue: (row, machineName) =>
+      readHuntScoreDifferenceValue(row, config.differenceMode, machineName),
+    readBonusDifferenceValue: (row, machineName) =>
+      selectDifferenceValue(row, "bonus", machineName),
+    hasMeaningfulResult,
+    readEffectiveBbCount: readRawRowEffectiveBbCount,
+    readEffectiveRbCount: readRawRowEffectiveRbCount,
+  };
+  const beamHikariV2ScoreByDate =
+    config.logicKey === BEAM_HIKARI_V2_LOGIC_KEY
+      ? buildBeamHikariV2ScoreByDate(
+          businessDates,
+          dateIndexes,
+          rowsByDate,
+          config,
+          beamHikariV2Helpers,
+        )
+      : null;
+  const isBeamHikariStoreContext = storeConfig.key === "beam-hikari";
+  const beamHikariNeoAimV2ByDate =
+    isBeamHikariStoreContext && config.includeMachineEvaluationMetrics !== false
+      ? buildBeamHikariNeoAimV2ByDate(
+          businessDates,
+          dateIndexes,
+          rowsByDate,
+          config,
+          beamHikariV2Helpers,
+        )
+      : null;
+  const beamHikariAtV2AScoreByDate =
+    isBeamHikariStoreContext && config.includeMachineEvaluationMetrics !== false
+      ? beamHikariV2ScoreByDate ??
+        buildBeamHikariAtV2AScoreByDate(
+          businessDates,
+          dateIndexes,
+          rowsByDate,
+          config,
+          beamHikariV2Helpers,
+        )
+      : null;
   const mjArenaHoshigumaMachineBaselinesByDate =
     config.logicKey === MJ_ARENA_HOSHIGUMA_LOGIC_KEY
       ? buildMjArenaHoshigumaMachineBaselinesByDate(businessDates, rowsByDate, config, {
@@ -16523,6 +16763,12 @@ export function buildHuntScoreSnapshots(
           plazaTenjinScoreByDate,
           gogoV2MachineContext,
           tamayaZasshonokumaV2MachineBaselinesByDate,
+          tamayaZasshonokumaV3MachineBaselinesByDate,
+          mjArenaAirportCScoreByDate,
+          wonderlandHyakunebashiScoreByDate,
+          beamHikariV2ScoreByDate,
+          beamHikariNeoAimV2ByDate,
+          beamHikariAtV2AScoreByDate,
           mjArenaHoshigumaMachineBaselinesByDate,
           slotMarumitsuOhashiCMachineBaselinesByDate,
           wonderlandMinamigaokaCMachineBaselinesByDate,
