@@ -2,8 +2,11 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
+  classifyJugglerRbTone,
+  extractPrimaryRbMetric,
   getStoreInvestigationReport,
   hasStoreInvestigationReport,
+  isJugglerReportLabel,
   listStoreInvestigationReports,
 } from "../lib/store-reports/index.js";
 
@@ -62,4 +65,30 @@ test("ワンダーランド百年橋店レポートは特定日・通常日と�
   assert.ok(shinHanabiEvent);
   assert.match(shinHanabiEvent.daySplit, /少数参考/);
   assert.equal(shinHanabiEvent.hasSmallSampleWarning, true);
+});
+
+test("ジャグラーシリーズのみRB確率強調の対象になり、抽出と色分け判定が正しく動く", () => {
+  assert.equal(isJugglerReportLabel("① ジャグラー主力6機種"), true);
+  assert.equal(isJugglerReportLabel("① ジャグラー主力6機種（現行78台・RB確率明記）"), true);
+  assert.equal(isJugglerReportLabel("② 主力スマスロ・AT 7機種"), false);
+  assert.equal(isJugglerReportLabel("③ 沖スロ・ハナハナ 3機種"), false);
+  assert.equal(isJugglerReportLabel("④ その他Aタイプ 2機種"), false);
+
+  const simple = extractPrimaryRbMetric("+858.6枚・勝率60.0%・RB 1/291.5");
+  assert.equal(simple.rbText, "RB 1/291.5");
+  assert.equal(simple.remainingDetail, "+858.6枚・勝率60.0%");
+
+  const withParen = extractPrimaryRbMetric(
+    "+184.2枚・勝率44.5%・RB 1/329.3（1の日 101.48%［26日・1,983台・RB 1/323.7］）",
+  );
+  assert.equal(withParen.rbText, "RB 1/329.3");
+  assert.equal(
+    withParen.remainingDetail,
+    "+184.2枚・勝率44.5%（1の日 101.48%［26日・1,983台・RB 1/323.7］）",
+  );
+
+  assert.equal(classifyJugglerRbTone("RB 1/291.5"), "strong");
+  assert.equal(classifyJugglerRbTone("RB 1/323.6"), "positive");
+  assert.equal(classifyJugglerRbTone("RB 1/348.9"), "neutral");
+  assert.equal(classifyJugglerRbTone("RB 1/374.0"), "negative");
 });

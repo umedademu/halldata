@@ -4166,6 +4166,10 @@ a {
   min-width: 10.5rem;
 }
 
+.storeReportMetricCellWithRb {
+  min-width: 12.5rem;
+}
+
 .storeReportMetricHead {
   display: flex;
   flex-wrap: wrap;
@@ -4176,6 +4180,41 @@ a {
 .storeReportMetricValue {
   font-size: 0.92rem;
   font-weight: 950;
+}
+
+.storeReportRbValue {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 6px;
+  font-size: 0.92rem;
+  font-weight: 950;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.storeReportRbStrong {
+  border: 1px solid rgba(11, 102, 71, 0.28);
+  background: rgba(13, 125, 87, 0.11);
+  color: #0b6647;
+}
+
+.storeReportRbPositive {
+  border: 1px solid rgba(13, 125, 87, 0.22);
+  background: rgba(13, 125, 87, 0.06);
+  color: var(--positive);
+}
+
+.storeReportRbNegative {
+  border: 1px solid rgba(193, 68, 46, 0.24);
+  background: rgba(193, 68, 46, 0.07);
+  color: var(--negative);
+}
+
+.storeReportRbNeutral {
+  border: 1px solid rgba(15, 23, 42, 0.16);
+  background: rgba(15, 23, 42, 0.05);
+  color: var(--text);
 }
 
 .storeReportMetricStrong {
