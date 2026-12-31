@@ -12,6 +12,7 @@ import { MJ_ARENA_KUKO_REPORT } from "./mj-arena-kuko.js";
 import { MJ_ARENA_SHIME_REPORT } from "./mj-arena-shime.js";
 import { NAKAGAWA_GOLDEN_LUCKY_REPORT } from "./nakagawa-golden-lucky.js";
 import { NAKAGAWA_KING_REPORT } from "./nakagawa-king.js";
+import { PLAZA_HAKATA_REPORT } from "./plaza-hakata.js";
 import { PLAZA_HONTEN_2_REPORT } from "./plaza-honten-2.js";
 import { PLAZA_HONTEN_REPORT } from "./plaza-honten.js";
 import { PLAZA3_REPORT } from "./plaza3.js";
@@ -67,6 +68,7 @@ const STORE_INVESTIGATION_REPORTS = [
   WONDERLAND_HYAKUNEBASHI_REPORT,
   ESPACE_KUKO_REPORT,
   MJ_ARENA_KUKO_REPORT,
+  PLAZA_HAKATA_REPORT,
 ];
 
 const REPORT_BY_STORE_ID = new Map(

@@ -63,6 +63,13 @@ import {
   calculatePlazaHakataV2HuntScore,
 } from "./store-common-logics/plaza-hakata-v2.js";
 import {
+  PLAZA_HAKATA_V3_HISTORY_WINDOW_DAYS,
+  PLAZA_HAKATA_V3_LOGIC_KEY,
+  PLAZA_HAKATA_V3_LOGIC_NAME,
+  PLAZA_HAKATA_V3_WINDOW_DAYS,
+  calculatePlazaHakataV3HuntScore,
+} from "./store-common-logics/plaza-hakata-v3.js";
+import {
   PLAZA3_HISTORY_WINDOW_DAYS,
   PLAZA3_LOGIC_KEY,
   PLAZA3_LOGIC_NAME,
@@ -1346,6 +1353,13 @@ const HUNT_SCORE_LOGIC_DEFINITIONS = [
     windowDays: PLAZA_HAKATA_V2_WINDOW_DAYS,
     historyWindowDays: PLAZA_HAKATA_V2_HISTORY_WINDOW_DAYS,
     scoreCalculator: calculatePlazaHakataV2HuntScore,
+  },
+  {
+    key: PLAZA_HAKATA_V3_LOGIC_KEY,
+    name: PLAZA_HAKATA_V3_LOGIC_NAME,
+    windowDays: PLAZA_HAKATA_V3_WINDOW_DAYS,
+    historyWindowDays: PLAZA_HAKATA_V3_HISTORY_WINDOW_DAYS,
+    scoreCalculator: calculatePlazaHakataV3HuntScore,
   },
   {
     key: PLAZA3_LOGIC_KEY,
@@ -3089,7 +3103,8 @@ const HUNT_SCORE_STORE_CONFIGS = [
     key: "plaza-hakata",
     storeNames: ["プラザ博多", "プラザ博多店", "PLAZA博多", "ＰＬＡＺＡ博多"],
     targetMachines: APARK_KASUGA_TARGET_MACHINES,
-    defaultLogicKey: PLAZA_HAKATA_V2_LOGIC_KEY,
+    defaultLogicKey: PLAZA_HAKATA_V3_LOGIC_KEY,
+    resetHistoryGapDays: 14,
   },
   {
     key: "arae-plaza",

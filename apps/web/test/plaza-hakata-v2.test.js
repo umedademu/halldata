@@ -26,11 +26,11 @@ function createRow(machineName, targetDate, slotNumber, { diff, games, bb, rb })
   };
 }
 
-test("プラザ博多の既定共通ロジックが プラザ博多式 に設定されている", () => {
-  assert.equal(getDefaultHuntScoreLogicKey("プラザ博多"), PLAZA_HAKATA_V2_LOGIC_KEY);
-  assert.equal(getDefaultHuntScoreLogicKey("プラザ博多店"), PLAZA_HAKATA_V2_LOGIC_KEY);
-  assert.equal(getDefaultHuntScoreLogicKey("PLAZA博多"), PLAZA_HAKATA_V2_LOGIC_KEY);
-  assert.equal(getDefaultHuntScoreLogicKey("ＰＬＡＺＡ博多"), PLAZA_HAKATA_V2_LOGIC_KEY);
+test("プラザ博多式が選択肢として維持されており既定はプラザ博多式v3へ引き継がれている", () => {
+  assert.equal(getDefaultHuntScoreLogicKey("プラザ博多"), "plaza-hakata-v3");
+  assert.equal(getDefaultHuntScoreLogicKey("プラザ博多店"), "plaza-hakata-v3");
+  assert.equal(getDefaultHuntScoreLogicKey("PLAZA博多"), "plaza-hakata-v3");
+  assert.equal(getDefaultHuntScoreLogicKey("ＰＬＡＺＡ博多"), "plaza-hakata-v3");
 
   const detail = getHuntScoreLogicDetail(PLAZA_HAKATA_V2_LOGIC_KEY);
   assert.equal(detail.key, PLAZA_HAKATA_V2_LOGIC_KEY);
@@ -197,11 +197,18 @@ test("プラザ博多式は推定モード・機種別指標有無・単機種/�
   const targetDate = "2026-06-08";
   const allRows = [...neoRows, ...otherRows];
 
-  const singleNeoBonusFalse = buildHuntScoreSnapshots(neoRows, neoRows, "プラザ博多", "", "minrepo", {
-    targetDate,
-    settingEstimateMode: "bonus",
-    includeMachineEvaluationMetrics: false,
-  });
+  const singleNeoBonusFalse = buildHuntScoreSnapshots(
+    neoRows,
+    neoRows,
+    "プラザ博多",
+    PLAZA_HAKATA_V2_LOGIC_KEY,
+    "minrepo",
+    {
+      targetDate,
+      settingEstimateMode: "bonus",
+      includeMachineEvaluationMetrics: false,
+    },
+  );
   const singleNeoGrapeTrue = buildHuntScoreSnapshots(
     neoRows,
     neoRows,

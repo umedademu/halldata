@@ -65,7 +65,7 @@ function buildSlotRow({
 test("全店舗で古いCookieやv2保存Cookieが残っていても常に各店舗の現行ベスト既定ロジックが強制適用される", () => {
   const testStores = [
     ["A-PARK屋形原", "apark-yakatabaru-d"],
-    ["プラザ博多", "plaza-hakata-v2"],
+    ["プラザ博多", "plaza-hakata-v3"],
     ["GOGOアリーナ天神", "gogo-v2"],
     ["MJアリーナ干隈店", "mj-arena-hoshiguma"],
     ["MJアリーナ井尻店", "mj-arena-ijiri-d"],
