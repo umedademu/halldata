@@ -703,3 +703,47 @@ test("全28店舗の個別機種テーブルの全行に一貫した評価バッ
     }
   }
 });
+
+test("全28店舗の個別機種テーブルは例外なく1機種1行になっており、複数機種の一括り・合算行が存在しない", () => {
+  const BUNDLED_MACHINE_NAME_PATTERN =
+    /[／\/]|合算|他[^\s]*機種|\d+機種|複数|まとめ|一括|その他/;
+  const BUNDLED_MACHINE_UNITS_PATTERN = /^計\d+台|主力\d+機種/;
+
+  for (const report of listStoreInvestigationReports()) {
+    const label = `${report.storeName}(${report.storeId})`;
+    for (const sectionKey of ["eventDaySection", "normalDaySection"]) {
+      for (const group of report[sectionKey].machineGroups) {
+        for (const machine of group.machines) {
+          assert.doesNotMatch(
+            String(machine.name ?? ""),
+            BUNDLED_MACHINE_NAME_PATTERN,
+            `${label}.${sectionKey}: 個別機種行に複数機種のまとめ表記が混入 -> ${machine.name}`,
+          );
+          assert.doesNotMatch(
+            String(machine.units ?? ""),
+            BUNDLED_MACHINE_UNITS_PATTERN,
+            `${label}.${sectionKey}.${machine.name}: 台数表記が複数機種の合計表記になっている -> ${machine.units}`,
+          );
+        }
+      }
+    }
+  }
+
+  // 分割した代表店舗の個別行が揃っていること
+  const minamigaokaEventNames = new Set(
+    getStoreInvestigationReport("store-065aa3087019").eventDaySection.machineGroups.flatMap((g) =>
+      g.machines.map((m) => m.name),
+    ),
+  );
+  assert.equal(minamigaokaEventNames.has("ジャグラーガールズSS"), true);
+  assert.equal(minamigaokaEventNames.has("ハッピージャグラーＶＩＩＩ"), true);
+  assert.equal(minamigaokaEventNames.has("ミスタージャグラー"), true);
+
+  const hinodeNormalNames = new Set(
+    getStoreInvestigationReport("store-fea2c4af16db").normalDaySection.machineGroups.flatMap((g) =>
+      g.machines.map((m) => m.name),
+    ),
+  );
+  assert.equal(hinodeNormalNames.has("押忍!番長番付"), true);
+  assert.equal(hinodeNormalNames.has("スマスロ バジリスク～甲賀忍法帖～Ⅳ"), true);
+});
