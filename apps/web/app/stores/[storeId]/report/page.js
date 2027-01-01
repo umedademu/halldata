@@ -6,7 +6,10 @@ import { StoreFavoriteButton } from "../../../../components/store-favorite-butto
 import { StoreInvestigationReport } from "../../../../components/store-investigation-report";
 import { getStoreIdentity } from "../../../../lib/data";
 import { isHuntScoreTargetStore } from "../../../../lib/hunt-score";
-import { getStoreInvestigationReport } from "../../../../lib/store-reports";
+import {
+  getStoreInvestigationReport,
+  resolveStoreReportOverallRank,
+} from "../../../../lib/store-reports";
 
 export const dynamic = "force-dynamic";
 
@@ -61,6 +64,7 @@ export default async function StoreReportPage({ params }) {
   }
 
   const report = getStoreInvestigationReport(store);
+  const overallRank = resolveStoreReportOverallRank(report);
   const hasHuntScoreAnalysis = isHuntScoreTargetStore(store.storeName);
 
   return (
@@ -77,6 +81,14 @@ export default async function StoreReportPage({ params }) {
         <div className="heroCopy">
           <div className="storeReportLabelRow">
             <h1 className="pageTitle pageTitleCompact">調査レポート</h1>
+            {overallRank ? (
+              <span
+                className={`storeReportPill ${getVerdictPillClass(overallRank.tone)}`}
+                title={overallRank.description}
+              >
+                {overallRank.emoji} {overallRank.label}
+              </span>
+            ) : null}
             {report?.statusBadge ? (
               <span
                 className={`storeReportPill ${report.statusTone ? getVerdictPillClass(report.statusTone) : "storeReportPillTest"}`}

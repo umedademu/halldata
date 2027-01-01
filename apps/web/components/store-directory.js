@@ -28,6 +28,7 @@ import {
   readSavedTokyoStoresVisibility,
   saveTokyoStoresVisibility,
 } from "../lib/tokyo-store-visibility";
+import { STORE_REPORT_OVERALL_RANK_OPTIONS } from "../lib/store-reports/format-helpers";
 
 const REGION_ORDER_MODE_STORAGE_KEY = "halldata-store-region-order-mode";
 const HOME_REGION_STORAGE_KEY = "halldata-home-region-key";
@@ -287,7 +288,15 @@ function StoreListItem({
     .filter(Boolean)
     .join(" ");
   const normalizedMetaText = String(metaText ?? "").trim();
-  const hasReportMark = Boolean(store?.hasInvestigationReport);
+  const reportRankEmoji = String(store?.reportRankEmoji ?? "").trim();
+  const reportRankLabel = String(store?.reportRankLabel ?? "").trim();
+  const reportRankDescription = String(store?.reportRankDescription ?? "").trim();
+  const hasReportMark = Boolean(reportRankEmoji || store?.hasInvestigationReport);
+  const reportMarkTitle = reportRankLabel
+    ? reportRankDescription
+      ? `調査レポート総評：${reportRankEmoji} ${reportRankLabel}（${reportRankDescription}）`
+      : `調査レポート総評：${reportRankEmoji} ${reportRankLabel}`
+    : "調査レポートあり";
   const linkClassName = [
     "plainStoreLink",
     "storeRowLink",
@@ -299,10 +308,10 @@ function StoreListItem({
     <span
       className="storeReportEmoji"
       role="img"
-      aria-label="調査レポートあり"
-      title="調査レポートあり"
+      aria-label={reportMarkTitle}
+      title={reportMarkTitle}
     >
-      📊
+      {reportRankEmoji || "🍀"}
     </span>
   ) : null;
 
@@ -754,6 +763,19 @@ export function StoreDirectory({ completeStores, pendingStores }) {
             </div>
             <span className="storeResultCount">{otherFilteredStores.length}店舗</span>
           </div>
+          <p className="storeReportRankLegend" aria-label="調査レポート総評マークの凡例">
+            <span className="storeReportRankLegendHeading">調査レポート総評</span>
+            {STORE_REPORT_OVERALL_RANK_OPTIONS.map((option) => (
+              <span
+                key={option.key}
+                className="storeReportRankLegendItem"
+                title={option.description}
+              >
+                <span aria-hidden="true">{option.emoji}</span>
+                <span>{option.label}</span>
+              </span>
+            ))}
+          </p>
           <div className="storeDirectoryControlRow">
             <label className="storeRegionControlField storeDirectoryRegionOrderField">
               <span>地域の並び</span>

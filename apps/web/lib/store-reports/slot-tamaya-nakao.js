@@ -1,6 +1,7 @@
 export const SLOT_TAMAYA_NAKAO_REPORT = {
   storeId: "store-92468d93ec57",
   storeName: "SLOT玉屋222中尾",
+  overallRank: "moderate",
   statusBadge: "専用方式反映済み",
   statusTone: "good",
   verdictBadge: "2のつく日一極集中・通常日は見送り必須",

@@ -33,6 +33,8 @@ import { WONDERLAND_MINAMIGAOKA_REPORT } from "./wonderland-minamigaoka.js";
 import { WONDERLAND_OGORI_MISAWA_REPORT } from "./wonderland-ogori-misawa.js";
 import { WONDERLAND_SUE_REPORT } from "./wonderland-sue.js";
 
+import { resolveStoreReportOverallRank } from "./format-helpers.js";
+
 export {
   classifyJugglerRbTone,
   extractPrimaryRbMetric,
@@ -41,6 +43,9 @@ export {
   isJugglerReportLabel,
   parseRbDenominator,
   resolveMachineReportGrade,
+  resolveStoreReportOverallRank,
+  STORE_REPORT_OVERALL_RANK_BY_KEY,
+  STORE_REPORT_OVERALL_RANK_OPTIONS,
   stripDiffAndWinRateFromTableText,
 } from "./format-helpers.js";
 
@@ -185,6 +190,11 @@ export function getStoreInvestigationReport(storeOrIdentity) {
 
 export function hasStoreInvestigationReport(storeOrIdentity) {
   return Boolean(getStoreInvestigationReport(storeOrIdentity));
+}
+
+export function getStoreInvestigationReportRank(storeOrIdentity) {
+  const report = getStoreInvestigationReport(storeOrIdentity);
+  return report ? resolveStoreReportOverallRank(report) : null;
 }
 
 export function listStoreInvestigationReports() {

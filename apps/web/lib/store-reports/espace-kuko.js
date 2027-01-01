@@ -1,6 +1,7 @@
 export const ESPACE_KUKO_REPORT = {
   storeId: "store-e079c6ec074a",
   storeName: "Eスペース600空港店",
+  overallRank: "paused",
   statusBadge: "反映済み・更新停止中",
   statusTone: "caution",
   verdictBadge: "6の日特化強（※2026/11低貸専門化・更新停止中）",

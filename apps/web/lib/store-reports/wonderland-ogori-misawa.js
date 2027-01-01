@@ -1,6 +1,7 @@
 export const WONDERLAND_OGORI_MISAWA_REPORT = {
   storeId: "store-b699c7aad4e0",
   storeName: "ワンダーランド小郡三沢店",
+  overallRank: "moderate",
   statusBadge: "専用方式反映済み",
   statusTone: "good",
   verdictBadge: "超穴場・ジャグ＆5・1末尾一致が強力",

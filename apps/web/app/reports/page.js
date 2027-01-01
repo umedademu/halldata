@@ -1,7 +1,11 @@
 import Link from "next/link";
 
 import { StoreReportsDirectory } from "../../components/store-reports-directory";
-import { listStoreInvestigationReports } from "../../lib/store-reports";
+import {
+  listStoreInvestigationReports,
+  resolveStoreReportOverallRank,
+  STORE_REPORT_OVERALL_RANK_OPTIONS,
+} from "../../lib/store-reports";
 
 export const metadata = {
   title: "調査レポート",
@@ -37,22 +41,35 @@ function extractAreaLabel(locationSummary) {
 export default function ReportsIndexPage() {
   const reports = listStoreInvestigationReports();
 
-  const items = reports.map((report) => ({
-    storeId: report.storeId,
-    storeName: report.storeName,
-    statusBadge: report.statusBadge,
-    statusTone: report.statusTone ?? "",
-    verdictBadge: report.verdictBadge ?? "",
-    verdictTone: report.verdictTone ?? "neutral",
-    eventDayLabel: report.eventDayTabLabel || report.eventDaySection?.tabLabel || "特定日",
-    analyzedDate: report.analyzedDate ?? "",
-    distanceLabel: extractDistanceLabel(report.locationSummary),
-    areaLabel: extractAreaLabel(report.locationSummary),
-  }));
+  const items = reports.map((report) => {
+    const overallRank = resolveStoreReportOverallRank(report);
+    return {
+      storeId: report.storeId,
+      storeName: report.storeName,
+      overallRankKey: overallRank?.key ?? "",
+      overallRankEmoji: overallRank?.emoji ?? "",
+      overallRankLabel: overallRank?.label ?? "",
+      overallRankShortLabel: overallRank?.shortLabel ?? "",
+      overallRankDescription: overallRank?.description ?? "",
+      overallRankTone: overallRank?.tone ?? "neutral",
+      statusBadge: report.statusBadge,
+      statusTone: report.statusTone ?? "",
+      verdictBadge: report.verdictBadge ?? "",
+      verdictTone: report.verdictTone ?? "neutral",
+      eventDayLabel: report.eventDayTabLabel || report.eventDaySection?.tabLabel || "特定日",
+      analyzedDate: report.analyzedDate ?? "",
+      distanceLabel: extractDistanceLabel(report.locationSummary),
+      areaLabel: extractAreaLabel(report.locationSummary),
+    };
+  });
 
   const countMap = new Map();
+  const rankCountMap = new Map();
   for (const item of items) {
     countMap.set(item.statusBadge, (countMap.get(item.statusBadge) ?? 0) + 1);
+    if (item.overallRankKey) {
+      rankCountMap.set(item.overallRankKey, (rankCountMap.get(item.overallRankKey) ?? 0) + 1);
+    }
   }
 
   const orderedStatuses = [
@@ -62,6 +79,10 @@ export default function ReportsIndexPage() {
   const statusCounts = orderedStatuses.map((statusBadge) => ({
     statusBadge,
     count: countMap.get(statusBadge) ?? 0,
+  }));
+  const rankCounts = STORE_REPORT_OVERALL_RANK_OPTIONS.map((option) => ({
+    ...option,
+    count: rankCountMap.get(option.key) ?? 0,
   }));
 
   return (
@@ -81,7 +102,11 @@ export default function ReportsIndexPage() {
         </div>
       </section>
 
-      <StoreReportsDirectory items={items} statusCounts={statusCounts} />
+      <StoreReportsDirectory
+        items={items}
+        statusCounts={statusCounts}
+        rankCounts={rankCounts}
+      />
     </main>
   );
 }

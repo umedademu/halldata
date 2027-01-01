@@ -1,6 +1,7 @@
 export const HAKATA_123_REPORT = {
   storeId: "store-0e08d2ca9864",
   storeName: "123博多店",
+  overallRank: "top",
   statusBadge: "専用方式反映済み",
   statusTone: "good",
   verdictBadge: "超SS級・毎日日付末尾＆3のつく日AT増強の二枚看板",

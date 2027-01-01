@@ -420,3 +420,81 @@ export function resolveMachineReportGrade(
   }
   return { grade: "D（見送り）", tone: "caution" };
 }
+
+export const STORE_REPORT_OVERALL_RANK_OPTIONS = Object.freeze([
+  Object.freeze({
+    key: "top",
+    emoji: "🌈",
+    label: "最優先・超優良",
+    shortLabel: "最優先",
+    description: "特定日・通常日とも非常に強い、または別格の主力店",
+    tone: "strong",
+  }),
+  Object.freeze({
+    key: "strong",
+    emoji: "🔥",
+    label: "優良・主力",
+    shortLabel: "優良",
+    description: "特定日や得意分野で安定して戦える優良店",
+    tone: "good",
+  }),
+  Object.freeze({
+    key: "moderate",
+    emoji: "🍀",
+    label: "ぼちぼち・条件付き",
+    shortLabel: "ぼちぼち",
+    description: "特定の日や一部機種に絞れば戦える店",
+    tone: "neutral",
+  }),
+  Object.freeze({
+    key: "avoid",
+    emoji: "💀",
+    label: "見送り推奨",
+    shortLabel: "見送り",
+    description: "回収傾向・手応え薄のため原則見送り",
+    tone: "caution",
+  }),
+  Object.freeze({
+    key: "paused",
+    emoji: "⏳",
+    label: "更新停止・再開待ち",
+    shortLabel: "更新待ち",
+    description: "過去実績は有望だがデータ更新停止中・再開待ち",
+    tone: "caution",
+  }),
+]);
+
+export const STORE_REPORT_OVERALL_RANK_BY_KEY = Object.freeze(
+  Object.fromEntries(STORE_REPORT_OVERALL_RANK_OPTIONS.map((option) => [option.key, option])),
+);
+
+export function resolveStoreReportOverallRank(report) {
+  if (!report || typeof report !== "object") {
+    return null;
+  }
+
+  const explicitKey = String(report.overallRank ?? "").trim();
+  if (explicitKey && STORE_REPORT_OVERALL_RANK_BY_KEY[explicitKey]) {
+    return STORE_REPORT_OVERALL_RANK_BY_KEY[explicitKey];
+  }
+
+  const statusBadge = String(report.statusBadge ?? "").trim();
+  if (/見送り/.test(statusBadge)) {
+    return STORE_REPORT_OVERALL_RANK_BY_KEY.avoid;
+  }
+  if (/更新停止|更新待ち/.test(statusBadge)) {
+    return STORE_REPORT_OVERALL_RANK_BY_KEY.paused;
+  }
+
+  const verdictBadge = String(report.verdictBadge ?? "");
+  if (/超SS|超S|毎日戦える|万能優良/.test(verdictBadge)) {
+    return STORE_REPORT_OVERALL_RANK_BY_KEY.top;
+  }
+  if (report.verdictTone === "caution") {
+    return STORE_REPORT_OVERALL_RANK_BY_KEY.avoid;
+  }
+  if (report.verdictTone === "strong") {
+    return STORE_REPORT_OVERALL_RANK_BY_KEY.strong;
+  }
+  return STORE_REPORT_OVERALL_RANK_BY_KEY.moderate;
+}

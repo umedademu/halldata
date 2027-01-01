@@ -1,6 +1,7 @@
 export const PLAZA3_REPORT = {
   storeId: "store-8e32538c8a50",
   storeName: "プラザ3",
+  overallRank: "top",
   statusBadge: "専用方式反映済み",
   statusTone: "good",
   verdictBadge: "4分野すべて超強・毎日戦える万能優良店",

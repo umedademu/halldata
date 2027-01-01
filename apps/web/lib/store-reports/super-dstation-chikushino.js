@@ -1,6 +1,7 @@
 export const SUPER_DSTATION_CHIKUSHINO_REPORT = {
   storeId: "store-91954c875a6a",
   storeName: "スーパーDステーション39筑紫野店",
+  overallRank: "paused",
   statusBadge: "条件付き有望・更新待ち",
   statusTone: "caution",
   verdictBadge: "ジャグ3・5・7・9有望（再蓄積待ち）",

@@ -1,6 +1,7 @@
 export const SUPER_HOLLYWOOD_1120_REPORT = {
   storeId: "store-d5fb2d273a83",
   storeName: "スーパーハリウッド1120",
+  overallRank: "paused",
   statusBadge: "条件付き有望・更新待ち",
   statusTone: "caution",
   verdictBadge: "ジャグ＆沖ドキG有望・再取得待ち",

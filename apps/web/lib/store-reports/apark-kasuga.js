@@ -1,6 +1,7 @@
 export const APARK_KASUGA_REPORT = {
   storeId: "store-e0f6c17d91d1",
   storeName: "Aパーク春日店",
+  overallRank: "top",
   statusBadge: "専用方式反映済み",
   statusTone: "good",
   verdictBadge: "ジャグ＆主力AT超強・毎日戦える",

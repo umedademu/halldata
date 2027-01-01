@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 
 const STATUS_FILTER_ALL = "all";
+const RANK_FILTER_ALL = "all";
 
 function getPillToneClass(tone) {
   if (tone === "strong") {
@@ -22,8 +23,9 @@ function normalizeQuery(value) {
   return String(value ?? "").trim().toLocaleLowerCase("ja");
 }
 
-export function StoreReportsDirectory({ items, statusCounts }) {
+export function StoreReportsDirectory({ items, statusCounts, rankCounts = [] }) {
   const [selectedStatus, setSelectedStatus] = useState(STATUS_FILTER_ALL);
+  const [selectedRank, setSelectedRank] = useState(RANK_FILTER_ALL);
   const [searchQuery, setSearchQuery] = useState("");
 
   const filteredItems = useMemo(() => {
@@ -32,12 +34,18 @@ export function StoreReportsDirectory({ items, statusCounts }) {
       if (selectedStatus !== STATUS_FILTER_ALL && item.statusBadge !== selectedStatus) {
         return false;
       }
+      if (selectedRank !== RANK_FILTER_ALL && item.overallRankKey !== selectedRank) {
+        return false;
+      }
       if (!query) {
         return true;
       }
       const haystack = normalizeQuery(
         [
           item.storeName,
+          item.overallRankEmoji,
+          item.overallRankLabel,
+          item.overallRankShortLabel,
           item.areaLabel,
           item.eventDayLabel,
           item.verdictBadge,
@@ -46,7 +54,7 @@ export function StoreReportsDirectory({ items, statusCounts }) {
       );
       return haystack.includes(query);
     });
-  }, [items, searchQuery, selectedStatus]);
+  }, [items, searchQuery, selectedRank, selectedStatus]);
 
   return (
     <section className="tablePanel reportsDirectoryPanel">
@@ -69,6 +77,37 @@ export function StoreReportsDirectory({ items, statusCounts }) {
           />
         </label>
       </div>
+
+      {rankCounts.length > 0 ? (
+        <div
+          className="reportsDirectoryFilterBar reportsDirectoryRankFilterBar"
+          role="tablist"
+          aria-label="総評ランクで絞り込み"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={selectedRank === RANK_FILTER_ALL}
+            className={`storeReportTabButton ${selectedRank === RANK_FILTER_ALL ? "storeReportTabButtonActive" : ""}`}
+            onClick={() => setSelectedRank(RANK_FILTER_ALL)}
+          >
+            総評すべて（{items.length}）
+          </button>
+          {rankCounts.map((entry) => (
+            <button
+              key={entry.key}
+              type="button"
+              role="tab"
+              aria-selected={selectedRank === entry.key}
+              title={entry.description}
+              className={`storeReportTabButton ${selectedRank === entry.key ? "storeReportTabButtonActive" : ""}`}
+              onClick={() => setSelectedRank(entry.key)}
+            >
+              {entry.emoji} {entry.label}（{entry.count}）
+            </button>
+          ))}
+        </div>
+      ) : null}
 
       <div className="reportsDirectoryFilterBar" role="tablist" aria-label="掲載区分で絞り込み">
         <button
@@ -101,7 +140,19 @@ export function StoreReportsDirectory({ items, statusCounts }) {
               <Link href={`/stores/${item.storeId}/report`} className="reportsDirectoryCard">
                 <div className="reportsDirectoryCardTop">
                   <div className="reportsDirectoryStoreHeading">
-                    <span className="reportsDirectoryStoreName">{item.storeName}</span>
+                    <span className="reportsDirectoryStoreName">
+                      {item.storeName}
+                      {item.overallRankEmoji ? (
+                        <span
+                          className="storeReportEmoji"
+                          role="img"
+                          aria-label={`総評：${item.overallRankEmoji} ${item.overallRankLabel}`}
+                          title={`総評：${item.overallRankEmoji} ${item.overallRankLabel}（${item.overallRankDescription}）`}
+                        >
+                          {item.overallRankEmoji}
+                        </span>
+                      ) : null}
+                    </span>
                     {item.distanceLabel ? (
                       <span className="reportsDirectoryDistance">{item.distanceLabel}</span>
                     ) : null}
@@ -110,6 +161,14 @@ export function StoreReportsDirectory({ items, statusCounts }) {
                 </div>
 
                 <div className="reportsDirectoryBadges">
+                  {item.overallRankEmoji && item.overallRankLabel ? (
+                    <span
+                      className={`storeReportPill ${getPillToneClass(item.overallRankTone)}`}
+                      title={item.overallRankDescription}
+                    >
+                      {item.overallRankEmoji} {item.overallRankLabel}
+                    </span>
+                  ) : null}
                   <span
                     className={`storeReportPill ${item.statusTone ? getPillToneClass(item.statusTone) : "storeReportPillTest"}`}
                   >

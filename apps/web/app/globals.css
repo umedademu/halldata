@@ -3814,6 +3814,34 @@ a {
   vertical-align: -0.04em;
 }
 
+.storeReportRankLegend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #f8fafc;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.storeReportRankLegendHeading {
+  color: var(--text);
+  font-weight: 850;
+}
+
+.storeReportRankLegendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
 .storeReportPanel {
   display: grid;
   gap: 16px;

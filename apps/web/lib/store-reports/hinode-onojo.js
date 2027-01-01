@@ -1,6 +1,7 @@
 export const HINODE_ONOJO_REPORT = {
   storeId: "store-fea2c4af16db",
   storeName: "HINODE大野城店",
+  overallRank: "top",
   statusBadge: "専用方式反映済み",
   statusTone: "good",
   verdictBadge: "通常日主戦・月末29〜31日最強",

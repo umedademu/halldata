@@ -1,6 +1,7 @@
 export const WONDERLAND_MINAMIGAOKA_REPORT = {
   storeId: "store-065aa3087019",
   storeName: "ワンダーランド南ヶ丘店",
+  overallRank: "strong",
   statusBadge: "専用方式反映済み",
   statusTone: "good",
   verdictBadge: "特定日AT最強・マイV毎日戦える",
