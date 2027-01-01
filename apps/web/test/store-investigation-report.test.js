@@ -1374,3 +1374,30 @@ test("RB確率の誤抽出防止と全33店舗のジャグラー・沖スロ・�
     }
   }
 });
+
+test("全33店舗レポートの「朝の抽選・並び人数目安」等に未調査・追って追記が残っていない", () => {
+  for (const report of listStoreInvestigationReports()) {
+    const label = `${report.storeName}(${report.storeId})`;
+    const morningCard = report.quickCards.find((card) => card.id === "morning-lineup");
+    assert.ok(morningCard, `${label}: morning-lineup カードが存在すること`);
+
+    const serializedAll = JSON.stringify({
+      quickCards: report.quickCards,
+      eventDaySection: report.eventDaySection,
+      normalDaySection: report.normalDaySection,
+      verificationSection: report.verificationSection,
+    });
+    assert.doesNotMatch(
+      serializedAll,
+      /未調査|追って追記/,
+      `${label} に未調査・追って追記の表記が残っています`,
+    );
+  }
+
+  const minamigaoka = getStoreInvestigationReport("store-065aa3087019");
+  const morningCard = minamigaoka.quickCards.find((card) => card.id === "morning-lineup");
+  assert.match(morningCard.headline, /モバイル抽選/);
+  assert.match(morningCard.highlight, /約40〜70人前後/);
+  assert.match(morningCard.highlight, /約60〜160人前後/);
+  assert.match(morningCard.highlight, /最大約700人前後/);
+});
