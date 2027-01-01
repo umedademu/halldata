@@ -16106,8 +16106,6 @@ function getDefaultSetting(definition, storeName) {
     defaultLogic = findLogicDefinition(definition, "tamaya-honten-neo-aim");
   } else if (isSuperHollywood1120Store(storeName) && definition.machineKey === "neo-aim") {
     defaultLogic = findLogicDefinition(definition, "super-hollywood-1120-neo-aim");
-  } else if (isCarol96TsubukuStore(storeName) && definition.machineKey === "neo-aim") {
-    defaultLogic = findLogicDefinition(definition, "carol96-tsubuku-neo-aim");
   } else if (isBeamHikariStore(storeName) && definition.machineKey === "neo-aim") {
     defaultLogic = findLogicDefinition(definition, "beam-hikari-neo-aim-v2");
   } else if (isBeamHikariStore(storeName) && definition.machineKey === "million-god") {

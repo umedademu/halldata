@@ -383,6 +383,14 @@ import {
   buildMjArenaKurumeScoreByDate,
   calculateMjArenaKurumeHuntScore,
 } from "./store-common-logics/mj-arena-kurume.js";
+import {
+  CAROL96_TSUBUKU_HISTORY_WINDOW_DAYS,
+  CAROL96_TSUBUKU_LOGIC_KEY,
+  CAROL96_TSUBUKU_LOGIC_NAME,
+  CAROL96_TSUBUKU_WINDOW_DAYS,
+  buildCarol96TsubukuScoreByDate,
+  calculateCarol96TsubukuHuntScore,
+} from "./store-common-logics/carol96-tsubuku.js";
 
 const HUNT_SCORE_EPSILON = 0.000000001;
 const DEFAULT_HUNT_SCORE_WINDOW_DAYS = 7;
@@ -847,7 +855,53 @@ const SUPER_HOLLYWOOD_1120_TARGET_MACHINES = [
 ];
 
 const CAROL96_TSUBUKU_TARGET_MACHINES = [
-  { name: "ネオアイムジャグラーEX", aliases: ["ネオアイムジャグラーＥＸ"] },
+  ...APARK_KASUGA_TARGET_MACHINES,
+  {
+    name: "スマスロBIRDIE WING-Golf Girls’ Story-",
+    aliases: [
+      "スマスロBIRDIE WING-Golf Girls' Story-",
+      "スマスロ BIRDIE WING-Golf Girls’ Story-",
+    ],
+  },
+  {
+    name: "スマスロ ビッグドリーム THE GOLDEN PUSHER",
+    aliases: ["スマスロビッグドリーム THE GOLDEN PUSHER"],
+  },
+  {
+    name: "スマスロ ストリートファイター6",
+    aliases: ["スマスロストリートファイター6", "スマスロ ストリートファイター６"],
+  },
+  {
+    name: "ニューパルサーＤＸ３",
+    aliases: ["ニューパルサーDX3", "ニューパルサーDX３"],
+  },
+  {
+    name: "L南国育ち SPECIAL",
+    aliases: ["L 南国育ち SPECIAL", "Ｌ南国育ち SPECIAL"],
+  },
+  {
+    name: "Lタクトオーパス デスティニー",
+    aliases: ["L タクトオーパス デスティニー"],
+  },
+  {
+    name: "パチスロ　戦姫絶唱シンフォギア　勇気の歌",
+    aliases: [
+      "パチスロ 戦姫絶唱シンフォギア 勇気の歌",
+      "パチスロ戦姫絶唱シンフォギア 勇気の歌",
+    ],
+  },
+  {
+    name: "L不二子BT",
+    aliases: ["L 不二子BT", "Ｌ不二子ＢＴ"],
+  },
+  {
+    name: "スマスロネオプラネット",
+    aliases: ["スマスロ ネオプラネット"],
+  },
+  {
+    name: "バーニングエクスプレス",
+    aliases: [],
+  },
 ];
 
 const HAKATA_123_TARGET_MACHINES = [
@@ -1726,6 +1780,13 @@ const HUNT_SCORE_LOGIC_DEFINITIONS = [
     windowDays: MJ_ARENA_KURUME_WINDOW_DAYS,
     historyWindowDays: MJ_ARENA_KURUME_HISTORY_WINDOW_DAYS,
     scoreCalculator: calculateMjArenaKurumeHuntScore,
+  },
+  {
+    key: CAROL96_TSUBUKU_LOGIC_KEY,
+    name: CAROL96_TSUBUKU_LOGIC_NAME,
+    windowDays: CAROL96_TSUBUKU_WINDOW_DAYS,
+    historyWindowDays: CAROL96_TSUBUKU_HISTORY_WINDOW_DAYS,
+    scoreCalculator: calculateCarol96TsubukuHuntScore,
   },
   {
     key: "slot-marumitsu-ohashi-a",
@@ -2760,7 +2821,8 @@ const HUNT_SCORE_STORE_CONFIGS = [
       "ＣＡＲＯＬ９６津福本店",
     ],
     targetMachines: CAROL96_TSUBUKU_TARGET_MACHINES,
-    defaultLogicKey: "apark",
+    defaultLogicKey: CAROL96_TSUBUKU_LOGIC_KEY,
+    resetHistoryGapDays: 14,
     machineHighContentRules: {
       "ネオアイムジャグラーEX": "carol96-tsubuku-neo-aim",
       "ネオアイムジャグラーＥＸ": "carol96-tsubuku-neo-aim",
@@ -17083,6 +17145,8 @@ function buildSnapshotRowsForDate(
       snapshotOptions?.gogoV3ScoreByDate?.get(baseDate) ?? null,
     mjArenaKurumeScoreByCandidateKey:
       snapshotOptions?.mjArenaKurumeScoreByDate?.get(baseDate) ?? null,
+    carol96TsubukuScoreByCandidateKey:
+      snapshotOptions?.carol96TsubukuScoreByDate?.get(baseDate) ?? null,
     get machineActiveSlotCountByName() {
       if (machineActiveSlotCountByName === null) {
         machineActiveSlotCountByName = buildMachineActiveSlotCountMap(dateRows, config);
@@ -17147,7 +17211,8 @@ function buildSnapshotRowsForDate(
             config.logicKey === BOOM_TENJIN_V2_LOGIC_KEY ||
             config.logicKey === PLAZA_TENJIN_V2_LOGIC_KEY ||
             config.logicKey === GOGO_V3_LOGIC_KEY ||
-            config.logicKey === MJ_ARENA_KURUME_LOGIC_KEY) &&
+            config.logicKey === MJ_ARENA_KURUME_LOGIC_KEY ||
+            config.logicKey === CAROL96_TSUBUKU_LOGIC_KEY) &&
           Number.isFinite(rawHuntScore)
             ? rawHuntScore
             : huntScore,
@@ -17736,6 +17801,15 @@ export function buildHuntScoreSnapshots(
           hasMeaningfulResult,
         })
       : null;
+  const carol96TsubukuScoreByDate =
+    config.logicKey === CAROL96_TSUBUKU_LOGIC_KEY
+      ? buildCarol96TsubukuScoreByDate(businessDates, dateIndexes, rowsByDate, config, {
+          normalizeMachineName: (machineName) => normalizeHuntScoreMachineName(machineName, config),
+          readDifferenceValue: (row, machineName) =>
+            readHuntScoreDifferenceValue(row, config.differenceMode, machineName),
+          hasMeaningfulResult,
+        })
+      : null;
 
   return dateIndexes
     .map((dateIndex) =>
@@ -17786,6 +17860,7 @@ export function buildHuntScoreSnapshots(
           plazaTenjinV2ScoreByDate,
           gogoV3ScoreByDate,
           mjArenaKurumeScoreByDate,
+          carol96TsubukuScoreByDate,
         },
       ),
     )

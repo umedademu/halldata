@@ -3,6 +3,7 @@ import { APARK_KASUGA_REPORT } from "./apark-kasuga.js";
 import { APARK_YAKATABARU_REPORT } from "./apark-yakatabaru.js";
 import { BEAM_HIKARI_REPORT } from "./beam-hikari.js";
 import { BOOM_TENJIN_REPORT } from "./boom-tenjin.js";
+import { CAROL96_TSUBUKU_REPORT } from "./carol96-tsubuku.js";
 import { ESPACE_KUKO_REPORT } from "./espace-kuko.js";
 import { GION_1_1_REPORT } from "./gion-1-1.js";
 import { GOGO_ARENA_TENJIN_REPORT } from "./gogo-arena-tenjin.js";
@@ -163,6 +164,7 @@ const RAW_STORE_INVESTIGATION_REPORTS = [
   PLAZA_TENJIN_REPORT,
   GOGO_ARENA_TENJIN_REPORT,
   MJ_ARENA_KURUME_REPORT,
+  CAROL96_TSUBUKU_REPORT,
 ];
 
 const STORE_INVESTIGATION_REPORTS = RAW_STORE_INVESTIGATION_REPORTS.map(withRank2Supplement);
