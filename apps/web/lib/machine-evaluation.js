@@ -15974,12 +15974,6 @@ function getDefaultSetting(definition, storeName) {
     defaultLogic = findLogicDefinition(definition, BELLCITY_SHINOZAKI_NEO_AIM_LOGIC_KEY);
   } else if (isBellCityTheCityShinozakiStore(storeName) && definition.machineKey === "neo-aim") {
     defaultLogic = findLogicDefinition(definition, BELLCITY_THECITY_SHINOZAKI_NEO_AIM_LOGIC_KEY);
-  } else if (isMjArenaKurumeStore(storeName) && definition.machineKey === "aim") {
-    defaultLogic = findLogicDefinition(definition, "mj-kurume-aim");
-  } else if (isMjArenaKurumeStore(storeName) && definition.machineKey === "gogo") {
-    defaultLogic = findLogicDefinition(definition, "mj-kurume-gogo");
-  } else if (isMjArenaKurumeStore(storeName) && definition.machineKey === "neo-aim") {
-    defaultLogic = findLogicDefinition(definition, "mj-kurume-neo-aim");
   } else if (isMjArenaItazukeStore(storeName) && definition.machineKey === "neo-aim") {
     defaultLogic = findLogicDefinition(definition, MJ_ITAZUKE_NEO_AIM_LOGIC_KEY);
   } else if (isWonderland1188TachiaraiStore(storeName) && definition.machineKey === "neo-aim") {
@@ -15988,12 +15982,6 @@ function getDefaultSetting(definition, storeName) {
     defaultLogic = findLogicDefinition(definition, "million-tobu-nerima-neo-aim");
   } else if (isJaranMizumotoStore(storeName) && definition.machineKey === "neo-aim") {
     defaultLogic = findLogicDefinition(definition, "jaran-mizumoto-neo-aim");
-  } else if (isMjArenaKurumeStore(storeName) && definition.machineKey === "funky") {
-    defaultLogic = findLogicDefinition(definition, "mj-kurume-funky");
-  } else if (isMjArenaKurumeStore(storeName) && definition.machineKey === "my") {
-    defaultLogic = findLogicDefinition(definition, "mj-kurume-my");
-  } else if (isMjArenaKurumeStore(storeName) && definition.machineKey === "girls") {
-    defaultLogic = findLogicDefinition(definition, "mj-kurume-girls");
   } else if (isAmuseAsakusaStore(storeName) && definition.machineKey === "neo-aim") {
     defaultLogic = findLogicDefinition(definition, "amuse-asakusa-neo-aim");
   } else if (isHinodeOnojoStore(storeName) && definition.machineKey === "neo-aim") {

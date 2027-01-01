@@ -375,6 +375,14 @@ import {
   buildGogoV3ScoreByDate,
   calculateGogoV3HuntScore,
 } from "./store-common-logics/gogo-v3.js";
+import {
+  MJ_ARENA_KURUME_HISTORY_WINDOW_DAYS,
+  MJ_ARENA_KURUME_LOGIC_KEY,
+  MJ_ARENA_KURUME_LOGIC_NAME,
+  MJ_ARENA_KURUME_WINDOW_DAYS,
+  buildMjArenaKurumeScoreByDate,
+  calculateMjArenaKurumeHuntScore,
+} from "./store-common-logics/mj-arena-kurume.js";
 
 const HUNT_SCORE_EPSILON = 0.000000001;
 const DEFAULT_HUNT_SCORE_WINDOW_DAYS = 7;
@@ -961,14 +969,27 @@ const MJ_ARENA_AIRPORT_TARGET_MACHINES = [
 ];
 
 const MJ_ARENA_KURUME_TARGET_MACHINES = [
-  { name: "SアイムジャグラーＥＸ", aliases: ["SアイムジャグラーEX"] },
-  { name: "ネオアイムジャグラーEX", aliases: ["ネオアイムジャグラーＥＸ"] },
-  { name: "ゴーゴージャグラー３", aliases: ["ゴーゴージャグラー3", "ゴーゴージャグラー"] },
+  ...APARK_KASUGA_TARGET_MACHINES,
+  { name: "Lソードアート・オンライン", aliases: ["L ソードアート・オンライン"] },
+  { name: "スマスロヨルムンガンド", aliases: ["スマスロ ヨルムンガンド"] },
   {
-    name: "ファンキージャグラー２ＫＴ",
-    aliases: ["ファンキージャグラー２", "ファンキージャグラー2", "ファンキージャグラー"],
+    name: "L機動戦士ガンダムユニコーン 覚醒DRIVE",
+    aliases: ["L 機動戦士ガンダムユニコーン 覚醒DRIVE"],
   },
-  { name: "マイジャグラーV", aliases: ["マイジャグラーⅤ", "マイジャグラー"] },
+  {
+    name: "パチスロ　ひぐらしのなく頃に祭２カケラ遊び編",
+    aliases: [
+      "パチスロ ひぐらしのなく頃に祭2カケラ遊び編",
+      "パチスロ ひぐらしのなく頃に祭２カケラ遊び編",
+    ],
+  },
+  { name: "パチスロ戦国恋姫", aliases: ["パチスロ 戦国恋姫"] },
+  { name: "ニューパルサーＳＰＩＩＩ", aliases: ["ニューパルサーSPIII", "ニューパルサーSP3"] },
+  { name: "パチスロ炎炎ノ消防隊", aliases: ["パチスロ 炎炎ノ消防隊"] },
+  {
+    name: "スマスロ ギルティクラウン2",
+    aliases: ["スマスロギルティクラウン2", "スマスロ ギルティクラウン２"],
+  },
 ];
 
 const SLOT_MARUMITSU_OHASHI_TARGET_MACHINES = [
@@ -1698,6 +1719,13 @@ const HUNT_SCORE_LOGIC_DEFINITIONS = [
     windowDays: 7,
     historyWindowDays: MJ_ARENA_HOSHIGUMA_HISTORY_WINDOW_DAYS,
     scoreCalculator: calculateMjArenaHoshigumaHuntScore,
+  },
+  {
+    key: MJ_ARENA_KURUME_LOGIC_KEY,
+    name: MJ_ARENA_KURUME_LOGIC_NAME,
+    windowDays: MJ_ARENA_KURUME_WINDOW_DAYS,
+    historyWindowDays: MJ_ARENA_KURUME_HISTORY_WINDOW_DAYS,
+    scoreCalculator: calculateMjArenaKurumeHuntScore,
   },
   {
     key: "slot-marumitsu-ohashi-a",
@@ -2927,7 +2955,8 @@ const HUNT_SCORE_STORE_CONFIGS = [
     key: "mj-arena-kurume",
     storeNames: ["MJアリーナ久留米店", "MJアリーナ久留米", "ＭＪアリーナ久留米店", "ＭＪアリーナ久留米"],
     targetMachines: MJ_ARENA_KURUME_TARGET_MACHINES,
-    defaultLogicKey: "apark",
+    defaultLogicKey: MJ_ARENA_KURUME_LOGIC_KEY,
+    resetHistoryGapDays: 14,
     machineHighContentRules: {
       "ネオアイムジャグラーEX": "mj-arena-kurume-neo-aim",
       "SアイムジャグラーＥＸ": "mj-arena-kurume-aim",
@@ -17052,6 +17081,8 @@ function buildSnapshotRowsForDate(
       snapshotOptions?.plazaTenjinV2ScoreByDate?.get(baseDate) ?? null,
     gogoV3ScoreByCandidateKey:
       snapshotOptions?.gogoV3ScoreByDate?.get(baseDate) ?? null,
+    mjArenaKurumeScoreByCandidateKey:
+      snapshotOptions?.mjArenaKurumeScoreByDate?.get(baseDate) ?? null,
     get machineActiveSlotCountByName() {
       if (machineActiveSlotCountByName === null) {
         machineActiveSlotCountByName = buildMachineActiveSlotCountMap(dateRows, config);
@@ -17115,7 +17146,8 @@ function buildSnapshotRowsForDate(
             config.logicKey === GION_1_1_V1_LOGIC_KEY ||
             config.logicKey === BOOM_TENJIN_V2_LOGIC_KEY ||
             config.logicKey === PLAZA_TENJIN_V2_LOGIC_KEY ||
-            config.logicKey === GOGO_V3_LOGIC_KEY) &&
+            config.logicKey === GOGO_V3_LOGIC_KEY ||
+            config.logicKey === MJ_ARENA_KURUME_LOGIC_KEY) &&
           Number.isFinite(rawHuntScore)
             ? rawHuntScore
             : huntScore,
@@ -17695,6 +17727,15 @@ export function buildHuntScoreSnapshots(
           readEffectiveRbCount: readRawRowEffectiveRbCount,
         })
       : null;
+  const mjArenaKurumeScoreByDate =
+    config.logicKey === MJ_ARENA_KURUME_LOGIC_KEY
+      ? buildMjArenaKurumeScoreByDate(businessDates, dateIndexes, rowsByDate, config, {
+          normalizeMachineName: (machineName) => normalizeHuntScoreMachineName(machineName, config),
+          readDifferenceValue: (row, machineName) =>
+            readHuntScoreDifferenceValue(row, config.differenceMode, machineName),
+          hasMeaningfulResult,
+        })
+      : null;
 
   return dateIndexes
     .map((dateIndex) =>
@@ -17744,6 +17785,7 @@ export function buildHuntScoreSnapshots(
           boomTenjinV2ScoreByDate,
           plazaTenjinV2ScoreByDate,
           gogoV3ScoreByDate,
+          mjArenaKurumeScoreByDate,
         },
       ),
     )

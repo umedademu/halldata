@@ -13,6 +13,7 @@ import { MEGA_BEAM_ASAKURA_REPORT } from "./mega-beam-asakura.js";
 import { MJ_ARENA_IJIRI_REPORT } from "./mj-arena-ijiri.js";
 import { MJ_ARENA_ITAZUKE_REPORT } from "./mj-arena-itazuke.js";
 import { MJ_ARENA_KUKO_REPORT } from "./mj-arena-kuko.js";
+import { MJ_ARENA_KURUME_REPORT } from "./mj-arena-kurume.js";
 import { MJ_ARENA_SHIME_REPORT } from "./mj-arena-shime.js";
 import { NAKAGAWA_GOLDEN_LUCKY_REPORT } from "./nakagawa-golden-lucky.js";
 import { NAKAGAWA_KING_REPORT } from "./nakagawa-king.js";
@@ -152,6 +153,7 @@ const RAW_STORE_INVESTIGATION_REPORTS = [
   BOOM_TENJIN_REPORT,
   PLAZA_TENJIN_REPORT,
   GOGO_ARENA_TENJIN_REPORT,
+  MJ_ARENA_KURUME_REPORT,
 ];
 
 const STORE_INVESTIGATION_REPORTS = RAW_STORE_INVESTIGATION_REPORTS.map(withRank2Supplement);
