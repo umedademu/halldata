@@ -111,9 +111,18 @@ function withRank2Supplement(report) {
     return report;
   }
 
+  const specialDaySections = Array.isArray(report.specialDaySections)
+    ? report.specialDaySections.map((section, index) => {
+        const key = section?.key || `special-${index + 1}`;
+        const specialSupplement = supplement.specialDaySections?.[key];
+        return specialSupplement ? attachRank2ToSection(section, specialSupplement) : section;
+      })
+    : report.specialDaySections;
+
   return {
     ...report,
     eventDaySection: attachRank2ToSection(report.eventDaySection, supplement.eventDaySection),
+    ...(Array.isArray(specialDaySections) ? { specialDaySections } : {}),
     normalDaySection: attachRank2ToSection(report.normalDaySection, supplement.normalDaySection),
   };
 }

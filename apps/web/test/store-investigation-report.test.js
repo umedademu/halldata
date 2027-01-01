@@ -86,6 +86,18 @@ function assertUniqueKeys(values, contextLabel) {
   }
 }
 
+function collectReportDaySections(report) {
+  const sections = [["eventDaySection", report.eventDaySection, false]];
+  if (Array.isArray(report.specialDaySections)) {
+    for (let i = 0; i < report.specialDaySections.length; i += 1) {
+      const special = report.specialDaySections[i];
+      sections.push([`specialDaySections[${special?.key || i}]`, special, false]);
+    }
+  }
+  sections.push(["normalDaySection", report.normalDaySection, true]);
+  return sections;
+}
+
 test("調査完了済みの全35店舗の調査レポートが重複なく登録され、ID・店舗名のどちらでも取得できる", () => {
   const reports = listStoreInvestigationReports();
   assert.equal(reports.length, 35);
@@ -168,6 +180,7 @@ test("全35店舗レポートの表見出し・本文から旧切替前提・未
       logicStatusNotice: report.logicStatusNotice,
       quickCards: report.quickCards,
       eventDaySection: report.eventDaySection,
+      specialDaySections: report.specialDaySections,
       normalDaySection: report.normalDaySection,
       verificationSection: report.verificationSection,
     });
@@ -213,10 +226,25 @@ test("全33店舗レポートの必須構成・サンプル件数・RB確率・�
       assertUniqueKeys(card.bullets, `${label} card.${card.id}.bullets`);
     }
 
-    for (const [sectionKey, section] of [
-      ["eventDaySection", report.eventDaySection],
-      ["normalDaySection", report.normalDaySection],
-    ]) {
+    if (Array.isArray(report.specialDaySections)) {
+      assertUniqueKeys(
+        report.specialDaySections.map((section) => section?.key),
+        `${label}.specialDaySections.key`,
+      );
+      assertUniqueKeys(
+        report.specialDaySections.map((section) => section?.tabLabel),
+        `${label}.specialDaySections.tabLabel`,
+      );
+      for (const special of report.specialDaySections) {
+        assert.ok(String(special?.key ?? "").trim(), `${label}.specialDaySections: key が必須`);
+        assert.ok(
+          String(special?.tabLabel ?? "").trim(),
+          `${label}.specialDaySections.${special?.key}: tabLabel が必須`,
+        );
+      }
+    }
+
+    for (const [sectionKey, section] of collectReportDaySections(report)) {
       assert.ok(section?.title, `${label}.${sectionKey}.title`);
       assert.ok(section?.subtitle, `${label}.${sectionKey}.subtitle`);
       assert.ok(
@@ -816,8 +844,7 @@ test("全33店舗レポートの表見出しに具体的な日付期間が入り
 
   for (const report of listStoreInvestigationReports()) {
     const label = `${report.storeName}(${report.storeId})`;
-    for (const sectionKey of ["eventDaySection", "normalDaySection"]) {
-      const section = report[sectionKey];
+    for (const [sectionKey, section] of collectReportDaySections(report)) {
       const headerFields = [
         "baseColumnLabel",
         "nextColumnLabel",
@@ -892,8 +919,7 @@ test("全33店舗レポートの表は店舗共通ロジック結果のみに統
 
   for (const report of listStoreInvestigationReports()) {
     const label = `${report.storeName}(${report.storeId})`;
-    for (const sectionKey of ["eventDaySection", "normalDaySection"]) {
-      const section = report[sectionKey];
+    for (const [sectionKey, section] of collectReportDaySections(report)) {
       for (const row of section.categoryRows) {
         for (const field of ["category", "baseSamples", "baseDetail", "nextSamples", "nextDetail", "recentDetail"]) {
           assert.doesNotMatch(
@@ -969,8 +995,7 @@ test("表セル表示用の整形関数で差枚と勝率がきれいに除去�
 
   for (const report of listStoreInvestigationReports()) {
     const label = `${report.storeName}(${report.storeId})`;
-    for (const sectionKey of ["eventDaySection", "normalDaySection"]) {
-      const section = report[sectionKey];
+    for (const [sectionKey, section] of collectReportDaySections(report)) {
       for (const group of section.machineGroups) {
         const emphasizeRb = isJugglerReportLabel(group.groupTitle);
         for (const machine of group.machines) {
@@ -1023,11 +1048,8 @@ test("全33店舗の個別機種テーブルの全行に一貫した評価バッ
 
   for (const report of listStoreInvestigationReports()) {
     const label = `${report.storeName}(${report.storeId})`;
-    for (const [sectionKey, isNormalDay] of [
-      ["eventDaySection", false],
-      ["normalDaySection", true],
-    ]) {
-      for (const group of report[sectionKey].machineGroups) {
+    for (const [sectionKey, section, isNormalDay] of collectReportDaySections(report)) {
+      for (const group of section.machineGroups) {
         for (const machine of group.machines) {
           const evaluated = resolveMachineReportGrade(machine, {
             groupTitle: group.groupTitle,
@@ -1106,8 +1128,8 @@ test("全33店舗の個別機種テーブルは例外なく1機種1行になっ�
 
   for (const report of listStoreInvestigationReports()) {
     const label = `${report.storeName}(${report.storeId})`;
-    for (const sectionKey of ["eventDaySection", "normalDaySection"]) {
-      for (const group of report[sectionKey].machineGroups) {
+    for (const [sectionKey, section] of collectReportDaySections(report)) {
+      for (const group of section.machineGroups) {
         for (const machine of group.machines) {
           assert.doesNotMatch(
             String(machine.name ?? ""),
@@ -1207,8 +1229,7 @@ test("狙い台1位の列がある全33店舗の調査レポートに2位の台�
     let storeHasCategoryRank2 = false;
     let storeHasMachineRank2 = false;
 
-    for (const sectionKey of ["eventDaySection", "normalDaySection"]) {
-      const section = report[sectionKey];
+    for (const [sectionKey, section] of collectReportDaySections(report)) {
       for (const row of section.categoryRows) {
         const emphasizeRb = isJugglerReportLabel(row.category);
         const isTotalLike = Boolean(row.isTotal) || /合計|全体|全分野/.test(row.category);
@@ -1448,8 +1469,7 @@ test("RB確率の誤抽出防止と全33店舗のジャグラー・沖スロ・�
 
   for (const report of listStoreInvestigationReports()) {
     const label = `${report.storeName}(${report.storeId})`;
-    for (const sectionKey of ["eventDaySection", "normalDaySection"]) {
-      const section = report[sectionKey];
+    for (const [sectionKey, section] of collectReportDaySections(report)) {
       for (const row of section.categoryRows) {
         if (row.isTotal || /合計|全体|全分野/.test(row.category)) continue;
         if (!isRbApplicableLabel(row.category)) continue;
@@ -1516,6 +1536,7 @@ test("全33店舗レポートの「朝の抽選・並び人数目安」等に未
     const serializedAll = JSON.stringify({
       quickCards: report.quickCards,
       eventDaySection: report.eventDaySection,
+      specialDaySections: report.specialDaySections,
       normalDaySection: report.normalDaySection,
       verificationSection: report.verificationSection,
     });
@@ -1687,4 +1708,51 @@ test("玉屋555大橋店の特定日・通常日タブから全日混入と日�
     const serialized = JSON.stringify(tamaya[sectionKey]);
     assert.doesNotMatch(serialized, /日種別未集計|日種別未分離/);
   }
+});
+
+test("特定日の特性別専用タブ（案A・specialDaySections）がUI・結合処理・GOGOアリーナ天神の5の日ジャグ特化／0の日AT特化で正しく構成されている", () => {
+  const componentSource = fs.readFileSync(
+    path.join(WEB_ROOT, "components", "store-investigation-report.js"),
+    "utf8",
+  );
+  assert.match(componentSource, /specialDaySections/);
+  assert.match(componentSource, /activeSpecialSection/);
+
+  const gogo = getStoreInvestigationReport("store-da9b72cc95e8");
+  assert.ok(gogo);
+  assert.ok(Array.isArray(gogo.specialDaySections));
+  assert.equal(gogo.specialDaySections.length, 2);
+
+  assert.deepEqual(
+    gogo.specialDaySections.map((section) => [section.key, section.tabLabel]),
+    [
+      ["day-5-juggler", "5のつく日（ジャグ特化）"],
+      ["day-0-at", "0のつく日（AT特化）"],
+    ],
+  );
+
+  const day5Jug = gogo.specialDaySections[0];
+  assert.equal(day5Jug.categoryRows.length, 1);
+  assert.equal(day5Jug.categoryRows[0].nextPayout, "105.72%");
+  assert.equal(day5Jug.categoryRows[0].nextRank2.payout, "104.09%");
+  assert.equal(day5Jug.machineGroups.length, 1);
+  assert.equal(day5Jug.machineGroups[0].machines.length, 6);
+  const myV5 = day5Jug.machineGroups[0].machines.find((m) => m.name === "マイジャグラーV");
+  assert.equal(myV5.nextPayout, "107.39%");
+  assert.equal(myV5.recentSamples, "8日・8件 ※少数参考");
+  assert.equal(myV5.recentRank2.smallSample, true);
+
+  const day0At = gogo.specialDaySections[1];
+  assert.equal(day0At.categoryRows.length, 1);
+  assert.equal(day0At.categoryRows[0].basePayout, "101.81%");
+  assert.equal(day0At.categoryRows[0].nextPayout, "106.76%");
+  assert.equal(day0At.categoryRows[0].nextRank2.payout, "104.69%");
+  assert.equal(day0At.machineGroups.length, 1);
+  assert.equal(day0At.machineGroups[0].machines.length, 8);
+  const kabaneri0 = day0At.machineGroups[0].machines.find(
+    (m) => m.name === "スマスロ 甲鉄城のカバネリ 海門決戦",
+  );
+  assert.equal(kabaneri0.basePayout, "103.30%");
+  assert.equal(kabaneri0.recentPayout, "107.80%");
+  assert.equal(kabaneri0.recentRank2.payout, "109.24%");
 });

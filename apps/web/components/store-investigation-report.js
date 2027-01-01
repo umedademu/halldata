@@ -14,6 +14,9 @@ import {
 function buildDetailTabs(report) {
   const eventLabel =
     report?.eventDayTabLabel || report?.eventDaySection?.tabLabel || "特定日";
+  const specialSections = Array.isArray(report?.specialDaySections)
+    ? report.specialDaySections
+    : [];
   const normalLabel =
     report?.normalDayTabLabel || report?.normalDaySection?.tabLabel || "通常日";
   const verificationLabel =
@@ -23,6 +26,10 @@ function buildDetailTabs(report) {
 
   return [
     { key: "event", label: eventLabel },
+    ...specialSections.map((section, index) => ({
+      key: section?.key || `special-${index + 1}`,
+      label: section?.tabLabel || section?.title || `特化日${index + 1}`,
+    })),
     { key: "normal", label: normalLabel },
     { key: "verification", label: verificationLabel },
     { key: "all", label: "すべて表示" },
@@ -635,6 +642,13 @@ export function StoreInvestigationReport({ report }) {
   }
 
   const detailTabs = buildDetailTabs(report);
+  const specialSections = Array.isArray(report.specialDaySections)
+    ? report.specialDaySections
+    : [];
+  const activeSpecialSection =
+    specialSections.find(
+      (section, index) => (section?.key || `special-${index + 1}`) === activeTab,
+    ) ?? null;
   const detailPanelTitle =
     report.detailPanelTitle || "特定日・通常日 主力機種別成績と検証詳細";
 
@@ -704,6 +718,11 @@ export function StoreInvestigationReport({ report }) {
               section={report.eventDaySection}
               statusBadge={report.statusBadge}
             />
+          ) : activeSpecialSection ? (
+            <DaySectionContent
+              section={activeSpecialSection}
+              statusBadge={report.statusBadge}
+            />
           ) : activeTab === "normal" ? (
             <DaySectionContent
               section={report.normalDaySection}
@@ -718,6 +737,12 @@ export function StoreInvestigationReport({ report }) {
                 section={report.eventDaySection}
                 statusBadge={report.statusBadge}
               />
+              {specialSections.map((section, index) => (
+                <div key={section?.key || `special-${index + 1}`} className="storeReportAllStack">
+                  <hr className="storeReportSectionDivider" />
+                  <DaySectionContent section={section} statusBadge={report.statusBadge} />
+                </div>
+              ))}
               <hr className="storeReportSectionDivider" />
               <DaySectionContent
                 section={report.normalDaySection}
