@@ -5,6 +5,7 @@ import { BEAM_HIKARI_REPORT } from "./beam-hikari.js";
 import { BOOM_TENJIN_REPORT } from "./boom-tenjin.js";
 import { ESPACE_KUKO_REPORT } from "./espace-kuko.js";
 import { GION_1_1_REPORT } from "./gion-1-1.js";
+import { GOGO_ARENA_TENJIN_REPORT } from "./gogo-arena-tenjin.js";
 import { HINODE_ONOJO_REPORT } from "./hinode-onojo.js";
 import { HINODE_SHIME_REPORT } from "./hinode-shime.js";
 import { KING2_REPORT } from "./king2.js";
@@ -150,6 +151,7 @@ const RAW_STORE_INVESTIGATION_REPORTS = [
   GION_1_1_REPORT,
   BOOM_TENJIN_REPORT,
   PLAZA_TENJIN_REPORT,
+  GOGO_ARENA_TENJIN_REPORT,
 ];
 
 const STORE_INVESTIGATION_REPORTS = RAW_STORE_INVESTIGATION_REPORTS.map(withRank2Supplement);

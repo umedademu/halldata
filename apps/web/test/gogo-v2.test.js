@@ -26,9 +26,9 @@ function addDays(baseDateStr, offsetDays) {
   return date.toISOString().slice(0, 10);
 }
 
-test("GOGOアリーナ天神の既定共通ロジックが GOGO式v2 に設定され既存 GOGO式 も残っている", () => {
-  assert.equal(getDefaultHuntScoreLogicKey("GOGOアリーナ天神"), "gogo-v2");
-  assert.equal(getDefaultHuntScoreLogicKey("ＧＯＧＯアリーナ天神"), "gogo-v2");
+test("GOGO式v2が選択肢として維持されており既定はGOGO式v3へ引き継がれ既存 GOGO式 も残っている", () => {
+  assert.equal(getDefaultHuntScoreLogicKey("GOGOアリーナ天神"), "gogo-v3");
+  assert.equal(getDefaultHuntScoreLogicKey("ＧＯＧＯアリーナ天神"), "gogo-v3");
 
   const detail = getHuntScoreLogicDetail("gogo-v2");
   assert.equal(detail.key, "gogo-v2");
@@ -74,10 +74,10 @@ test("GOGO式v2はジャグラー系の月間沈み×直近未露出と不発加
 
   const targetDate = dates[dates.length - 1];
   const combos = [
-    { settingEstimateMode: "bonus", includeMachineEvaluationMetrics: false, logicKey: "" },
+    { settingEstimateMode: "bonus", includeMachineEvaluationMetrics: false, logicKey: "gogo-v2" },
     { settingEstimateMode: "grape", includeMachineEvaluationMetrics: false, logicKey: "gogo-v2" },
     { settingEstimateMode: "bonus", includeMachineEvaluationMetrics: true, logicKey: "gogo-v2" },
-    { settingEstimateMode: "grape", includeMachineEvaluationMetrics: true, logicKey: "" },
+    { settingEstimateMode: "grape", includeMachineEvaluationMetrics: true, logicKey: "gogo-v2" },
   ];
 
   const results = combos.map(({ settingEstimateMode, includeMachineEvaluationMetrics, logicKey }) =>

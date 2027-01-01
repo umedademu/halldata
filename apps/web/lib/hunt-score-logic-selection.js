@@ -10,7 +10,7 @@ export const FIXED_HUNT_SCORE_LOGIC_STRIP_KEYS = [
 export const MIGRATED_STORE_DEFAULT_LOGIC_KEYS = new Set([
   "apark-yakatabaru-d",
   "plaza-hakata-v3",
-  "gogo-v2",
+  "gogo-v3",
   "mj-arena-hoshiguma",
   "mj-arena-ijiri-d",
   "mj-arena-itazuke",

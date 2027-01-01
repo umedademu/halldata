@@ -3,15 +3,24 @@
 - 地域: 福岡
 - 店舗名: GOGOアリーナ天神
 - 対象: 店舗共通ロジック
-- ロジック名: GOGO式v2（`gogo-v2`）
-- 検証回答ログ: あり（`docs/ChatGPT議事録/福岡/GOGOアリーナ天神/店舗共通ロジック作成_20261227.md`）
-- Webアプリ実測ログ: あり（`docs/ChatGPT議事録/福岡/GOGOアリーナ天神/店舗共通_Webアプリバックテスト_20261227.md`）
+- ロジック名: GOGO式v3（`gogo-v3`）
+- ChatGPT回答ログ: なし（深掘り確定仕様ログ: `local_data/suzaku_loop/results/store-da9b72cc95e8_deep.md`／旧2026-12-27検証ログ: `docs/ChatGPT議事録/福岡/GOGOアリーナ天神/店舗共通ロジック作成_20261227.md`）
+- Webアプリ実測ログ: あり（`docs/ChatGPT議事録/福岡/GOGOアリーナ天神/店舗共通_Webアプリバックテスト_20270101.md`／旧2026-12-27: `店舗共通_Webアプリバックテスト_20261227.md`）
 - 照合状態: 照合済み
-- 主な差分: 現役ジャグラー全8機種（ネオアイム＋現役他ジャグ7機種）は1G・1回・1枚まで完全一致（差分0）。撤去済みSアイムジャグラーEXは90暦日参照窓の明示制限により機械割 +0.04pt（102.61% vs 102.57%）。非ジャグラー全26機種は画面間一致のため過去機種平均当たり回数ペースを直近90暦日ローリング平均で算出し、19機種完全一致・主要21機種合算で機械割 +0.01pt（+468.7枚 / 103.49% vs 検証 +467.6枚 / 103.48%）。
-- 最終確認日: 2026-12-27
+- 主な差分: 本実装 `apps/web/lib/store-common-logics/gogo-v3.js` による全98機種 `171,536 / 171,536行` の算出スコアが完全一致（差分0）。公式 `buildHuntScoreSnapshots` + `buildHuntScoreBacktestDetail` でも MainAT8 全18スライス・Main16 未知新規＆直近90日を含む全主要区分で 0件・0G・0BB・0RB・0枚差の完全一致を達成（全7,618件中2件の同点台番のみ文字列比較 vs 数値比較のタイブレーク差があり、Main16 全日差 `0.00pt`［`103.59%`］・特定日 `+0.01pt`［`105.27%` vs `105.26%`］・通常日 `0.00pt`［`102.81%`］）。
+- 最終確認日: 2027-01-01
 - 最終コミット: 今回の実装コミット
 
 ## 照合メモ
+
+### 2027-01-01（GOGO式v3 上書き本実装・旧機種別2方式の自動適用解除・調査レポート追加）
+- `apps/web/lib/store-common-logics/gogo-v3.js` へ `GOGO式v3`（`gogo-v3`、`windowDays: 7`, `historyWindowDays: 90`, `gapResetDays: 14`）を独立実装し、`HUNT_SCORE_STORE_CONFIGS` の `gogo-arena-tenjin` 店舗設定を `defaultLogicKey: "gogo-v3"`, `resetHistoryGapDays: 14` へ上書き刷新した（旧 `gogo` / `gogo-v2` 定義はテスト互換のため保持）。
+- 未登録漏れだった主力 `L ToLOVEるダークネス` を `OTHER_TARGET_MACHINES` へ追加し、`GOGO_ARENA_TENJIN_TARGET_MACHINES` へ全98機種を網羅補完した（対象機種未登録漏れ 0件）。
+- ホールコンの直近30営業日累積返済法則に基づく6要素連続モデル（`d30s` 36点・`a30s` 12点・直近7日平均稼働 6点・30日負け率 5点・直近7日返済済み片側抑制 -4点・RB系のみ前日RB二項z値 5点＋不発/BB偏り調整 4点・履歴立ち上がり係数 `ramp`）＋因果90暦日機種別RMSボラスケール自動切替＋14暦日超空白リセット＆移設自動検知（Jaccard<0.5）＆台番不在停止＋0.1点刻み `0.0〜99.0`・100点カンスト `0.00%`・`huntScoreSortValue` 小数順位付けを本実装（固定台番優遇ゼロ・特定日直接加点ゼロ・空間配置なし）。
+- 稼働終了・未知新規劣化を確認した旧機種別評価2方式（`apps/web/lib/machine-evaluation.js` の `gogo-tenjin-my`［対象マイV 12/8最終稼働＆劣化］および `gogo-tenjin-neo-aim`［ME 1位/75点以上劣化＆同点ロック12.7%］）の自動既定適用を安全解除し、店舗共通方式1本へ統一した。あわせて `MIGRATED_STORE_DEFAULT_LOGIC_KEYS` の `gogo-v2` を `gogo-v3` へ更新（計34件）し、`HUNT_SCORE_CACHE_VERSION` を `20` へ更新した。
+- 店舗調査レポート（`apps/web/lib/store-reports/gogo-arena-tenjin.js`・総評ランク `overallRank: "top"`［🌈最優先・超優良］・7のつく日除外後の実態特定日0/5/ゾロ目一本化＆3層役割分担・狙い台1位＆2位実測値を主力16機種・4分野全行へ直接完備・朝のモバイル抽選と並び人数目安掲載）を追加して全34店舗体制（狙い台2位付き32店舗・🌈10店舗）とした。
+
+### 2026-12-27（旧GOGO式v2 実装メモ）
 
 - 店舗既定の共通ロジックを `GOGO式`（`gogo`）から `GOGO式v2`（`gogo-v2`）へ切り替えた（既存の `GOGO式` も削除せず選択可能として維持）。
 - 計算処理本体は `apps/web/lib/store-common-logics/gogo-v2.js` へ切り出し、`apps/web/lib/hunt-score.js` は最小限の登録・呼び出しフックのみを追加した。

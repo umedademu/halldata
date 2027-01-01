@@ -15996,10 +15996,6 @@ function getDefaultSetting(definition, storeName) {
     defaultLogic = findLogicDefinition(definition, "mj-kurume-girls");
   } else if (isAmuseAsakusaStore(storeName) && definition.machineKey === "neo-aim") {
     defaultLogic = findLogicDefinition(definition, "amuse-asakusa-neo-aim");
-  } else if (isGogoArenaTenjinStore(storeName) && definition.machineKey === "neo-aim") {
-    defaultLogic = findLogicDefinition(definition, "gogo-tenjin-neo-aim");
-  } else if (isGogoArenaTenjinStore(storeName) && definition.machineKey === "my") {
-    defaultLogic = findLogicDefinition(definition, "gogo-tenjin-my");
   } else if (isHinodeOnojoStore(storeName) && definition.machineKey === "neo-aim") {
     defaultLogic = findLogicDefinition(definition, "hinode-onojo-neo-aim");
   } else if (isHinodeOnojoStore(storeName) && definition.machineKey === "my") {

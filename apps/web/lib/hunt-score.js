@@ -367,6 +367,14 @@ import {
   buildPlazaTenjinV2ScoreByDate,
   calculatePlazaTenjinV2HuntScore,
 } from "./store-common-logics/plaza-tenjin-v2.js";
+import {
+  GOGO_V3_HISTORY_WINDOW_DAYS,
+  GOGO_V3_LOGIC_KEY,
+  GOGO_V3_LOGIC_NAME,
+  GOGO_V3_WINDOW_DAYS,
+  buildGogoV3ScoreByDate,
+  calculateGogoV3HuntScore,
+} from "./store-common-logics/gogo-v3.js";
 
 const HUNT_SCORE_EPSILON = 0.000000001;
 const DEFAULT_HUNT_SCORE_WINDOW_DAYS = 7;
@@ -616,6 +624,10 @@ const OTHER_TARGET_MACHINES = [
     aliases: ["LToLOVEるダークネス TRANCE ver.8.7"],
   },
   {
+    name: "L ToLOVEるダークネス",
+    aliases: ["LToLOVEるダークネス", "L ToLOVEる ダークネス"],
+  },
+  {
     name: "スマスロ痛いのは嫌なので防御力に極振りしたいと思います。",
     aliases: ["スマスロ 痛いのは嫌なので防御力に極振りしたいと思います。"],
   },
@@ -766,22 +778,44 @@ const WONDERLAND_1188_TACHIARAI_TARGET_MACHINES = [
 ];
 
 const GOGO_ARENA_TENJIN_TARGET_MACHINES = [
-  { name: "ネオアイムジャグラーEX", aliases: ["ネオアイムジャグラーＥＸ"] },
-  { name: "マイジャグラーV", aliases: ["マイジャグラーⅤ", "マイジャグラー"] },
-  { name: "ゴーゴージャグラー３", aliases: ["ゴーゴージャグラー3", "ゴーゴージャグラー"] },
+  ...APARK_KASUGA_TARGET_MACHINES,
   {
-    name: "ファンキージャグラー２ＫＴ",
-    aliases: ["ファンキージャグラー２", "ファンキージャグラー2", "ファンキージャグラー"],
+    name: "交響詩篇エウレカセブン HI-EVOLUTION ZERO TYPE-ART",
+    aliases: ["交響詩篇エウレカセブンHI-EVOLUTION ZERO TYPE-ART"],
   },
-  { name: "ミスタージャグラー", aliases: [] },
-  { name: "ジャグラーガールズSS", aliases: ["ジャグラーガールズ"] },
-  {
-    name: "ハッピージャグラーＶＩＩＩ",
-    aliases: ["ハッピージャグラーVIII", "ハッピージャグラーＶ", "ハッピージャグラーV", "ハッピージャグラー"],
-  },
-  { name: "ウルトラミラクルジャグラー", aliases: [] },
-  ...OKIDOKI_TARGET_MACHINES,
-  ...OTHER_TARGET_MACHINES,
+  { name: "スマスロ デビルメイクライ5 スタイリッシュトライブ", aliases: [] },
+  { name: "スマスロ スーパーリオエース2", aliases: [] },
+  { name: "L邪神ちゃんドロップキック", aliases: ["L 邪神ちゃんドロップキック"] },
+  { name: "パチスロ わたしの幸せな結婚", aliases: [] },
+  { name: "スマスロ聖戦士ダンバイン", aliases: ["スマスロ 聖戦士ダンバイン"] },
+  { name: "スマスロ鉄拳6", aliases: ["スマスロ 鉄拳6", "スマスロ鉄拳６"] },
+  { name: "スマスロ秘宝伝", aliases: ["スマスロ 秘宝伝"] },
+  { name: "スマスロ ゴブリンスレイヤーⅡ", aliases: ["スマスロ ゴブリンスレイヤー2"] },
+  { name: "L無職転生～異世界行ったら本気だす～", aliases: [] },
+  { name: "回胴式遊技機グランベルム", aliases: [] },
+  { name: "押忍！番長ＺＥＲＯ", aliases: ["押忍！番長ZERO", "押忍!番長ZERO"] },
+  { name: "パチスロひぐらしのなく頃に祭２", aliases: ["パチスロひぐらしのなく頃に祭2"] },
+  { name: "パチスロ　バイオハザード　ＲＥ：２", aliases: ["パチスロ バイオハザード RE:2"] },
+  { name: "スマスロ 一方通行 とある魔術の禁書目録", aliases: [] },
+  { name: "アオハル♪操 A-LIVE", aliases: [] },
+  { name: "パチスロ　新鬼武者２", aliases: ["パチスロ 新鬼武者2"] },
+  { name: "A-SLOT+ この素晴らしい世界に祝福を！", aliases: ["A-SLOT+この素晴らしい世界に祝福を！"] },
+  { name: "スマスロ シャーマンキング", aliases: [] },
+  { name: "麻雀格闘倶楽部　真", aliases: ["麻雀格闘倶楽部 真"] },
+  { name: "回胴黙示録カイジ 狂宴", aliases: [] },
+  { name: "スマスロ ようこそ実力至上主義の教室へ", aliases: [] },
+  { name: "L麻雀物語", aliases: ["L 麻雀物語"] },
+  { name: "L麻雀物語S2（禁煙）", aliases: [] },
+  { name: "マタドールⅢ", aliases: ["マタドール3", "マタドールIII"] },
+  { name: "スロット ゾンビランドサガ", aliases: [] },
+  { name: "Lスーパービンゴネオ", aliases: ["L スーパービンゴネオ"] },
+  { name: "スマスロ 緑ドン VIVA!情熱南米編 REVIVAL", aliases: [] },
+  { name: "Lルパン三世 大航海者の秘宝", aliases: ["L ルパン三世 大航海者の秘宝"] },
+  { name: "スロット Re:ゼロから始める異世界生活 season2", aliases: [] },
+  { name: "スマスロ アイドルマスター ミリオンライブ！ネクストプロローグ", aliases: [] },
+  { name: "Sister Quest", aliases: [] },
+  { name: "Lバンドリ！", aliases: ["L バンドリ！", "Lバンドリ!"] },
+  { name: "スマスロ頭文字D 2nd", aliases: ["スマスロ 頭文字D 2nd"] },
 ];
 
 const TAMAYA_ZASSHONOKUMA_TARGET_MACHINES = [
@@ -1487,6 +1521,13 @@ const HUNT_SCORE_LOGIC_DEFINITIONS = [
     scoreCalculator: calculateGogoV2HuntScore,
   },
   {
+    key: GOGO_V3_LOGIC_KEY,
+    name: GOGO_V3_LOGIC_NAME,
+    windowDays: GOGO_V3_WINDOW_DAYS,
+    historyWindowDays: GOGO_V3_HISTORY_WINDOW_DAYS,
+    scoreCalculator: calculateGogoV3HuntScore,
+  },
+  {
     key: "tamaya-zasshonokuma",
     name: "玉屋雑餉隈式",
     windowDays: 7,
@@ -1979,9 +2020,10 @@ const HUNT_SCORE_STORE_CONFIGS = [
   },
   {
     key: "gogo-arena-tenjin",
-    storeNames: ["GOGOアリーナ天神", "ＧＯＧＯアリーナ天神"],
+    storeNames: ["GOGOアリーナ天神", "GOGOアリーナ天神店", "ＧＯＧＯアリーナ天神", "ＧＯＧＯアリーナ天神店"],
     targetMachines: GOGO_ARENA_TENJIN_TARGET_MACHINES,
-    defaultLogicKey: GOGO_V2_LOGIC_KEY,
+    defaultLogicKey: GOGO_V3_LOGIC_KEY,
+    resetHistoryGapDays: 14,
     machineHighContentRules: {
       "マイジャグラーV": "gogo-tenjin-my",
       "マイジャグラーⅤ": "gogo-tenjin-my",
@@ -17008,6 +17050,8 @@ function buildSnapshotRowsForDate(
       snapshotOptions?.boomTenjinV2ScoreByDate?.get(baseDate) ?? null,
     plazaTenjinV2ScoreByCandidateKey:
       snapshotOptions?.plazaTenjinV2ScoreByDate?.get(baseDate) ?? null,
+    gogoV3ScoreByCandidateKey:
+      snapshotOptions?.gogoV3ScoreByDate?.get(baseDate) ?? null,
     get machineActiveSlotCountByName() {
       if (machineActiveSlotCountByName === null) {
         machineActiveSlotCountByName = buildMachineActiveSlotCountMap(dateRows, config);
@@ -17070,7 +17114,8 @@ function buildSnapshotRowsForDate(
             config.logicKey === HAKATA_123_V2_LOGIC_KEY ||
             config.logicKey === GION_1_1_V1_LOGIC_KEY ||
             config.logicKey === BOOM_TENJIN_V2_LOGIC_KEY ||
-            config.logicKey === PLAZA_TENJIN_V2_LOGIC_KEY) &&
+            config.logicKey === PLAZA_TENJIN_V2_LOGIC_KEY ||
+            config.logicKey === GOGO_V3_LOGIC_KEY) &&
           Number.isFinite(rawHuntScore)
             ? rawHuntScore
             : huntScore,
@@ -17639,6 +17684,17 @@ export function buildHuntScoreSnapshots(
           readEffectiveRbCount: readRawRowEffectiveRbCount,
         })
       : null;
+  const gogoV3ScoreByDate =
+    config.logicKey === GOGO_V3_LOGIC_KEY
+      ? buildGogoV3ScoreByDate(businessDates, dateIndexes, rowsByDate, config, {
+          normalizeMachineName: (machineName) => normalizeHuntScoreMachineName(machineName, config),
+          readDifferenceValue: (row, machineName) =>
+            readHuntScoreDifferenceValue(row, config.differenceMode, machineName),
+          hasMeaningfulResult,
+          readEffectiveBbCount: readRawRowEffectiveBbCount,
+          readEffectiveRbCount: readRawRowEffectiveRbCount,
+        })
+      : null;
 
   return dateIndexes
     .map((dateIndex) =>
@@ -17687,6 +17743,7 @@ export function buildHuntScoreSnapshots(
           gion11V1ScoreByDate,
           boomTenjinV2ScoreByDate,
           plazaTenjinV2ScoreByDate,
+          gogoV3ScoreByDate,
         },
       ),
     )

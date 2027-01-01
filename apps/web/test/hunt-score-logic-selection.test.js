@@ -66,7 +66,7 @@ test("全店舗で古いCookieやv2保存Cookieが残っていても常に各店
   const testStores = [
     ["A-PARK屋形原", "apark-yakatabaru-d"],
     ["プラザ博多", "plaza-hakata-v3"],
-    ["GOGOアリーナ天神", "gogo-v2"],
+    ["GOGOアリーナ天神", "gogo-v3"],
     ["MJアリーナ干隈店", "mj-arena-hoshiguma"],
     ["MJアリーナ井尻店", "mj-arena-ijiri-d"],
     ["MJアリーナ板付店", "mj-arena-itazuke"],
