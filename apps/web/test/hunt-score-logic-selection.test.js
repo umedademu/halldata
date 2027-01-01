@@ -99,10 +99,11 @@ test("全店舗で古いCookieやv2保存Cookieが残っていても常に各店
     ["Eスペース600空港店", "espace-600-kuko"],
     ["123博多店", "123-hakata-v2"],
     ["GION 1・1", "gion-1-1-v1"],
+    ["BOOM天神本店", "boom-tenjin-v2"],
     ["未登録テスト店舗", "apark"],
   ];
 
-  assert.equal(MIGRATED_STORE_DEFAULT_LOGIC_KEYS.size, 33);
+  assert.equal(MIGRATED_STORE_DEFAULT_LOGIC_KEYS.size, 34);
 
   for (const [storeName, expectedDefaultKey] of testStores) {
     const actualDefaultKey = getDefaultHuntScoreLogicKey(storeName);

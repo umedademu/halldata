@@ -41,6 +41,7 @@ export const MIGRATED_STORE_DEFAULT_LOGIC_KEYS = new Set([
   "mzas-ozasa",
   "espace-600-kuko",
   "gion-1-1-v1",
+  "boom-tenjin-v2",
 ]);
 
 export function getHuntScoreLogicCookieName(storeId) {

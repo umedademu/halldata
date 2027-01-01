@@ -15986,10 +15986,6 @@ function getDefaultSetting(definition, storeName) {
     defaultLogic = findLogicDefinition(definition, "wonderland-1188-tachiarai-neo-aim");
   } else if (isMillionTobuNerimaStore(storeName) && definition.machineKey === "neo-aim") {
     defaultLogic = findLogicDefinition(definition, "million-tobu-nerima-neo-aim");
-  } else if (isBoomTenjinStore(storeName) && definition.machineKey === "neo-aim") {
-    defaultLogic = findLogicDefinition(definition, "boom-tenjin-neo-aim");
-  } else if (isBoomTenjinStore(storeName) && definition.machineKey === "my") {
-    defaultLogic = findLogicDefinition(definition, "boom-tenjin-my");
   } else if (isJaranMizumotoStore(storeName) && definition.machineKey === "neo-aim") {
     defaultLogic = findLogicDefinition(definition, "jaran-mizumoto-neo-aim");
   } else if (isMjArenaKurumeStore(storeName) && definition.machineKey === "funky") {
@@ -43735,24 +43731,6 @@ function buildDaySpecificEvaluationForRow(row, options = {}) {
   if (isKintokiKamataStore(options?.storeName) && definition?.machineKey === "neo-aim") {
     const isEventDate = applyMachineEvaluationDayMode(readTargetEventFlag(row) === true, options);
     const setting = buildKintokiKamataDateSetting(definition, isEventDate);
-    const evaluation = buildEvaluationForRowWithSetting(row, definition, setting, options);
-    if (!evaluation) {
-      return null;
-    }
-
-    return {
-      ...evaluation,
-      displayLabel: isEventDate ? "特定日" : "通常日",
-    };
-  }
-
-  if (isBoomTenjinStore(options?.storeName) && definition?.machineKey === "neo-aim") {
-    const targetDate = readRankingTargetDate(options?.snapshot);
-    const isEventDate = applyMachineEvaluationDayMode(
-      isBoomTenjinEventDate(targetDate, row, options),
-      options,
-    );
-    const setting = buildBoomTenjinDateSetting(definition, isEventDate);
     const evaluation = buildEvaluationForRowWithSetting(row, definition, setting, options);
     if (!evaluation) {
       return null;

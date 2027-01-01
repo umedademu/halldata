@@ -351,6 +351,14 @@ import {
   buildGion11V1ScoreByDate,
   calculateGion11V1HuntScore,
 } from "./store-common-logics/gion-1-1-v1.js";
+import {
+  BOOM_TENJIN_V2_HISTORY_WINDOW_DAYS,
+  BOOM_TENJIN_V2_LOGIC_KEY,
+  BOOM_TENJIN_V2_LOGIC_NAME,
+  BOOM_TENJIN_V2_WINDOW_DAYS,
+  buildBoomTenjinV2ScoreByDate,
+  calculateBoomTenjinV2HuntScore,
+} from "./store-common-logics/boom-tenjin-v2.js";
 
 const HUNT_SCORE_EPSILON = 0.000000001;
 const DEFAULT_HUNT_SCORE_WINDOW_DAYS = 7;
@@ -1515,6 +1523,13 @@ const HUNT_SCORE_LOGIC_DEFINITIONS = [
     name: "BOOM天神式",
     windowDays: 7,
     scoreCalculator: calculateBoomTenjinHuntScore,
+  },
+  {
+    key: BOOM_TENJIN_V2_LOGIC_KEY,
+    name: BOOM_TENJIN_V2_LOGIC_NAME,
+    windowDays: BOOM_TENJIN_V2_WINDOW_DAYS,
+    historyWindowDays: BOOM_TENJIN_V2_HISTORY_WINDOW_DAYS,
+    scoreCalculator: calculateBoomTenjinV2HuntScore,
   },
   {
     key: "beam-hikari-a",
@@ -2683,8 +2698,9 @@ const HUNT_SCORE_STORE_CONFIGS = [
       "ＢＯＯＭ天神店",
       "ＢＯＯＭ天神",
     ],
-    targetMachines: BOOM_TENJIN_TARGET_MACHINES,
-    defaultLogicKey: "boom-tenjin",
+    targetMachines: APARK_KASUGA_TARGET_MACHINES,
+    defaultLogicKey: BOOM_TENJIN_V2_LOGIC_KEY,
+    resetHistoryGapDays: 14,
     machineHighContentRules: {
       "ネオアイムジャグラーEX": "boom-tenjin-neo-aim",
       "ネオアイムジャグラーＥＸ": "boom-tenjin-neo-aim",
@@ -16972,6 +16988,8 @@ function buildSnapshotRowsForDate(
       snapshotOptions?.espace600KukoScoreByDate?.get(baseDate) ?? null,
     gion11V1ScoreByCandidateKey:
       snapshotOptions?.gion11V1ScoreByDate?.get(baseDate) ?? null,
+    boomTenjinV2ScoreByCandidateKey:
+      snapshotOptions?.boomTenjinV2ScoreByDate?.get(baseDate) ?? null,
     get machineActiveSlotCountByName() {
       if (machineActiveSlotCountByName === null) {
         machineActiveSlotCountByName = buildMachineActiveSlotCountMap(dateRows, config);
@@ -17032,7 +17050,8 @@ function buildSnapshotRowsForDate(
             config.logicKey === PLAZA3_V2_LOGIC_KEY ||
             config.logicKey === WONDERLAND_1188_FUKUOKAHIGASHI_LOGIC_KEY ||
             config.logicKey === HAKATA_123_V2_LOGIC_KEY ||
-            config.logicKey === GION_1_1_V1_LOGIC_KEY) &&
+            config.logicKey === GION_1_1_V1_LOGIC_KEY ||
+            config.logicKey === BOOM_TENJIN_V2_LOGIC_KEY) &&
           Number.isFinite(rawHuntScore)
             ? rawHuntScore
             : huntScore,
@@ -17582,6 +17601,14 @@ export function buildHuntScoreSnapshots(
             readHuntScoreDifferenceValue(row, config.differenceMode, machineName),
         })
       : null;
+  const boomTenjinV2ScoreByDate =
+    config.logicKey === BOOM_TENJIN_V2_LOGIC_KEY
+      ? buildBoomTenjinV2ScoreByDate(businessDates, dateIndexes, rowsByDate, config, {
+          normalizeMachineName: (machineName) => normalizeHuntScoreMachineName(machineName, config),
+          readDifferenceValue: (row, machineName) =>
+            readHuntScoreDifferenceValue(row, config.differenceMode, machineName),
+        })
+      : null;
 
   return dateIndexes
     .map((dateIndex) =>
@@ -17628,6 +17655,7 @@ export function buildHuntScoreSnapshots(
           hinodeShimeScoreByDate,
           espace600KukoScoreByDate,
           gion11V1ScoreByDate,
+          boomTenjinV2ScoreByDate,
         },
       ),
     )
