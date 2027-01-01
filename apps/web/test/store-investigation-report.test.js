@@ -1534,3 +1534,54 @@ test("全33店舗レポートに5種の総評ランク絵文字（🌈🔥🍀�
   assert.match(homePageSource, /getStoreInvestigationReportRank/);
   assert.match(homePageSource, /reportRankEmoji/);
 });
+
+test("メガビーム朝倉999の直近3か月欄は実差枚最終3か月（26/04/21〜26/07/20）の1位・2位機械割へ統一され、勝率表示が残っていない", () => {
+  const megaBeam = getStoreInvestigationReport("store-d7d4f813ea38");
+  assert.ok(megaBeam);
+
+  for (const sectionKey of ["eventDaySection", "normalDaySection"]) {
+    const section = megaBeam[sectionKey];
+    assert.match(section.recentColumnLabel, /26\/04\/21〜26\/07\/20/);
+    assert.match(section.machineRecentColumnLabel, /26\/04\/21〜26\/07\/20/);
+    assert.doesNotMatch(section.recentColumnLabel, /符号期/);
+    assert.doesNotMatch(section.machineRecentColumnLabel, /符号期/);
+
+    for (const row of section.categoryRows) {
+      assert.doesNotMatch(row.recentDetail, /勝率/);
+      assert.match(row.recentDetail, /\d+\.\d+%/);
+      assert.ok(row.recentRank2?.payout, `${sectionKey}.${row.category}: recentRank2`);
+      assert.match(row.recentRank2.payout, /^\d+\.\d+%$/);
+      assert.doesNotMatch(`${row.recentRank2.payout} ${row.recentRank2.detail}`, /勝率|実差枚なし/);
+    }
+
+    for (const group of section.machineGroups) {
+      for (const machine of group.machines) {
+        assert.match(
+          machine.recentPayout,
+          /^\d+\.\d+%$/,
+          `${sectionKey}.${machine.name}: recentPayout が機械割であること`,
+        );
+        assert.doesNotMatch(machine.recentDetail, /勝率/);
+        assert.ok(
+          machine.recentRank2?.payout,
+          `${sectionKey}.${machine.name}: recentRank2 が存在すること`,
+        );
+        assert.match(
+          machine.recentRank2.payout,
+          /^\d+\.\d+%$/,
+          `${sectionKey}.${machine.name}: recentRank2.payout が機械割であること`,
+        );
+        assert.doesNotMatch(
+          `${machine.recentRank2.payout} ${machine.recentRank2.detail}`,
+          /勝率|実差枚なし/,
+        );
+      }
+    }
+  }
+
+  for (const auditRow of megaBeam.verificationSection.eventDayAuditRows) {
+    for (const value of [auditRow.overall, auditRow.main, auditRow.periodSplit, auditRow.jugglerRb]) {
+      assert.doesNotMatch(String(value ?? ""), /勝率/);
+    }
+  }
+});
