@@ -73,6 +73,7 @@ test("全店舗で古いCookieやv2保存Cookieが残っていても常に各店
     ["MJアリーナ空港店", "mj-arena-airport-c"],
     ["MJアリーナ久留米店", "mj-arena-kurume"],
     ["キャロル96津福本店", "carol96-tsubuku"],
+    ["ベルエアMAX本城店", "belair-max-honjo"],
     ["プラザ3", "plaza3-v2"],
     ["Aパーク春日店", "apark-v31"],
     ["スロットまるみつ大橋店", "slot-marumitsu-ohashi-c"],
@@ -105,7 +106,7 @@ test("全店舗で古いCookieやv2保存Cookieが残っていても常に各店
     ["未登録テスト店舗", "apark"],
   ];
 
-  assert.equal(MIGRATED_STORE_DEFAULT_LOGIC_KEYS.size, 36);
+  assert.equal(MIGRATED_STORE_DEFAULT_LOGIC_KEYS.size, 37);
 
   for (const [storeName, expectedDefaultKey] of testStores) {
     const actualDefaultKey = getDefaultHuntScoreLogicKey(storeName);

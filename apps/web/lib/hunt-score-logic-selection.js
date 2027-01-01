@@ -17,6 +17,7 @@ export const MIGRATED_STORE_DEFAULT_LOGIC_KEYS = new Set([
   "mj-arena-airport-c",
   "mj-arena-kurume",
   "carol96-tsubuku",
+  "belair-max-honjo",
   "plaza3-v2",
   "apark-v31",
   "slot-marumitsu-ohashi-c",

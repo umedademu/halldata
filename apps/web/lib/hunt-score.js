@@ -11,6 +11,7 @@ import {
 import {
   DEFAULT_DIFFERENCE_MODE,
   normalizeDifferenceMode,
+  readBonusDifferenceValue,
   selectDifferenceValue,
 } from "./machine-difference.js";
 import {
@@ -391,6 +392,15 @@ import {
   buildCarol96TsubukuScoreByDate,
   calculateCarol96TsubukuHuntScore,
 } from "./store-common-logics/carol96-tsubuku.js";
+import {
+  BELAIR_MAX_HONJO_GAP_RESET_DAYS,
+  BELAIR_MAX_HONJO_HISTORY_WINDOW_DAYS,
+  BELAIR_MAX_HONJO_LOGIC_KEY,
+  BELAIR_MAX_HONJO_LOGIC_NAME,
+  BELAIR_MAX_HONJO_WINDOW_DAYS,
+  buildBelairMaxHonjoScoreByDate,
+  calculateBelairMaxHonjoHuntScore,
+} from "./store-common-logics/belair-max-honjo.js";
 
 const HUNT_SCORE_EPSILON = 0.000000001;
 const DEFAULT_HUNT_SCORE_WINDOW_DAYS = 7;
@@ -901,6 +911,78 @@ const CAROL96_TSUBUKU_TARGET_MACHINES = [
   {
     name: "バーニングエクスプレス",
     aliases: [],
+  },
+];
+
+const BELAIR_MAX_HONJO_TARGET_MACHINES = [
+  ...APARK_KASUGA_TARGET_MACHINES,
+  {
+    name: "Ｌとある禁書目録２Ｆ",
+    aliases: ["Lとある禁書目録2F", "Lとある禁書目録２Ｆ", "Ｌとある禁書目録2F"],
+  },
+  {
+    name: "アニマルスロット ドッチ",
+    aliases: ["アニマルスロットドッチ"],
+  },
+  {
+    name: "Ｓ禁煙バラエティ",
+    aliases: ["S禁煙バラエティ"],
+  },
+  {
+    name: "L範馬刃牙",
+    aliases: ["Ｌ範馬刃牙", "L 範馬刃牙"],
+  },
+  {
+    name: "ＬＳリオエース２",
+    aliases: ["LSリオエース2", "LSリオエース２", "ＬＳリオエース2"],
+  },
+  {
+    name: "バラエティ",
+    aliases: [],
+  },
+  {
+    name: "ＬサンダーＶＨＡ",
+    aliases: ["LサンダーVHA", "LサンダーＶＨＡ"],
+  },
+  {
+    name: "LSブラックジャック",
+    aliases: ["ＬＳブラックジャック", "LS ブラックジャック"],
+  },
+  {
+    name: "LDUリミックスXR",
+    aliases: ["ＬＤＵリミックスＸＲ", "L DUリミックスXR"],
+  },
+  {
+    name: "L絶対衝激IV",
+    aliases: ["Ｌ絶対衝激ＩＶ", "L絶対衝激Ⅳ", "L絶対衝激4"],
+  },
+  {
+    name: "スマスロ バベル",
+    aliases: ["スマスロバベル"],
+  },
+  {
+    name: "L真・一騎当千",
+    aliases: ["Ｌ真・一騎当千", "L 真・一騎当千"],
+  },
+  {
+    name: "ＬＢ／クレアの秘宝伝",
+    aliases: ["LB/クレアの秘宝伝", "LB／クレアの秘宝伝", "ＬＢ/クレアの秘宝伝"],
+  },
+  {
+    name: "L絶対衝激～PLATONIC HEART～",
+    aliases: ["Ｌ絶対衝激～PLATONIC HEART～", "L絶対衝激~PLATONIC HEART~"],
+  },
+  {
+    name: "押忍！番長4",
+    aliases: ["押忍!番長4", "押忍！番長４", "押忍!番長４"],
+  },
+  {
+    name: "L ULTRAMAN",
+    aliases: ["LULTRAMAN", "Ｌ　ＵＬＴＲＡＭＡＮ", "Ｌ ULTRAMAN"],
+  },
+  {
+    name: "Lうしおととら 白面決戦",
+    aliases: ["Ｌうしおととら 白面決戦", "Lうしおととら白面決戦"],
   },
 ];
 
@@ -1787,6 +1869,13 @@ const HUNT_SCORE_LOGIC_DEFINITIONS = [
     windowDays: CAROL96_TSUBUKU_WINDOW_DAYS,
     historyWindowDays: CAROL96_TSUBUKU_HISTORY_WINDOW_DAYS,
     scoreCalculator: calculateCarol96TsubukuHuntScore,
+  },
+  {
+    key: BELAIR_MAX_HONJO_LOGIC_KEY,
+    name: BELAIR_MAX_HONJO_LOGIC_NAME,
+    windowDays: BELAIR_MAX_HONJO_WINDOW_DAYS,
+    historyWindowDays: BELAIR_MAX_HONJO_HISTORY_WINDOW_DAYS,
+    scoreCalculator: calculateBelairMaxHonjoHuntScore,
   },
   {
     key: "slot-marumitsu-ohashi-a",
@@ -2827,6 +2916,20 @@ const HUNT_SCORE_STORE_CONFIGS = [
       "ネオアイムジャグラーEX": "carol96-tsubuku-neo-aim",
       "ネオアイムジャグラーＥＸ": "carol96-tsubuku-neo-aim",
     },
+  },
+  {
+    key: "belair-max-honjo",
+    storeNames: [
+      "ベルエアMAX本城店",
+      "ベルエアMAX本城",
+      "ベルエアＭＡＸ本城店",
+      "ベルエアＭＡＸ本城",
+      "ベルエアマックス本城店",
+      "ベルエアマックス本城",
+    ],
+    targetMachines: BELAIR_MAX_HONJO_TARGET_MACHINES,
+    defaultLogicKey: BELAIR_MAX_HONJO_LOGIC_KEY,
+    resetHistoryGapDays: BELAIR_MAX_HONJO_GAP_RESET_DAYS,
   },
   {
     key: "123-hakata",
@@ -17147,6 +17250,8 @@ function buildSnapshotRowsForDate(
       snapshotOptions?.mjArenaKurumeScoreByDate?.get(baseDate) ?? null,
     carol96TsubukuScoreByCandidateKey:
       snapshotOptions?.carol96TsubukuScoreByDate?.get(baseDate) ?? null,
+    belairMaxHonjoScoreByCandidateKey:
+      snapshotOptions?.belairMaxHonjoScoreByDate?.get(baseDate) ?? null,
     get machineActiveSlotCountByName() {
       if (machineActiveSlotCountByName === null) {
         machineActiveSlotCountByName = buildMachineActiveSlotCountMap(dateRows, config);
@@ -17212,7 +17317,8 @@ function buildSnapshotRowsForDate(
             config.logicKey === PLAZA_TENJIN_V2_LOGIC_KEY ||
             config.logicKey === GOGO_V3_LOGIC_KEY ||
             config.logicKey === MJ_ARENA_KURUME_LOGIC_KEY ||
-            config.logicKey === CAROL96_TSUBUKU_LOGIC_KEY) &&
+            config.logicKey === CAROL96_TSUBUKU_LOGIC_KEY ||
+            config.logicKey === BELAIR_MAX_HONJO_LOGIC_KEY) &&
           Number.isFinite(rawHuntScore)
             ? rawHuntScore
             : huntScore,
@@ -17810,6 +17916,18 @@ export function buildHuntScoreSnapshots(
           hasMeaningfulResult,
         })
       : null;
+  const belairMaxHonjoScoreByDate =
+    config.logicKey === BELAIR_MAX_HONJO_LOGIC_KEY
+      ? buildBelairMaxHonjoScoreByDate(businessDates, dateIndexes, rowsByDate, config, {
+          normalizeMachineName: (machineName) => normalizeHuntScoreMachineName(machineName, config),
+          readSelectedDifferenceValue: (row, machineName) =>
+            selectDifferenceValue(row, config.differenceMode, machineName),
+          readBonusDifferenceValue: (row, machineName) =>
+            readBonusDifferenceValue(row, machineName),
+          readEffectiveBbCount: readRawRowEffectiveBbCount,
+          readEffectiveRbCount: readRawRowEffectiveRbCount,
+        })
+      : null;
 
   return dateIndexes
     .map((dateIndex) =>
@@ -17861,6 +17979,7 @@ export function buildHuntScoreSnapshots(
           gogoV3ScoreByDate,
           mjArenaKurumeScoreByDate,
           carol96TsubukuScoreByDate,
+          belairMaxHonjoScoreByDate,
         },
       ),
     )

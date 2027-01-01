@@ -407,7 +407,7 @@ function readSite7GraphDifferenceValue(row) {
   return readDifferenceNumber(row?.difference_value);
 }
 
-function readBonusDifferenceValue(row, machineName = "") {
+export function readBonusDifferenceValue(row, machineName = "") {
   return (
     readDifferenceNumber(row?.bonus_difference_value) ??
     calculateBonusDifferenceValue(row, machineName)
