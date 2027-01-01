@@ -16112,8 +16112,6 @@ function getDefaultSetting(definition, storeName) {
     defaultLogic = findLogicDefinition(definition, TOYO_HALL_NEO_AIM_LOGIC_KEY);
   } else if (isGrandShipStore(storeName) && definition.machineKey === "neo-aim") {
     defaultLogic = findLogicDefinition(definition, GRAND_SHIP_NEO_AIM_LOGIC_KEY);
-  } else if (isPlazaTenjinStore(storeName) && definition.machineKey === "neo-aim") {
-    defaultLogic = findLogicDefinition(definition, "plaza-tenjin-neo-aim");
   } else if (isPlazaHontenStore(storeName) && definition.machineKey === "neo-aim") {
     defaultLogic = findLogicDefinition(definition, "plaza-honten-neo-aim-v2");
   } else if (isPlaza3Store(storeName) && definition.machineKey === "neo-aim") {

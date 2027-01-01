@@ -21,10 +21,10 @@ function createRow(machineName, targetDate, slotNumber, { diff, games, bb, rb, e
   };
 }
 
-test("プラザ天神の既定共通ロジックが プラザ天神式 に設定され既存ロジックも残っている", () => {
-  assert.equal(getDefaultHuntScoreLogicKey("プラザ天神"), "plaza-tenjin");
-  assert.equal(getDefaultHuntScoreLogicKey("プラザ天神店"), "plaza-tenjin");
-  assert.equal(getDefaultHuntScoreLogicKey("PLAZA天神"), "plaza-tenjin");
+test("プラザ天神式が選択肢として維持されており既定はプラザ天神式v2へ引き継がれている", () => {
+  assert.equal(getDefaultHuntScoreLogicKey("プラザ天神"), "plaza-tenjin-v2");
+  assert.equal(getDefaultHuntScoreLogicKey("プラザ天神店"), "plaza-tenjin-v2");
+  assert.equal(getDefaultHuntScoreLogicKey("PLAZA天神"), "plaza-tenjin-v2");
 
   const detail = getHuntScoreLogicDetail("plaza-tenjin");
   assert.equal(detail.key, "plaza-tenjin");
@@ -67,7 +67,7 @@ test("プラザ天神式はジャグラーの短期BIG欠損・角度・不発�
   rows.push(createRow("ネオアイムジャグラーEX", dates[1], 656, { diff: 1000, games: 5000, bb: 23, rb: 12 }));
   rows.push(createRow("ネオアイムジャグラーEX", dates[2], 656, { diff: 2600, games: 5500, bb: 31, rb: 10 }));
 
-  const snapsBonusFalse = buildHuntScoreSnapshots(rows, rows, "プラザ天神", "", "minrepo", {
+  const snapsBonusFalse = buildHuntScoreSnapshots(rows, rows, "プラザ天神", "plaza-tenjin", "minrepo", {
     targetDate: "2026-06-03",
     settingEstimateMode: "bonus",
     includeMachineEvaluationMetrics: false,

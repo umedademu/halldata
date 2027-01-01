@@ -18,7 +18,7 @@ export const MIGRATED_STORE_DEFAULT_LOGIC_KEYS = new Set([
   "plaza3-v2",
   "apark-v31",
   "slot-marumitsu-ohashi-c",
-  "plaza-tenjin",
+  "plaza-tenjin-v2",
   "plaza-honten",
   "plaza-honten-ii",
   "hinode-onojo-f",

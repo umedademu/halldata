@@ -18,6 +18,7 @@ import { NAKAGAWA_KING_REPORT } from "./nakagawa-king.js";
 import { PLAZA_HAKATA_REPORT } from "./plaza-hakata.js";
 import { PLAZA_HONTEN_2_REPORT } from "./plaza-honten-2.js";
 import { PLAZA_HONTEN_REPORT } from "./plaza-honten.js";
+import { PLAZA_TENJIN_REPORT } from "./plaza-tenjin.js";
 import { PLAZA3_REPORT } from "./plaza3.js";
 import { SLOT_MARUMITSU_OHASHI_REPORT } from "./slot-marumitsu-ohashi.js";
 import { SLOT_TAMAYA_NAKAO_REPORT } from "./slot-tamaya-nakao.js";
@@ -142,6 +143,7 @@ const RAW_STORE_INVESTIGATION_REPORTS = [
   HAKATA_123_REPORT,
   GION_1_1_REPORT,
   BOOM_TENJIN_REPORT,
+  PLAZA_TENJIN_REPORT,
 ];
 
 const STORE_INVESTIGATION_REPORTS = RAW_STORE_INVESTIGATION_REPORTS.map(withRank2Supplement);

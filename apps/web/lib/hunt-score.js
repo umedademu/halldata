@@ -359,6 +359,14 @@ import {
   buildBoomTenjinV2ScoreByDate,
   calculateBoomTenjinV2HuntScore,
 } from "./store-common-logics/boom-tenjin-v2.js";
+import {
+  PLAZA_TENJIN_V2_HISTORY_WINDOW_DAYS,
+  PLAZA_TENJIN_V2_LOGIC_KEY,
+  PLAZA_TENJIN_V2_LOGIC_NAME,
+  PLAZA_TENJIN_V2_WINDOW_DAYS,
+  buildPlazaTenjinV2ScoreByDate,
+  calculatePlazaTenjinV2HuntScore,
+} from "./store-common-logics/plaza-tenjin-v2.js";
 
 const HUNT_SCORE_EPSILON = 0.000000001;
 const DEFAULT_HUNT_SCORE_WINDOW_DAYS = 7;
@@ -1457,6 +1465,13 @@ const HUNT_SCORE_LOGIC_DEFINITIONS = [
     windowDays: 7,
     historyWindowDays: PLAZA_TENJIN_HISTORY_WINDOW_DAYS,
     scoreCalculator: calculatePlazaTenjinHuntScore,
+  },
+  {
+    key: PLAZA_TENJIN_V2_LOGIC_KEY,
+    name: PLAZA_TENJIN_V2_LOGIC_NAME,
+    windowDays: PLAZA_TENJIN_V2_WINDOW_DAYS,
+    historyWindowDays: PLAZA_TENJIN_V2_HISTORY_WINDOW_DAYS,
+    scoreCalculator: calculatePlazaTenjinV2HuntScore,
   },
   {
     key: "gogo",
@@ -3101,7 +3116,8 @@ const HUNT_SCORE_STORE_CONFIGS = [
     key: "plaza-tenjin",
     storeNames: ["プラザ天神", "プラザ天神店", "PLAZA天神", "ＰＬＡＺＡ天神"],
     targetMachines: APARK_KASUGA_TARGET_MACHINES,
-    defaultLogicKey: PLAZA_TENJIN_LOGIC_KEY,
+    defaultLogicKey: PLAZA_TENJIN_V2_LOGIC_KEY,
+    resetHistoryGapDays: 14,
     machineHighContentRules: {
       "ネオアイムジャグラーEX": "plaza-tenjin-neo-aim",
       "ネオアイムジャグラーＥＸ": "plaza-tenjin-neo-aim",
@@ -16990,6 +17006,8 @@ function buildSnapshotRowsForDate(
       snapshotOptions?.gion11V1ScoreByDate?.get(baseDate) ?? null,
     boomTenjinV2ScoreByCandidateKey:
       snapshotOptions?.boomTenjinV2ScoreByDate?.get(baseDate) ?? null,
+    plazaTenjinV2ScoreByCandidateKey:
+      snapshotOptions?.plazaTenjinV2ScoreByDate?.get(baseDate) ?? null,
     get machineActiveSlotCountByName() {
       if (machineActiveSlotCountByName === null) {
         machineActiveSlotCountByName = buildMachineActiveSlotCountMap(dateRows, config);
@@ -17051,7 +17069,8 @@ function buildSnapshotRowsForDate(
             config.logicKey === WONDERLAND_1188_FUKUOKAHIGASHI_LOGIC_KEY ||
             config.logicKey === HAKATA_123_V2_LOGIC_KEY ||
             config.logicKey === GION_1_1_V1_LOGIC_KEY ||
-            config.logicKey === BOOM_TENJIN_V2_LOGIC_KEY) &&
+            config.logicKey === BOOM_TENJIN_V2_LOGIC_KEY ||
+            config.logicKey === PLAZA_TENJIN_V2_LOGIC_KEY) &&
           Number.isFinite(rawHuntScore)
             ? rawHuntScore
             : huntScore,
@@ -17609,6 +17628,17 @@ export function buildHuntScoreSnapshots(
             readHuntScoreDifferenceValue(row, config.differenceMode, machineName),
         })
       : null;
+  const plazaTenjinV2ScoreByDate =
+    config.logicKey === PLAZA_TENJIN_V2_LOGIC_KEY
+      ? buildPlazaTenjinV2ScoreByDate(businessDates, dateIndexes, rowsByDate, config, {
+          normalizeMachineName: (machineName) => normalizeHuntScoreMachineName(machineName, config),
+          readDifferenceValue: (row, machineName) =>
+            readHuntScoreDifferenceValue(row, config.differenceMode, machineName),
+          hasMeaningfulResult,
+          readEffectiveBbCount: readRawRowEffectiveBbCount,
+          readEffectiveRbCount: readRawRowEffectiveRbCount,
+        })
+      : null;
 
   return dateIndexes
     .map((dateIndex) =>
@@ -17656,6 +17686,7 @@ export function buildHuntScoreSnapshots(
           espace600KukoScoreByDate,
           gion11V1ScoreByDate,
           boomTenjinV2ScoreByDate,
+          plazaTenjinV2ScoreByDate,
         },
       ),
     )

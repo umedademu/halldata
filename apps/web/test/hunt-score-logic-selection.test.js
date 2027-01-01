@@ -74,7 +74,7 @@ test("全店舗で古いCookieやv2保存Cookieが残っていても常に各店
     ["プラザ3", "plaza3-v2"],
     ["Aパーク春日店", "apark-v31"],
     ["スロットまるみつ大橋店", "slot-marumitsu-ohashi-c"],
-    ["プラザ天神", "plaza-tenjin"],
+    ["プラザ天神", "plaza-tenjin-v2"],
     ["プラザ本店", "plaza-honten"],
     ["プラザ本店II", "plaza-honten-ii"],
     ["HINODE大野城店", "hinode-onojo-f"],
