@@ -7872,20 +7872,20 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
             "detail": "RB 1/315.8"
           },
           "recentRank2": {
-            "payout": "99.37%",
-            "samples": "99日・593件",
-            "detail": "RB 1/341.8"
+            "payout": "100.89%",
+            "samples": "10日・59件",
+            "detail": "RB 1/308.3"
           }
         },
         "② 主力スマスロ・AT系（9機種）": {
           "nextRank2": {
-            "payout": "99.84%",
-            "samples": "32日・203件",
+            "payout": "100.02%",
+            "samples": "32日・172件",
             "detail": ""
           },
           "recentRank2": {
-            "payout": "98.51%",
-            "samples": "99日・774件",
+            "payout": "98.43%",
+            "samples": "10日・69件",
             "detail": ""
           }
         },
@@ -7896,20 +7896,20 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
             "detail": "RB 1/395.5"
           },
           "recentRank2": {
-            "payout": "97.12%",
-            "samples": "99日・99件",
-            "detail": "RB 1/369.7"
+            "payout": "98.83%",
+            "samples": "10日・10件",
+            "detail": "RB 1/400.8"
           }
         },
         "沖スロ除く16機種 合計（推奨実戦対象）": {
           "nextRank2": {
-            "payout": "100.70%",
-            "samples": "32日・394件",
+            "payout": "100.80%",
+            "samples": "32日・395件",
             "detail": ""
           },
           "recentRank2": {
-            "payout": "98.97%",
-            "samples": "99日・1,367件",
+            "payout": "99.68%",
+            "samples": "10日・138件",
             "detail": ""
           }
         }
@@ -7922,9 +7922,9 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
             "detail": "RB 1/261.5"
           },
           "recentRank2": {
-            "payout": "99.72%",
-            "samples": "99日・99件",
-            "detail": "RB 1/313.3"
+            "payout": "102.08%",
+            "samples": "10日・10件",
+            "detail": "RB 1/259.0"
           }
         },
         "マイジャグラーV": {
@@ -7934,9 +7934,10 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
             "detail": "RB 1/349.4"
           },
           "recentRank2": {
-            "payout": "99.12%",
-            "samples": "98日・98件",
-            "detail": "RB 1/349.8"
+            "payout": "96.41%",
+            "samples": "9日・9件 ※少数参考",
+            "detail": "RB 1/374.3",
+            "smallSample": true
           }
         },
         "ネオアイムジャグラーEX": {
@@ -7946,9 +7947,9 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
             "detail": "RB 1/317.3"
           },
           "recentRank2": {
-            "payout": "99.97%",
-            "samples": "99日・99件",
-            "detail": "RB 1/323.9"
+            "payout": "102.41%",
+            "samples": "10日・10件",
+            "detail": "RB 1/301.0"
           }
         },
         "ファンキージャグラー２ＫＴ": {
@@ -7958,9 +7959,9 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
             "detail": "RB 1/358.5"
           },
           "recentRank2": {
-            "payout": "97.77%",
-            "samples": "99日・99件",
-            "detail": "RB 1/386.5"
+            "payout": "102.20%",
+            "samples": "10日・10件",
+            "detail": "RB 1/331.3"
           }
         },
         "ジャグラーガールズSS": {
@@ -7970,9 +7971,9 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
             "detail": "RB 1/309.0"
           },
           "recentRank2": {
-            "payout": "100.10%",
-            "samples": "99日・99件",
-            "detail": "RB 1/340.2"
+            "payout": "101.57%",
+            "samples": "10日・10件",
+            "detail": "RB 1/304.7"
           }
         },
         "ミスタージャグラー": {
@@ -7982,9 +7983,9 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
             "detail": "RB 1/324.5"
           },
           "recentRank2": {
-            "payout": "99.40%",
-            "samples": "99日・99件",
-            "detail": "RB 1/350.6"
+            "payout": "99.69%",
+            "samples": "10日・10件",
+            "detail": "RB 1/322.6"
           }
         },
         "L東京喰種": {
@@ -7994,8 +7995,8 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
             "detail": ""
           },
           "recentRank2": {
-            "payout": "96.93%",
-            "samples": "98日・98件",
+            "payout": "89.21%",
+            "samples": "10日・10件",
             "detail": ""
           }
         },
@@ -8006,8 +8007,8 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
             "detail": ""
           },
           "recentRank2": {
-            "payout": "100.53%",
-            "samples": "94日・94件",
+            "payout": "100.13%",
+            "samples": "10日・10件",
             "detail": ""
           }
         },
@@ -8018,8 +8019,8 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
             "detail": ""
           },
           "recentRank2": {
-            "payout": "99.95%",
-            "samples": "99日・99件",
+            "payout": "102.56%",
+            "samples": "10日・10件",
             "detail": ""
           }
         },
@@ -8031,32 +8032,34 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
             "smallSample": true
           },
           "recentRank2": {
-            "payout": "100.82%",
-            "samples": "76日・76件",
-            "detail": ""
+            "payout": "100.90%",
+            "samples": "8日・8件 ※少数参考",
+            "detail": "",
+            "smallSample": true
           }
         },
         "スマスロ ミリオンゴッド": {
           "nextRank2": {
-            "payout": "98.16%",
-            "samples": "24日・24件",
+            "payout": "97.77%",
+            "samples": "25日・25件",
             "detail": ""
           },
           "recentRank2": {
-            "payout": "96.76%",
-            "samples": "96日・96件",
-            "detail": ""
+            "payout": "99.16%",
+            "samples": "9日・9件 ※少数参考",
+            "detail": "",
+            "smallSample": true
           }
         },
         "スマスロ北斗の拳 転生の章2": {
           "nextRank2": {
-            "payout": "96.97%",
+            "payout": "99.24%",
             "samples": "32日・32件",
             "detail": ""
           },
           "recentRank2": {
-            "payout": "94.64%",
-            "samples": "99日・99件",
+            "payout": "96.93%",
+            "samples": "10日・10件",
             "detail": ""
           }
         },
@@ -8067,22 +8070,21 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
             "detail": ""
           },
           "recentRank2": {
-            "payout": "99.85%",
-            "samples": "92日・92件",
+            "payout": "98.73%",
+            "samples": "10日・10件",
             "detail": ""
           }
         },
         "押忍!番長番付": {
+          "nextRank2": {
+            "payout": "112.76%",
+            "samples": "2日・2件 ※少数参考",
+            "detail": "",
+            "smallSample": true
+          },
           "recentRank2": {
-            "payout": "100.58%",
-            "samples": "18日・18件",
-            "detail": ""
-          }
-        },
-        "スマスロ バジリスク～甲賀忍法帖～Ⅳ": {
-          "recentRank2": {
-            "payout": "104.85%",
-            "samples": "3日・3件 ※少数参考",
+            "payout": "112.76%",
+            "samples": "2日・2件 ※少数参考",
             "detail": "",
             "smallSample": true
           }
@@ -8094,9 +8096,9 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
             "detail": "RB 1/395.5"
           },
           "recentRank2": {
-            "payout": "97.12%",
-            "samples": "99日・99件",
-            "detail": "RB 1/369.7"
+            "payout": "98.83%",
+            "samples": "10日・10件",
+            "detail": "RB 1/400.8"
           }
         }
       }
@@ -8110,20 +8112,20 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
             "detail": "RB 1/347.8"
           },
           "recentRank2": {
-            "payout": "99.37%",
-            "samples": "99日・593件",
-            "detail": "RB 1/341.8"
+            "payout": "99.11%",
+            "samples": "89日・534件",
+            "detail": "RB 1/348.1"
           }
         },
         "② 主力スマスロ・AT系（9機種）": {
           "nextRank2": {
-            "payout": "98.84%",
-            "samples": "281日・1,760件",
+            "payout": "99.34%",
+            "samples": "281日・1,505件",
             "detail": ""
           },
           "recentRank2": {
-            "payout": "98.51%",
-            "samples": "99日・774件",
+            "payout": "98.75%",
+            "samples": "89日・619件",
             "detail": ""
           }
         },
@@ -8134,37 +8136,25 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
             "detail": "RB 1/390.1"
           },
           "recentRank2": {
-            "payout": "97.12%",
-            "samples": "99日・99件",
-            "detail": "RB 1/369.7"
+            "payout": "96.85%",
+            "samples": "89日・89件",
+            "detail": "RB 1/365.1"
           }
         },
         "沖スロ除く16機種 合計（通常日）": {
           "nextRank2": {
-            "payout": "99.05%",
-            "samples": "281日・3,446件",
+            "payout": "99.13%",
+            "samples": "281日・3,471件",
             "detail": ""
           },
           "recentRank2": {
-            "payout": "98.97%",
-            "samples": "99日・1,367件",
+            "payout": "98.84%",
+            "samples": "89日・1,242件",
             "detail": ""
           }
         }
       },
       "machines": {
-        "マイジャグラーV": {
-          "nextRank2": {
-            "payout": "99.85%",
-            "samples": "281日・281件",
-            "detail": "RB 1/347.2"
-          },
-          "recentRank2": {
-            "payout": "99.12%",
-            "samples": "98日・98件",
-            "detail": "RB 1/349.8"
-          }
-        },
         "ゴーゴージャグラー３": {
           "nextRank2": {
             "payout": "99.69%",
@@ -8172,9 +8162,21 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
             "detail": "RB 1/314.1"
           },
           "recentRank2": {
-            "payout": "99.72%",
-            "samples": "99日・99件",
-            "detail": "RB 1/313.3"
+            "payout": "99.24%",
+            "samples": "89日・89件",
+            "detail": "RB 1/327.4"
+          }
+        },
+        "マイジャグラーV": {
+          "nextRank2": {
+            "payout": "99.85%",
+            "samples": "281日・281件",
+            "detail": "RB 1/347.2"
+          },
+          "recentRank2": {
+            "payout": "99.45%",
+            "samples": "89日・89件",
+            "detail": "RB 1/347.0"
           }
         },
         "ネオアイムジャグラーEX": {
@@ -8184,33 +8186,9 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
             "detail": "RB 1/346.8"
           },
           "recentRank2": {
-            "payout": "99.97%",
-            "samples": "99日・99件",
-            "detail": "RB 1/323.9"
-          }
-        },
-        "ミスタージャグラー": {
-          "nextRank2": {
-            "payout": "99.11%",
-            "samples": "281日・281件",
-            "detail": "RB 1/349.7"
-          },
-          "recentRank2": {
-            "payout": "99.40%",
-            "samples": "99日・99件",
-            "detail": "RB 1/350.6"
-          }
-        },
-        "ジャグラーガールズSS": {
-          "nextRank2": {
-            "payout": "98.90%",
-            "samples": "281日・281件",
-            "detail": "RB 1/347.7"
-          },
-          "recentRank2": {
-            "payout": "100.10%",
-            "samples": "99日・99件",
-            "detail": "RB 1/340.2"
+            "payout": "99.63%",
+            "samples": "89日・89件",
+            "detail": "RB 1/327.5"
           }
         },
         "ファンキージャグラー２ＫＴ": {
@@ -8220,20 +8198,56 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
             "detail": "RB 1/395.8"
           },
           "recentRank2": {
-            "payout": "97.77%",
-            "samples": "99日・99件",
-            "detail": "RB 1/386.5"
+            "payout": "96.92%",
+            "samples": "89日・89件",
+            "detail": "RB 1/399.2"
           }
         },
-        "スマスロ獣王": {
+        "ジャグラーガールズSS": {
           "nextRank2": {
-            "payout": "100.80%",
-            "samples": "68日・68件",
+            "payout": "98.90%",
+            "samples": "281日・281件",
+            "detail": "RB 1/347.7"
+          },
+          "recentRank2": {
+            "payout": "99.83%",
+            "samples": "89日・89件",
+            "detail": "RB 1/347.6"
+          }
+        },
+        "ミスタージャグラー": {
+          "nextRank2": {
+            "payout": "99.11%",
+            "samples": "281日・281件",
+            "detail": "RB 1/349.7"
+          },
+          "recentRank2": {
+            "payout": "99.35%",
+            "samples": "89日・89件",
+            "detail": "RB 1/355.9"
+          }
+        },
+        "L東京喰種": {
+          "nextRank2": {
+            "payout": "99.33%",
+            "samples": "280日・280件",
             "detail": ""
           },
           "recentRank2": {
-            "payout": "100.82%",
-            "samples": "76日・76件",
+            "payout": "98.56%",
+            "samples": "88日・88件",
+            "detail": ""
+          }
+        },
+        "スマスロ 甲鉄城のカバネリ 海門決戦": {
+          "nextRank2": {
+            "payout": "103.27%",
+            "samples": "258日・258件",
+            "detail": ""
+          },
+          "recentRank2": {
+            "payout": "100.66%",
+            "samples": "88日・88件",
             "detail": ""
           }
         },
@@ -8244,79 +8258,78 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
             "detail": ""
           },
           "recentRank2": {
-            "payout": "99.95%",
-            "samples": "99日・99件",
+            "payout": "99.49%",
+            "samples": "89日・89件",
             "detail": ""
           }
         },
-        "スマスロ 甲鉄城のカバネリ 海門決戦": {
+        "スマスロ獣王": {
           "nextRank2": {
-            "payout": "103.27%",
-            "samples": "251日・251件",
+            "payout": "100.80%",
+            "samples": "68日・68件",
             "detail": ""
           },
           "recentRank2": {
-            "payout": "100.53%",
-            "samples": "94日・94件",
+            "payout": "100.80%",
+            "samples": "68日・68件",
+            "detail": ""
+          }
+        },
+        "スマスロ ミリオンゴッド": {
+          "nextRank2": {
+            "payout": "96.49%",
+            "samples": "225日・225件",
+            "detail": ""
+          },
+          "recentRank2": {
+            "payout": "96.25%",
+            "samples": "89日・89件",
+            "detail": ""
+          }
+        },
+        "スマスロ北斗の拳 転生の章2": {
+          "nextRank2": {
+            "payout": "98.29%",
+            "samples": "280日・280件",
+            "detail": ""
+          },
+          "recentRank2": {
+            "payout": "94.33%",
+            "samples": "89日・89件",
             "detail": ""
           }
         },
         "スマスロ リコリス・リコイル": {
           "nextRank2": {
             "payout": "100.84%",
-            "samples": "87日・87件",
+            "samples": "94日・94件",
             "detail": ""
           },
           "recentRank2": {
-            "payout": "99.85%",
-            "samples": "92日・92件",
-            "detail": ""
-          }
-        },
-        "スマスロ北斗の拳 転生の章2": {
-          "nextRank2": {
-            "payout": "98.85%",
-            "samples": "280日・280件",
-            "detail": ""
-          },
-          "recentRank2": {
-            "payout": "94.64%",
-            "samples": "99日・99件",
-            "detail": ""
-          }
-        },
-        "L東京喰種": {
-          "nextRank2": {
-            "payout": "99.33%",
-            "samples": "280日・280件",
-            "detail": ""
-          },
-          "recentRank2": {
-            "payout": "96.93%",
-            "samples": "98日・98件",
-            "detail": ""
-          }
-        },
-        "スマスロ ミリオンゴッド": {
-          "nextRank2": {
-            "payout": "94.51%",
-            "samples": "214日・214件",
-            "detail": ""
-          },
-          "recentRank2": {
-            "payout": "96.76%",
-            "samples": "96日・96件",
+            "payout": "100.10%",
+            "samples": "89日・89件",
             "detail": ""
           }
         },
         "押忍!番長番付": {
+          "nextRank2": {
+            "payout": "98.80%",
+            "samples": "16日・16件",
+            "detail": ""
+          },
           "recentRank2": {
-            "payout": "100.58%",
-            "samples": "18日・18件",
+            "payout": "98.80%",
+            "samples": "16日・16件",
             "detail": ""
           }
         },
         "スマスロ バジリスク～甲賀忍法帖～Ⅳ": {
+          "nextRank2": {
+            "payout": "104.85%",
+            "samples": "3日・3件 ※少数参考",
+            "detail": "",
+            "smallSample": true
+          },
           "recentRank2": {
             "payout": "104.85%",
             "samples": "3日・3件 ※少数参考",
@@ -8331,9 +8344,9 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
             "detail": "RB 1/390.1"
           },
           "recentRank2": {
-            "payout": "97.12%",
-            "samples": "99日・99件",
-            "detail": "RB 1/369.7"
+            "payout": "96.85%",
+            "samples": "89日・89件",
+            "detail": "RB 1/365.1"
           }
         }
       }

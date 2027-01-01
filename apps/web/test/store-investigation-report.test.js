@@ -1585,3 +1585,48 @@ test("メガビーム朝倉999の直近3か月欄は実差枚最終3か月（26/
     }
   }
 });
+
+test("玉屋555大橋店の特定日・通常日タブから全日混入と日種別未集計が解消され、番長番付・バジリスクIVが実態日数どおり分離されている", () => {
+  const tamaya = getStoreInvestigationReport("store-2b7418153cd1");
+  assert.ok(tamaya);
+
+  assert.doesNotMatch(tamaya.eventDaySection.machineRecentColumnLabel, /全日/);
+  assert.doesNotMatch(tamaya.normalDaySection.machineRecentColumnLabel, /全日/);
+  assert.match(tamaya.eventDaySection.machineRecentColumnLabel, /特定日/);
+  assert.match(tamaya.normalDaySection.machineRecentColumnLabel, /通常日/);
+
+  const findMachine = (section, name) =>
+    section.machineGroups.flatMap((g) => g.machines).find((m) => m.name === name);
+
+  const banchoEvent = findMachine(tamaya.eventDaySection, "押忍!番長番付");
+  assert.equal(banchoEvent.nextPayout, "95.01%");
+  assert.equal(banchoEvent.nextSamples, "2日・2件 ※少数参考");
+  assert.equal(banchoEvent.recentPayout, "95.01%");
+  assert.equal(banchoEvent.recentSamples, "2日・2件 ※少数参考");
+  assert.equal(banchoEvent.nextRank2.payout, "112.76%");
+  assert.equal(banchoEvent.nextRank2.samples, "2日・2件 ※少数参考");
+  assert.equal(banchoEvent.recentRank2.samples, "2日・2件 ※少数参考");
+
+  const banchoNormal = findMachine(tamaya.normalDaySection, "押忍!番長番付");
+  assert.equal(banchoNormal.nextPayout, "96.90%");
+  assert.equal(banchoNormal.nextSamples, "16日・16件");
+  assert.equal(banchoNormal.nextRank2.payout, "98.80%");
+  assert.equal(banchoNormal.nextRank2.samples, "16日・16件");
+
+  const basiEvent = findMachine(tamaya.eventDaySection, "スマスロ バジリスク～甲賀忍法帖～Ⅳ");
+  assert.equal(basiEvent.nextPayout, "—");
+  assert.equal(basiEvent.recentPayout, "—");
+  assert.equal(basiEvent.nextRank2, undefined);
+  assert.equal(basiEvent.recentRank2, undefined);
+
+  const basiNormal = findMachine(tamaya.normalDaySection, "スマスロ バジリスク～甲賀忍法帖～Ⅳ");
+  assert.equal(basiNormal.nextPayout, "90.24%");
+  assert.equal(basiNormal.nextSamples, "3日・3件 ※少数参考");
+  assert.equal(basiNormal.nextRank2.payout, "104.85%");
+  assert.equal(basiNormal.nextRank2.samples, "3日・3件 ※少数参考");
+
+  for (const sectionKey of ["eventDaySection", "normalDaySection"]) {
+    const serialized = JSON.stringify(tamaya[sectionKey]);
+    assert.doesNotMatch(serialized, /日種別未集計|日種別未分離/);
+  }
+});
