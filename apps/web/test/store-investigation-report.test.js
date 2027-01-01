@@ -1040,7 +1040,7 @@ test("全33店舗レポートの表は店舗共通ロジック結果のみに統
   }
 });
 
-test("表セル表示用の整形関数で差枚と勝率がきれいに除去され、符号期など機械割がないセルだけ勝率が残る", () => {
+test("表セル表示用の整形関数で差枚と勝率がきれいに除去され、全36店舗の調査レポートから勝率表記が完全に排除されている", () => {
   assert.equal(
     stripDiffAndWinRateFromTableText("+454.6枚・勝率47.0%", { unwrapOuterParens: true }),
     "",
@@ -1060,22 +1060,37 @@ test("表セル表示用の整形関数で差枚と勝率がきれいに除去�
     "RB 1/331.8（同期間ベース 103.12%［36台］）",
   );
   assert.equal(
-    stripDiffAndWinRateFromTableText("勝率36.5%（全台36.2%）", {
-      preserveWinRate: true,
+    stripDiffAndWinRateFromTableText("勝率36.5%・RB 1/262.0", {
       unwrapOuterParens: true,
     }),
-    "勝率36.5%（全台36.2%）",
+    "RB 1/262.0",
   );
   assert.equal(
     stripDiffAndWinRateFromTableText(
       "25H2 100.81% → 26H1 100.54% → Q4符号期 勝率40.5%（5日 ※少数参考）",
-      { preserveWinRate: false },
     ),
-    "25H2 100.81% → 26H1 100.54% → Q4符号期 勝率40.5%（5日 ※少数参考）",
+    "25H2 100.81% → 26H1 100.54% → Q4符号期 （5日 ※少数参考）",
   );
 
   for (const report of listStoreInvestigationReports()) {
     const label = `${report.storeName}(${report.storeId})`;
+    const serialized = JSON.stringify({
+      statusBadge: report.statusBadge,
+      verdictBadge: report.verdictBadge,
+      periodSummary: report.periodSummary,
+      logicStatusNotice: report.logicStatusNotice,
+      quickCards: report.quickCards,
+      eventDaySection: report.eventDaySection,
+      specialDaySections: report.specialDaySections,
+      normalDaySection: report.normalDaySection,
+      verificationSection: report.verificationSection,
+    });
+    assert.doesNotMatch(
+      serialized,
+      /勝率/,
+      `${label} の調査レポートに不要な勝率表記が残っています`,
+    );
+
     for (const [sectionKey, section] of collectReportDaySections(report)) {
       for (const group of section.machineGroups) {
         const emphasizeRb = isJugglerReportLabel(group.groupTitle);
@@ -1089,9 +1104,7 @@ test("表セル表示用の整形関数で差枚と勝率がきれいに除去�
             const extracted = emphasizeRb
               ? extractPrimaryRbMetric(detail, { payout: machine[payoutKey] })
               : { rbText: "", remainingDetail: detail };
-            const preserveWinRate = !hasMechanicalPayoutMetric(machine[payoutKey], detail);
             const cleaned = stripDiffAndWinRateFromTableText(extracted.remainingDetail, {
-              preserveWinRate,
               unwrapOuterParens: true,
             });
             assert.doesNotMatch(
@@ -1099,13 +1112,11 @@ test("表セル表示用の整形関数で差枚と勝率がきれいに除去�
               /[+＋\-−±]?\d[\d,]*(?:\.\d+)?枚/,
               `${label}.${sectionKey}.${machine.name}.${detailKey} に差枚が残っています: ${cleaned}`,
             );
-            if (!preserveWinRate && !/符号期/.test(cleaned)) {
-              assert.doesNotMatch(
-                cleaned,
-                /勝率\s*[:：]?\s*\d+(?:\.\d+)?%/,
-                `${label}.${sectionKey}.${machine.name}.${detailKey} に勝率が残っています: ${cleaned}`,
-              );
-            }
+            assert.doesNotMatch(
+              cleaned,
+              /勝率/,
+              `${label}.${sectionKey}.${machine.name}.${detailKey} に勝率が残っています: ${cleaned}`,
+            );
             assert.doesNotMatch(
               cleaned,
               /^[・、／]|・・|（\s*）/,
@@ -1351,12 +1362,11 @@ test("狙い台1位の列がある全33店舗の調査レポートに2位の台�
           if (emphasizeRb && NUMERIC_PAYOUT_PATTERN.test(String(metric.payout))) {
             assert.ok(extracted.rbText, `${label}.${sectionKey}.${row.category}.${rankKey} にRB確率が必要`);
           }
-          const preserveWinRate = !hasMechanicalPayoutMetric(metric.payout, metric.detail);
           const cleaned = stripDiffAndWinRateFromTableText(extracted.remainingDetail, {
-            preserveWinRate,
             unwrapOuterParens: true,
           });
           assert.doesNotMatch(cleaned, /[+＋\-−±]?\d[\d,]*(?:\.\d+)?枚/);
+          assert.doesNotMatch(cleaned, /勝率/);
           assert.doesNotMatch(cleaned, /^[・、／]|・・|（\s*）/);
         }
       }
@@ -1398,12 +1408,11 @@ test("狙い台1位の列がある全33店舗の調査レポートに2位の台�
                 `${label}.${sectionKey}.${machine.name}.${rankKey} にRB確率が必要`,
               );
             }
-            const preserveWinRate = !hasMechanicalPayoutMetric(metric.payout, metric.detail);
             const cleaned = stripDiffAndWinRateFromTableText(extracted.remainingDetail, {
-              preserveWinRate,
               unwrapOuterParens: true,
             });
             assert.doesNotMatch(cleaned, /[+＋\-−±]?\d[\d,]*(?:\.\d+)?枚/);
+            assert.doesNotMatch(cleaned, /勝率/);
             assert.doesNotMatch(cleaned, /^[・、／]|・・|（\s*）/);
           }
         }
@@ -1424,7 +1433,7 @@ test("狙い台1位の列がある全33店舗の調査レポートに2位の台�
 test("RB確率の誤抽出防止と全33店舗のジャグラー・沖スロ・その他Aタイプにおけるセル自身のRB確率網羅を検証する", () => {
   // 1. 該当なし・非数値セルでは detail 内のベースRBや参考RBを絶対に抽出しない
   assert.equal(hasExtractablePrimaryPayout("103.59%"), true);
-  assert.equal(hasExtractablePrimaryPayout("勝率45.0%"), true);
+  assert.equal(hasExtractablePrimaryPayout("勝率45.0%"), false);
   assert.equal(hasExtractablePrimaryPayout("推定100.12%"), true);
   assert.equal(hasExtractablePrimaryPayout("—"), false);
   assert.equal(hasExtractablePrimaryPayout("撤去済"), false);

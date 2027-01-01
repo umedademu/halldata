@@ -3,7 +3,7 @@ export function isJugglerReportLabel(label) {
 }
 
 const EXTRACTABLE_PRIMARY_PAYOUT_PATTERN =
-  /^(?:(?:推定|推計)?-?\d+(?:\.\d+)?%|勝率\d+(?:\.\d+)?%)$/;
+  /^(?:(?:推定|推計)?-?\d+(?:\.\d+)?%)$/;
 
 const REFERENCE_RB_PREFIX_PATTERN =
   /(?:同期間ベース|全台ベース|特定日ベース|通常日ベース|ベース(?:勝率|参考)?|全日(?:1位|ベース)?|合算参考|他ジャグ\d*合算|8機種合算|第1期参考|個別RB未集計|未集計|狙い台1位|前半|後半|10台期|12月(?:特定日|通常日)|[0-9０-９]の日|／|→)/;
@@ -157,7 +157,7 @@ function unwrapOuterFullWidthParens(text) {
   return out.slice(1, -1).trim();
 }
 
-function stripDiffAndWinRateSegment(segment, preserveWinRate) {
+function stripDiffAndWinRateSegment(segment) {
   let out = String(segment ?? "");
   if (!out) {
     return "";
@@ -171,21 +171,17 @@ function stripDiffAndWinRateSegment(segment, preserveWinRate) {
     match.startsWith("平均") ? "" : match[0],
   );
 
-  const keepWinRateHere =
-    preserveWinRate || (/符号期/.test(out) && !hasMechanicalPayoutMetric("", out));
-  if (!keepWinRateHere) {
-    out = out.replace(
-      /(?:ベース|全台|通常日?|特定日|合算)?勝率\s*[:：]?\s*\d+(?:\.\d+)?%(?:[〜~]\d+(?:\.\d+)?%)?(?:比\s*[+＋\-−]\d+(?:\.\d+)?pt)?/g,
-      "",
-    );
-  }
+  out = out.replace(
+    /(?:ベース|全台|通常日?|特定日|合算|日別|符号期?|対全台|全|AT)?勝率\s*[:：]?\s*\d+(?:\.\d+)?%(?:[〜~]\d+(?:\.\d+)?%)?(?:比\s*[+＋\-−]\d+(?:\.\d+)?pt)?/g,
+    "",
+  );
 
   return cleanTableTextPunctuation(out);
 }
 
 export function stripDiffAndWinRateFromTableText(
   text,
-  { preserveWinRate = false, unwrapOuterParens = false } = {},
+  { unwrapOuterParens = false } = {},
 ) {
   const source = String(text ?? "");
   if (!source) {
@@ -199,7 +195,7 @@ export function stripDiffAndWinRateFromTableText(
     if (i % 2 === 1) {
       rebuilt += part;
     } else {
-      rebuilt += stripDiffAndWinRateSegment(part, preserveWinRate);
+      rebuilt += stripDiffAndWinRateSegment(part);
     }
   }
 
@@ -257,10 +253,6 @@ export function resolveMachineReportGrade(
   if (statusBadge === "見送り推奨") {
     if (stance) {
       return { grade: `D（${stance}）`, tone: "caution" };
-    }
-    const winMatch = nextPayoutText.match(/勝率(\d+(?:\.\d+)?)%/);
-    if (!isNormalDay && winMatch && Number(winMatch[1]) >= 65) {
-      return { grade: "C（参考・店舗見送り）", tone: "neutral" };
     }
     return { grade: "D（見送り）", tone: "caution" };
   }

@@ -10991,5 +10991,242 @@ class AllMachinesPageFetchTest(unittest.TestCase):
         self.assertEqual(grouped[0][0], "ネオアイムジャグラーEX")
 
 
+class MinRepoGraphDifferenceExtractionTests(unittest.TestCase):
+    SIGN_ONLY_MACHINE_HTML = """
+    <html>
+      <body>
+        <h1>3/31(火) 那珂川キング本店</h1>
+        <h2>ネオアイムジャグラーEX データ一覧</h2>
+        <table>
+          <tr>
+            <th>台番</th><th>差枚</th><th>G数</th><th>出率</th><th>BB</th><th>RB</th><th>合成</th>
+          </tr>
+          <tr class="avg_row">
+            <td>平均</td><td>0</td><td>3,000</td><td>100%</td><td>10</td><td>10</td><td>1/150</td>
+          </tr>
+          <tr>
+            <td>2061</td><td>-1</td><td>6,000</td><td>100%</td><td>18</td><td>14</td><td>1/187</td>
+          </tr>
+          <tr>
+            <td>2063</td><td>1</td><td>5,000</td><td>100%</td><td>22</td><td>20</td><td>1/119</td>
+          </tr>
+          <tr>
+            <td>2065</td><td>-1</td><td>0</td><td>-</td><td>0</td><td>0</td><td>-</td>
+          </tr>
+          <tr>
+            <td>2066</td><td>1</td><td>4,000</td><td>100%</td><td>18</td><td>15</td><td>1/121</td>
+          </tr>
+        </table>
+        <h2>グラフ一覧</h2>
+        <ul>
+          <li>
+            <a href="https://min-repo.com/3014267/?num=2061">2061</a>
+            <canvas id="graph1"></canvas>
+            <table><tr><th>G数</th><th>合成</th></tr><tr><td>6,000</td><td>1/187</td></tr></table>
+          </li>
+          <li>
+            <a href="https://min-repo.com/3014267/?num=2063">2063</a>
+            <canvas id="graph2"></canvas>
+            <table><tr><th>G数</th><th>合成</th></tr><tr><td>5,000</td><td>1/119</td></tr></table>
+          </li>
+          <li>
+            <a href="https://min-repo.com/3014267/?num=2065">2065</a>
+            <canvas id="graph3"></canvas>
+            <table><tr><th>G数</th><th>合成</th></tr><tr><td>0</td><td>-</td></tr></table>
+          </li>
+        </ul>
+        <script>
+          var ctx = document.getElementById('graph1').getContext('2d');
+          var chart = new Chart(ctx, {
+            type: 'line',
+            data: { labels: [,,,], datasets: [{ label: '', data: [0,-0,-500,-1700], fill: false }] }
+          });
+        </script>
+        <script>
+          var ctx2 = document.getElementById('graph2').getContext('2d');
+          var chart2 = new Chart(ctx2, {
+            type: 'line',
+            data: { labels: [,,,], datasets: [{ label: '', data: [0,300,1500], fill: false }] }
+          });
+        </script>
+        <script>
+          var ctx3 = document.getElementById('graph3').getContext('2d');
+          var chart3 = new Chart(ctx3, {
+            type: 'line',
+            data: { labels: [,,], datasets: [{ label: '', data: [0,-150,-400], fill: false }] }
+          });
+        </script>
+      </body>
+    </html>
+    """
+
+    def test_extract_machine_table_replaces_sign_only_differences_from_chart_scripts_and_recalculates_payout(self) -> None:
+        scraper = MinRepoScraper()
+        soup = BeautifulSoup(self.SIGN_ONLY_MACHINE_HTML, "html.parser")
+
+        columns, rows = scraper.extract_machine_table(soup)
+
+        self.assertEqual(columns, ["台番", "差枚", "G数", "出率", "BB", "RB", "合成"])
+        by_slot = {row[0]: row for row in rows}
+        self.assertEqual(by_slot["2061"][1], "-1,700")
+        self.assertEqual(by_slot["2061"][3], "90.6%")
+        self.assertEqual(by_slot["2063"][1], "1,500")
+        self.assertEqual(by_slot["2063"][3], "110.0%")
+        # 0G slot keeps "-" payout while recording graph terminal diff
+        self.assertEqual(by_slot["2065"][1], "-400")
+        self.assertEqual(by_slot["2065"][3], "-")
+        # Slot without a matching canvas remains untouched rather than fabricated
+        self.assertEqual(by_slot["2066"][1], "1")
+        self.assertEqual(by_slot["2066"][3], "100%")
+
+    def test_extract_machine_table_never_overwrites_real_printed_differences(self) -> None:
+        scraper = MinRepoScraper()
+        real_diff_html = """
+        <html>
+          <body>
+            <h2>マイジャグラーV データ一覧</h2>
+            <table>
+              <tr><th>台番</th><th>差枚</th><th>G数</th><th>出率</th><th>BB</th><th>RB</th><th>合成</th></tr>
+              <tr><td>125</td><td>2,431</td><td>7,000</td><td>111.6%</td><td>35</td><td>30</td><td>1/107</td></tr>
+              <tr><td>126</td><td>-399</td><td>5,000</td><td>97.3%</td><td>15</td><td>14</td><td>1/172</td></tr>
+            </table>
+            <ul>
+              <li><a href="https://min-repo.com/3560860/?num=125">125</a><canvas id="graph1"></canvas></li>
+              <li><a href="https://min-repo.com/3560860/?num=126">126</a><canvas id="graph2"></canvas></li>
+            </ul>
+            <script>
+              var c1 = document.getElementById('graph1').getContext('2d');
+              new Chart(c1, { type: 'line', data: { datasets: [{ data: [0, 2430] }] } });
+              var c2 = document.getElementById('graph2').getContext('2d');
+              new Chart(c2, { type: 'line', data: { datasets: [{ data: [0, -391] }] } });
+            </script>
+          </body>
+        </html>
+        """
+        soup = BeautifulSoup(real_diff_html, "html.parser")
+
+        _, rows = scraper.extract_machine_table(soup)
+
+        by_slot = {row[0]: row for row in rows}
+        self.assertEqual(by_slot["125"][1], "2,431")
+        self.assertEqual(by_slot["125"][3], "111.6%")
+        self.assertEqual(by_slot["126"][1], "-399")
+        self.assertEqual(by_slot["126"][3], "97.3%")
+
+    def test_extract_machine_table_handles_missing_diff_column_and_edge_cases(self) -> None:
+        scraper = MinRepoScraper()
+        missing_diff_html = """
+        <html>
+          <body>
+            <h2>スマスロ 甲鉄城のカバネリ 海門決戦 データ一覧</h2>
+            <table>
+              <tr><th>台番</th><th>G数</th><th>合成</th></tr>
+              <tr><td>3011</td><td>8,752</td><td>1/87</td></tr>
+              <tr><td>3012</td><td>2,288</td><td>1/135</td></tr>
+            </table>
+            <div>
+              <a href="https://min-repo.com/3014267/?num=3011">3011</a>
+              <canvas id="graph1"></canvas>
+            </div>
+            <div>
+              <a href="https://min-repo.com/3014267/?num=3012">3012</a>
+              <canvas id="graph2"></canvas>
+            </div>
+            <script>
+              var c1 = document.getElementById('graph1').getContext('2d');
+              new Chart(c1, { data: { datasets: [{ data: [0, -0, 1500.4] }] } });
+              var c2 = document.getElementById('graph2').getContext('2d');
+              new Chart(c2, { data: { datasets: [{ data: [0, null, -834] }] } });
+            </script>
+          </body>
+        </html>
+        """
+        columns, rows = scraper.extract_machine_table(BeautifulSoup(missing_diff_html, "html.parser"))
+        self.assertEqual(columns, ["台番", "差枚", "G数", "出率", "合成"])
+        by_slot = {row[0]: row for row in rows}
+        self.assertEqual(by_slot["3011"][1], "1,500")
+        self.assertEqual(by_slot["3011"][3], "105.7%")
+        self.assertEqual(by_slot["3012"][1], "-834")
+        self.assertEqual(by_slot["3012"][3], "87.8%")
+
+        # Sign-only page without any graphs falls back safely
+        no_graph_html = """
+        <html><body><h2>データ一覧</h2><table>
+          <tr><th>台番</th><th>差枚</th><th>G数</th><th>出率</th></tr>
+          <tr><td>101</td><td>1</td><td>3,000</td><td>100%</td></tr>
+        </table></body></html>
+        """
+        _, no_graph_rows = scraper.extract_machine_table(BeautifulSoup(no_graph_html, "html.parser"))
+        self.assertEqual(no_graph_rows, [["101", "1", "3,000", "100%"]])
+
+    def test_graph_difference_refetch_overwrites_sign_only_r2_records_and_recomputes_grape(self) -> None:
+        scraper = MinRepoScraper()
+        soup = BeautifulSoup(self.SIGN_ONLY_MACHINE_HTML, "html.parser")
+        columns, rows = scraper.extract_machine_table(soup)
+
+        store_name = "那珂川キング本店"
+        store_url = "https://min-repo.com/tag/%E9%82%A3%E7%8F%82%E5%B7%9D%E3%82%AD%E3%83%B3%E3%82%B0%E6%9C%AC%E5%BA%97/"
+
+        with TemporaryDirectory() as temp_dir:
+            service, storage = make_r2_service(Path(temp_dir))
+            seed_r2_store(
+                storage,
+                store_name=store_name,
+                store_url=store_url,
+                records=[
+                    {
+                        "target_date": "2026-03-31",
+                        "slot_number": "2063",
+                        "machine_name": "ネオアイムジャグラーEX",
+                        "data_source": DATA_SOURCE_MINREPO,
+                        "difference_value": 1,
+                        "games_count": 5000,
+                        "payout_rate": 100.0,
+                        "bb_count": 22,
+                        "rb_count": 20,
+                        "combined_ratio_text": "1/119",
+                    }
+                ],
+            )
+
+            history_result = MachineHistoryResult(
+                store_name=store_name,
+                store_url=store_url,
+                start_date="2026-03-31",
+                end_date="2026-03-31",
+                date_pages=[StoreDatePage(target_date="2026-03-31", date_url="https://min-repo.com/3014267/")],
+                datasets=[
+                    MachineDataset(
+                        store_name=store_name,
+                        store_url=store_url,
+                        target_date="2026-03-31",
+                        date_url="https://min-repo.com/3014267/",
+                        machine_name="ネオアイムジャグラーEX",
+                        machine_url="https://min-repo.com/3014267/?kishu=%E3%83%8D%E3%82%AA%E3%82%A2%E3%82%A4%E3%83%A0%E3%82%B8%E3%83%A3%E3%82%B0%E3%83%A9%E3%83%BCEX",
+                        columns=columns,
+                        rows=rows,
+                    )
+                ],
+            )
+
+            summary = service.save_history_result(history_result, full_day=False)
+            self.assertTrue(summary.web_data_saved)
+            self.assertFalse(summary.has_errors)
+
+            store_id = build_store_id(store_name, normalize_store_url(store_url))
+            machine_file = build_machine_data_file(store_id, "ネオアイムジャグラーEX")
+            machine_payload = storage.read_json(machine_file)
+            assert machine_payload is not None
+            saved_by_slot = {rec["slot_number"]: rec for rec in machine_payload["records"]}
+
+            self.assertEqual(saved_by_slot["2063"]["difference_value"], 1500)
+            self.assertEqual(saved_by_slot["2063"]["payout_rate"], 110.0)
+            self.assertIsNotNone(saved_by_slot["2063"].get("estimated_grape_denominator"))
+            self.assertEqual(saved_by_slot["2061"]["difference_value"], -1700)
+            self.assertEqual(saved_by_slot["2061"]["payout_rate"], 90.6)
+            self.assertEqual(saved_by_slot["2065"]["difference_value"], -400)
+            self.assertIsNone(saved_by_slot["2065"]["payout_rate"])
+
+
 if __name__ == "__main__":
     unittest.main()

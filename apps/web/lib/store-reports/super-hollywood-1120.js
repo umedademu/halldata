@@ -92,7 +92,7 @@ export const SUPER_HOLLYWOOD_1120_REPORT = {
         basePayout: "100.61%",
         baseSamples: "10日・延べ1,056台（隠れ本命）",
         baseDetail:
-          "+74.4枚・勝率43.3%・RB 1/333.7（登録0・8・15は100.01%［13日・延べ1,328台・RB 1/344.7］）",
+          "+74.4枚・RB 1/333.7（登録0・8・15は100.01%［13日・延べ1,328台・RB 1/344.7］）",
         nextPayout: "103.25%",
         nextSamples: "10日・10件（ネオアイム隠れ本命）",
         nextDetail:
@@ -108,7 +108,7 @@ export const SUPER_HOLLYWOOD_1120_REPORT = {
         basePayout: "99.46%",
         baseSamples: "23日・延べ4,880台（第1期隠れ本命）",
         baseDetail:
-          "-53.0枚・勝率34.6%（登録0・8・15は99.20%［27日・延べ5,708台］／主力8機種全日ベース99.39%［111日］）",
+          "-53.0枚（登録0・8・15は99.20%［27日・延べ5,708台］／主力8機種全日ベース99.39%［111日］）",
         nextPayout: "100.89%",
         nextSamples: "111日（第1期主力8機種全日・スマスロ向けの追加候補）",
         nextDetail:
@@ -140,7 +140,7 @@ export const SUPER_HOLLYWOOD_1120_REPORT = {
         basePayout: "100.50%",
         baseSamples: "23日・延べ296台（第1期隠れ本命）",
         baseDetail:
-          "+39.4枚・勝率43.6%・RB 1/495.0（第1期登録0・8・15は99.08%［27日・344台・RB 1/480.6］）",
+          "+39.4枚・RB 1/495.0（第1期登録0・8・15は99.08%［27日・344台・RB 1/480.6］）",
         nextPayout: "—",
         nextSamples: "対象外（小台数・差枚なし）",
         nextDetail: "2026年スマスロハナビは狙い台1位 RB 1/386.2（39日・実差枚なし）",
@@ -175,11 +175,11 @@ export const SUPER_HOLLYWOOD_1120_REPORT = {
             note: "※設定1ベース保守的ボーナス換算差枚（6/17〜6/24の8日間のみ実グラフ差枚保有）",
             basePayout: "100.15%",
             baseSamples: "52日・延べ2,496台（2026全日）",
-            baseDetail: "+18.7枚・勝率42.8%・RB 1/344.2（隠れ本命10日ベース 100.86%）",
+            baseDetail: "+18.7枚・RB 1/344.2（隠れ本命10日ベース 100.86%）",
             nextPayout: "103.25%",
             nextSamples: "10日・10件（隠れ本命）",
             nextDetail:
-              "+417.1枚・RB 1/303.1（全日51日51件は101.10%・+136.8枚・勝率49.0%・RB 1/298.5・p<0.0002）",
+              "+417.1枚・RB 1/303.1（全日51日51件は101.10%・+136.8枚・RB 1/298.5・p<0.0002）",
             daySplit:
               "実グラフ差枚8日：ベース 101.32%（8日・延べ384台・RB 1/326.7 ※少数参考）／ 狙い台1位 108.54%（8日・8件・+1,476枚・RB 1/235.2 ※少数参考）",
             hasSmallSampleWarning: true,
@@ -541,7 +541,7 @@ export const SUPER_HOLLYWOOD_1120_REPORT = {
         basePayout: "99.87%",
         baseSamples: "39日・延べ3,856台",
         baseDetail:
-          "-15.7枚・勝率40.6%・RB 1/345.6",
+          "-15.7枚・RB 1/345.6",
         nextPayout: "102.14%",
         nextSamples: "38日・38件（ネオアイム通常日）",
         nextDetail:
@@ -556,7 +556,7 @@ export const SUPER_HOLLYWOOD_1120_REPORT = {
         units: "52機種（第1期）",
         basePayout: "99.09%",
         baseSamples: "85日・延べ17,921台（第1期）",
-        baseDetail: "-82.0枚・勝率34.3%（主力8機種は全日ベース99.39%［111日］）",
+        baseDetail: "-82.0枚（主力8機種は全日ベース99.39%［111日］）",
         nextPayout: "100.89%",
         nextSamples: "111日（第1期主力8機種全日・スマスロ向けの追加候補）",
         nextDetail: "凹み上げ＋角2優遇が有効だが101.5%基準未満・現行2026年は差枚0%で算出不可",
@@ -582,7 +582,7 @@ export const SUPER_HOLLYWOOD_1120_REPORT = {
         units: "1〜4台（2026年2機種）",
         basePayout: "99.05%",
         baseSamples: "85日・延べ1,098台（第1期）",
-        baseDetail: "-75.9枚・勝率38.3%・RB 1/476.9",
+        baseDetail: "-75.9枚・RB 1/476.9",
         nextPayout: "—",
         nextSamples: "対象外",
         nextDetail: "小台数・低ベースのため戦力外（2026年2機種は差枚0%・RB 1/403.7）",

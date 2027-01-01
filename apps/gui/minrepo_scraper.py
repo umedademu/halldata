@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from contextlib import contextmanager
+import math
 import re
 import threading
 import unicodedata
@@ -27,6 +28,10 @@ WEEKDAY_VALUE_BY_JP = {
 INLINE_COOKIE_PATTERN = re.compile(r"\$\.cookie\('([^']+)', '([^']+)'")
 DATE_RANGE_PATTERN = re.compile(r"\s*[～〜~]\s*")
 STORE_DATE_PATTERN = re.compile(r"^(?:(\d{4})/)?(\d{1,2})/(\d{1,2})")
+GRAPH_ELEMENT_ID_PATTERN = re.compile(r"getElementById\(\s*['\"]([^'\"]+)['\"]\s*\)")
+GRAPH_DATASET_DATA_PATTERN = re.compile(r"datasets\s*:\s*\[[\s\S]*?\bdata\s*:\s*\[([^\]]*)\]")
+GRAPH_FALLBACK_DATA_PATTERN = re.compile(r"\bdata\s*:\s*\[([^\]]*)\]")
+SLOT_NUMBER_TEXT_PATTERN = re.compile(r"^\d+[A-Za-z]?$")
 DEFAULT_HEADERS = {
     "User-Agent": (
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
@@ -1255,7 +1260,186 @@ class MinRepoScraper:
 
             rows.append(values)
 
+        columns, rows = self._apply_graph_differences_if_sign_only(soup, columns, rows)
         return columns, rows
+
+    @staticmethod
+    def _parse_table_number(value: str) -> float | None:
+        normalized = (
+            str(value or "")
+            .strip()
+            .replace(",", "")
+            .replace("＋", "+")
+            .replace("−", "-")
+            .replace("－", "-")
+        )
+        if not normalized or normalized in {"-", "―", "--"}:
+            return None
+        try:
+            number = float(normalized)
+        except ValueError:
+            return None
+        return number if math.isfinite(number) else None
+
+    @classmethod
+    def _table_has_only_sign_or_missing_differences(
+        cls,
+        rows: List[List[str]],
+        diff_col_index: int,
+    ) -> bool:
+        if not rows:
+            return False
+        for row in rows:
+            if diff_col_index >= len(row):
+                continue
+            parsed = cls._parse_table_number(row[diff_col_index])
+            if parsed is not None and abs(parsed) > 1:
+                return False
+        return True
+
+    @classmethod
+    def _extract_canvas_slot_numbers(cls, soup: BeautifulSoup) -> dict[str, str]:
+        canvas_to_slot: dict[str, str] = {}
+        for canvas in soup.find_all("canvas", id=True):
+            canvas_id = str(canvas.get("id") or "").strip()
+            if not canvas_id:
+                continue
+            container = canvas.find_parent("li")
+            if container is None:
+                candidate = canvas.parent
+                while candidate is not None and len(candidate.find_all("canvas")) == 1:
+                    if candidate.find("a") is not None:
+                        container = candidate
+                        break
+                    candidate = candidate.parent
+            if container is None:
+                continue
+
+            slot_number = ""
+            for link in container.find_all("a"):
+                href = str(link.get("href") or "")
+                link_text = normalize_text(link.get_text(strip=True))
+                if not link_text:
+                    continue
+                if "num=" in href or SLOT_NUMBER_TEXT_PATTERN.fullmatch(link_text):
+                    slot_number = link_text
+                    break
+            if slot_number:
+                canvas_to_slot[canvas_id] = slot_number
+        return canvas_to_slot
+
+    @classmethod
+    def _extract_graph_last_values_by_canvas_id(cls, soup: BeautifulSoup) -> dict[str, int]:
+        last_values_by_id: dict[str, int] = {}
+        for script in soup.find_all("script"):
+            script_text = script.string if script.string is not None else script.get_text()
+            if not script_text or "getElementById" not in script_text:
+                continue
+
+            id_matches = list(GRAPH_ELEMENT_ID_PATTERN.finditer(script_text))
+            for index, match in enumerate(id_matches):
+                canvas_id = match.group(1).strip()
+                if not canvas_id:
+                    continue
+                block_start = match.end()
+                block_end = id_matches[index + 1].start() if index + 1 < len(id_matches) else len(script_text)
+                block = script_text[block_start:block_end]
+
+                data_match = GRAPH_DATASET_DATA_PATTERN.search(block) or GRAPH_FALLBACK_DATA_PATTERN.search(block)
+                if not data_match:
+                    continue
+
+                raw_series = data_match.group(1)
+                last_finite_value: float | None = None
+                for token in raw_series.split(","):
+                    parsed = cls._parse_table_number(token)
+                    if parsed is not None:
+                        last_finite_value = parsed
+
+                if last_finite_value is not None:
+                    last_values_by_id[canvas_id] = int(round(last_finite_value))
+
+        return last_values_by_id
+
+    @classmethod
+    def extract_graph_differences(cls, soup: BeautifulSoup) -> dict[str, int]:
+        canvas_to_slot = cls._extract_canvas_slot_numbers(soup)
+        if not canvas_to_slot:
+            return {}
+        values_by_canvas_id = cls._extract_graph_last_values_by_canvas_id(soup)
+        if not values_by_canvas_id:
+            return {}
+
+        slot_differences: dict[str, int] = {}
+        for canvas_id, slot_number in canvas_to_slot.items():
+            if canvas_id in values_by_canvas_id:
+                slot_differences[slot_number] = values_by_canvas_id[canvas_id]
+        return slot_differences
+
+    def _apply_graph_differences_if_sign_only(
+        self,
+        soup: BeautifulSoup,
+        columns: List[str],
+        rows: List[List[str]],
+    ) -> tuple[List[str], List[List[str]]]:
+        if not rows:
+            return columns, rows
+
+        slot_col_index = next((idx for idx, col in enumerate(columns) if col == "台番"), None)
+        if slot_col_index is None:
+            return columns, rows
+
+        diff_col_index = next((idx for idx, col in enumerate(columns) if col == "差枚"), None)
+        if diff_col_index is not None and not self._table_has_only_sign_or_missing_differences(rows, diff_col_index):
+            return columns, rows
+
+        graph_differences = self.extract_graph_differences(soup)
+        if not graph_differences:
+            return columns, rows
+
+        matched_values = [
+            graph_differences[slot_key]
+            for row in rows
+            if slot_col_index < len(row)
+            and (slot_key := normalize_text(row[slot_col_index])) in graph_differences
+        ]
+        if not any(abs(value) > 1 for value in matched_values):
+            return columns, rows
+
+        updated_columns = list(columns)
+        insert_diff_col = diff_col_index is None
+        if insert_diff_col:
+            diff_col_index = slot_col_index + 1
+            updated_columns.insert(diff_col_index, "差枚")
+
+        games_col_index = next((idx for idx, col in enumerate(updated_columns) if col == "G数"), None)
+        payout_col_index = next((idx for idx, col in enumerate(updated_columns) if col == "出率"), None)
+        insert_payout_col = payout_col_index is None and games_col_index is not None
+        if insert_payout_col:
+            payout_col_index = games_col_index + 1
+            updated_columns.insert(payout_col_index, "出率")
+
+        updated_rows: List[List[str]] = []
+        for row in rows:
+            new_row = list(row)
+            if insert_diff_col:
+                new_row.insert(diff_col_index, "-")
+            if insert_payout_col:
+                new_row.insert(payout_col_index, "-")
+            slot_key = normalize_text(new_row[slot_col_index]) if slot_col_index < len(new_row) else ""
+            if slot_key in graph_differences:
+                graph_diff = graph_differences[slot_key]
+                new_row[diff_col_index] = f"{graph_diff:,}"
+                if payout_col_index is not None and games_col_index is not None:
+                    games = self._parse_table_number(new_row[games_col_index])
+                    if games is not None and games > 0:
+                        payout = ((games * 3.0 + graph_diff) / (games * 3.0)) * 100.0
+                        new_row[payout_col_index] = f"{payout:.1f}%"
+                    else:
+                        new_row[payout_col_index] = "-"
+            updated_rows.append(new_row)
+
+        return updated_columns, updated_rows
 
     def _find_machine_data_table(self, soup: BeautifulSoup) -> Tag:
         heading = self._find_data_list_heading(soup)

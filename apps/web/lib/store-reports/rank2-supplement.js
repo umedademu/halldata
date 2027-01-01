@@ -623,36 +623,36 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
           "nextRank2": {
             "payout": "102.70%",
             "samples": "39日・263件",
-            "detail": "符号期 55件 勝率41.8%"
+            "detail": ""
           },
           "recentRank2": {
             "payout": "実差枚なし",
             "samples": "77日・840件",
-            "detail": "符号期 勝率35.2%"
+            "detail": "符号期（実差枚なし）"
           }
         },
         "③ 沖スロ系（沖ドキ主力2機種）": {
           "nextRank2": {
             "payout": "105.94%",
             "samples": "39日・78件",
-            "detail": "RB 1/394.2（符号期 10件 勝率50.0%）"
+            "detail": "RB 1/394.2"
           },
           "recentRank2": {
             "payout": "実差枚なし",
             "samples": "77日・154件",
-            "detail": "符号期 勝率45.5%・RB 1/272.5"
+            "detail": "符号期（RB 1/272.5）"
           }
         },
         "④ その他Aタイプ 9機種（コア5推奨）": {
           "nextRank2": {
             "payout": "100.28%",
             "samples": "39日・166件",
-            "detail": "RB 1/401.8（符号期 30件 勝率33.3%）"
+            "detail": "RB 1/401.8"
           },
           "recentRank2": {
             "payout": "実差枚なし",
             "samples": "77日・459件",
-            "detail": "符号期 勝率40.7%・RB 1/380.3"
+            "detail": "符号期（RB 1/380.3）"
           }
         }
       },
@@ -745,241 +745,241 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
           "nextRank2": {
             "payout": "94.18%",
             "samples": "18日・18件",
-            "detail": "符号期 5件 勝率20.0% ※少数参考"
+            "detail": ""
           },
           "recentRank2": {
             "payout": "実差枚なし",
             "samples": "75日・75件",
-            "detail": "符号期 勝率26.7%"
+            "detail": "符号期（実差枚なし）"
           }
         },
         "L真打吉宗": {
           "nextRank2": {
             "payout": "100.75%",
             "samples": "15日・15件",
-            "detail": "符号期 5件 勝率60.0% ※少数参考"
+            "detail": ""
           },
           "recentRank2": {
             "payout": "実差枚なし",
             "samples": "76日・76件",
-            "detail": "符号期 勝率42.1%"
+            "detail": "符号期（実差枚なし）"
           }
         },
         "いざ！番長": {
           "nextRank2": {
             "payout": "98.65%",
             "samples": "39日・39件",
-            "detail": "符号期 5件 勝率0.0% ※少数参考"
+            "detail": ""
           },
           "recentRank2": {
             "payout": "実差枚なし",
             "samples": "75日・75件",
-            "detail": "符号期 勝率34.7%"
+            "detail": "符号期（実差枚なし）"
           }
         },
         "スロット ソードアート・オンラインⅡ": {
           "nextRank2": {
             "payout": "98.98%",
             "samples": "10日・10件",
-            "detail": "符号期 5件 勝率60.0% ※少数参考"
+            "detail": ""
           },
           "recentRank2": {
             "payout": "実差枚なし",
             "samples": "77日・77件",
-            "detail": "符号期 勝率31.2%"
+            "detail": "符号期（実差枚なし）"
           }
         },
         "スマスロ 攻殻機動隊": {
           "nextRank2": {
             "payout": "105.01%",
             "samples": "18日・18件",
-            "detail": "符号期 5件 勝率40.0% ※少数参考"
+            "detail": ""
           },
           "recentRank2": {
             "payout": "実差枚なし",
             "samples": "77日・77件",
-            "detail": "符号期 勝率36.4%"
+            "detail": "符号期（実差枚なし）"
           }
         },
         "Lスマスロ北斗の拳": {
           "nextRank2": {
             "payout": "103.45%",
             "samples": "39日・39件",
-            "detail": "符号期 5件 勝率60.0% ※少数参考"
+            "detail": ""
           },
           "recentRank2": {
             "payout": "実差枚なし",
             "samples": "76日・76件",
-            "detail": "符号期 勝率39.5%"
+            "detail": "符号期（実差枚なし）"
           }
         },
         "スマスロ北斗の拳 転生の章2": {
           "nextRank2": {
             "payout": "104.95%",
             "samples": "21日・21件",
-            "detail": "符号期 5件 勝率60.0% ※少数参考"
+            "detail": ""
           },
           "recentRank2": {
             "payout": "実差枚なし",
             "samples": "76日・76件",
-            "detail": "符号期 勝率42.1%"
+            "detail": "符号期（実差枚なし）"
           }
         },
         "L東京喰種": {
           "nextRank2": {
             "payout": "97.90%",
             "samples": "39日・39件",
-            "detail": "符号期 5件 勝率40.0% ※少数参考"
+            "detail": ""
           },
           "recentRank2": {
             "payout": "実差枚なし",
             "samples": "77日・77件",
-            "detail": "符号期 勝率29.9%"
+            "detail": "符号期（実差枚なし）"
           }
         },
         "L戦国乙女5 業火を穿つ宿焔の双刃": {
           "nextRank2": {
             "payout": "120.04%",
             "samples": "10日・10件",
-            "detail": "符号期 5件 勝率60.0% ※少数参考"
+            "detail": ""
           },
           "recentRank2": {
             "payout": "実差枚なし",
             "samples": "77日・77件",
-            "detail": "符号期 勝率33.8%"
+            "detail": "符号期（実差枚なし）"
           }
         },
         "スマスロモンキーターンV": {
           "nextRank2": {
             "payout": "107.77%",
             "samples": "39日・39件",
-            "detail": "符号期 5件 勝率20.0% ※少数参考"
+            "detail": ""
           },
           "recentRank2": {
             "payout": "実差枚なし",
             "samples": "77日・77件",
-            "detail": "符号期 勝率35.1%"
+            "detail": "符号期（実差枚なし）"
           }
         },
         "スマスロ ミリオンゴッド": {
           "nextRank2": {
             "payout": "104.65%",
             "samples": "15日・15件",
-            "detail": "符号期 5件 勝率40.0% ※少数参考"
+            "detail": ""
           },
           "recentRank2": {
             "payout": "実差枚なし",
             "samples": "77日・77件",
-            "detail": "符号期 勝率36.4%"
+            "detail": "符号期（実差枚なし）"
           }
         },
         "沖ドキ！ＢＬＡＣＫ": {
           "nextRank2": {
             "payout": "105.86%",
             "samples": "39日・39件",
-            "detail": "RB 1/400.1（符号期 5件 勝率60.0% ※少数参考）"
+            "detail": "RB 1/400.1"
           },
           "recentRank2": {
             "payout": "実差枚なし",
             "samples": "77日・77件",
-            "detail": "符号期 勝率42.9%・RB 1/267.5"
+            "detail": "符号期（RB 1/267.5）"
           }
         },
         "沖ドキ!ゴージャス 25Φ": {
           "nextRank2": {
             "payout": "106.02%",
             "samples": "39日・39件",
-            "detail": "RB 1/388.7（符号期 5件 勝率40.0% ※少数参考）"
+            "detail": "RB 1/388.7"
           },
           "recentRank2": {
             "payout": "実差枚なし",
             "samples": "77日・77件",
-            "detail": "符号期 勝率48.1%・RB 1/277.8"
+            "detail": "符号期（RB 1/277.8）"
           }
         },
         "チバリヨ2プラス": {
           "nextRank2": {
             "payout": "98.14%",
             "samples": "39日・39件",
-            "detail": "RB 1/420.5（符号期 5件 勝率40.0% ※少数参考）"
+            "detail": "RB 1/420.5"
           },
           "recentRank2": {
             "payout": "実差枚なし",
             "samples": "77日・77件",
-            "detail": "符号期 勝率31.2%・RB 1/312.3"
+            "detail": "符号期（RB 1/312.3）"
           }
         },
         "ニューパルサーＤＸ３": {
           "nextRank2": {
             "payout": "99.17%",
             "samples": "31日・31件",
-            "detail": "RB 1/335.2（符号期 5件 勝率20.0% ※少数参考）"
+            "detail": "RB 1/335.2"
           },
           "recentRank2": {
             "payout": "実差枚なし",
             "samples": "77日・77件",
-            "detail": "符号期 勝率44.2%・RB 1/333.0"
+            "detail": "符号期（RB 1/333.0）"
           }
         },
         "ニューパルサーSP4 with 太鼓の達人": {
           "nextRank2": {
             "payout": "102.01%",
             "samples": "39日・39件",
-            "detail": "RB 1/326.4（符号期 5件 勝率80.0% ※少数参考）"
+            "detail": "RB 1/326.4"
           },
           "recentRank2": {
             "payout": "実差枚なし",
             "samples": "76日・76件",
-            "detail": "符号期 勝率46.1%・RB 1/328.4"
+            "detail": "符号期（RB 1/328.4）"
           }
         },
         "パチスロ　ケロット４": {
           "nextRank2": {
             "payout": "100.42%",
             "samples": "39日・39件",
-            "detail": "RB 1/838.8（符号期 5件 勝率20.0% ※少数参考）"
+            "detail": "RB 1/838.8"
           },
           "recentRank2": {
             "payout": "実差枚なし",
             "samples": "76日・76件",
-            "detail": "符号期 勝率40.8%・RB 1/822.9"
+            "detail": "符号期（RB 1/822.9）"
           }
         },
         "スマスロケロット5BT": {
           "nextRank2": {
             "payout": "97.57%",
             "samples": "8日・8件 ※少数参考",
-            "detail": "RB 1/312.6（符号期 5件 勝率20.0% ※少数参考）",
+            "detail": "RB 1/312.6",
             "smallSample": true
           },
           "recentRank2": {
             "payout": "実差枚なし",
             "samples": "76日・76件",
-            "detail": "符号期 勝率38.2%・RB 1/347.0"
+            "detail": "符号期（RB 1/347.0）"
           }
         },
         "クレアの秘宝伝～はじまりの扉と太陽の石～BT": {
           "nextRank2": {
             "payout": "100.16%",
             "samples": "31日・31件",
-            "detail": "RB 1/378.1（符号期 5件 勝率20.0% ※少数参考）"
+            "detail": "RB 1/378.1"
           },
           "recentRank2": {
             "payout": "実差枚なし",
             "samples": "77日・77件",
-            "detail": "符号期 勝率36.4%・RB 1/383.3"
+            "detail": "符号期（RB 1/383.3）"
           }
         },
         "スマスロ ハナビ": {
           "nextRank2": {
             "payout": "98.79%",
             "samples": "18日・18件",
-            "detail": "RB 1/376.1（符号期 5件 勝率40.0% ※少数参考）"
+            "detail": "RB 1/376.1"
           },
           "recentRank2": {
             "payout": "実差枚なし",
             "samples": "77日・77件",
-            "detail": "符号期 勝率39.0%・RB 1/366.7"
+            "detail": "符号期（RB 1/366.7）"
           }
         }
       }
@@ -1002,36 +1002,36 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
           "nextRank2": {
             "payout": "100.28%",
             "samples": "417日・2,443件",
-            "detail": "符号期 757件 勝率34.3%"
+            "detail": ""
           },
           "recentRank2": {
             "payout": "100.23%",
             "samples": "18日・162件",
-            "detail": "符号期 833件 勝率34.5%"
+            "detail": ""
           }
         },
         "③ 沖スロ系（沖ドキ主力2機種）": {
           "nextRank2": {
             "payout": "100.44%",
             "samples": "417日・833件",
-            "detail": "RB 1/376.4（符号期 140件 勝率46.4%）"
+            "detail": "RB 1/376.4"
           },
           "recentRank2": {
             "payout": "102.90%",
             "samples": "18日・36件",
-            "detail": "RB 1/395.6（符号期 154件 勝率45.5%）"
+            "detail": "RB 1/395.6"
           }
         },
         "④ その他Aタイプ 9機種（コア5推奨）": {
           "nextRank2": {
             "payout": "99.32%",
             "samples": "417日・1,804件",
-            "detail": "RB 1/401.0（符号期 417件 勝率41.2%）"
+            "detail": "RB 1/401.0"
           },
           "recentRank2": {
             "payout": "100.04%",
             "samples": "18日・108件",
-            "detail": "RB 1/389.8（符号期 459件 勝率40.7%）"
+            "detail": "RB 1/389.8"
           }
         }
       },
@@ -1124,133 +1124,133 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
           "nextRank2": {
             "payout": "99.74%",
             "samples": "238日・238件",
-            "detail": "符号期 69件 勝率43.5%"
+            "detail": ""
           },
           "recentRank2": {
             "payout": "106.86%",
             "samples": "18日・18件",
-            "detail": "符号期 76件 勝率42.1%"
+            "detail": ""
           }
         },
         "スマスロ ミリオンゴッド": {
           "nextRank2": {
             "payout": "103.86%",
             "samples": "146日・146件",
-            "detail": "符号期 70件 勝率38.6%"
+            "detail": ""
           },
           "recentRank2": {
             "payout": "94.85%",
             "samples": "18日・18件",
-            "detail": "符号期 77件 勝率36.4%"
+            "detail": ""
           }
         },
         "L戦国乙女5 業火を穿つ宿焔の双刃": {
           "nextRank2": {
             "payout": "103.18%",
             "samples": "104日・104件",
-            "detail": "符号期 70件 勝率35.7%"
+            "detail": ""
           },
           "recentRank2": {
             "payout": "103.48%",
             "samples": "18日・18件",
-            "detail": "符号期 77件 勝率33.8%"
+            "detail": ""
           }
         },
         "スマスロ 甲鉄城のカバネリ 海門決戦": {
           "nextRank2": {
             "payout": "97.65%",
             "samples": "188日・188件",
-            "detail": "符号期 68件 勝率25.0%"
+            "detail": ""
           },
           "recentRank2": {
             "payout": "105.53%",
             "samples": "18日・18件",
-            "detail": "符号期 75件 勝率26.7%"
+            "detail": ""
           }
         },
         "スロット ソードアート・オンラインⅡ": {
           "nextRank2": {
             "payout": "95.38%",
             "samples": "103日・103件",
-            "detail": "符号期 70件 勝率30.0%"
+            "detail": ""
           },
           "recentRank2": {
             "payout": "94.34%",
             "samples": "18日・18件",
-            "detail": "符号期 77件 勝率31.2%"
+            "detail": ""
           }
         },
         "L東京喰種": {
           "nextRank2": {
             "payout": "100.34%",
             "samples": "417日・417件",
-            "detail": "符号期 70件 勝率31.4%"
+            "detail": ""
           },
           "recentRank2": {
             "payout": "102.65%",
             "samples": "18日・18件",
-            "detail": "符号期 77件 勝率29.9%"
+            "detail": ""
           }
         },
         "いざ！番長": {
           "nextRank2": {
             "payout": "99.96%",
             "samples": "413日・413件",
-            "detail": "符号期 68件 勝率36.8%"
+            "detail": ""
           },
           "recentRank2": {
             "payout": "98.84%",
             "samples": "18日・18件",
-            "detail": "符号期 75件 勝率34.7%"
+            "detail": ""
           }
         },
         "Lスマスロ北斗の拳": {
           "nextRank2": {
             "payout": "100.59%",
             "samples": "417日・417件",
-            "detail": "符号期 69件 勝率37.7%"
+            "detail": ""
           },
           "recentRank2": {
             "payout": "99.58%",
             "samples": "18日・18件",
-            "detail": "符号期 76件 勝率39.5%"
+            "detail": ""
           }
         },
         "スマスロモンキーターンV": {
           "nextRank2": {
             "payout": "101.34%",
             "samples": "417日・417件",
-            "detail": "符号期 70件 勝率34.3%"
+            "detail": ""
           },
           "recentRank2": {
             "payout": "97.42%",
             "samples": "18日・18件",
-            "detail": "符号期 77件 勝率35.1%"
+            "detail": ""
           }
         },
         "押忍!番長番付": {
           "nextRank2": {
             "payout": "実差枚なし",
             "samples": "15日・15件",
-            "detail": "符号期 勝率40.0%"
+            "detail": "符号期（実差枚なし）"
           },
           "recentRank2": {
             "payout": "実差枚なし",
             "samples": "16日・16件",
-            "detail": "符号期 勝率37.5%"
+            "detail": "符号期（実差枚なし）"
           }
         },
         "スマスロ バジリスク～甲賀忍法帖～Ⅳ": {
           "nextRank2": {
             "payout": "実差枚なし",
             "samples": "3日・3件 ※少数参考",
-            "detail": "符号期 勝率33.3%",
+            "detail": "符号期（実差枚なし）",
             "smallSample": true
           },
           "recentRank2": {
             "payout": "実差枚なし",
             "samples": "3日・3件 ※少数参考",
-            "detail": "符号期 勝率33.3%",
+            "detail": "符号期（実差枚なし）",
             "smallSample": true
           }
         },
@@ -1258,132 +1258,132 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
           "nextRank2": {
             "payout": "実差枚なし",
             "samples": "69日・69件",
-            "detail": "符号期 勝率33.3%"
+            "detail": "符号期（実差枚なし）"
           },
           "recentRank2": {
             "payout": "実差枚なし",
             "samples": "76日・76件",
-            "detail": "符号期 勝率36.8%"
+            "detail": "符号期（実差枚なし）"
           }
         },
         "Lパチスロ ゴジラ対エヴァンゲリオン2": {
           "nextRank2": {
             "payout": "実差枚なし",
             "samples": "46日・46件",
-            "detail": "符号期 勝率28.3%"
+            "detail": "符号期（実差枚なし）"
           },
           "recentRank2": {
             "payout": "実差枚なし",
             "samples": "51日・51件",
-            "detail": "符号期 勝率31.4%"
+            "detail": "符号期（実差枚なし）"
           }
         },
         "沖ドキ！ＢＬＡＣＫ": {
           "nextRank2": {
             "payout": "101.03%",
             "samples": "417日・417件",
-            "detail": "RB 1/376.8（符号期 70件 勝率47.1%）"
+            "detail": "RB 1/376.8"
           },
           "recentRank2": {
             "payout": "100.02%",
             "samples": "18日・18件",
-            "detail": "RB 1/402.8（符号期 77件 勝率42.9%）"
+            "detail": "RB 1/402.8"
           }
         },
         "沖ドキ!ゴージャス 25Φ": {
           "nextRank2": {
             "payout": "99.91%",
             "samples": "416日・416件",
-            "detail": "RB 1/376.0（符号期 70件 勝率45.7%）"
+            "detail": "RB 1/376.0"
           },
           "recentRank2": {
             "payout": "105.34%",
             "samples": "18日・18件",
-            "detail": "RB 1/389.6（符号期 77件 勝率48.1%）"
+            "detail": "RB 1/389.6"
           }
         },
         "チバリヨ2プラス": {
           "nextRank2": {
             "payout": "99.45%",
             "samples": "413日・413件",
-            "detail": "RB 1/414.3（符号期 70件 勝率28.6%）"
+            "detail": "RB 1/414.3"
           },
           "recentRank2": {
             "payout": "87.18%",
             "samples": "18日・18件",
-            "detail": "RB 1/499.9（符号期 77件 勝率31.2%）"
+            "detail": "RB 1/499.9"
           }
         },
         "スマスロケロット5BT": {
           "nextRank2": {
             "payout": "99.11%",
             "samples": "78日・78件",
-            "detail": "RB 1/331.2（符号期 69件 勝率36.2%）"
+            "detail": "RB 1/331.2"
           },
           "recentRank2": {
             "payout": "100.66%",
             "samples": "18日・18件",
-            "detail": "RB 1/330.8（符号期 76件 勝率38.2%）"
+            "detail": "RB 1/330.8"
           }
         },
         "ニューパルサーＤＸ３": {
           "nextRank2": {
             "payout": "99.44%",
             "samples": "339日・339件",
-            "detail": "RB 1/344.9（符号期 70件 勝率47.1%）"
+            "detail": "RB 1/344.9"
           },
           "recentRank2": {
             "payout": "99.13%",
             "samples": "18日・18件",
-            "detail": "RB 1/323.1（符号期 77件 勝率44.2%）"
+            "detail": "RB 1/323.1"
           }
         },
         "クレアの秘宝伝～はじまりの扉と太陽の石～BT": {
           "nextRank2": {
             "payout": "98.65%",
             "samples": "341日・341件",
-            "detail": "RB 1/380.7（符号期 70件 勝率35.7%）"
+            "detail": "RB 1/380.7"
           },
           "recentRank2": {
             "payout": "101.44%",
             "samples": "18日・18件",
-            "detail": "RB 1/388.8（符号期 77件 勝率36.4%）"
+            "detail": "RB 1/388.8"
           }
         },
         "パチスロ　ケロット４": {
           "nextRank2": {
             "payout": "99.49%",
             "samples": "417日・417件",
-            "detail": "RB 1/816.7（符号期 69件 勝率43.5%）"
+            "detail": "RB 1/816.7"
           },
           "recentRank2": {
             "payout": "96.72%",
             "samples": "18日・18件",
-            "detail": "RB 1/831.2（符号期 76件 勝率40.8%）"
+            "detail": "RB 1/831.2"
           }
         },
         "ニューパルサーSP4 with 太鼓の達人": {
           "nextRank2": {
             "payout": "99.63%",
             "samples": "417日・417件",
-            "detail": "RB 1/328.6（符号期 69件 勝率44.9%）"
+            "detail": "RB 1/328.6"
           },
           "recentRank2": {
             "payout": "100.98%",
             "samples": "18日・18件",
-            "detail": "RB 1/361.2（符号期 76件 勝率46.1%）"
+            "detail": "RB 1/361.2"
           }
         },
         "スマスロ ハナビ": {
           "nextRank2": {
             "payout": "99.46%",
             "samples": "212日・212件",
-            "detail": "RB 1/381.8（符号期 70件 勝率40.0%）"
+            "detail": "RB 1/381.8"
           },
           "recentRank2": {
             "payout": "101.13%",
             "samples": "18日・18件",
-            "detail": "RB 1/377.8（符号期 77件 勝率39.0%）"
+            "detail": "RB 1/377.8"
           }
         }
       }
@@ -12790,7 +12790,7 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
           "recentRank2": {
             "payout": "98.78%",
             "samples": "24日・166件",
-            "detail": "符号期 527件 勝率36.1%"
+            "detail": ""
           }
         },
         "③ 沖スロ主力 2機種": {
@@ -12802,7 +12802,7 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
           "recentRank2": {
             "payout": "107.05%",
             "samples": "24日・48件",
-            "detail": "RB 1/374.8（符号期 150件 勝率47.3%）"
+            "detail": "RB 1/374.8"
           }
         },
         "④ その他Aタイプ 2機種": {
@@ -12814,7 +12814,7 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
           "recentRank2": {
             "payout": "100.25%",
             "samples": "24日・48件",
-            "detail": "RB 1/461.3（符号期 150件 勝率36.7%）"
+            "detail": "RB 1/461.3"
           }
         },
         "主力18機種 合計（実差枚期）": {
@@ -12826,7 +12826,7 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
           "recentRank2": {
             "payout": "100.23%",
             "samples": "99日・855件",
-            "detail": "符号期 827件 勝率38.2%"
+            "detail": ""
           }
         }
       },
@@ -12912,7 +12912,7 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
           "recentRank2": {
             "payout": "97.66%",
             "samples": "24日・24件",
-            "detail": "符号期 74件 勝率32.4%"
+            "detail": ""
           }
         },
         "L東京喰種": {
@@ -12924,7 +12924,7 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
           "recentRank2": {
             "payout": "88.47%",
             "samples": "24日・24件",
-            "detail": "符号期 75件 勝率36.0%"
+            "detail": ""
           }
         },
         "スマスロ ミリオンゴッド": {
@@ -12936,7 +12936,7 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
           "recentRank2": {
             "payout": "103.00%",
             "samples": "24日・24件",
-            "detail": "符号期 75件 勝率41.3%"
+            "detail": ""
           }
         },
         "スマスロ 甲鉄城のカバネリ 海門決戦": {
@@ -12948,7 +12948,7 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
           "recentRank2": {
             "payout": "101.26%",
             "samples": "24日・24件",
-            "detail": "符号期 69件 勝率33.3%"
+            "detail": ""
           }
         },
         "スマスロ北斗の拳 転生の章2": {
@@ -12960,7 +12960,7 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
           "recentRank2": {
             "payout": "97.59%",
             "samples": "23日・23件",
-            "detail": "符号期 75件 勝率38.7%"
+            "detail": ""
           }
         },
         "L戦国乙女5 業火を穿つ宿焔の双刃": {
@@ -12973,7 +12973,7 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
           "recentRank2": {
             "payout": "102.43%",
             "samples": "24日・24件",
-            "detail": "符号期 70件 勝率35.7%"
+            "detail": ""
           }
         },
         "スマスロ リコリス・リコイル": {
@@ -12986,7 +12986,7 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
           "recentRank2": {
             "payout": "100.31%",
             "samples": "23日・23件",
-            "detail": "符号期 69件 勝率34.8%"
+            "detail": ""
           }
         },
         "沖ドキ!ゴージャス 30Φ": {
@@ -12998,7 +12998,7 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
           "recentRank2": {
             "payout": "106.04%",
             "samples": "24日・24件",
-            "detail": "RB 1/388.8（符号期 75件 勝率45.3%）"
+            "detail": "RB 1/388.8"
           }
         },
         "沖ドキ！ＢＬＡＣＫ": {
@@ -13010,7 +13010,7 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
           "recentRank2": {
             "payout": "107.93%",
             "samples": "24日・24件",
-            "detail": "RB 1/363.5（符号期 75件 勝率49.3%）"
+            "detail": "RB 1/363.5"
           }
         },
         "スマスロ ハナビ": {
@@ -13022,7 +13022,7 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
           "recentRank2": {
             "payout": "99.83%",
             "samples": "24日・24件",
-            "detail": "RB 1/374.2（符号期 75件 勝率38.7%）"
+            "detail": "RB 1/374.2"
           }
         },
         "パチスロ　ケロット４": {
@@ -13034,7 +13034,7 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
           "recentRank2": {
             "payout": "100.72%",
             "samples": "24日・24件",
-            "detail": "RB 1/621.3（符号期 75件 勝率34.7%）"
+            "detail": "RB 1/621.3"
           }
         }
       }
@@ -13062,7 +13062,7 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
           "recentRank2": {
             "payout": "98.78%",
             "samples": "24日・166件",
-            "detail": "符号期 527件 勝率36.1%"
+            "detail": ""
           }
         },
         "③ 沖スロ主力 2機種": {
@@ -13074,7 +13074,7 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
           "recentRank2": {
             "payout": "107.05%",
             "samples": "24日・48件",
-            "detail": "RB 1/374.8（符号期 150件 勝率47.3%）"
+            "detail": "RB 1/374.8"
           }
         },
         "④ その他Aタイプ 2機種": {
@@ -13086,7 +13086,7 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
           "recentRank2": {
             "payout": "100.25%",
             "samples": "24日・48件",
-            "detail": "RB 1/461.3（符号期 150件 勝率36.7%）"
+            "detail": "RB 1/461.3"
           }
         },
         "主力18機種 合計（実差枚期）": {
@@ -13098,7 +13098,7 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
           "recentRank2": {
             "payout": "100.23%",
             "samples": "99日・855件",
-            "detail": "符号期 827件 勝率38.2%"
+            "detail": ""
           }
         }
       },
@@ -13184,7 +13184,7 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
           "recentRank2": {
             "payout": "102.43%",
             "samples": "24日・24件",
-            "detail": "符号期 70件 勝率35.7%"
+            "detail": ""
           }
         },
         "スマスロ ミリオンゴッド": {
@@ -13196,7 +13196,7 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
           "recentRank2": {
             "payout": "103.00%",
             "samples": "24日・24件",
-            "detail": "符号期 75件 勝率41.3%"
+            "detail": ""
           }
         },
         "スマスロモンキーターンV": {
@@ -13208,7 +13208,7 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
           "recentRank2": {
             "payout": "97.66%",
             "samples": "24日・24件",
-            "detail": "符号期 74件 勝率32.4%"
+            "detail": ""
           }
         },
         "スマスロ リコリス・リコイル": {
@@ -13220,7 +13220,7 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
           "recentRank2": {
             "payout": "100.31%",
             "samples": "23日・23件",
-            "detail": "符号期 69件 勝率34.8%"
+            "detail": ""
           }
         },
         "スマスロ 甲鉄城のカバネリ 海門決戦": {
@@ -13232,7 +13232,7 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
           "recentRank2": {
             "payout": "101.26%",
             "samples": "24日・24件",
-            "detail": "符号期 69件 勝率33.3%"
+            "detail": ""
           }
         },
         "L東京喰種": {
@@ -13244,7 +13244,7 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
           "recentRank2": {
             "payout": "88.47%",
             "samples": "24日・24件",
-            "detail": "符号期 75件 勝率36.0%"
+            "detail": ""
           }
         },
         "スマスロ北斗の拳 転生の章2": {
@@ -13256,7 +13256,7 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
           "recentRank2": {
             "payout": "97.59%",
             "samples": "23日・23件",
-            "detail": "符号期 75件 勝率38.7%"
+            "detail": ""
           }
         },
         "沖ドキ!ゴージャス 30Φ": {
@@ -13268,7 +13268,7 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
           "recentRank2": {
             "payout": "106.04%",
             "samples": "24日・24件",
-            "detail": "RB 1/388.8（符号期 75件 勝率45.3%）"
+            "detail": "RB 1/388.8"
           }
         },
         "沖ドキ！ＢＬＡＣＫ": {
@@ -13280,7 +13280,7 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
           "recentRank2": {
             "payout": "107.93%",
             "samples": "24日・24件",
-            "detail": "RB 1/363.5（符号期 75件 勝率49.3%）"
+            "detail": "RB 1/363.5"
           }
         },
         "スマスロ ハナビ": {
@@ -13292,7 +13292,7 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
           "recentRank2": {
             "payout": "99.83%",
             "samples": "24日・24件",
-            "detail": "RB 1/374.2（符号期 75件 勝率38.7%）"
+            "detail": "RB 1/374.2"
           }
         },
         "パチスロ　ケロット４": {
@@ -13304,7 +13304,7 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
           "recentRank2": {
             "payout": "100.72%",
             "samples": "24日・24件",
-            "detail": "RB 1/621.3（符号期 75件 勝率34.7%）"
+            "detail": "RB 1/621.3"
           }
         }
       }
