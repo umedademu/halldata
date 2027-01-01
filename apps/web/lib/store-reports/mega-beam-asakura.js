@@ -507,7 +507,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextDetail: "+259.6枚・勝率43.8%・RB 1/414.3",
             recentPayout: "勝率25.0%",
             recentSamples: "8日・8件 ※少数参考",
-            recentDetail: "ベース勝率40.2%・RB 1/400.9",
+            recentDetail: "RB 1/400.9（ベース勝率40.2%）",
           },
           {
             name: "ニューキングハナハナ",
@@ -521,7 +521,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextDetail: "+159.1枚・勝率43.5%・RB 1/438.7",
             recentPayout: "勝率12.5%",
             recentSamples: "8日・8件 ※少数参考",
-            recentDetail: "ベース勝率35.7%・RB 1/514.3",
+            recentDetail: "RB 1/514.3（ベース勝率35.7%）",
           },
           {
             name: "ヤバチバ",
@@ -537,7 +537,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             hasSmallSampleWarning: true,
             recentPayout: "勝率0.0%",
             recentSamples: "8日・8件 ※少数参考",
-            recentDetail: "ベース勝率8.0%・RB 1/563.0",
+            recentDetail: "RB 1/563.0（ベース勝率8.0%）",
           },
           {
             name: "沖ドキ!ゴージャス 30Φ",
@@ -551,7 +551,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextDetail: "-41.5枚・勝率38.7%・RB 1/384.2",
             recentPayout: "勝率37.5%",
             recentSamples: "8日・8件 ※少数参考",
-            recentDetail: "ベース勝率40.6%・RB 1/328.9",
+            recentDetail: "RB 1/328.9（ベース勝率40.6%）",
           },
         ],
       },
@@ -569,7 +569,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextDetail: "+709.9枚・勝率59.3%・RB 1/354.2",
             recentPayout: "勝率25.0%",
             recentSamples: "8日・8件 ※少数参考",
-            recentDetail: "ベース勝率41.7%・RB 1/372.7",
+            recentDetail: "RB 1/372.7（ベース勝率41.7%）",
           },
           {
             name: "アレックス ブライト",
@@ -582,7 +582,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextDetail: "+564.8枚・勝率54.3%・RB 1/381.4",
             recentPayout: "勝率25.0%",
             recentSamples: "8日・8件 ※少数参考",
-            recentDetail: "ベース勝率16.7%・RB 1/350.0",
+            recentDetail: "RB 1/350.0（ベース勝率16.7%）",
           },
           {
             name: "A-SLOT+ ディスクアップ ULTRAREMIX",
@@ -595,7 +595,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextDetail: "+422.4枚・勝率50.0%・RB 1/500.2",
             recentPayout: "勝率37.5%",
             recentSamples: "8日・8件 ※少数参考",
-            recentDetail: "ベース勝率50.0%・RB 1/454.4",
+            recentDetail: "RB 1/454.4（ベース勝率50.0%）",
           },
           {
             name: "新ハナビ",
@@ -609,7 +609,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextDetail: "+91.6枚・勝率41.9%・RB 1/310.9",
             recentPayout: "勝率50.0%",
             recentSamples: "8日・8件 ※少数参考",
-            recentDetail: "ベース勝率42.9%・RB 1/336.7",
+            recentDetail: "RB 1/336.7（ベース勝率42.9%）",
           },
           {
             name: "パチスロ　ディスクアップ２",
@@ -622,7 +622,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextDetail: "+58.4枚・勝率49.3%・RB 1/474.9",
             recentPayout: "勝率75.0%",
             recentSamples: "8日・8件 ※少数参考",
-            recentDetail: "ベース勝率43.8%・RB 1/458.6",
+            recentDetail: "RB 1/458.6（ベース勝率43.8%）",
           },
           {
             name: "バーサスリヴァイズ",
@@ -635,7 +635,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextDetail: "-16.1枚・勝率41.1%・RB 1/412.4",
             recentPayout: "勝率12.5%",
             recentSamples: "8日・8件 ※少数参考",
-            recentDetail: "ベース勝率29.2%・RB 1/759.5",
+            recentDetail: "RB 1/759.5（ベース勝率29.2%）",
           },
           {
             name: "スマスロ ハナビ",
@@ -648,7 +648,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextDetail: "-47.3枚・勝率31.2%・RB 1/373.4",
             recentPayout: "勝率0.0%",
             recentSamples: "8日・8件 ※少数参考",
-            recentDetail: "ベース勝率42.5%・RB 1/442.8",
+            recentDetail: "RB 1/442.8（ベース勝率42.5%）",
           },
           {
             name: "クランキークレスト",
@@ -661,7 +661,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextDetail: "-48.8枚・勝率27.3%・RB 1/378.4",
             recentPayout: "勝率37.5%",
             recentSamples: "8日・8件 ※少数参考",
-            recentDetail: "ベース勝率29.2%・RB 1/311.3",
+            recentDetail: "RB 1/311.3（ベース勝率29.2%）",
           },
         ],
       },
@@ -1146,7 +1146,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextDetail: "+106.9枚・勝率28.6%・RB 1/490.1",
             recentPayout: "勝率5.9%",
             recentSamples: "34日・34件",
-            recentDetail: "ベース勝率5.7%・RB 1/469.6",
+            recentDetail: "RB 1/469.6（ベース勝率5.7%）",
           },
           {
             name: "キングハナハナ",
@@ -1161,7 +1161,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextDetail: "-109.2枚・勝率24.4%・RB 1/463.2",
             recentPayout: "勝率23.5%",
             recentSamples: "34日・34件",
-            recentDetail: "ベース勝率27.3%・RB 1/434.7",
+            recentDetail: "RB 1/434.7（ベース勝率27.3%）",
           },
           {
             name: "ニューキングハナハナ",
@@ -1176,7 +1176,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextDetail: "-181.2枚・勝率29.1%・RB 1/533.9",
             recentPayout: "勝率20.6%",
             recentSamples: "34日・34件",
-            recentDetail: "ベース勝率31.9%・RB 1/481.6",
+            recentDetail: "RB 1/481.6（ベース勝率31.9%）",
           },
           {
             name: "沖ドキ!ゴージャス 30Φ",
@@ -1191,7 +1191,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextDetail: "-312.3枚・勝率36.9%・RB 1/394.0",
             recentPayout: "勝率32.4%",
             recentSamples: "34日・34件",
-            recentDetail: "ベース勝率39.6%・RB 1/285.1",
+            recentDetail: "RB 1/285.1（ベース勝率39.6%）",
           },
         ],
       },
@@ -1211,7 +1211,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextDetail: "+78.0枚・勝率34.9%・RB 1/417.3",
             recentPayout: "勝率20.6%",
             recentSamples: "34日・34件",
-            recentDetail: "ベース勝率31.4%・RB 1/398.4",
+            recentDetail: "RB 1/398.4（ベース勝率31.4%）",
           },
           {
             name: "A-SLOT+ ディスクアップ ULTRAREMIX",
@@ -1226,7 +1226,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextDetail: "+177.6枚・勝率48.7%・RB 1/487.5",
             recentPayout: "勝率52.9%",
             recentSamples: "34日・34件",
-            recentDetail: "ベース勝率49.0%・RB 1/496.1",
+            recentDetail: "RB 1/496.1（ベース勝率49.0%）",
           },
           {
             name: "スマスロ ハナビ",
@@ -1241,7 +1241,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextDetail: "+116.1枚・勝率38.7%・RB 1/379.3",
             recentPayout: "勝率38.2%",
             recentSamples: "34日・34件",
-            recentDetail: "ベース勝率35.9%・RB 1/366.2",
+            recentDetail: "RB 1/366.2（ベース勝率35.9%）",
           },
           {
             name: "バーサスリヴァイズ",
@@ -1256,7 +1256,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextDetail: "+14.2枚・勝率34.3%・RB 1/397.3",
             recentPayout: "勝率23.5%",
             recentSamples: "34日・34件",
-            recentDetail: "ベース勝率22.6%・RB 1/469.8",
+            recentDetail: "RB 1/469.8（ベース勝率22.6%）",
           },
           {
             name: "新ハナビ",
@@ -1271,7 +1271,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextDetail: "+2.3枚・勝率34.4%・RB 1/351.8",
             recentPayout: "勝率38.2%",
             recentSamples: "34日・34件",
-            recentDetail: "ベース勝率27.3%・RB 1/341.7",
+            recentDetail: "RB 1/341.7（ベース勝率27.3%）",
           },
           {
             name: "スマスロ サンダーV",
@@ -1286,7 +1286,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextDetail: "+1.2枚・勝率40.2%・RB 1/443.0",
             recentPayout: "勝率29.4%",
             recentSamples: "34日・34件",
-            recentDetail: "ベース勝率32.4%・RB 1/388.9",
+            recentDetail: "RB 1/388.9（ベース勝率32.4%）",
           },
           {
             name: "パチスロ　ディスクアップ２",
@@ -1301,7 +1301,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextDetail: "-37.8枚・勝率41.1%・RB 1/493.9",
             recentPayout: "勝率44.1%",
             recentSamples: "34日・34件",
-            recentDetail: "ベース勝率44.9%・RB 1/611.9",
+            recentDetail: "RB 1/611.9（ベース勝率44.9%）",
           },
           {
             name: "アレックス ブライト",
@@ -1316,7 +1316,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
             nextDetail: "-56.6枚・勝率35.9%・RB 1/436.4",
             recentPayout: "勝率20.6%",
             recentSamples: "34日・34件",
-            recentDetail: "ベース勝率28.4%・RB 1/440.6",
+            recentDetail: "RB 1/440.6（ベース勝率28.4%）",
           },
         ],
       },

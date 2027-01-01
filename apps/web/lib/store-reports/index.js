@@ -36,6 +36,7 @@ import { WONDERLAND_SUE_REPORT } from "./wonderland-sue.js";
 export {
   classifyJugglerRbTone,
   extractPrimaryRbMetric,
+  hasExtractablePrimaryPayout,
   hasMechanicalPayoutMetric,
   isJugglerReportLabel,
   parseRbDenominator,

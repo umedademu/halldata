@@ -2,20 +2,71 @@ export function isJugglerReportLabel(label) {
   return /ジャグラー/.test(String(label ?? ""));
 }
 
-export function extractPrimaryRbMetric(detailText) {
+const EXTRACTABLE_PRIMARY_PAYOUT_PATTERN =
+  /^(?:(?:推定|推計)?-?\d+(?:\.\d+)?%|勝率\d+(?:\.\d+)?%)$/;
+
+const REFERENCE_RB_PREFIX_PATTERN =
+  /(?:同期間ベース|全台ベース|特定日ベース|通常日ベース|ベース(?:勝率|参考)?|全日(?:1位|ベース)?|合算参考|他ジャグ\d*合算|8機種合算|第1期参考|個別RB未集計|未集計|狙い台1位|前半|後半|10台期|12月(?:特定日|通常日)|[0-9０-９]の日|／|→)/;
+
+export function hasExtractablePrimaryPayout(payoutText) {
+  const payout = String(payoutText ?? "").trim();
+  return EXTRACTABLE_PRIMARY_PAYOUT_PATTERN.test(payout);
+}
+
+export function extractPrimaryRbMetric(detailText, options = {}) {
   const source = String(detailText ?? "");
-  const match = source.match(/(?:・)?(RB\s*1\/\d+(?:\.\d+)?)/);
-  if (!match) {
+  if (
+    options &&
+    Object.prototype.hasOwnProperty.call(options, "payout") &&
+    options.payout !== undefined &&
+    !hasExtractablePrimaryPayout(options.payout)
+  ) {
     return {
       rbText: "",
       remainingDetail: source,
     };
   }
 
-  const rbText = match[1].replace(/\s+/g, " ").trim();
-  const matchIndex = match.index ?? 0;
+  let matched = null;
+  for (const candidate of source.matchAll(/(?:・)?(RB\s*1\/\d+(?:\.\d+)?)/g)) {
+    const matchIndex = candidate.index ?? 0;
+    let depth = 0;
+    let topLevelPrefix = "";
+    for (let i = 0; i < matchIndex; i += 1) {
+      const ch = source[i];
+      if (ch === "（" || ch === "(" || ch === "［" || ch === "[") {
+        depth += 1;
+        continue;
+      }
+      if (ch === "）" || ch === ")" || ch === "］" || ch === "]") {
+        depth = Math.max(0, depth - 1);
+        continue;
+      }
+      if (depth === 0) {
+        topLevelPrefix += ch;
+      }
+    }
+    if (depth > 0) {
+      continue;
+    }
+    if (REFERENCE_RB_PREFIX_PATTERN.test(topLevelPrefix)) {
+      continue;
+    }
+    matched = candidate;
+    break;
+  }
+
+  if (!matched) {
+    return {
+      rbText: "",
+      remainingDetail: source,
+    };
+  }
+
+  const rbText = matched[1].replace(/\s+/g, " ").trim();
+  const matchIndex = matched.index ?? 0;
   const before = source.slice(0, matchIndex);
-  const after = source.slice(matchIndex + match[0].length);
+  const after = source.slice(matchIndex + matched[0].length);
   const joined = `${before}${after}`
     .replace(/^[・\s]+/, "")
     .replace(/[・\s]+$/, "")
@@ -232,7 +283,8 @@ export function resolveMachineReportGrade(
   const recentCollapsed = Number.isFinite(pRecent) && pRecent < 99.5;
   const rbDenom = isJuggler
     ? parseRbDenominator(
-        extractPrimaryRbMetric(machine?.nextDetail || machine?.baseDetail || "").rbText,
+        extractPrimaryRbMetric(machine?.nextDetail, { payout: machine?.nextPayout }).rbText ||
+          extractPrimaryRbMetric(machine?.baseDetail, { payout: machine?.basePayout }).rbText,
       )
     : Number.NaN;
 

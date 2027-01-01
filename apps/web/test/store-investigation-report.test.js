@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import {
   classifyJugglerRbTone as classifyJugglerRbToneFromHelpers,
   extractPrimaryRbMetric as extractPrimaryRbMetricFromHelpers,
+  hasExtractablePrimaryPayout as hasExtractablePrimaryPayoutFromHelpers,
   hasMechanicalPayoutMetric as hasMechanicalPayoutMetricFromHelpers,
   isJugglerReportLabel as isJugglerReportLabelFromHelpers,
   parseRbDenominator as parseRbDenominatorFromHelpers,
@@ -17,6 +18,7 @@ import {
   classifyJugglerRbTone,
   extractPrimaryRbMetric,
   getStoreInvestigationReport,
+  hasExtractablePrimaryPayout,
   hasMechanicalPayoutMetric,
   hasStoreInvestigationReport,
   isJugglerReportLabel,
@@ -358,6 +360,7 @@ test("クライアントコンポーネントは format-helpers のみ参照し�
   // format-helpers.js と index.js の再エクスポートが同一関数であること
   assert.equal(isJugglerReportLabel, isJugglerReportLabelFromHelpers);
   assert.equal(extractPrimaryRbMetric, extractPrimaryRbMetricFromHelpers);
+  assert.equal(hasExtractablePrimaryPayout, hasExtractablePrimaryPayoutFromHelpers);
   assert.equal(parseRbDenominator, parseRbDenominatorFromHelpers);
   assert.equal(classifyJugglerRbTone, classifyJugglerRbToneFromHelpers);
   assert.equal(hasMechanicalPayoutMetric, hasMechanicalPayoutMetricFromHelpers);
@@ -846,7 +849,7 @@ test("表セル表示用の整形関数で差枚と勝率がきれいに除去�
           ]) {
             const detail = machine[detailKey] ?? "";
             const extracted = emphasizeRb
-              ? extractPrimaryRbMetric(detail)
+              ? extractPrimaryRbMetric(detail, { payout: machine[payoutKey] })
               : { rbText: "", remainingDetail: detail };
             const preserveWinRate = !hasMechanicalPayoutMetric(machine[payoutKey], detail);
             const cleaned = stripDiffAndWinRateFromTableText(extracted.remainingDetail, {
@@ -1182,4 +1185,192 @@ test("狙い台1位の列がある全31店舗の調査レポートに2位の台�
   assert.ok(totalCategoryNextRank2 >= 240);
   assert.ok(totalMachineNextRank2 >= 1000);
   assert.ok(totalMachineRecentRank2 >= 900);
+});
+
+test("RB確率の誤抽出防止と全33店舗のジャグラー・沖スロ・その他Aタイプにおけるセル自身のRB確率網羅を検証する", () => {
+  // 1. 該当なし・非数値セルでは detail 内のベースRBや参考RBを絶対に抽出しない
+  assert.equal(hasExtractablePrimaryPayout("103.59%"), true);
+  assert.equal(hasExtractablePrimaryPayout("勝率45.0%"), true);
+  assert.equal(hasExtractablePrimaryPayout("推定100.12%"), true);
+  assert.equal(hasExtractablePrimaryPayout("—"), false);
+  assert.equal(hasExtractablePrimaryPayout("撤去済"), false);
+  assert.equal(hasExtractablePrimaryPayout("実差枚なし"), false);
+  assert.equal(hasExtractablePrimaryPayout("判定保留"), false);
+
+  assert.equal(
+    extractPrimaryRbMetric("同期間ベース 100.86%・RB 1/377.9", { payout: "—" }).rbText,
+    "",
+  );
+  assert.equal(
+    extractPrimaryRbMetric("25/04/21〜26/12/26 狙い台1位 102.19%（188件・RB 1/306.0）", {
+      payout: "撤去済",
+    }).rbText,
+    "",
+  );
+
+  // 2. 同期間ベース・全日・合算参考・括弧内のみのRBはセル自身のRBとして誤抽出しない
+  assert.equal(
+    extractPrimaryRbMetric("同期間ベース 102.94%・RB 1/359.6", { payout: "105.39%" }).rbText,
+    "",
+  );
+  assert.equal(
+    extractPrimaryRbMetric("全日 102.27%（525件・RB 1/316.6）", { payout: "101.97%" }).rbText,
+    "",
+  );
+  assert.equal(
+    extractPrimaryRbMetric("8機種合算参考・RB 1/358.6（個別RB未集計）", { payout: "99.68%" })
+      .rbText,
+    "",
+  );
+  assert.equal(
+    extractPrimaryRbMetric("2の日ベース（RB 1/342.0）", { payout: "101.38%" }).rbText,
+    "",
+  );
+
+  // 3. セル自身のRBが先頭に明記されていれば正確に抽出し、括弧内のベースRBは補足側へ残す
+  const ownAndBase = extractPrimaryRbMetric(
+    "RB 1/359.3（同期間ベース 102.94%・RB 1/359.6）",
+    { payout: "105.39%" },
+  );
+  assert.equal(ownAndBase.rbText, "RB 1/359.3");
+  assert.equal(ownAndBase.remainingDetail, "（同期間ベース 102.94%・RB 1/359.6）");
+
+  // 4. ワンダーランド南ヶ丘店の重点修正箇所を検証
+  const minamigaoka = getStoreInvestigationReport("store-065aa3087019");
+  assert.ok(minamigaoka);
+
+  const eventOkiCat = minamigaoka.eventDaySection.categoryRows.find((r) =>
+    r.category.includes("沖スロ・ハナハナ"),
+  );
+  assert.equal(
+    extractPrimaryRbMetric(eventOkiCat.nextDetail, { payout: eventOkiCat.nextPayout }).rbText,
+    "RB 1/430.7",
+  );
+  assert.equal(eventOkiCat.nextRank2.samples, "94日・128件");
+  assert.equal(eventOkiCat.nextRank2.detail, "RB 1/443.5");
+
+  const findMachine = (section, name) =>
+    section.machineGroups.flatMap((g) => g.machines).find((m) => m.name === name);
+
+  const ultraEvent = findMachine(minamigaoka.eventDaySection, "ウルトラミラクルジャグラー");
+  assert.equal(ultraEvent.nextSamples, "47日・47件");
+  assert.equal(
+    extractPrimaryRbMetric(ultraEvent.nextDetail, { payout: ultraEvent.nextPayout }).rbText,
+    "RB 1/369.1",
+  );
+  assert.equal(
+    extractPrimaryRbMetric(ultraEvent.recentDetail, { payout: ultraEvent.recentPayout }).rbText,
+    "RB 1/359.3",
+  );
+
+  const funkyEvent = findMachine(minamigaoka.eventDaySection, "ファンキージャグラー２ＫＴ");
+  assert.equal(funkyEvent.nextPayout, "100.49%");
+  assert.equal(
+    extractPrimaryRbMetric(funkyEvent.nextDetail, { payout: funkyEvent.nextPayout }).rbText,
+    "RB 1/383.4",
+  );
+  assert.equal(funkyEvent.recentPayout, "99.86%");
+  assert.equal(
+    extractPrimaryRbMetric(funkyEvent.recentDetail, { payout: funkyEvent.recentPayout }).rbText,
+    "RB 1/416.9",
+  );
+  assert.equal(funkyEvent.recentRank2.payout, "100.07%");
+  assert.equal(funkyEvent.recentRank2.detail, "RB 1/388.0");
+
+  const girlsEvent = findMachine(minamigaoka.eventDaySection, "ジャグラーガールズSS");
+  assert.equal(
+    extractPrimaryRbMetric(girlsEvent.recentDetail, { payout: girlsEvent.recentPayout }).rbText,
+    "RB 1/317.2",
+  );
+
+  const okiGoldEvent = findMachine(minamigaoka.eventDaySection, "沖ドキ！GOLD-30");
+  assert.equal(okiGoldEvent.recentRank2.payout, "101.71%");
+  assert.equal(okiGoldEvent.recentRank2.samples, "12日・12件（4の日）");
+  assert.equal(okiGoldEvent.recentRank2.detail, "RB 1/528.4");
+
+  const myVNormal = findMachine(minamigaoka.normalDaySection, "マイジャグラーV");
+  assert.equal(
+    extractPrimaryRbMetric(myVNormal.nextDetail, { payout: myVNormal.nextPayout }).rbText,
+    "RB 1/322.4",
+  );
+  assert.equal(
+    extractPrimaryRbMetric(myVNormal.recentDetail, { payout: myVNormal.recentPayout }).rbText,
+    "RB 1/334.2",
+  );
+
+  const normalJugglers = minamigaoka.normalDaySection.machineGroups[0].machines;
+  assert.equal(normalJugglers.length, 8);
+  for (const jug of normalJugglers) {
+    assert.doesNotMatch(jug.baseDetail, /未集計/);
+    assert.equal(hasExtractablePrimaryPayout(jug.nextPayout), true, `${jug.name} 通常日1位`);
+    assert.equal(hasExtractablePrimaryPayout(jug.recentPayout), true, `${jug.name} 通常日直近1位`);
+    assert.ok(jug.nextRank2?.payout, `${jug.name} 通常日2位`);
+    assert.ok(jug.recentRank2?.payout, `${jug.name} 通常日直近2位`);
+  }
+
+  // 5. 全33店舗のジャグラー・沖スロ・その他Aタイプ全行でセル自身のRB確率網羅＆非数値セル誤抽出ゼロを検証
+  const isRbApplicableLabel = (text) => {
+    const s = String(text ?? "");
+    return /ジャグラー|沖スロ|ハナハナ|沖ドキ|その他A(?!T)|ノーマル|Aタイプ|BT機/.test(s);
+  };
+
+  for (const report of listStoreInvestigationReports()) {
+    const label = `${report.storeName}(${report.storeId})`;
+    for (const sectionKey of ["eventDaySection", "normalDaySection"]) {
+      const section = report[sectionKey];
+      for (const row of section.categoryRows) {
+        if (row.isTotal || /合計|全体|全分野/.test(row.category)) continue;
+        if (!isRbApplicableLabel(row.category)) continue;
+        for (const [cellKey, payout, detail] of [
+          ["base", row.basePayout, row.baseDetail],
+          ["next", row.nextPayout, row.nextDetail],
+          ["nextRank2", row.nextRank2?.payout, row.nextRank2?.detail],
+          ["recentRank2", row.recentRank2?.payout, row.recentRank2?.detail],
+        ]) {
+          if (payout === undefined) continue;
+          const extracted = extractPrimaryRbMetric(detail, { payout });
+          if (hasExtractablePrimaryPayout(payout)) {
+            assert.ok(
+              extracted.rbText,
+              `${label}.${sectionKey}.categoryRows.${row.category}.${cellKey} にセル自身のRB確率が必要 (payout=${payout}, detail=${detail})`,
+            );
+          } else {
+            assert.equal(
+              extracted.rbText,
+              "",
+              `${label}.${sectionKey}.categoryRows.${row.category}.${cellKey} の非数値セルにRB確率が誤抽出されている (payout=${payout}, detail=${detail})`,
+            );
+          }
+        }
+      }
+
+      for (const group of section.machineGroups) {
+        if (!isRbApplicableLabel(group.groupTitle)) continue;
+        for (const machine of group.machines) {
+          for (const [cellKey, payout, detail] of [
+            ["base", machine.basePayout, machine.baseDetail],
+            ["next", machine.nextPayout, machine.nextDetail],
+            ["recent", machine.recentPayout, machine.recentDetail],
+            ["nextRank2", machine.nextRank2?.payout, machine.nextRank2?.detail],
+            ["recentRank2", machine.recentRank2?.payout, machine.recentRank2?.detail],
+          ]) {
+            if (payout === undefined) continue;
+            const extracted = extractPrimaryRbMetric(detail, { payout });
+            if (hasExtractablePrimaryPayout(payout)) {
+              assert.ok(
+                extracted.rbText,
+                `${label}.${sectionKey}.${machine.name}.${cellKey} にセル自身のRB確率が必要 (payout=${payout}, detail=${detail})`,
+              );
+            } else {
+              assert.equal(
+                extracted.rbText,
+                "",
+                `${label}.${sectionKey}.${machine.name}.${cellKey} の非数値セルにRB確率が誤抽出されている (payout=${payout}, detail=${detail})`,
+              );
+            }
+          }
+        }
+      }
+    }
+  }
 });

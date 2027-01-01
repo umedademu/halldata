@@ -105,7 +105,7 @@ function MetricContent({
   rankTagTone = "first",
 }) {
   const extracted = emphasizeRb
-    ? extractPrimaryRbMetric(detail)
+    ? extractPrimaryRbMetric(detail, { payout })
     : { rbText: "", remainingDetail: detail };
   const preserveDetailWinRate = !hasMechanicalPayoutMetric(payout, detail);
   const cleanedDetail = stripDiffAndWinRateFromTableText(extracted.remainingDetail, {

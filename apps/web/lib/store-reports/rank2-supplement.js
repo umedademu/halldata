@@ -31,14 +31,14 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
         },
         "③ 沖スロ・ハナハナ 3機種": {
           "nextRank2": {
-            "payout": "103.08%",
-            "samples": "75日・75件",
-            "detail": "RB 1/410.2"
+            "payout": "102.54%",
+            "samples": "94日・128件",
+            "detail": "RB 1/443.5"
           },
           "recentRank2": {
-            "payout": "102.39%",
-            "samples": "24日・24件",
-            "detail": "RB 1/454.4"
+            "payout": "102.16%",
+            "samples": "24日・36件",
+            "detail": "RB 1/476.9"
           }
         },
         "④ その他Aタイプ（スマスロ ハナビ）": {
@@ -120,6 +120,11 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
             "payout": "100.09%",
             "samples": "117日・117件",
             "detail": "RB 1/378.9"
+          },
+          "recentRank2": {
+            "payout": "100.07%",
+            "samples": "24日・24件",
+            "detail": "RB 1/388.0"
           }
         },
         "ジャグラーガールズSS": {
@@ -132,6 +137,30 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
             "payout": "103.10%",
             "samples": "24日・24件",
             "detail": "RB 1/300.1"
+          }
+        },
+        "ハッピージャグラーＶＩＩＩ": {
+          "nextRank2": {
+            "payout": "101.12%",
+            "samples": "116日・116件",
+            "detail": "RB 1/343.0"
+          },
+          "recentRank2": {
+            "payout": "99.23%",
+            "samples": "24日・24件",
+            "detail": "RB 1/351.1"
+          }
+        },
+        "ミスタージャグラー": {
+          "nextRank2": {
+            "payout": "96.94%",
+            "samples": "47日・47件",
+            "detail": "RB 1/363.8"
+          },
+          "recentRank2": {
+            "payout": "97.96%",
+            "samples": "24日・24件",
+            "detail": "RB 1/385.0"
           }
         },
         "スマスロ 甲鉄城のカバネリ 海門決戦": {
@@ -321,9 +350,9 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
             "detail": "RB 1/508.2"
           },
           "recentRank2": {
-            "payout": "99.15%",
-            "samples": "24日・24件",
-            "detail": "RB 1/511.3"
+            "payout": "101.71%",
+            "samples": "12日・12件（4の日）",
+            "detail": "RB 1/528.4"
           }
         },
         "スマスロ ハナビ": {
@@ -381,10 +410,87 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
           }
         },
         "ネオアイムジャグラーEX": {
+          "nextRank2": {
+            "payout": "101.74%",
+            "samples": "310日・310件",
+            "detail": "RB 1/323.9"
+          },
           "recentRank2": {
             "payout": "100.52%",
             "samples": "86日・86件",
             "detail": "RB 1/337.2"
+          }
+        },
+        "ゴーゴージャグラー３": {
+          "nextRank2": {
+            "payout": "100.12%",
+            "samples": "408日・408件",
+            "detail": "RB 1/311.2"
+          },
+          "recentRank2": {
+            "payout": "99.66%",
+            "samples": "86日・86件",
+            "detail": "RB 1/312.6"
+          }
+        },
+        "ファンキージャグラー２ＫＴ": {
+          "nextRank2": {
+            "payout": "99.89%",
+            "samples": "408日・408件",
+            "detail": "RB 1/394.9"
+          },
+          "recentRank2": {
+            "payout": "99.76%",
+            "samples": "86日・86件",
+            "detail": "RB 1/379.0"
+          }
+        },
+        "ハッピージャグラーＶＩＩＩ": {
+          "nextRank2": {
+            "payout": "99.81%",
+            "samples": "407日・407件",
+            "detail": "RB 1/348.5"
+          },
+          "recentRank2": {
+            "payout": "97.83%",
+            "samples": "86日・86件",
+            "detail": "RB 1/359.3"
+          }
+        },
+        "ジャグラーガールズSS": {
+          "nextRank2": {
+            "payout": "99.50%",
+            "samples": "408日・408件",
+            "detail": "RB 1/350.8"
+          },
+          "recentRank2": {
+            "payout": "100.81%",
+            "samples": "86日・86件",
+            "detail": "RB 1/341.3"
+          }
+        },
+        "ミスタージャグラー": {
+          "nextRank2": {
+            "payout": "98.76%",
+            "samples": "170日・170件",
+            "detail": "RB 1/350.7"
+          },
+          "recentRank2": {
+            "payout": "98.65%",
+            "samples": "86日・86件",
+            "detail": "RB 1/369.2"
+          }
+        },
+        "ウルトラミラクルジャグラー": {
+          "nextRank2": {
+            "payout": "99.17%",
+            "samples": "170日・170件",
+            "detail": "RB 1/403.8"
+          },
+          "recentRank2": {
+            "payout": "100.19%",
+            "samples": "86日・86件",
+            "detail": "RB 1/391.6"
           }
         },
         "スマスロ 甲鉄城のカバネリ 海門決戦": {
@@ -1878,9 +1984,9 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
         },
         "③ 沖スロ・ハナハナ系（第1期実差枚2機種）": {
           "nextRank2": {
-            "payout": "103.94%",
+            "payout": "98.45%",
             "samples": "10日・10件",
-            "detail": "RB 1/323.5"
+            "detail": "RB 1/427.5"
           }
         }
       },
@@ -1936,9 +2042,9 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
         },
         "沖ドキ!ゴージャス 25Φ": {
           "nextRank2": {
-            "payout": "99.35%",
+            "payout": "100.11%",
             "samples": "111日・111件",
-            "detail": "RB 1/388.2"
+            "detail": "RB 1/404.8"
           }
         }
       }
@@ -1954,9 +2060,9 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
         },
         "③ 沖スロ・ハナハナ系（第1期実差枚2機種）": {
           "nextRank2": {
-            "payout": "99.20%",
+            "payout": "100.22%",
             "samples": "85日・85件",
-            "detail": "RB 1/408.6"
+            "detail": "RB 1/399.3"
           }
         }
       },
@@ -1991,9 +2097,9 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
         },
         "沖ドキ!ゴージャス 25Φ": {
           "nextRank2": {
-            "payout": "99.20%",
+            "payout": "100.22%",
             "samples": "85日・85件",
-            "detail": "RB 1/408.6"
+            "detail": "RB 1/399.3"
           }
         }
       }
@@ -3722,6 +3828,11 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
           }
         },
         "沖ドキ!ゴージャス 25Φ": {
+          "nextRank2": {
+            "payout": "104.20%",
+            "samples": "62日・62件",
+            "detail": "RB 1/364.2"
+          },
           "recentRank2": {
             "payout": "103.60%",
             "samples": "24日・24件",
@@ -3729,6 +3840,11 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
           }
         },
         "沖ドキ！ＧＯＬＤ-30": {
+          "nextRank2": {
+            "payout": "100.30%",
+            "samples": "128日・128件",
+            "detail": "RB 1/476.6"
+          },
           "recentRank2": {
             "payout": "103.61%",
             "samples": "24日・24件",
@@ -3736,6 +3852,11 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
           }
         },
         "A-SLOT+ ディスクアップ ULTRAREMIX": {
+          "nextRank2": {
+            "payout": "103.44%",
+            "samples": "128日・128件",
+            "detail": "RB 1/511.8"
+          },
           "recentRank2": {
             "payout": "101.13%",
             "samples": "24日・24件",
@@ -3743,6 +3864,11 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
           }
         },
         "新ハナビ": {
+          "nextRank2": {
+            "payout": "99.60%",
+            "samples": "127日・127件",
+            "detail": "RB 1/350.2"
+          },
           "recentRank2": {
             "payout": "102.11%",
             "samples": "24日・24件",
@@ -3750,6 +3876,11 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
           }
         },
         "スマスロ ハナビ": {
+          "nextRank2": {
+            "payout": "100.00%",
+            "samples": "61日・61件",
+            "detail": "RB 1/383.5"
+          },
           "recentRank2": {
             "payout": "100.13%",
             "samples": "23日・23件",
@@ -3979,6 +4110,11 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
           }
         },
         "沖ドキ!ゴージャス 25Φ": {
+          "nextRank2": {
+            "payout": "98.52%",
+            "samples": "220日・220件",
+            "detail": "RB 1/373.3"
+          },
           "recentRank2": {
             "payout": "99.60%",
             "samples": "86日・86件",
@@ -3986,6 +4122,11 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
           }
         },
         "沖ドキ！ＧＯＬＤ-30": {
+          "nextRank2": {
+            "payout": "98.38%",
+            "samples": "447日・447件",
+            "detail": "RB 1/487.1"
+          },
           "recentRank2": {
             "payout": "100.33%",
             "samples": "86日・86件",
@@ -3993,6 +4134,11 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
           }
         },
         "A-SLOT+ ディスクアップ ULTRAREMIX": {
+          "nextRank2": {
+            "payout": "100.30%",
+            "samples": "446日・446件",
+            "detail": "RB 1/493.7"
+          },
           "recentRank2": {
             "payout": "101.35%",
             "samples": "85日・85件",
@@ -4000,6 +4146,11 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
           }
         },
         "新ハナビ": {
+          "nextRank2": {
+            "payout": "100.77%",
+            "samples": "446日・446件",
+            "detail": "RB 1/357.4"
+          },
           "recentRank2": {
             "payout": "100.43%",
             "samples": "83日・83件",
@@ -4007,6 +4158,11 @@ export const STORE_REPORT_RANK2_SUPPLEMENT = {
           }
         },
         "スマスロ ハナビ": {
+          "nextRank2": {
+            "payout": "97.90%",
+            "samples": "219日・219件",
+            "detail": "RB 1/391.0"
+          },
           "recentRank2": {
             "payout": "98.60%",
             "samples": "84日・84件",
