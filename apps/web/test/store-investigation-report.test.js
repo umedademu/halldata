@@ -1755,4 +1755,28 @@ test("特定日の特性別専用タブ（案A・specialDaySections）がUI・�
   assert.equal(kabaneri0.basePayout, "103.30%");
   assert.equal(kabaneri0.recentPayout, "107.80%");
   assert.equal(kabaneri0.recentRank2.payout, "109.24%");
+
+  const kurume = getStoreInvestigationReport("store-c2d69a036259");
+  assert.ok(kurume);
+  assert.ok(Array.isArray(kurume.specialDaySections));
+  assert.equal(kurume.specialDaySections.length, 1);
+  const day8 = kurume.specialDaySections[0];
+  assert.equal(day8.key, "day-8");
+  assert.equal(day8.tabLabel, "8のつく日（直近推移・機種厳選）");
+  assert.equal(day8.categoryRows.length, 5);
+  assert.equal(day8.machineGroups.flatMap((g) => g.machines).length, 17);
+  const day8Total = day8.categoryRows.find((r) => r.isTotal);
+  assert.equal(day8Total.basePayout, "101.20%");
+  assert.equal(day8Total.nextPayout, "103.56%");
+  assert.equal(day8Total.nextRank2.payout, "102.89%");
+  const day8OkiGorgeous = day8.machineGroups
+    .flatMap((g) => g.machines)
+    .find((m) => m.name === "沖ドキ!ゴージャス 25Φ");
+  assert.equal(day8OkiGorgeous.basePayout, "103.43%");
+  assert.equal(day8OkiGorgeous.recentPayout, "105.81%");
+  const day8Ultra = day8.machineGroups
+    .flatMap((g) => g.machines)
+    .find((m) => m.name === "ウルトラミラクルジャグラー");
+  assert.equal(day8Ultra.nextSamples, "6日・6件 ※少数参考");
+  assert.equal(day8Ultra.nextRank2.smallSample, true);
 });
