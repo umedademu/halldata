@@ -116,11 +116,31 @@ export function ScheduledFetchManager({
   const [myHallStoreIds, setMyHallStoreIds] = useState([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [catalogFilter, setCatalogFilter] = useState("all");
-  const [isSaving, setIsSaving] = useState(false);
+  const [saveState, setSaveState] = useState("idle");
   const [feedback, setFeedback] = useState(null);
   const [draggedStoreId, setDraggedStoreId] = useState("");
   const draggedStoreIdRef = useRef("");
   const activeTouchPointerIdRef = useRef(null);
+  const draftRef = useRef({
+    enabled: savedConfig.enabled,
+    storeIds: savedConfig.storeIds,
+  });
+  const savedConfigRef = useRef(savedConfig);
+  const saveTimerRef = useRef(null);
+  const inFlightSaveRef = useRef(false);
+  const pendingSaveAfterInFlightRef = useRef(false);
+  const isMountedRef = useRef(true);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+      if (saveTimerRef.current) {
+        window.clearTimeout(saveTimerRef.current);
+        saveTimerRef.current = null;
+      }
+    };
+  }, []);
 
   useEffect(() => {
     const syncMyHall = () => {
@@ -137,13 +157,6 @@ export function ScheduledFetchManager({
 
   const draftStoreIdSet = useMemo(() => new Set(draftStoreIds), [draftStoreIds]);
   const myHallStoreIdSet = useMemo(() => new Set(myHallStoreIds), [myHallStoreIds]);
-
-  const hasUnsavedChanges = useMemo(
-    () =>
-      draftEnabled !== savedConfig.enabled ||
-      !areStringArraysEqual(draftStoreIds, savedConfig.storeIds),
-    [draftEnabled, draftStoreIds, savedConfig.enabled, savedConfig.storeIds],
-  );
 
   const registeredStores = useMemo(
     () => draftStoreIds.map((id) => eligibleById.get(id)).filter(Boolean),
@@ -197,21 +210,164 @@ export function ScheduledFetchManager({
     });
   }, [catalogFilter, draftStoreIdSet, eligibleStores, searchQuery]);
 
-  const handleToggleStore = (storeId) => {
-    setFeedback(null);
-    setDraftStoreIds((current) => {
-      if (current.includes(storeId)) {
-        return current.filter((id) => id !== storeId);
+  const flushAutoSave = async () => {
+    if (inFlightSaveRef.current) {
+      pendingSaveAfterInFlightRef.current = true;
+      return;
+    }
+
+    const snapshot = {
+      enabled: draftRef.current.enabled,
+      storeIds: [...draftRef.current.storeIds],
+    };
+    const lastSaved = savedConfigRef.current;
+    if (
+      snapshot.enabled === lastSaved.enabled &&
+      areStringArraysEqual(snapshot.storeIds, lastSaved.storeIds)
+    ) {
+      if (isMountedRef.current) {
+        setSaveState((current) => (current === "saving" ? "saved" : current));
       }
-      if (current.length >= MAX_SCHEDULED_FETCH_STORES) {
+      return;
+    }
+
+    inFlightSaveRef.current = true;
+    pendingSaveAfterInFlightRef.current = false;
+    if (isMountedRef.current) {
+      setSaveState("saving");
+    }
+
+    let shouldFlushAgain = false;
+
+    try {
+      const response = await fetch("/api/scheduled-fetch", {
+        method: "PATCH",
+        headers: {
+          "content-type": "application/json",
+        },
+        body: JSON.stringify(snapshot),
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(payload?.error || "定期取得設定を自動保存できませんでした。");
+      }
+
+      const nextConfig = {
+        enabled: payload?.config?.enabled !== false,
+        scheduleTime: payload?.config?.scheduleTime || DEFAULT_SCHEDULED_FETCH_TIME,
+        storeIds: normalizeScheduledFetchStoreIds(payload?.config?.storeIds).filter((id) =>
+          eligibleById.has(id),
+        ),
+        updatedAt: payload?.config?.updatedAt || new Date().toISOString(),
+      };
+      savedConfigRef.current = nextConfig;
+
+      const userEditedDuringRequest =
+        draftRef.current.enabled !== snapshot.enabled ||
+        !areStringArraysEqual(draftRef.current.storeIds, snapshot.storeIds);
+
+      if (isMountedRef.current) {
+        setSavedConfig(nextConfig);
+        if (!userEditedDuringRequest) {
+          draftRef.current = {
+            enabled: nextConfig.enabled,
+            storeIds: nextConfig.storeIds,
+          };
+          setDraftEnabled(nextConfig.enabled);
+          setDraftStoreIds(nextConfig.storeIds);
+          const rejectedCount = Array.isArray(payload?.rejectedStoreIds)
+            ? payload.rejectedStoreIds.length
+            : 0;
+          if (rejectedCount > 0) {
+            setFeedback({
+              tone: "info",
+              text: `更新停止・非対応の ${rejectedCount} 店舗を自動で除外して保存しました。`,
+            });
+          } else {
+            setFeedback(null);
+          }
+          setSaveState("saved");
+        }
+      }
+
+      if (pendingSaveAfterInFlightRef.current || userEditedDuringRequest) {
+        shouldFlushAgain = true;
+      }
+    } catch (error) {
+      if (isMountedRef.current) {
+        setSaveState("error");
         setFeedback({
           tone: "error",
-          text: `定期取得に登録できる店舗数は最大 ${MAX_SCHEDULED_FETCH_STORES} 店舗までです。`,
+          text:
+            error instanceof Error
+              ? error.message
+              : "定期取得設定を自動保存できませんでした。",
         });
-        return current;
       }
-      return [...current, storeId];
-    });
+    } finally {
+      inFlightSaveRef.current = false;
+      pendingSaveAfterInFlightRef.current = false;
+      if (shouldFlushAgain && isMountedRef.current) {
+        void flushAutoSave();
+      }
+    }
+  };
+
+  const queueAutoSave = (nextEnabled, nextStoreIds, delayMs = 280) => {
+    draftRef.current = {
+      enabled: nextEnabled,
+      storeIds: nextStoreIds,
+    };
+    if (saveTimerRef.current) {
+      window.clearTimeout(saveTimerRef.current);
+      saveTimerRef.current = null;
+    }
+
+    const lastSaved = savedConfigRef.current;
+    if (
+      nextEnabled === lastSaved.enabled &&
+      areStringArraysEqual(nextStoreIds, lastSaved.storeIds)
+    ) {
+      if (!inFlightSaveRef.current) {
+        setSaveState("saved");
+      }
+      return;
+    }
+
+    setSaveState("saving");
+    saveTimerRef.current = window.setTimeout(() => {
+      saveTimerRef.current = null;
+      void flushAutoSave();
+    }, delayMs);
+  };
+
+  const handleToggleEnabled = () => {
+    const nextEnabled = !draftRef.current.enabled;
+    setFeedback(null);
+    setDraftEnabled(nextEnabled);
+    queueAutoSave(nextEnabled, draftRef.current.storeIds, 180);
+  };
+
+  const handleToggleStore = (storeId) => {
+    const current = draftRef.current.storeIds;
+    if (current.includes(storeId)) {
+      const nextStoreIds = current.filter((id) => id !== storeId);
+      setFeedback(null);
+      setDraftStoreIds(nextStoreIds);
+      queueAutoSave(draftRef.current.enabled, nextStoreIds, 250);
+      return;
+    }
+    if (current.length >= MAX_SCHEDULED_FETCH_STORES) {
+      setFeedback({
+        tone: "error",
+        text: `定期取得に登録できる店舗数は最大 ${MAX_SCHEDULED_FETCH_STORES} 店舗までです。`,
+      });
+      return;
+    }
+    const nextStoreIds = [...current, storeId];
+    setFeedback(null);
+    setDraftStoreIds(nextStoreIds);
+    queueAutoSave(draftRef.current.enabled, nextStoreIds, 250);
   };
 
   const handleAddEligibleFavorites = () => {
@@ -222,52 +378,46 @@ export function ScheduledFetchManager({
       });
       return;
     }
+    const current = draftRef.current.storeIds;
     const merged = normalizeScheduledFetchStoreIds([
-      ...draftStoreIds,
+      ...current,
       ...unaddedEligibleFavoriteIds,
     ]);
-    const addedCount = merged.length - draftStoreIds.length;
+    const addedCount = merged.length - current.length;
     setDraftStoreIds(merged);
     setFeedback({
       tone: "info",
-      text: `お気に入りからみんレポ取得可の ${addedCount} 店舗を候補に追加しました。「この内容で保存する」を押すと確定します。`,
+      text: `お気に入りからみんレポ取得可の ${addedCount} 店舗を追加し、自動保存しました。`,
     });
+    queueAutoSave(draftRef.current.enabled, merged, 180);
   };
 
-  const handleResetChanges = () => {
-    setDraftEnabled(savedConfig.enabled);
-    setDraftStoreIds(savedConfig.storeIds);
-    setFeedback({
-      tone: "info",
-      text: "保存済みの設定に戻しました。",
-    });
-  };
-
-  const clearDragState = () => {
+  const clearDragState = ({ triggerSave = true } = {}) => {
+    const wasDragging = Boolean(draggedStoreIdRef.current);
     draggedStoreIdRef.current = "";
     activeTouchPointerIdRef.current = null;
     setDraggedStoreId("");
+    if (triggerSave && wasDragging) {
+      queueAutoSave(draftRef.current.enabled, draftRef.current.storeIds, 120);
+    }
   };
 
   const handleReorderByOffset = (storeId, offset) => {
-    if (isSaving) {
+    const current = draftRef.current.storeIds;
+    const fromIndex = current.indexOf(storeId);
+    if (fromIndex < 0) {
+      return;
+    }
+    const nextStoreIds = reorderScheduledFetchStoreIds(current, fromIndex, fromIndex + offset);
+    if (areStringArraysEqual(current, nextStoreIds)) {
       return;
     }
     setFeedback(null);
-    setDraftStoreIds((current) => {
-      const fromIndex = current.indexOf(storeId);
-      if (fromIndex < 0) {
-        return current;
-      }
-      return reorderScheduledFetchStoreIds(current, fromIndex, fromIndex + offset);
-    });
+    setDraftStoreIds(nextStoreIds);
+    queueAutoSave(draftRef.current.enabled, nextStoreIds, 320);
   };
 
   const handleCardDragStart = (event, storeId) => {
-    if (isSaving) {
-      event.preventDefault();
-      return;
-    }
     draggedStoreIdRef.current = storeId;
     setDraggedStoreId(storeId);
     setFeedback(null);
@@ -283,7 +433,18 @@ export function ScheduledFetchManager({
     if (!activeId || activeId === targetStoreId) {
       return;
     }
-    setDraftStoreIds((current) => moveScheduledFetchStoreId(current, activeId, targetStoreId));
+    const nextStoreIds = moveScheduledFetchStoreId(
+      draftRef.current.storeIds,
+      activeId,
+      targetStoreId,
+    );
+    if (!areStringArraysEqual(draftRef.current.storeIds, nextStoreIds)) {
+      draftRef.current = {
+        enabled: draftRef.current.enabled,
+        storeIds: nextStoreIds,
+      };
+      setDraftStoreIds(nextStoreIds);
+    }
   };
 
   const handleCardDragOver = (event) => {
@@ -298,13 +459,22 @@ export function ScheduledFetchManager({
     const activeId =
       draggedStoreIdRef.current || event.dataTransfer?.getData("text/plain") || "";
     if (activeId && activeId !== targetStoreId) {
-      setDraftStoreIds((current) => moveScheduledFetchStoreId(current, activeId, targetStoreId));
+      const nextStoreIds = moveScheduledFetchStoreId(
+        draftRef.current.storeIds,
+        activeId,
+        targetStoreId,
+      );
+      draftRef.current = {
+        enabled: draftRef.current.enabled,
+        storeIds: nextStoreIds,
+      };
+      setDraftStoreIds(nextStoreIds);
     }
-    clearDragState();
+    clearDragState({ triggerSave: true });
   };
 
   const handleTouchHandlePointerDown = (event, storeId) => {
-    if (isSaving || event.pointerType === "mouse") {
+    if (event.pointerType === "mouse") {
       return;
     }
     event.preventDefault();
@@ -336,7 +506,18 @@ export function ScheduledFetchManager({
     const targetCard = elementUnderPointer?.closest?.("[data-scheduled-store-id]");
     const targetStoreId = targetCard?.getAttribute?.("data-scheduled-store-id") || "";
     if (targetStoreId && targetStoreId !== activeId) {
-      setDraftStoreIds((current) => moveScheduledFetchStoreId(current, activeId, targetStoreId));
+      const nextStoreIds = moveScheduledFetchStoreId(
+        draftRef.current.storeIds,
+        activeId,
+        targetStoreId,
+      );
+      if (!areStringArraysEqual(draftRef.current.storeIds, nextStoreIds)) {
+        draftRef.current = {
+          enabled: draftRef.current.enabled,
+          storeIds: nextStoreIds,
+        };
+        setDraftStoreIds(nextStoreIds);
+      }
     }
   };
 
@@ -345,67 +526,23 @@ export function ScheduledFetchManager({
       activeTouchPointerIdRef.current !== null &&
       event.pointerId === activeTouchPointerIdRef.current
     ) {
-      clearDragState();
+      clearDragState({ triggerSave: true });
     }
   };
 
-  const handleSave = async () => {
-    if (isSaving) {
-      return;
-    }
-    setIsSaving(true);
+  const handleRetryAutoSave = () => {
     setFeedback(null);
-    try {
-      const response = await fetch("/api/scheduled-fetch", {
-        method: "PATCH",
-        headers: {
-          "content-type": "application/json",
-        },
-        body: JSON.stringify({
-          enabled: draftEnabled,
-          storeIds: draftStoreIds,
-        }),
-      });
-      const payload = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        throw new Error(payload?.error || "定期取得設定を保存できませんでした。");
-      }
-
-      const nextConfig = {
-        enabled: payload?.config?.enabled !== false,
-        scheduleTime: payload?.config?.scheduleTime || DEFAULT_SCHEDULED_FETCH_TIME,
-        storeIds: normalizeScheduledFetchStoreIds(payload?.config?.storeIds).filter((id) =>
-          eligibleById.has(id),
-        ),
-        updatedAt: payload?.config?.updatedAt || new Date().toISOString(),
-      };
-      setSavedConfig(nextConfig);
-      setDraftEnabled(nextConfig.enabled);
-      setDraftStoreIds(nextConfig.storeIds);
-
-      const rejectedCount = Array.isArray(payload?.rejectedStoreIds)
-        ? payload.rejectedStoreIds.length
-        : 0;
-      const modeText = nextConfig.enabled
-        ? `毎日 ${nextConfig.scheduleTime} 頃（日本時間）に自動取得します。`
-        : "現在は一時停止に設定されています。";
-      const rejectedNote =
-        rejectedCount > 0
-          ? `（更新停止・非対応の ${rejectedCount} 店舗は自動的に除外されました）`
-          : "";
-      setFeedback({
-        tone: "success",
-        text: `定期取得設定を保存しました（${nextConfig.storeIds.length}店舗）。${modeText}${rejectedNote}`,
-      });
-    } catch (error) {
-      setFeedback({
-        tone: "error",
-        text: error instanceof Error ? error.message : "定期取得設定を保存できませんでした。",
-      });
-    } finally {
-      setIsSaving(false);
-    }
+    void flushAutoSave();
   };
+
+  const autoSaveStatusLabel =
+    saveState === "saving"
+      ? "自動保存中..."
+      : saveState === "saved"
+        ? `自動保存済み（${formatTokyoDateTime(savedConfig.updatedAt)}）`
+        : saveState === "error"
+          ? "自動保存に失敗しました"
+          : "変更すると自動で保存されます";
 
   const latestRunStatusMeta = initialStatus
     ? RUN_STATUS_META[initialStatus.status] ?? { label: initialStatus.status, tone: "neutral" }
@@ -429,10 +566,7 @@ export function ScheduledFetchManager({
                 draftEnabled ? "scheduledFetchToggleButtonOn" : "scheduledFetchToggleButtonOff"
               }`}
               aria-pressed={draftEnabled}
-              onClick={() => {
-                setFeedback(null);
-                setDraftEnabled((current) => !current);
-              }}
+              onClick={handleToggleEnabled}
             >
               <span className="scheduledFetchToggleDot" aria-hidden="true" />
               <span>{draftEnabled ? "自動取得：有効" : "自動取得：一時停止"}</span>
@@ -472,40 +606,35 @@ export function ScheduledFetchManager({
 
         <div className="scheduledFetchActionBar">
           <div className="scheduledFetchActionButtons">
-            <button
-              type="button"
-              className="primaryButton scheduledFetchSaveButton"
-              disabled={isSaving || !hasUnsavedChanges}
-              onClick={handleSave}
+            <span
+              className={`scheduledFetchAutoSaveBadge scheduledFetchAutoSaveBadge-${saveState}`}
+              role="status"
             >
-              {isSaving ? "保存中..." : "この内容で保存する"}
-            </button>
-            {hasUnsavedChanges ? (
+              <span className="scheduledFetchAutoSaveDot" aria-hidden="true" />
+              <span>{autoSaveStatusLabel}</span>
+            </span>
+            {saveState === "error" ? (
               <button
                 type="button"
                 className="ghostButton"
-                disabled={isSaving}
-                onClick={handleResetChanges}
+                onClick={handleRetryAutoSave}
               >
-                変更を戻す
+                再試行
               </button>
             ) : null}
             {unaddedEligibleFavoriteIds.length > 0 ? (
               <button
                 type="button"
                 className="ghostButton"
-                disabled={isSaving}
                 onClick={handleAddEligibleFavorites}
               >
                 お気に入りから取得可店舗を追加（+{unaddedEligibleFavoriteIds.length}店舗）
               </button>
             ) : null}
           </div>
-          {hasUnsavedChanges ? (
-            <span className="scheduledFetchDirtyBadge">未保存の変更があります</span>
-          ) : (
-            <span className="scheduledFetchSyncedNote">保存済みの内容と一致しています</span>
-          )}
+          <span className="scheduledFetchSyncedNote">
+            追加・解除・並び替え・有効切り替えはすべて自動で保存されます
+          </span>
         </div>
 
         {feedback ? (
@@ -528,24 +657,28 @@ export function ScheduledFetchManager({
           </div>
           <div className="scheduledFetchSectionHeaderRight">
             <p className="scheduledFetchSectionHint">
-              カードをドラッグして取得する優先順位を並び替えられます。番号の若い店舗から順番に1店舗ずつ取得します。
+              カードをドラッグして取得する優先順位を並び替えられます。並び替え後は自動で保存されます。
             </p>
-            {hasUnsavedChanges ? (
-              <button
-                type="button"
-                className="primaryButton scheduledFetchInlineSaveButton"
-                disabled={isSaving}
-                onClick={handleSave}
+            {saveState !== "idle" ? (
+              <span
+                className={`scheduledFetchAutoSaveBadge scheduledFetchAutoSaveBadge-${saveState}`}
               >
-                {isSaving ? "保存中..." : "変更を保存する"}
-              </button>
+                <span className="scheduledFetchAutoSaveDot" aria-hidden="true" />
+                <span>
+                  {saveState === "saving"
+                    ? "自動保存中..."
+                    : saveState === "saved"
+                      ? "自動保存済み"
+                      : "保存失敗"}
+                </span>
+              </span>
             ) : null}
           </div>
         </div>
 
         {registeredStores.length === 0 ? (
           <p className="scheduledFetchEmpty">
-            現在、定期取得に登録されている店舗はありません。下の一覧から対象店舗を追加して保存してください。
+            現在、定期取得に登録されている店舗はありません。下の一覧から対象店舗を追加すると自動で保存されます。
           </p>
         ) : (
           <ol className="scheduledFetchRegisteredGrid">
@@ -563,12 +696,12 @@ export function ScheduledFetchManager({
                 <li
                   key={store.id}
                   data-scheduled-store-id={store.id}
-                  draggable={!isSaving}
+                  draggable
                   onDragStart={(event) => handleCardDragStart(event, store.id)}
                   onDragEnter={(event) => handleCardDragEnter(event, store.id)}
                   onDragOver={handleCardDragOver}
                   onDrop={(event) => handleCardDrop(event, store.id)}
-                  onDragEnd={clearDragState}
+                  onDragEnd={() => clearDragState({ triggerSave: true })}
                   className={`scheduledFetchStoreCard scheduledFetchStoreCardActive scheduledFetchStoreCardDraggable ${
                     isDragging ? "scheduledFetchStoreCardDragging" : ""
                   }`}
@@ -620,7 +753,7 @@ export function ScheduledFetchManager({
                         type="button"
                         draggable={false}
                         className="scheduledFetchOrderMoveButton"
-                        disabled={isSaving || index === 0}
+                        disabled={index === 0}
                         aria-label={`${store.storeName} の優先順位を1つ上げる`}
                         title="優先順位を1つ上げる"
                         onClick={() => handleReorderByOffset(store.id, -1)}
@@ -631,7 +764,7 @@ export function ScheduledFetchManager({
                         type="button"
                         draggable={false}
                         className="scheduledFetchOrderMoveButton"
-                        disabled={isSaving || index === registeredStores.length - 1}
+                        disabled={index === registeredStores.length - 1}
                         aria-label={`${store.storeName} の優先順位を1つ下げる`}
                         title="優先順位を1つ下げる"
                         onClick={() => handleReorderByOffset(store.id, 1)}
@@ -694,7 +827,7 @@ export function ScheduledFetchManager({
             </h2>
           </div>
           <p className="scheduledFetchSectionHint">
-            クリックで登録・解除を切り替え、上の「この内容で保存する」で反映します。
+            クリックで登録・解除を切り替えると、そのまま自動で保存・反映されます。
           </p>
         </div>
 

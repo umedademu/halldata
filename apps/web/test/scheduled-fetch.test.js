@@ -180,6 +180,10 @@ test("定期取得画面・API・上部メニュー・自動実行スクリプ�
   assert.match(clientSource, /\/api\/scheduled-fetch/);
   assert.match(clientSource, /moveScheduledFetchStoreId/);
   assert.match(clientSource, /reorderScheduledFetchStoreIds/);
+  assert.match(clientSource, /queueAutoSave/);
+  assert.match(clientSource, /flushAutoSave/);
+  assert.doesNotMatch(clientSource, /この内容で保存する/);
+  assert.doesNotMatch(clientSource, /変更を保存する/);
   assert.match(clientSource, /onDragStart=/);
   assert.match(clientSource, /onDragEnter=/);
   assert.match(clientSource, /onDrop=/);
