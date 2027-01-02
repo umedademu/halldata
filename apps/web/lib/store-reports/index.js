@@ -32,6 +32,7 @@ import { TAMAYA_OHASHI_REPORT } from "./tamaya-ohashi.js";
 import { TAMAYA_ZASSHONOKUMA_REPORT } from "./tamaya-zasshonokuma.js";
 import { STORE_REPORT_RANK2_SUPPLEMENT } from "./rank2-supplement.js";
 import { WONDERLAND_1188_FUKUOKAHIGASHI_REPORT } from "./wonderland-1188-fukuokahigashi.js";
+import { WONDERLAND_1188_TACHIARAI_REPORT } from "./wonderland-1188-tachiarai.js";
 import { WONDERLAND_HYAKUNEBASHI_REPORT } from "./wonderland-hyakunebashi.js";
 import { WONDERLAND_MINAMIGAOKA_REPORT } from "./wonderland-minamigaoka.js";
 import { WONDERLAND_OGORI_MISAWA_REPORT } from "./wonderland-ogori-misawa.js";
@@ -167,6 +168,7 @@ const RAW_STORE_INVESTIGATION_REPORTS = [
   MJ_ARENA_KURUME_REPORT,
   CAROL96_TSUBUKU_REPORT,
   BELAIR_MAX_HONJO_REPORT,
+  WONDERLAND_1188_TACHIARAI_REPORT,
 ];
 
 const STORE_INVESTIGATION_REPORTS = RAW_STORE_INVESTIGATION_REPORTS.map(withRank2Supplement);

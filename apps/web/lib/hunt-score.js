@@ -401,6 +401,15 @@ import {
   buildBelairMaxHonjoScoreByDate,
   calculateBelairMaxHonjoHuntScore,
 } from "./store-common-logics/belair-max-honjo.js";
+import {
+  WONDERLAND_1188_TACHIARAI_GAP_RESET_DAYS,
+  WONDERLAND_1188_TACHIARAI_HISTORY_WINDOW_DAYS,
+  WONDERLAND_1188_TACHIARAI_LOGIC_KEY,
+  WONDERLAND_1188_TACHIARAI_LOGIC_NAME,
+  WONDERLAND_1188_TACHIARAI_WINDOW_DAYS,
+  buildWonderland1188TachiaraiScoreByDate,
+  calculateWonderland1188TachiaraiHuntScore,
+} from "./store-common-logics/wonderland-1188-tachiarai.js";
 
 const HUNT_SCORE_EPSILON = 0.000000001;
 const DEFAULT_HUNT_SCORE_WINDOW_DAYS = 7;
@@ -800,7 +809,39 @@ const KING2_TARGET_MACHINES = [
 ];
 
 const WONDERLAND_1188_TACHIARAI_TARGET_MACHINES = [
-  { name: "ネオアイムジャグラーEX", aliases: ["ネオアイムジャグラーＥＸ"] },
+  ...APARK_KASUGA_TARGET_MACHINES,
+  {
+    name: "スマスロとある科学の超電磁砲2",
+    aliases: [
+      "スマスロ とある科学の超電磁砲2",
+      "スマスロとある科学の超電磁砲２",
+      "スマスロ とある科学の超電磁砲２",
+    ],
+  },
+  {
+    name: "アニマルスロット ドッチ",
+    aliases: ["アニマルスロットドッチ"],
+  },
+  {
+    name: "ローティス",
+    aliases: ["Lローティス", "Ｌローティス"],
+  },
+  {
+    name: "L ULTRAMAN 最終決戦",
+    aliases: ["LULTRAMAN 最終決戦", "Ｌ ULTRAMAN 最終決戦", "L ULTRAMAN最終決戦"],
+  },
+  {
+    name: "L虚構推理",
+    aliases: ["L 虚構推理", "Ｌ虚構推理"],
+  },
+  {
+    name: "L範馬刃牙",
+    aliases: ["Ｌ範馬刃牙", "L 範馬刃牙"],
+  },
+  {
+    name: "マジカルハロウィン ボーナストリガー",
+    aliases: ["マジカルハロウィンボーナストリガー"],
+  },
 ];
 
 const GOGO_ARENA_TENJIN_TARGET_MACHINES = [
@@ -1876,6 +1917,13 @@ const HUNT_SCORE_LOGIC_DEFINITIONS = [
     windowDays: BELAIR_MAX_HONJO_WINDOW_DAYS,
     historyWindowDays: BELAIR_MAX_HONJO_HISTORY_WINDOW_DAYS,
     scoreCalculator: calculateBelairMaxHonjoHuntScore,
+  },
+  {
+    key: WONDERLAND_1188_TACHIARAI_LOGIC_KEY,
+    name: WONDERLAND_1188_TACHIARAI_LOGIC_NAME,
+    windowDays: WONDERLAND_1188_TACHIARAI_WINDOW_DAYS,
+    historyWindowDays: WONDERLAND_1188_TACHIARAI_HISTORY_WINDOW_DAYS,
+    scoreCalculator: calculateWonderland1188TachiaraiHuntScore,
   },
   {
     key: "slot-marumitsu-ohashi-a",
@@ -3110,7 +3158,8 @@ const HUNT_SCORE_STORE_CONFIGS = [
       "ワンダーランド１１８８大刀洗",
     ],
     targetMachines: WONDERLAND_1188_TACHIARAI_TARGET_MACHINES,
-    defaultLogicKey: "apark",
+    defaultLogicKey: WONDERLAND_1188_TACHIARAI_LOGIC_KEY,
+    resetHistoryGapDays: WONDERLAND_1188_TACHIARAI_GAP_RESET_DAYS,
     machineHighContentRules: {
       "ネオアイムジャグラーEX": "wonderland-1188-tachiarai-neo-aim",
       "ネオアイムジャグラーＥＸ": "wonderland-1188-tachiarai-neo-aim",
@@ -17252,6 +17301,8 @@ function buildSnapshotRowsForDate(
       snapshotOptions?.carol96TsubukuScoreByDate?.get(baseDate) ?? null,
     belairMaxHonjoScoreByCandidateKey:
       snapshotOptions?.belairMaxHonjoScoreByDate?.get(baseDate) ?? null,
+    wonderland1188TachiaraiScoreByCandidateKey:
+      snapshotOptions?.wonderland1188TachiaraiScoreByDate?.get(baseDate) ?? null,
     get machineActiveSlotCountByName() {
       if (machineActiveSlotCountByName === null) {
         machineActiveSlotCountByName = buildMachineActiveSlotCountMap(dateRows, config);
@@ -17318,7 +17369,8 @@ function buildSnapshotRowsForDate(
             config.logicKey === GOGO_V3_LOGIC_KEY ||
             config.logicKey === MJ_ARENA_KURUME_LOGIC_KEY ||
             config.logicKey === CAROL96_TSUBUKU_LOGIC_KEY ||
-            config.logicKey === BELAIR_MAX_HONJO_LOGIC_KEY) &&
+            config.logicKey === BELAIR_MAX_HONJO_LOGIC_KEY ||
+            config.logicKey === WONDERLAND_1188_TACHIARAI_LOGIC_KEY) &&
           Number.isFinite(rawHuntScore)
             ? rawHuntScore
             : huntScore,
@@ -17928,6 +17980,15 @@ export function buildHuntScoreSnapshots(
           readEffectiveRbCount: readRawRowEffectiveRbCount,
         })
       : null;
+  const wonderland1188TachiaraiScoreByDate =
+    config.logicKey === WONDERLAND_1188_TACHIARAI_LOGIC_KEY
+      ? buildWonderland1188TachiaraiScoreByDate(businessDates, dateIndexes, rowsByDate, config, {
+          normalizeMachineName: (machineName) => normalizeHuntScoreMachineName(machineName, config),
+          readSelectedDifferenceValue: (row, machineName) =>
+            selectDifferenceValue(row, config.differenceMode, machineName),
+          hasMeaningfulResult,
+        })
+      : null;
 
   return dateIndexes
     .map((dateIndex) =>
@@ -17980,6 +18041,7 @@ export function buildHuntScoreSnapshots(
           mjArenaKurumeScoreByDate,
           carol96TsubukuScoreByDate,
           belairMaxHonjoScoreByDate,
+          wonderland1188TachiaraiScoreByDate,
         },
       ),
     )

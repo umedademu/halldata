@@ -15976,8 +15976,6 @@ function getDefaultSetting(definition, storeName) {
     defaultLogic = findLogicDefinition(definition, BELLCITY_THECITY_SHINOZAKI_NEO_AIM_LOGIC_KEY);
   } else if (isMjArenaItazukeStore(storeName) && definition.machineKey === "neo-aim") {
     defaultLogic = findLogicDefinition(definition, MJ_ITAZUKE_NEO_AIM_LOGIC_KEY);
-  } else if (isWonderland1188TachiaraiStore(storeName) && definition.machineKey === "neo-aim") {
-    defaultLogic = findLogicDefinition(definition, "wonderland-1188-tachiarai-neo-aim");
   } else if (isMillionTobuNerimaStore(storeName) && definition.machineKey === "neo-aim") {
     defaultLogic = findLogicDefinition(definition, "million-tobu-nerima-neo-aim");
   } else if (isJaranMizumotoStore(storeName) && definition.machineKey === "neo-aim") {
