@@ -2,6 +2,8 @@ export const WONDERLAND_HYAKUNEBASHI_REPORT = {
   storeId: "store-865896c003d2",
   storeName: "ワンダーランド百年橋店",
   overallRank: "strong",
+
+  jugglerHot: true,
   statusBadge: "専用方式反映済み",
   statusTone: "good",
   verdictBadge: "特定日超強・通常日も戦える",

@@ -2,6 +2,8 @@ export const MJ_ARENA_KURUME_REPORT = {
   storeId: "store-c2d69a036259",
   storeName: "MJアリーナ久留米店",
   overallRank: "strong",
+
+  jugglerHot: true,
   statusBadge: "専用方式反映済み",
   statusTone: "good",
   verdictBadge: "SS級・0・5・8のつく日＆店休明けが強い超穴場マイホール（直近は0・5の日最優先）",

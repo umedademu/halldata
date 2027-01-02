@@ -23,10 +23,22 @@ function normalizeQuery(value) {
   return String(value ?? "").trim().toLocaleLowerCase("ja");
 }
 
-export function StoreReportsDirectory({ items, statusCounts, rankCounts = [] }) {
+export function StoreReportsDirectory({
+  items,
+  statusCounts,
+  rankCounts = [],
+  jugglerHotBadge = null,
+}) {
   const [selectedStatus, setSelectedStatus] = useState(STATUS_FILTER_ALL);
   const [selectedRank, setSelectedRank] = useState(RANK_FILTER_ALL);
+  const [jugglerHotOnly, setJugglerHotOnly] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+
+  const hotEmoji = jugglerHotBadge?.emoji || "🤡";
+  const hotLabel = jugglerHotBadge?.label || "ジャグラー熱い";
+  const hotDescription =
+    jugglerHotBadge?.description || "ジャグラー分野の成績・配分が特に強い店舗";
+  const jugglerHotCount = Number(jugglerHotBadge?.count ?? 0);
 
   const filteredItems = useMemo(() => {
     const query = normalizeQuery(searchQuery);
@@ -37,15 +49,20 @@ export function StoreReportsDirectory({ items, statusCounts, rankCounts = [] }) 
       if (selectedRank !== RANK_FILTER_ALL && item.overallRankKey !== selectedRank) {
         return false;
       }
+      if (jugglerHotOnly && !item.jugglerHot) {
+        return false;
+      }
       if (!query) {
         return true;
       }
       const haystack = normalizeQuery(
         [
           item.storeName,
+          item.displayEmoji,
           item.overallRankEmoji,
           item.overallRankLabel,
           item.overallRankShortLabel,
+          item.jugglerHot ? `${hotEmoji} ${hotLabel}` : "",
           item.areaLabel,
           item.eventDayLabel,
           item.verdictBadge,
@@ -54,7 +71,7 @@ export function StoreReportsDirectory({ items, statusCounts, rankCounts = [] }) 
       );
       return haystack.includes(query);
     });
-  }, [items, searchQuery, selectedRank, selectedStatus]);
+  }, [hotEmoji, hotLabel, items, jugglerHotOnly, searchQuery, selectedRank, selectedStatus]);
 
   return (
     <section className="tablePanel reportsDirectoryPanel">
@@ -106,6 +123,17 @@ export function StoreReportsDirectory({ items, statusCounts, rankCounts = [] }) 
               {entry.emoji} {entry.label}（{entry.count}）
             </button>
           ))}
+          {jugglerHotCount > 0 ? (
+            <button
+              type="button"
+              aria-pressed={jugglerHotOnly}
+              title={hotDescription}
+              className={`storeReportTabButton ${jugglerHotOnly ? "storeReportTabButtonActive" : ""}`}
+              onClick={() => setJugglerHotOnly((prev) => !prev)}
+            >
+              {hotEmoji} {hotLabel}（{jugglerHotCount}）
+            </button>
+          ) : null}
         </div>
       ) : null}
 
@@ -142,14 +170,18 @@ export function StoreReportsDirectory({ items, statusCounts, rankCounts = [] }) 
                   <div className="reportsDirectoryStoreHeading">
                     <span className="reportsDirectoryStoreName">
                       {item.storeName}
-                      {item.overallRankEmoji ? (
+                      {item.displayEmoji || item.overallRankEmoji ? (
                         <span
                           className="storeReportEmoji"
                           role="img"
-                          aria-label={`総評：${item.overallRankEmoji} ${item.overallRankLabel}`}
-                          title={`総評：${item.overallRankEmoji} ${item.overallRankLabel}（${item.overallRankDescription}）`}
+                          aria-label={`総評：${item.displayEmoji || item.overallRankEmoji} ${item.overallRankLabel}${
+                            item.jugglerHot ? `・${hotEmoji} ${hotLabel}` : ""
+                          }`}
+                          title={`総評：${item.displayEmoji || item.overallRankEmoji} ${item.overallRankLabel}${
+                            item.jugglerHot ? `・${hotEmoji} ${hotLabel}` : ""
+                          }（${item.overallRankDescription}）`}
                         >
-                          {item.overallRankEmoji}
+                          {item.displayEmoji || item.overallRankEmoji}
                         </span>
                       ) : null}
                     </span>
@@ -167,6 +199,14 @@ export function StoreReportsDirectory({ items, statusCounts, rankCounts = [] }) 
                       title={item.overallRankDescription}
                     >
                       {item.overallRankEmoji} {item.overallRankLabel}
+                    </span>
+                  ) : null}
+                  {item.jugglerHot ? (
+                    <span
+                      className="storeReportPill storeReportPillStrong"
+                      title={hotDescription}
+                    >
+                      {hotEmoji} {hotLabel}
                     </span>
                   ) : null}
                   <span

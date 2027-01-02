@@ -2,6 +2,8 @@ export const BOOM_TENJIN_REPORT = {
   storeId: "store-6fb7fbd87026",
   storeName: "BOOM天神本店",
   overallRank: "moderate",
+
+  jugglerHot: false,
   statusBadge: "専用方式反映済み",
   statusTone: "good",
   verdictBadge: "3・8のつく日特化（マイジャグV＋8の日主力ATが超強力）",

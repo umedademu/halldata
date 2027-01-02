@@ -2,6 +2,8 @@ export const BELAIR_MAX_HONJO_REPORT = {
   storeId: "store-04bd5fb6c633",
   storeName: "ベルエアMAX本城店",
   overallRank: "top",
+
+  jugglerHot: true,
   statusBadge: "専用方式反映済み",
   statusTone: "good",
   verdictBadge: "超SS級・ジャグラー365日最強＋3・9のつく日ATも強い北九州屈指の超優良マイホール",

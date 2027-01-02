@@ -2,6 +2,8 @@ export const CAROL96_TSUBUKU_REPORT = {
   storeId: "store-1c88c3f8594d",
   storeName: "キャロル96津福本店",
   overallRank: "strong",
+
+  jugglerHot: false,
   statusBadge: "専用方式反映済み",
   statusTone: "good",
   verdictBadge: "SS級・6・9のつく日の主力AT＆マイV・ネオアイムが強い久留米屈指の優良マイホール",

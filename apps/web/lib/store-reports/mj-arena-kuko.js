@@ -2,6 +2,8 @@ export const MJ_ARENA_KUKO_REPORT = {
   storeId: "store-989ff7880e17",
   storeName: "MJアリーナ空港店",
   overallRank: "top",
+
+  jugglerHot: true,
   statusBadge: "専用方式反映済み",
   statusTone: "good",
   verdictBadge: "超S級・5/9役割分担＆通常日も毎日戦える",

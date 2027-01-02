@@ -2,6 +2,7 @@ export const TAMAYA_OHASHI_REPORT = {
   "storeId": "store-2b7418153cd1",
   "storeName": "玉屋555大橋店",
   "overallRank": "strong",
+  "jugglerHot": false,
   "statusBadge": "専用方式反映済み",
   "statusTone": "good",
   "verdictBadge": "3分野強化×特定日反転・沖スロ完全回収",

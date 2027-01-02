@@ -2,6 +2,8 @@ export const MJ_ARENA_SHIME_REPORT = {
   storeId: "store-5e2b4d9d9b6b",
   storeName: "MJアリーナ志免店",
   overallRank: "strong",
+
+  jugglerHot: true,
   statusBadge: "専用方式反映済み",
   statusTone: "good",
   verdictBadge: "5の日超強・全4分野が狙える",

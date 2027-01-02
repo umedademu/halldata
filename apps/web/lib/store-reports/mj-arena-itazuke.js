@@ -2,6 +2,8 @@ export const MJ_ARENA_ITAZUKE_REPORT = {
   storeId: "store-fea79707ee29",
   storeName: "MJアリーナ板付店",
   overallRank: "strong",
+
+  jugglerHot: true,
   statusBadge: "専用方式反映済み",
   statusTone: "good",
   verdictBadge: "5の日ジャグ・2/7の日AT超強",

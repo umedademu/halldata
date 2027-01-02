@@ -28,7 +28,10 @@ import {
   readSavedTokyoStoresVisibility,
   saveTokyoStoresVisibility,
 } from "../lib/tokyo-store-visibility";
-import { STORE_REPORT_OVERALL_RANK_OPTIONS } from "../lib/store-reports/format-helpers";
+import {
+  STORE_REPORT_JUGGLER_HOT_BADGE,
+  STORE_REPORT_OVERALL_RANK_OPTIONS,
+} from "../lib/store-reports/format-helpers";
 
 const REGION_ORDER_MODE_STORAGE_KEY = "halldata-store-region-order-mode";
 const HOME_REGION_STORAGE_KEY = "halldata-home-region-key";
@@ -291,11 +294,15 @@ function StoreListItem({
   const reportRankEmoji = String(store?.reportRankEmoji ?? "").trim();
   const reportRankLabel = String(store?.reportRankLabel ?? "").trim();
   const reportRankDescription = String(store?.reportRankDescription ?? "").trim();
+  const reportJugglerHot = Boolean(store?.reportJugglerHot);
   const hasReportMark = Boolean(reportRankEmoji || store?.hasInvestigationReport);
+  const jugglerHotSuffix = reportJugglerHot
+    ? `・${STORE_REPORT_JUGGLER_HOT_BADGE.emoji} ${STORE_REPORT_JUGGLER_HOT_BADGE.label}`
+    : "";
   const reportMarkTitle = reportRankLabel
     ? reportRankDescription
-      ? `調査レポート総評：${reportRankEmoji} ${reportRankLabel}（${reportRankDescription}）`
-      : `調査レポート総評：${reportRankEmoji} ${reportRankLabel}`
+      ? `調査レポート総評：${reportRankEmoji} ${reportRankLabel}${jugglerHotSuffix}（${reportRankDescription}）`
+      : `調査レポート総評：${reportRankEmoji} ${reportRankLabel}${jugglerHotSuffix}`
     : "調査レポートあり";
   const linkClassName = [
     "plainStoreLink",
@@ -775,6 +782,13 @@ export function StoreDirectory({ completeStores, pendingStores }) {
                 <span>{option.label}</span>
               </span>
             ))}
+            <span
+              className="storeReportRankLegendItem"
+              title={STORE_REPORT_JUGGLER_HOT_BADGE.description}
+            >
+              <span aria-hidden="true">{STORE_REPORT_JUGGLER_HOT_BADGE.emoji}</span>
+              <span>{STORE_REPORT_JUGGLER_HOT_BADGE.label}</span>
+            </span>
           </p>
           <div className="storeDirectoryControlRow">
             <label className="storeRegionControlField storeDirectoryRegionOrderField">

@@ -2,6 +2,8 @@ export const TAMAYA_ZASSHONOKUMA_REPORT = {
   storeId: "store-880c56e5f43d",
   storeName: "玉屋409雑餉隈",
   overallRank: "strong",
+
+  jugglerHot: true,
   statusBadge: "専用方式反映済み",
   statusTone: "good",
   verdictBadge: "4・9特定日強＆ジャグ・AT両刀優良",

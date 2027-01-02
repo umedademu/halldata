@@ -2,8 +2,11 @@ import Link from "next/link";
 
 import { StoreReportsDirectory } from "../../components/store-reports-directory";
 import {
+  isStoreReportJugglerHot,
   listStoreInvestigationReports,
+  resolveStoreReportDisplayEmoji,
   resolveStoreReportOverallRank,
+  STORE_REPORT_JUGGLER_HOT_BADGE,
   STORE_REPORT_OVERALL_RANK_OPTIONS,
 } from "../../lib/store-reports";
 
@@ -43,11 +46,14 @@ export default function ReportsIndexPage() {
 
   const items = reports.map((report) => {
     const overallRank = resolveStoreReportOverallRank(report);
+    const jugglerHot = isStoreReportJugglerHot(report);
     return {
       storeId: report.storeId,
       storeName: report.storeName,
       overallRankKey: overallRank?.key ?? "",
       overallRankEmoji: overallRank?.emoji ?? "",
+      displayEmoji: resolveStoreReportDisplayEmoji(report),
+      jugglerHot,
       overallRankLabel: overallRank?.label ?? "",
       overallRankShortLabel: overallRank?.shortLabel ?? "",
       overallRankDescription: overallRank?.description ?? "",
@@ -65,10 +71,14 @@ export default function ReportsIndexPage() {
 
   const countMap = new Map();
   const rankCountMap = new Map();
+  let jugglerHotCount = 0;
   for (const item of items) {
     countMap.set(item.statusBadge, (countMap.get(item.statusBadge) ?? 0) + 1);
     if (item.overallRankKey) {
       rankCountMap.set(item.overallRankKey, (rankCountMap.get(item.overallRankKey) ?? 0) + 1);
+    }
+    if (item.jugglerHot) {
+      jugglerHotCount += 1;
     }
   }
 
@@ -106,6 +116,10 @@ export default function ReportsIndexPage() {
         items={items}
         statusCounts={statusCounts}
         rankCounts={rankCounts}
+        jugglerHotBadge={{
+          ...STORE_REPORT_JUGGLER_HOT_BADGE,
+          count: jugglerHotCount,
+        }}
       />
     </main>
   );

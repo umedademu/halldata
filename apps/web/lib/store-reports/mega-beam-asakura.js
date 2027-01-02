@@ -2,6 +2,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
   "storeId": "store-d7d4f813ea38",
   "storeName": "メガビーム朝倉999",
   "overallRank": "paused",
+  "jugglerHot": false,
   "statusBadge": "反映済み・更新停止中",
   "statusTone": "caution",
   "verdictBadge": "6・9特日3分野超強（更新停止中・再開待ち）",

@@ -10,9 +10,12 @@ import {
   hasExtractablePrimaryPayout as hasExtractablePrimaryPayoutFromHelpers,
   hasMechanicalPayoutMetric as hasMechanicalPayoutMetricFromHelpers,
   isJugglerReportLabel as isJugglerReportLabelFromHelpers,
+  isStoreReportJugglerHot as isStoreReportJugglerHotFromHelpers,
   parseRbDenominator as parseRbDenominatorFromHelpers,
   resolveMachineReportGrade as resolveMachineReportGradeFromHelpers,
+  resolveStoreReportDisplayEmoji as resolveStoreReportDisplayEmojiFromHelpers,
   resolveStoreReportOverallRank as resolveStoreReportOverallRankFromHelpers,
+  STORE_REPORT_JUGGLER_HOT_BADGE as STORE_REPORT_JUGGLER_HOT_BADGE_FROM_HELPERS,
   STORE_REPORT_OVERALL_RANK_BY_KEY as STORE_REPORT_OVERALL_RANK_BY_KEY_FROM_HELPERS,
   STORE_REPORT_OVERALL_RANK_OPTIONS as STORE_REPORT_OVERALL_RANK_OPTIONS_FROM_HELPERS,
   stripDiffAndWinRateFromTableText as stripDiffAndWinRateFromTableTextFromHelpers,
@@ -21,15 +24,19 @@ import {
   classifyJugglerRbTone,
   extractPrimaryRbMetric,
   getStoreInvestigationReport,
+  getStoreInvestigationReportBadges,
   getStoreInvestigationReportRank,
   hasExtractablePrimaryPayout,
   hasMechanicalPayoutMetric,
   hasStoreInvestigationReport,
   isJugglerReportLabel,
+  isStoreReportJugglerHot,
   listStoreInvestigationReports,
   parseRbDenominator,
   resolveMachineReportGrade,
+  resolveStoreReportDisplayEmoji,
   resolveStoreReportOverallRank,
+  STORE_REPORT_JUGGLER_HOT_BADGE,
   STORE_REPORT_OVERALL_RANK_BY_KEY,
   STORE_REPORT_OVERALL_RANK_OPTIONS,
   stripDiffAndWinRateFromTableText,
@@ -420,6 +427,9 @@ test("クライアントコンポーネントは format-helpers のみ参照し�
   assert.equal(resolveStoreReportOverallRank, resolveStoreReportOverallRankFromHelpers);
   assert.equal(STORE_REPORT_OVERALL_RANK_OPTIONS, STORE_REPORT_OVERALL_RANK_OPTIONS_FROM_HELPERS);
   assert.equal(STORE_REPORT_OVERALL_RANK_BY_KEY, STORE_REPORT_OVERALL_RANK_BY_KEY_FROM_HELPERS);
+  assert.equal(STORE_REPORT_JUGGLER_HOT_BADGE, STORE_REPORT_JUGGLER_HOT_BADGE_FROM_HELPERS);
+  assert.equal(isStoreReportJugglerHot, isStoreReportJugglerHotFromHelpers);
+  assert.equal(resolveStoreReportDisplayEmoji, resolveStoreReportDisplayEmojiFromHelpers);
   assert.equal(stripDiffAndWinRateFromTableText, stripDiffAndWinRateFromTableTextFromHelpers);
 });
 
@@ -1792,7 +1802,7 @@ test("全33店舗レポートの「朝の抽選・並び人数目安」等に未
   assert.match(morningCard.highlight, /最大約700人前後/);
 });
 
-test("全33店舗レポートに5種の総評ランク絵文字（🌈🔥🍀💀⏳）が正しく設定され、画面側で固定📊を使わず総評絵文字を表示する", () => {
+test("全38店舗レポートに5種の総評ランク絵文字（🌈🔥🍀💀⏳）とジャグラー熱い店舗の🤡マークが正しく設定され、各画面で表示される", () => {
   assert.deepEqual(
     STORE_REPORT_OVERALL_RANK_OPTIONS.map((option) => [option.key, option.emoji]),
     [
@@ -1803,29 +1813,62 @@ test("全33店舗レポートに5種の総評ランク絵文字（🌈🔥🍀�
       ["paused", "⏳"],
     ],
   );
+  assert.equal(STORE_REPORT_JUGGLER_HOT_BADGE.emoji, "🤡");
 
   const countByRank = new Map();
+  let jugglerHotCount = 0;
+  let topJugglerHotCount = 0;
+  let strongJugglerHotCount = 0;
+
   for (const report of listStoreInvestigationReports()) {
     const label = `${report.storeName}(${report.storeId})`;
     assert.ok(
       report.overallRank && STORE_REPORT_OVERALL_RANK_BY_KEY[report.overallRank],
       `${label}: 明示的な overallRank が設定されていること`,
     );
+    assert.equal(
+      typeof report.jugglerHot,
+      "boolean",
+      `${label}: 明示的な jugglerHot (true/false) が設定されていること`,
+    );
 
     const resolved = resolveStoreReportOverallRank(report);
     const viaLookup = getStoreInvestigationReportRank({ id: report.storeId });
+    const badges = getStoreInvestigationReportBadges({ id: report.storeId });
     assert.equal(resolved, viaLookup, `${label}: ID参照で同じ総評ランクが返ること`);
     assert.equal(resolved.key, report.overallRank);
 
     if (report.statusBadge === "見送り推奨") {
       assert.equal(resolved.key, "avoid", `${label}: 見送り推奨は💀であること`);
+      assert.equal(report.jugglerHot, false, `${label}: 見送り推奨に🤡は付けないこと`);
     } else if (/更新停止|更新待ち/.test(report.statusBadge)) {
       assert.equal(resolved.key, "paused", `${label}: 更新停止・更新待ちは⏳であること`);
+      assert.equal(report.jugglerHot, false, `${label}: 更新停止・更新待ちに🤡は付けないこと`);
     } else {
       assert.ok(
         ["top", "strong", "moderate"].includes(resolved.key),
         `${label}: 現役店舗は🌈🔥🍀のいずれかであること`,
       );
+    }
+
+    const isHot = isStoreReportJugglerHot(report);
+    assert.equal(isHot, report.jugglerHot, `${label}: isStoreReportJugglerHot の判定が一致すること`);
+    const displayEmoji = resolveStoreReportDisplayEmoji(report);
+    assert.equal(
+      displayEmoji,
+      isHot ? `${resolved.emoji}🤡` : resolved.emoji,
+      `${label}: 表示絵文字が🌈/🔥の後に🤡を付ける形式であること`,
+    );
+    assert.equal(badges.displayEmoji, displayEmoji);
+    assert.equal(badges.jugglerHot, isHot);
+
+    if (isHot) {
+      jugglerHotCount += 1;
+      if (resolved.key === "top") {
+        topJugglerHotCount += 1;
+      } else if (resolved.key === "strong") {
+        strongJugglerHotCount += 1;
+      }
     }
 
     countByRank.set(resolved.key, (countByRank.get(resolved.key) ?? 0) + 1);
@@ -1836,7 +1879,21 @@ test("全33店舗レポートに5種の総評ランク絵文字（🌈🔥🍀�
   assert.equal(countByRank.get("moderate"), 5);
   assert.equal(countByRank.get("avoid"), 2);
   assert.equal(countByRank.get("paused"), 6);
+  assert.equal(jugglerHotCount, 18);
+  assert.equal(topJugglerHotCount, 10);
+  assert.equal(strongJugglerHotCount, 8);
   assert.equal(getStoreInvestigationReportRank({ id: "store-unregistered" }), null);
+  assert.equal(getStoreInvestigationReportBadges({ id: "store-unregistered" }), null);
+
+  // 代表店舗の絵文字組み合わせ確認（🌈🤡・🔥🤡 vs AT/沖スロ主戦の🌈・🔥）
+  assert.equal(getStoreInvestigationReportBadges("store-04bd5fb6c633").displayEmoji, "🌈🤡");
+  assert.equal(getStoreInvestigationReportBadges("store-dcf4251c5115").displayEmoji, "🔥🤡");
+  assert.equal(getStoreInvestigationReportBadges("store-0026a641ead1").displayEmoji, "🌈");
+  assert.equal(getStoreInvestigationReportBadges("store-065aa3087019").displayEmoji, "🔥");
+  // 見送り・更新停止は jugglerHot が立っていても🤡を出さない防御確認
+  assert.equal(isStoreReportJugglerHot({ overallRank: "avoid", jugglerHot: true }), false);
+  assert.equal(isStoreReportJugglerHot({ overallRank: "paused", jugglerHot: true }), false);
+  assert.equal(resolveStoreReportDisplayEmoji({ overallRank: "paused", jugglerHot: true }), "⏳");
 
   const storeDirectorySource = fs.readFileSync(
     path.join(WEB_ROOT, "components", "store-directory.js"),
@@ -1845,10 +1902,35 @@ test("全33店舗レポートに5種の総評ランク絵文字（🌈🔥🍀�
   assert.doesNotMatch(storeDirectorySource, /📊/);
   assert.match(storeDirectorySource, /reportRankEmoji/);
   assert.match(storeDirectorySource, /STORE_REPORT_OVERALL_RANK_OPTIONS/);
+  assert.match(storeDirectorySource, /STORE_REPORT_JUGGLER_HOT_BADGE/);
 
   const homePageSource = fs.readFileSync(path.join(WEB_ROOT, "app", "page.js"), "utf8");
-  assert.match(homePageSource, /getStoreInvestigationReportRank/);
+  assert.match(homePageSource, /getStoreInvestigationReportBadges/);
   assert.match(homePageSource, /reportRankEmoji/);
+  assert.match(homePageSource, /reportJugglerHot/);
+
+  const reportsPageSource = fs.readFileSync(
+    path.join(WEB_ROOT, "app", "reports", "page.js"),
+    "utf8",
+  );
+  assert.match(reportsPageSource, /STORE_REPORT_JUGGLER_HOT_BADGE/);
+  assert.match(reportsPageSource, /resolveStoreReportDisplayEmoji/);
+
+  const reportsDirectorySource = fs.readFileSync(
+    path.join(WEB_ROOT, "components", "store-reports-directory.js"),
+    "utf8",
+  );
+  assert.match(reportsDirectorySource, /jugglerHotBadge/);
+  assert.match(reportsDirectorySource, /displayEmoji/);
+  assert.match(reportsDirectorySource, /jugglerHotOnly/);
+  assert.doesNotMatch(reportsDirectorySource, /from\s+["']\.\.\/lib\/store-reports/);
+
+  const reportDetailPageSource = fs.readFileSync(
+    path.join(WEB_ROOT, "app", "stores", "[storeId]", "report", "page.js"),
+    "utf8",
+  );
+  assert.match(reportDetailPageSource, /isStoreReportJugglerHot/);
+  assert.match(reportDetailPageSource, /STORE_REPORT_JUGGLER_HOT_BADGE/);
 });
 
 test("メガビーム朝倉999の直近3か月欄は実差枚最終3か月（26/04/21〜26/07/20）の1位・2位機械割へ統一され、勝率表示が残っていない", () => {

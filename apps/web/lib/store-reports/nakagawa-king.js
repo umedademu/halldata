@@ -2,6 +2,8 @@ export const NAKAGAWA_KING_REPORT = {
   storeId: "store-88004ce89cd0",
   storeName: "那珂川キング本店",
   overallRank: "avoid",
+
+  jugglerHot: false,
   statusBadge: "見送り推奨",
   statusTone: "caution",
   verdictBadge: "9か月空白・実差枚0日・旧2方式解除済み",

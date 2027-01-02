@@ -2,6 +2,8 @@ export const MJ_ARENA_IJIRI_REPORT = {
   storeId: "store-7c786b894240",
   storeName: "MJアリーナ井尻店",
   overallRank: "strong",
+
+  jugglerHot: true,
   statusBadge: "専用方式反映済み",
   statusTone: "good",
   verdictBadge: "1・5特定日超強＆主力AT毎日最強格",

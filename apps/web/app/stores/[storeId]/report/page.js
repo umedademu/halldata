@@ -8,7 +8,9 @@ import { getStoreIdentity } from "../../../../lib/data";
 import { isHuntScoreTargetStore } from "../../../../lib/hunt-score";
 import {
   getStoreInvestigationReport,
+  isStoreReportJugglerHot,
   resolveStoreReportOverallRank,
+  STORE_REPORT_JUGGLER_HOT_BADGE,
 } from "../../../../lib/store-reports";
 
 export const dynamic = "force-dynamic";
@@ -65,6 +67,7 @@ export default async function StoreReportPage({ params }) {
 
   const report = getStoreInvestigationReport(store);
   const overallRank = resolveStoreReportOverallRank(report);
+  const jugglerHot = isStoreReportJugglerHot(report);
   const hasHuntScoreAnalysis = isHuntScoreTargetStore(store.storeName);
 
   return (
@@ -87,6 +90,14 @@ export default async function StoreReportPage({ params }) {
                 title={overallRank.description}
               >
                 {overallRank.emoji} {overallRank.label}
+              </span>
+            ) : null}
+            {jugglerHot ? (
+              <span
+                className="storeReportPill storeReportPillStrong"
+                title={STORE_REPORT_JUGGLER_HOT_BADGE.description}
+              >
+                {STORE_REPORT_JUGGLER_HOT_BADGE.emoji} {STORE_REPORT_JUGGLER_HOT_BADGE.label}
               </span>
             ) : null}
             {report?.statusBadge ? (

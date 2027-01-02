@@ -2,6 +2,8 @@ export const APARK_YAKATABARU_REPORT = {
   storeId: "store-bc6630fd9416",
   storeName: "A-PARK屋形原",
   overallRank: "top",
+
+  jugglerHot: true,
   statusBadge: "専用方式反映済み",
   statusTone: "good",
   verdictBadge: "毎日ベース100%超・3分野で毎日戦える",

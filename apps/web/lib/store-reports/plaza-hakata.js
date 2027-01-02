@@ -2,6 +2,8 @@ export const PLAZA_HAKATA_REPORT = {
   storeId: "store-98040575ede7",
   storeName: "プラザ博多",
   overallRank: "top",
+
+  jugglerHot: true,
   statusBadge: "専用方式反映済み",
   statusTone: "good",
   verdictBadge: "超SS級・4層特定日＆毎日戦える博多駅前看板店",

@@ -2,6 +2,8 @@ export const HINODE_SHIME_REPORT = {
   storeId: "store-7ad3fe23ee77",
   storeName: "HINODE志免店",
   overallRank: "moderate",
+
+  jugglerHot: false,
   statusBadge: "専用方式反映済み",
   statusTone: "good",
   verdictBadge: "月末・店休明け強／沖ドキ・AT毎日戦える",

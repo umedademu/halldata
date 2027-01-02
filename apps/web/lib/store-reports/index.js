@@ -38,7 +38,12 @@ import { WONDERLAND_MINAMIGAOKA_REPORT } from "./wonderland-minamigaoka.js";
 import { WONDERLAND_OGORI_MISAWA_REPORT } from "./wonderland-ogori-misawa.js";
 import { WONDERLAND_SUE_REPORT } from "./wonderland-sue.js";
 
-import { resolveStoreReportOverallRank } from "./format-helpers.js";
+import {
+  isStoreReportJugglerHot,
+  resolveStoreReportDisplayEmoji,
+  resolveStoreReportOverallRank,
+  STORE_REPORT_JUGGLER_HOT_BADGE,
+} from "./format-helpers.js";
 
 export {
   classifyJugglerRbTone,
@@ -46,9 +51,12 @@ export {
   hasExtractablePrimaryPayout,
   hasMechanicalPayoutMetric,
   isJugglerReportLabel,
+  isStoreReportJugglerHot,
   parseRbDenominator,
   resolveMachineReportGrade,
+  resolveStoreReportDisplayEmoji,
   resolveStoreReportOverallRank,
+  STORE_REPORT_JUGGLER_HOT_BADGE,
   STORE_REPORT_OVERALL_RANK_BY_KEY,
   STORE_REPORT_OVERALL_RANK_OPTIONS,
   stripDiffAndWinRateFromTableText,
@@ -214,6 +222,26 @@ export function hasStoreInvestigationReport(storeOrIdentity) {
 export function getStoreInvestigationReportRank(storeOrIdentity) {
   const report = getStoreInvestigationReport(storeOrIdentity);
   return report ? resolveStoreReportOverallRank(report) : null;
+}
+
+export function getStoreInvestigationReportBadges(storeOrIdentity) {
+  const report = getStoreInvestigationReport(storeOrIdentity);
+  if (!report) {
+    return null;
+  }
+  const rank = resolveStoreReportOverallRank(report);
+  if (!rank) {
+    return null;
+  }
+  const jugglerHot = isStoreReportJugglerHot(report);
+  return {
+    ...rank,
+    jugglerHot,
+    jugglerHotEmoji: jugglerHot ? STORE_REPORT_JUGGLER_HOT_BADGE.emoji : "",
+    jugglerHotLabel: jugglerHot ? STORE_REPORT_JUGGLER_HOT_BADGE.label : "",
+    jugglerHotDescription: jugglerHot ? STORE_REPORT_JUGGLER_HOT_BADGE.description : "",
+    displayEmoji: resolveStoreReportDisplayEmoji(report),
+  };
 }
 
 export function listStoreInvestigationReports() {

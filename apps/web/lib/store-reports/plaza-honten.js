@@ -2,6 +2,8 @@ export const PLAZA_HONTEN_REPORT = {
   storeId: "store-6755cabccb31",
   storeName: "プラザ本店",
   overallRank: "strong",
+
+  jugglerHot: false,
   statusBadge: "専用方式反映済み",
   statusTone: "good",
   verdictBadge: "2分野特化超優良・末尾仕掛け超強",

@@ -2,6 +2,8 @@ export const WONDERLAND_1188_FUKUOKAHIGASHI_REPORT = {
   storeId: "store-9f58635068ff",
   storeName: "ワンダーランド1188福岡東店",
   overallRank: "top",
+
+  jugglerHot: false,
   statusBadge: "専用方式反映済み",
   statusTone: "good",
   verdictBadge: "超SS級・AT超特化＆8/1系2系統役割分担の優良店",

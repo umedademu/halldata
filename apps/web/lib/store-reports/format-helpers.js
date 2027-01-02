@@ -460,6 +460,12 @@ export const STORE_REPORT_OVERALL_RANK_BY_KEY = Object.freeze(
   Object.fromEntries(STORE_REPORT_OVERALL_RANK_OPTIONS.map((option) => [option.key, option])),
 );
 
+export const STORE_REPORT_JUGGLER_HOT_BADGE = Object.freeze({
+  emoji: "🤡",
+  label: "ジャグラー熱い",
+  description: "ジャグラー分野の成績・配分が特に強い店舗（🌈・🔥の後に追加表示）",
+});
+
 export function resolveStoreReportOverallRank(report) {
   if (!report || typeof report !== "object") {
     return null;
@@ -489,4 +495,25 @@ export function resolveStoreReportOverallRank(report) {
     return STORE_REPORT_OVERALL_RANK_BY_KEY.strong;
   }
   return STORE_REPORT_OVERALL_RANK_BY_KEY.moderate;
+}
+
+export function isStoreReportJugglerHot(report) {
+  if (!report || typeof report !== "object" || !report.jugglerHot) {
+    return false;
+  }
+  const rank = resolveStoreReportOverallRank(report);
+  if (!rank || rank.key === "avoid" || rank.key === "paused") {
+    return false;
+  }
+  return true;
+}
+
+export function resolveStoreReportDisplayEmoji(report) {
+  const rank = resolveStoreReportOverallRank(report);
+  if (!rank) {
+    return "";
+  }
+  return isStoreReportJugglerHot(report)
+    ? `${rank.emoji}${STORE_REPORT_JUGGLER_HOT_BADGE.emoji}`
+    : rank.emoji;
 }

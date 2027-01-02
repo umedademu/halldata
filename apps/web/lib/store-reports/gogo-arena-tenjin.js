@@ -2,6 +2,8 @@ export const GOGO_ARENA_TENJIN_REPORT = {
   storeId: "store-da9b72cc95e8",
   storeName: "GOGOアリーナ天神",
   overallRank: "top",
+
+  jugglerHot: true,
   statusBadge: "専用方式反映済み",
   statusTone: "good",
   verdictBadge: "超SS級・特定日3区分（0・5・ゾロ目）＋通常日も毎日狙える天神屈指の超優良店",
