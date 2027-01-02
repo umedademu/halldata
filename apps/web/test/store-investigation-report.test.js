@@ -2322,3 +2322,107 @@ test("特定日の特性別専用タブ（案A・specialDaySections）がUI・�
   assert.equal(day8Ultra.nextSamples, "6日・6件 ※少数参考");
   assert.equal(day8Ultra.nextRank2.smallSample, true);
 });
+
+test("MJアリーナ井尻店レポートに公式X煽り4系統（サミー・山佐・ジャグラー・三共）の新規専用タブが白黒判定・1位2位実測値・RB確率・少数参考・差枚勝率ゼロで実装されている", () => {
+  const ijiri = getStoreInvestigationReport("store-7c786b894240");
+  assert.ok(ijiri);
+  assert.equal(ijiri.storeName, "MJアリーナ井尻店");
+  assert.ok(Array.isArray(ijiri.specialDaySections));
+  assert.equal(ijiri.specialDaySections.length, 4);
+
+  assert.deepEqual(
+    ijiri.specialDaySections.map((section) => [section.key, section.tabLabel]),
+    [
+      ["x-pop-sammy", "X煽り：サミー系（本物）"],
+      ["x-pop-yamasa", "X煽り：山佐系（超本物）"],
+      ["x-pop-juggler", "X煽り：ジャグ系（通常ガセ）"],
+      ["x-pop-sankyo", "X煽り：三共系（回収ガセ）"],
+    ],
+  );
+
+  // 4タブすべてで差枚・勝率・内部ロジック名が完全に排除されていること
+  const xPopSerialized = JSON.stringify(ijiri.specialDaySections);
+  assert.doesNotMatch(xPopSerialized, /差枚|勝率|[+＋\-−±]?\d[\d,]*(?:\.\d+)?枚/);
+  assert.doesNotMatch(xPopSerialized, /井尻式|mj-arena-ijiri/);
+
+  // ① サミー系（本物）
+  const sammy = ijiri.specialDaySections[0];
+  assert.match(sammy.baseColumnLabel, /26\/03\/27〜26\/12\/17/);
+  assert.match(sammy.machineRecentColumnLabel, /26\/07\/17〜26\/12\/17/);
+  assert.equal(sammy.categoryRows.length, 4);
+  assert.equal(sammy.categoryRows[0].basePayout, "103.04%");
+  assert.equal(sammy.categoryRows[0].nextPayout, "104.72%");
+  assert.equal(sammy.categoryRows[0].nextRank2.payout, "105.09%");
+  assert.equal(sammy.categoryRows[0].recentRank2.payout, "106.62%");
+  const sammyMachines = sammy.machineGroups.flatMap((g) => g.machines);
+  assert.equal(sammyMachines.length, 11);
+  const discUp = sammyMachines.find((m) => m.name === "A-SLOT+ ディスクアップ ULTRAREMIX");
+  assert.equal(discUp?.basePayout, "94.99%");
+  assert.match(discUp?.baseDetail ?? "", /RB 1\/530\.0/);
+  assert.match(discUp?.recentRank2?.detail ?? "", /RB 1\/557\.2/);
+  const initialD = sammyMachines.find((m) => m.name === "スマスロ頭文字D 2nd");
+  assert.equal(initialD?.recentPayout, "—");
+  assert.equal(initialD?.nextRank2?.smallSample, true);
+
+  // ② 山佐系（超本物）
+  const yamasa = ijiri.specialDaySections[1];
+  assert.match(yamasa.baseColumnLabel, /25\/08\/24〜26\/05\/08/);
+  assert.match(yamasa.machineRecentColumnLabel, /25\/08\/24〜26\/12\/27/);
+  assert.equal(yamasa.categoryRows.length, 3);
+  const yamasaTotal = yamasa.categoryRows.find((r) => r.isTotal);
+  assert.equal(yamasaTotal?.basePayout, "106.44%");
+  assert.equal(yamasaTotal?.nextPayout, "105.64%");
+  assert.equal(yamasaTotal?.nextRank2?.payout, "109.03%");
+  const yamasaMachines = yamasa.machineGroups.flatMap((g) => g.machines);
+  assert.equal(yamasaMachines.length, 8);
+  const monkey = yamasaMachines.find((m) => m.name === "スマスロモンキーターンV");
+  assert.equal(monkey?.basePayout, "108.86%");
+  assert.equal(monkey?.nextPayout, "113.03%");
+  assert.equal(monkey?.nextRank2?.smallSample, true);
+  assert.equal(monkey?.recentPayout, "103.86%");
+  const newPal3 = yamasaMachines.find((m) => m.name === "ニューパルサーＳＰＩＩＩ");
+  assert.match(newPal3?.baseDetail ?? "", /RB 1\/287\.0/);
+  assert.match(newPal3?.nextRank2?.detail ?? "", /RB 1\/280\.8/);
+
+  // ③ ジャグラー系（通常ガセ）
+  const juggler = ijiri.specialDaySections[2];
+  assert.match(juggler.baseColumnLabel, /26\/01\/04〜26\/12\/23/);
+  assert.match(juggler.machineRecentColumnLabel, /26\/09\/03〜26\/12\/23/);
+  assert.equal(juggler.categoryRows.length, 4);
+  assert.equal(juggler.categoryRows[0].basePayout, "100.04%");
+  assert.equal(juggler.categoryRows[0].nextPayout, "101.62%");
+  assert.equal(juggler.categoryRows[0].nextRank2.payout, "99.72%");
+  assert.equal(juggler.categoryRows[1].basePayout, "98.69%");
+  const jugMachines = juggler.machineGroups.flatMap((g) => g.machines);
+  assert.equal(jugMachines.length, 7);
+  for (const m of jugMachines) {
+    assert.match(m.baseDetail, /RB 1\//);
+    assert.match(m.nextDetail, /RB 1\//);
+    assert.match(m.recentDetail, /RB 1\//);
+    assert.match(m.nextRank2.detail, /RB 1\//);
+    assert.match(m.recentRank2.detail, /RB 1\//);
+  }
+  const gogo3 = jugMachines.find((m) => m.name === "ゴーゴージャグラー３");
+  assert.equal(gogo3?.recentPayout, "104.21%");
+  const girls = jugMachines.find((m) => m.name === "ジャグラーガールズSS");
+  assert.equal(girls?.recentPayout, "103.97%");
+
+  // ④ 三共系（回収ガセ）
+  const sankyo = ijiri.specialDaySections[3];
+  assert.match(sankyo.baseColumnLabel, /26\/01\/03〜26\/12\/23/);
+  assert.match(sankyo.machineRecentColumnLabel, /26\/01\/03〜26\/12\/27/);
+  assert.equal(sankyo.categoryRows.length, 5);
+  const sankyoTotal = sankyo.categoryRows.find((r) => r.isTotal);
+  assert.equal(sankyoTotal?.basePayout, "100.12%");
+  assert.equal(sankyoTotal?.nextPayout, "105.53%");
+  assert.equal(sankyoTotal?.nextRank2?.payout, "97.95%");
+  const sankyoMachines = sankyo.machineGroups.flatMap((g) => g.machines);
+  assert.equal(sankyoMachines.length, 10);
+  const vvv2 = sankyoMachines.find((m) => m.name === "Lパチスロ革命機ヴァルヴレイヴ2");
+  assert.equal(vvv2?.nextPayout, "121.04%");
+  assert.equal(vvv2?.nextRank2?.payout, "92.08%");
+  assert.equal(vvv2?.recentPayout, "106.87%");
+  const evaBt = sankyoMachines.find((m) => m.name === "LBパチスロ ヱヴァンゲリヲン～約束の扉～");
+  assert.match(evaBt?.baseDetail ?? "", /RB 1\/544\.4/);
+  assert.equal(evaBt?.nextRank2?.smallSample, true);
+});
