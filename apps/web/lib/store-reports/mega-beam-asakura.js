@@ -4,6 +4,7 @@ export const MEGA_BEAM_ASAKURA_REPORT = {
   "overallRank": "paused",
   "jugglerHot": false,
   "rivalLevel": "medium",
+  "minrepoAvailable": false,
   "statusBadge": "反映済み・更新停止中",
   "statusTone": "caution",
   "verdictBadge": "6・9特日3分野超強（更新停止中・再開待ち）",

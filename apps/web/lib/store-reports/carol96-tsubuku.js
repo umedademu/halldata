@@ -7,6 +7,10 @@ export const CAROL96_TSUBUKU_REPORT = {
 
 
   rivalLevel: "medium",
+
+
+
+  minrepoAvailable: true,
   statusBadge: "専用方式反映済み",
   statusTone: "good",
   verdictBadge: "SS級・6・9のつく日の主力AT＆マイV・ネオアイムが強い久留米屈指の優良マイホール",

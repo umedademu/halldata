@@ -4,6 +4,8 @@ export const TAMAYA_OHASHI_REPORT = {
   "overallRank": "strong",
   "jugglerHot": false,
   "rivalLevel": "medium",
+
+  "minrepoAvailable": true,
   "statusBadge": "専用方式反映済み",
   "statusTone": "good",
   "verdictBadge": "3分野強化×特定日反転・沖スロ完全回収",

@@ -7,6 +7,10 @@ export const ESPACE_KUKO_REPORT = {
 
 
   rivalLevel: "low",
+
+
+
+  minrepoAvailable: false,
   statusBadge: "反映済み・更新停止中",
   statusTone: "caution",
   verdictBadge: "6の日特化強（※2026/11低貸専門化・更新停止中）",

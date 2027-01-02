@@ -30,6 +30,7 @@ import {
 } from "../lib/tokyo-store-visibility";
 import {
   STORE_REPORT_JUGGLER_HOT_BADGE,
+  STORE_REPORT_MINREPO_AVAILABLE_BADGE,
   STORE_REPORT_OVERALL_RANK_OPTIONS,
   STORE_REPORT_RIVAL_LEVEL_OPTIONS,
 } from "../lib/store-reports/format-helpers";
@@ -330,6 +331,17 @@ function StoreListItem({
       {reportRankEmoji || "🍀"}
     </span>
   ) : null;
+  const minrepoMarkTitle = `${STORE_REPORT_MINREPO_AVAILABLE_BADGE.emoji} ${STORE_REPORT_MINREPO_AVAILABLE_BADGE.label}（${STORE_REPORT_MINREPO_AVAILABLE_BADGE.description}）`;
+  const minrepoMark = store?.minrepoAvailable ? (
+    <span
+      className="storeMinrepoEmoji"
+      role="img"
+      aria-label={`${STORE_REPORT_MINREPO_AVAILABLE_BADGE.emoji} ${STORE_REPORT_MINREPO_AVAILABLE_BADGE.label}`}
+      title={minrepoMarkTitle}
+    >
+      {STORE_REPORT_MINREPO_AVAILABLE_BADGE.emoji}
+    </span>
+  ) : null;
 
   return (
     <div className={className}>
@@ -345,6 +357,7 @@ function StoreListItem({
             <span className="storeRowName">
               {store.storeName}
               {reportMark}
+              {minrepoMark}
             </span>
             <span className="storeRowMeta">{normalizedMetaText}</span>
           </>
@@ -352,6 +365,7 @@ function StoreListItem({
           <>
             {store.storeName}
             {reportMark}
+            {minrepoMark}
           </>
         )}
       </Link>
@@ -809,6 +823,14 @@ export function StoreDirectory({ completeStores, pendingStores }) {
                 <span>{option.label}</span>
               </span>
             ))}
+            <span className="storeReportRankLegendHeading">取得元</span>
+            <span
+              className="storeReportRankLegendItem"
+              title={STORE_REPORT_MINREPO_AVAILABLE_BADGE.description}
+            >
+              <span aria-hidden="true">{STORE_REPORT_MINREPO_AVAILABLE_BADGE.emoji}</span>
+              <span>{STORE_REPORT_MINREPO_AVAILABLE_BADGE.label}</span>
+            </span>
           </p>
           <div className="storeDirectoryControlRow">
             <label className="storeRegionControlField storeDirectoryRegionOrderField">

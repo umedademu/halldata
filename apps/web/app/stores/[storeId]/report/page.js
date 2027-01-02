@@ -9,9 +9,11 @@ import { isHuntScoreTargetStore } from "../../../../lib/hunt-score";
 import {
   getStoreInvestigationReport,
   isStoreReportJugglerHot,
+  isStoreReportMinrepoAvailable,
   resolveStoreReportOverallRank,
   resolveStoreReportRivalLevel,
   STORE_REPORT_JUGGLER_HOT_BADGE,
+  STORE_REPORT_MINREPO_AVAILABLE_BADGE,
 } from "../../../../lib/store-reports";
 
 export const dynamic = "force-dynamic";
@@ -70,6 +72,7 @@ export default async function StoreReportPage({ params }) {
   const overallRank = resolveStoreReportOverallRank(report);
   const jugglerHot = isStoreReportJugglerHot(report);
   const rivalLevel = resolveStoreReportRivalLevel(report);
+  const minrepoAvailable = isStoreReportMinrepoAvailable(report);
   const hasHuntScoreAnalysis = isHuntScoreTargetStore(store.storeName);
 
   return (
@@ -108,6 +111,15 @@ export default async function StoreReportPage({ params }) {
                 title={rivalLevel.description}
               >
                 {rivalLevel.emoji} {rivalLevel.label}
+              </span>
+            ) : null}
+            {minrepoAvailable ? (
+              <span
+                className="storeReportPill storeReportPillGood"
+                title={STORE_REPORT_MINREPO_AVAILABLE_BADGE.description}
+              >
+                {STORE_REPORT_MINREPO_AVAILABLE_BADGE.emoji}{" "}
+                {STORE_REPORT_MINREPO_AVAILABLE_BADGE.label}
               </span>
             ) : null}
             {report?.statusBadge ? (

@@ -7,6 +7,10 @@ export const MJ_ARENA_ITAZUKE_REPORT = {
 
 
   rivalLevel: "low",
+
+
+
+  minrepoAvailable: true,
   statusBadge: "専用方式反映済み",
   statusTone: "good",
   verdictBadge: "5の日ジャグ・2/7の日AT超強",

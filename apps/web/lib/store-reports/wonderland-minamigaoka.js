@@ -7,6 +7,10 @@ export const WONDERLAND_MINAMIGAOKA_REPORT = {
 
 
   rivalLevel: "low",
+
+
+
+  minrepoAvailable: true,
   statusBadge: "専用方式反映済み",
   statusTone: "good",
   verdictBadge: "特定日AT最強・マイV毎日戦える",

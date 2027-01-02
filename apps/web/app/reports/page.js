@@ -3,11 +3,13 @@ import Link from "next/link";
 import { StoreReportsDirectory } from "../../components/store-reports-directory";
 import {
   isStoreReportJugglerHot,
+  isStoreReportMinrepoAvailable,
   listStoreInvestigationReports,
   resolveStoreReportDisplayEmoji,
   resolveStoreReportOverallRank,
   resolveStoreReportRivalLevel,
   STORE_REPORT_JUGGLER_HOT_BADGE,
+  STORE_REPORT_MINREPO_AVAILABLE_BADGE,
   STORE_REPORT_OVERALL_RANK_OPTIONS,
   STORE_REPORT_RIVAL_LEVEL_OPTIONS,
 } from "../../lib/store-reports";
@@ -50,6 +52,7 @@ export default function ReportsIndexPage() {
     const overallRank = resolveStoreReportOverallRank(report);
     const jugglerHot = isStoreReportJugglerHot(report);
     const rivalLevel = resolveStoreReportRivalLevel(report);
+    const minrepoAvailable = isStoreReportMinrepoAvailable(report);
     return {
       storeId: report.storeId,
       storeName: report.storeName,
@@ -57,6 +60,7 @@ export default function ReportsIndexPage() {
       overallRankEmoji: overallRank?.emoji ?? "",
       displayEmoji: resolveStoreReportDisplayEmoji(report),
       jugglerHot,
+      minrepoAvailable,
       rivalLevelKey: rivalLevel?.key ?? "",
       rivalLevelEmoji: rivalLevel?.emoji ?? "",
       rivalLevelLabel: rivalLevel?.label ?? "",
@@ -81,6 +85,7 @@ export default function ReportsIndexPage() {
   const rankCountMap = new Map();
   const rivalCountMap = new Map();
   let jugglerHotCount = 0;
+  let minrepoAvailableCount = 0;
   for (const item of items) {
     countMap.set(item.statusBadge, (countMap.get(item.statusBadge) ?? 0) + 1);
     if (item.overallRankKey) {
@@ -91,6 +96,9 @@ export default function ReportsIndexPage() {
     }
     if (item.jugglerHot) {
       jugglerHotCount += 1;
+    }
+    if (item.minrepoAvailable) {
+      minrepoAvailableCount += 1;
     }
   }
 
@@ -136,6 +144,10 @@ export default function ReportsIndexPage() {
         jugglerHotBadge={{
           ...STORE_REPORT_JUGGLER_HOT_BADGE,
           count: jugglerHotCount,
+        }}
+        minrepoBadge={{
+          ...STORE_REPORT_MINREPO_AVAILABLE_BADGE,
+          count: minrepoAvailableCount,
         }}
       />
     </main>

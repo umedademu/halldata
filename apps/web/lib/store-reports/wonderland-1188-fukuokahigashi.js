@@ -7,6 +7,10 @@ export const WONDERLAND_1188_FUKUOKAHIGASHI_REPORT = {
 
 
   rivalLevel: "high",
+
+
+
+  minrepoAvailable: true,
   statusBadge: "専用方式反映済み",
   statusTone: "good",
   verdictBadge: "超SS級・AT超特化＆8/1系2系統役割分担の優良店",

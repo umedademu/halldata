@@ -7,6 +7,10 @@ export const HINODE_ONOJO_REPORT = {
 
 
   rivalLevel: "medium",
+
+
+
+  minrepoAvailable: true,
   statusBadge: "専用方式反映済み",
   statusTone: "good",
   verdictBadge: "通常日主戦・月末29〜31日最強",

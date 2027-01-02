@@ -7,6 +7,10 @@ export const BEAM_HIKARI_REPORT = {
 
 
   rivalLevel: "medium",
+
+
+
+  minrepoAvailable: false,
   statusBadge: "専用方式反映済み",
   statusTone: "good",
   verdictBadge: "ジャグ毎日超強・AT特定日専用",

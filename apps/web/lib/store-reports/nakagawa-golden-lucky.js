@@ -7,6 +7,10 @@ export const NAKAGAWA_GOLDEN_LUCKY_REPORT = {
 
 
   rivalLevel: "low",
+
+
+
+  minrepoAvailable: true,
   statusBadge: "専用方式反映済み",
   statusTone: "good",
   verdictBadge: "沖ドキGOLD・主力AT長期据え置き超強",

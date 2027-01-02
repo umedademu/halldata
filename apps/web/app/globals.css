@@ -3816,6 +3816,16 @@ a {
   vertical-align: -0.04em;
 }
 
+.storeMinrepoEmoji {
+  display: inline-block;
+  margin-left: 0.35em;
+  font-size: 0.9em;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  vertical-align: -0.04em;
+}
+
 .storeReportRankLegend {
   display: flex;
   flex-wrap: wrap;

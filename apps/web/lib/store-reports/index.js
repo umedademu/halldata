@@ -41,10 +41,12 @@ import { WONDERLAND_SUE_REPORT } from "./wonderland-sue.js";
 
 import {
   isStoreReportJugglerHot,
+  isStoreReportMinrepoAvailable,
   resolveStoreReportDisplayEmoji,
   resolveStoreReportOverallRank,
   resolveStoreReportRivalLevel,
   STORE_REPORT_JUGGLER_HOT_BADGE,
+  STORE_REPORT_MINREPO_AVAILABLE_BADGE,
 } from "./format-helpers.js";
 
 export {
@@ -53,13 +55,17 @@ export {
   hasExtractablePrimaryPayout,
   hasMechanicalPayoutMetric,
   isJugglerReportLabel,
+  isMinrepoStoreUrl,
   isStoreReportJugglerHot,
+  isStoreReportMinrepoAvailable,
   parseRbDenominator,
   resolveMachineReportGrade,
+  resolveStoreMinrepoAvailability,
   resolveStoreReportDisplayEmoji,
   resolveStoreReportOverallRank,
   resolveStoreReportRivalLevel,
   STORE_REPORT_JUGGLER_HOT_BADGE,
+  STORE_REPORT_MINREPO_AVAILABLE_BADGE,
   STORE_REPORT_OVERALL_RANK_BY_KEY,
   STORE_REPORT_OVERALL_RANK_OPTIONS,
   STORE_REPORT_RIVAL_LEVEL_BY_KEY,
@@ -241,6 +247,7 @@ export function getStoreInvestigationReportBadges(storeOrIdentity) {
   }
   const jugglerHot = isStoreReportJugglerHot(report);
   const rivalLevel = resolveStoreReportRivalLevel(report);
+  const minrepoAvailable = isStoreReportMinrepoAvailable(report);
   return {
     ...rank,
     jugglerHot,
@@ -252,6 +259,10 @@ export function getStoreInvestigationReportBadges(storeOrIdentity) {
     rivalLevelLabel: rivalLevel?.label ?? "",
     rivalLevelDescription: rivalLevel?.description ?? "",
     rivalLevelTone: rivalLevel?.tone ?? "neutral",
+    minrepoAvailable,
+    minrepoEmoji: minrepoAvailable ? STORE_REPORT_MINREPO_AVAILABLE_BADGE.emoji : "",
+    minrepoLabel: minrepoAvailable ? STORE_REPORT_MINREPO_AVAILABLE_BADGE.label : "",
+    minrepoDescription: minrepoAvailable ? STORE_REPORT_MINREPO_AVAILABLE_BADGE.description : "",
     displayEmoji: resolveStoreReportDisplayEmoji(report),
   };
 }

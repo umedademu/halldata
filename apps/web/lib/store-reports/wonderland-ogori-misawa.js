@@ -7,6 +7,10 @@ export const WONDERLAND_OGORI_MISAWA_REPORT = {
 
 
   rivalLevel: "low",
+
+
+
+  minrepoAvailable: true,
   statusBadge: "専用方式反映済み",
   statusTone: "good",
   verdictBadge: "超穴場・ジャグ＆5・1末尾一致が強力",

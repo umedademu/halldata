@@ -7,6 +7,10 @@ export const WONDERLAND_HYAKUNEBASHI_REPORT = {
 
 
   rivalLevel: "medium",
+
+
+
+  minrepoAvailable: true,
   statusBadge: "専用方式反映済み",
   statusTone: "good",
   verdictBadge: "特定日超強・通常日も戦える",

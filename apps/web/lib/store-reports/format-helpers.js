@@ -497,6 +497,12 @@ export const STORE_REPORT_RIVAL_LEVEL_BY_KEY = Object.freeze(
   Object.fromEntries(STORE_REPORT_RIVAL_LEVEL_OPTIONS.map((option) => [option.key, option])),
 );
 
+export const STORE_REPORT_MINREPO_AVAILABLE_BADGE = Object.freeze({
+  emoji: "Ⓜ️",
+  label: "みんレポ取得可",
+  description: "みんレポで最新データを継続取得できる店舗",
+});
+
 export function resolveStoreReportOverallRank(report) {
   if (!report || typeof report !== "object") {
     return null;
@@ -548,6 +554,48 @@ export function resolveStoreReportRivalLevel(report) {
     return STORE_REPORT_RIVAL_LEVEL_BY_KEY[explicitKey];
   }
   return null;
+}
+
+export function isStoreReportMinrepoAvailable(report) {
+  if (!report || typeof report !== "object") {
+    return false;
+  }
+  return Boolean(report.minrepoAvailable);
+}
+
+export function isMinrepoStoreUrl(storeUrl) {
+  return /^https?:\/\/(?:www\.)?min-repo\.com(?:\/|$)/i.test(String(storeUrl ?? "").trim());
+}
+
+function parseIsoDateUtcMs(dateText) {
+  const match = String(dateText ?? "")
+    .trim()
+    .match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!match) {
+    return Number.NaN;
+  }
+  return Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+}
+
+export function resolveStoreMinrepoAvailability(
+  store,
+  reportBadges = null,
+  referenceLatestDate = "",
+  freshWindowDays = 14,
+) {
+  if (reportBadges && typeof reportBadges === "object") {
+    return Boolean(reportBadges.minrepoAvailable);
+  }
+  if (!isMinrepoStoreUrl(store?.storeUrl)) {
+    return false;
+  }
+  const storeMs = parseIsoDateUtcMs(store?.latestDate);
+  const refMs = parseIsoDateUtcMs(referenceLatestDate);
+  if (!Number.isFinite(storeMs) || !Number.isFinite(refMs)) {
+    return false;
+  }
+  const diffDays = (refMs - storeMs) / 86_400_000;
+  return diffDays >= -1 && diffDays <= freshWindowDays;
 }
 
 export function resolveStoreReportDisplayEmoji(report) {

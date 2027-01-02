@@ -10,13 +10,17 @@ import {
   hasExtractablePrimaryPayout as hasExtractablePrimaryPayoutFromHelpers,
   hasMechanicalPayoutMetric as hasMechanicalPayoutMetricFromHelpers,
   isJugglerReportLabel as isJugglerReportLabelFromHelpers,
+  isMinrepoStoreUrl as isMinrepoStoreUrlFromHelpers,
   isStoreReportJugglerHot as isStoreReportJugglerHotFromHelpers,
+  isStoreReportMinrepoAvailable as isStoreReportMinrepoAvailableFromHelpers,
   parseRbDenominator as parseRbDenominatorFromHelpers,
   resolveMachineReportGrade as resolveMachineReportGradeFromHelpers,
+  resolveStoreMinrepoAvailability as resolveStoreMinrepoAvailabilityFromHelpers,
   resolveStoreReportDisplayEmoji as resolveStoreReportDisplayEmojiFromHelpers,
   resolveStoreReportOverallRank as resolveStoreReportOverallRankFromHelpers,
   resolveStoreReportRivalLevel as resolveStoreReportRivalLevelFromHelpers,
   STORE_REPORT_JUGGLER_HOT_BADGE as STORE_REPORT_JUGGLER_HOT_BADGE_FROM_HELPERS,
+  STORE_REPORT_MINREPO_AVAILABLE_BADGE as STORE_REPORT_MINREPO_AVAILABLE_BADGE_FROM_HELPERS,
   STORE_REPORT_OVERALL_RANK_BY_KEY as STORE_REPORT_OVERALL_RANK_BY_KEY_FROM_HELPERS,
   STORE_REPORT_OVERALL_RANK_OPTIONS as STORE_REPORT_OVERALL_RANK_OPTIONS_FROM_HELPERS,
   STORE_REPORT_RIVAL_LEVEL_BY_KEY as STORE_REPORT_RIVAL_LEVEL_BY_KEY_FROM_HELPERS,
@@ -33,14 +37,18 @@ import {
   hasMechanicalPayoutMetric,
   hasStoreInvestigationReport,
   isJugglerReportLabel,
+  isMinrepoStoreUrl,
   isStoreReportJugglerHot,
+  isStoreReportMinrepoAvailable,
   listStoreInvestigationReports,
   parseRbDenominator,
   resolveMachineReportGrade,
+  resolveStoreMinrepoAvailability,
   resolveStoreReportDisplayEmoji,
   resolveStoreReportOverallRank,
   resolveStoreReportRivalLevel,
   STORE_REPORT_JUGGLER_HOT_BADGE,
+  STORE_REPORT_MINREPO_AVAILABLE_BADGE,
   STORE_REPORT_OVERALL_RANK_BY_KEY,
   STORE_REPORT_OVERALL_RANK_OPTIONS,
   STORE_REPORT_RIVAL_LEVEL_BY_KEY,
@@ -441,6 +449,13 @@ test("クライアントコンポーネントは format-helpers のみ参照し�
   assert.equal(resolveStoreReportRivalLevel, resolveStoreReportRivalLevelFromHelpers);
   assert.equal(STORE_REPORT_RIVAL_LEVEL_OPTIONS, STORE_REPORT_RIVAL_LEVEL_OPTIONS_FROM_HELPERS);
   assert.equal(STORE_REPORT_RIVAL_LEVEL_BY_KEY, STORE_REPORT_RIVAL_LEVEL_BY_KEY_FROM_HELPERS);
+  assert.equal(
+    STORE_REPORT_MINREPO_AVAILABLE_BADGE,
+    STORE_REPORT_MINREPO_AVAILABLE_BADGE_FROM_HELPERS,
+  );
+  assert.equal(isStoreReportMinrepoAvailable, isStoreReportMinrepoAvailableFromHelpers);
+  assert.equal(isMinrepoStoreUrl, isMinrepoStoreUrlFromHelpers);
+  assert.equal(resolveStoreMinrepoAvailability, resolveStoreMinrepoAvailabilityFromHelpers);
   assert.equal(stripDiffAndWinRateFromTableText, stripDiffAndWinRateFromTableTextFromHelpers);
 });
 
@@ -1911,7 +1926,7 @@ test("全33店舗レポートの「朝の抽選・並び人数目安」等に未
   assert.match(morningCard.highlight, /最大約700人前後/);
 });
 
-test("全39店舗レポートに5種の総評ランク絵文字（🌈🔥🍀💀⏳）・ジャグラー熱い🤡・ライバル多さ3段階（🐢🐇🦁）が正しく設定され、各画面で表示される", () => {
+test("全39店舗レポートに5種の総評ランク絵文字（🌈🔥🍀💀⏳）・ジャグラー熱い🤡・ライバル多さ3段階（🐢🐇🦁）・みんレポ取得可Ⓜ️が正しく設定され、各画面で表示される", () => {
   assert.deepEqual(
     STORE_REPORT_OVERALL_RANK_OPTIONS.map((option) => [option.key, option.emoji]),
     [
@@ -1931,12 +1946,14 @@ test("全39店舗レポートに5種の総評ランク絵文字（🌈🔥🍀�
       ["high", "🦁"],
     ],
   );
+  assert.equal(STORE_REPORT_MINREPO_AVAILABLE_BADGE.emoji, "Ⓜ️");
 
   const countByRank = new Map();
   const countByRival = new Map();
   let jugglerHotCount = 0;
   let topJugglerHotCount = 0;
   let strongJugglerHotCount = 0;
+  let minrepoAvailableCount = 0;
 
   for (const report of listStoreInvestigationReports()) {
     const label = `${report.storeName}(${report.storeId})`;
@@ -1953,21 +1970,30 @@ test("全39店舗レポートに5種の総評ランク絵文字（🌈🔥🍀�
       report.rivalLevel && STORE_REPORT_RIVAL_LEVEL_BY_KEY[report.rivalLevel],
       `${label}: 明示的な rivalLevel (low/medium/high) が設定されていること`,
     );
+    assert.equal(
+      typeof report.minrepoAvailable,
+      "boolean",
+      `${label}: 明示的な minrepoAvailable (true/false) が設定されていること`,
+    );
 
     const resolved = resolveStoreReportOverallRank(report);
     const rival = resolveStoreReportRivalLevel(report);
+    const minrepo = isStoreReportMinrepoAvailable(report);
     const viaLookup = getStoreInvestigationReportRank({ id: report.storeId });
     const badges = getStoreInvestigationReportBadges({ id: report.storeId });
     assert.equal(resolved, viaLookup, `${label}: ID参照で同じ総評ランクが返ること`);
     assert.equal(resolved.key, report.overallRank);
     assert.equal(rival.key, report.rivalLevel);
+    assert.equal(minrepo, report.minrepoAvailable);
 
     if (report.statusBadge === "見送り推奨") {
       assert.equal(resolved.key, "avoid", `${label}: 見送り推奨は💀であること`);
       assert.equal(report.jugglerHot, false, `${label}: 見送り推奨に🤡は付けないこと`);
+      assert.equal(report.minrepoAvailable, false, `${label}: 更新停止中の見送り店にⓂ️は付けないこと`);
     } else if (/更新停止|更新待ち/.test(report.statusBadge)) {
       assert.equal(resolved.key, "paused", `${label}: 更新停止・更新待ちは⏳であること`);
       assert.equal(report.jugglerHot, false, `${label}: 更新停止・更新待ちに🤡は付けないこと`);
+      assert.equal(report.minrepoAvailable, false, `${label}: 更新停止・更新待ちにⓂ️は付けないこと`);
     } else {
       assert.ok(
         ["top", "strong", "moderate"].includes(resolved.key),
@@ -1987,6 +2013,8 @@ test("全39店舗レポートに5種の総評ランク絵文字（🌈🔥🍀�
     assert.equal(badges.jugglerHot, isHot);
     assert.equal(badges.rivalLevelKey, rival.key);
     assert.equal(badges.rivalLevelEmoji, rival.emoji);
+    assert.equal(badges.minrepoAvailable, minrepo);
+    assert.equal(badges.minrepoEmoji, minrepo ? "Ⓜ️" : "");
 
     if (isHot) {
       jugglerHotCount += 1;
@@ -1995,6 +2023,9 @@ test("全39店舗レポートに5種の総評ランク絵文字（🌈🔥🍀�
       } else if (resolved.key === "strong") {
         strongJugglerHotCount += 1;
       }
+    }
+    if (minrepo) {
+      minrepoAvailableCount += 1;
     }
 
     countByRank.set(resolved.key, (countByRank.get(resolved.key) ?? 0) + 1);
@@ -2012,16 +2043,56 @@ test("全39店舗レポートに5種の総評ランク絵文字（🌈🔥🍀�
   assert.equal(countByRival.get("low"), 13);
   assert.equal(countByRival.get("medium"), 14);
   assert.equal(countByRival.get("high"), 12);
+  assert.equal(minrepoAvailableCount, 30);
   assert.equal(getStoreInvestigationReportRank({ id: "store-unregistered" }), null);
   assert.equal(getStoreInvestigationReportBadges({ id: "store-unregistered" }), null);
 
-  // 代表店舗の絵文字組み合わせ確認（🌈🤡🐢・🌈🤡🦁・🔥🤡🐇・🌈🦁・🔥🐢・🍀🐢）
+  // 代表店舗の絵文字組み合わせ確認（🌈🤡🐢・🌈🤡🦁・🔥🤡🐇・🌈🦁・🔥🐢・🍀🐢 + Ⓜ️有無）
   assert.equal(getStoreInvestigationReportBadges("store-04bd5fb6c633").displayEmoji, "🌈🤡🐢");
+  assert.equal(getStoreInvestigationReportBadges("store-04bd5fb6c633").minrepoAvailable, true);
   assert.equal(getStoreInvestigationReportBadges("store-98040575ede7").displayEmoji, "🌈🤡🦁");
+  assert.equal(getStoreInvestigationReportBadges("store-98040575ede7").minrepoAvailable, true);
   assert.equal(getStoreInvestigationReportBadges("store-dcf4251c5115").displayEmoji, "🔥🤡🐇");
+  assert.equal(getStoreInvestigationReportBadges("store-dcf4251c5115").minrepoAvailable, false);
   assert.equal(getStoreInvestigationReportBadges("store-0026a641ead1").displayEmoji, "🌈🦁");
+  assert.equal(getStoreInvestigationReportBadges("store-0026a641ead1").minrepoAvailable, true);
   assert.equal(getStoreInvestigationReportBadges("store-065aa3087019").displayEmoji, "🔥🐢");
+  assert.equal(getStoreInvestigationReportBadges("store-065aa3087019").minrepoAvailable, true);
   assert.equal(getStoreInvestigationReportBadges("store-75ed16b7ffe9").displayEmoji, "🍀🐢");
+  assert.equal(getStoreInvestigationReportBadges("store-75ed16b7ffe9").minrepoAvailable, true);
+  // 未調査店舗のフォールバック判定（直近14日以内のみんレポURLのみtrue、古い未更新や停止済みレポートはfalse）
+  assert.equal(
+    resolveStoreMinrepoAvailability(
+      { storeUrl: "https://min-repo.com/tag/sample/", latestDate: "2027-01-01" },
+      null,
+      "2027-01-01",
+    ),
+    true,
+  );
+  assert.equal(
+    resolveStoreMinrepoAvailability(
+      { storeUrl: "https://min-repo.com/tag/sample/", latestDate: "2026-06-20" },
+      null,
+      "2027-01-01",
+    ),
+    false,
+  );
+  assert.equal(
+    resolveStoreMinrepoAvailability(
+      { storeUrl: "https://www.slorepo.com/hall/2397/", latestDate: "2027-01-01" },
+      null,
+      "2027-01-01",
+    ),
+    false,
+  );
+  assert.equal(
+    resolveStoreMinrepoAvailability(
+      { storeUrl: "https://min-repo.com/tag/beam-by-hikari/", latestDate: "2027-01-01" },
+      { minrepoAvailable: false },
+      "2027-01-01",
+    ),
+    false,
+  );
   // 見送り・更新停止は jugglerHot が立っていても🤡を出さない防御確認
   assert.equal(isStoreReportJugglerHot({ overallRank: "avoid", jugglerHot: true }), false);
   assert.equal(isStoreReportJugglerHot({ overallRank: "paused", jugglerHot: true }), false);
@@ -2039,12 +2110,16 @@ test("全39店舗レポートに5種の総評ランク絵文字（🌈🔥🍀�
   assert.match(storeDirectorySource, /STORE_REPORT_OVERALL_RANK_OPTIONS/);
   assert.match(storeDirectorySource, /STORE_REPORT_JUGGLER_HOT_BADGE/);
   assert.match(storeDirectorySource, /STORE_REPORT_RIVAL_LEVEL_OPTIONS/);
+  assert.match(storeDirectorySource, /STORE_REPORT_MINREPO_AVAILABLE_BADGE/);
+  assert.match(storeDirectorySource, /storeMinrepoEmoji/);
 
   const homePageSource = fs.readFileSync(path.join(WEB_ROOT, "app", "page.js"), "utf8");
   assert.match(homePageSource, /getStoreInvestigationReportBadges/);
+  assert.match(homePageSource, /resolveStoreMinrepoAvailability/);
   assert.match(homePageSource, /reportRankEmoji/);
   assert.match(homePageSource, /reportJugglerHot/);
   assert.match(homePageSource, /reportRivalLevelEmoji/);
+  assert.match(homePageSource, /minrepoAvailable/);
 
   const reportsPageSource = fs.readFileSync(
     path.join(WEB_ROOT, "app", "reports", "page.js"),
@@ -2052,17 +2127,21 @@ test("全39店舗レポートに5種の総評ランク絵文字（🌈🔥🍀�
   );
   assert.match(reportsPageSource, /STORE_REPORT_JUGGLER_HOT_BADGE/);
   assert.match(reportsPageSource, /STORE_REPORT_RIVAL_LEVEL_OPTIONS/);
+  assert.match(reportsPageSource, /STORE_REPORT_MINREPO_AVAILABLE_BADGE/);
   assert.match(reportsPageSource, /resolveStoreReportDisplayEmoji/);
   assert.match(reportsPageSource, /resolveStoreReportRivalLevel/);
+  assert.match(reportsPageSource, /isStoreReportMinrepoAvailable/);
 
   const reportsDirectorySource = fs.readFileSync(
     path.join(WEB_ROOT, "components", "store-reports-directory.js"),
     "utf8",
   );
   assert.match(reportsDirectorySource, /jugglerHotBadge/);
+  assert.match(reportsDirectorySource, /minrepoBadge/);
   assert.match(reportsDirectorySource, /rivalCounts/);
   assert.match(reportsDirectorySource, /displayEmoji/);
   assert.match(reportsDirectorySource, /jugglerHotOnly/);
+  assert.match(reportsDirectorySource, /minrepoOnly/);
   assert.match(reportsDirectorySource, /selectedRival/);
   assert.doesNotMatch(reportsDirectorySource, /from\s+["']\.\.\/lib\/store-reports/);
 
@@ -2072,7 +2151,9 @@ test("全39店舗レポートに5種の総評ランク絵文字（🌈🔥🍀�
   );
   assert.match(reportDetailPageSource, /isStoreReportJugglerHot/);
   assert.match(reportDetailPageSource, /resolveStoreReportRivalLevel/);
+  assert.match(reportDetailPageSource, /isStoreReportMinrepoAvailable/);
   assert.match(reportDetailPageSource, /STORE_REPORT_JUGGLER_HOT_BADGE/);
+  assert.match(reportDetailPageSource, /STORE_REPORT_MINREPO_AVAILABLE_BADGE/);
 });
 
 test("メガビーム朝倉999の直近3か月欄は実差枚最終3か月（26/04/21〜26/07/20）の1位・2位機械割へ統一され、勝率表示が残っていない", () => {

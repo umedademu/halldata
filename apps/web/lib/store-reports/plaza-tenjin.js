@@ -7,6 +7,10 @@ export const PLAZA_TENJIN_REPORT = {
 
 
   rivalLevel: "medium",
+
+
+
+  minrepoAvailable: true,
   statusBadge: "専用方式反映済み",
   statusTone: "good",
   verdictBadge: "超SS級・特定日4区分＋通常日も毎日狙える天神屈指の超優良店",

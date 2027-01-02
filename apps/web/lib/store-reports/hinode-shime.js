@@ -7,6 +7,10 @@ export const HINODE_SHIME_REPORT = {
 
 
   rivalLevel: "low",
+
+
+
+  minrepoAvailable: true,
   statusBadge: "専用方式反映済み",
   statusTone: "good",
   verdictBadge: "月末・店休明け強／沖ドキ・AT毎日戦える",

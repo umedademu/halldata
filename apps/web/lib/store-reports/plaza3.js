@@ -7,6 +7,10 @@ export const PLAZA3_REPORT = {
 
 
   rivalLevel: "high",
+
+
+
+  minrepoAvailable: true,
   statusBadge: "専用方式反映済み",
   statusTone: "good",
   verdictBadge: "4分野すべて超強・毎日戦える万能優良店",

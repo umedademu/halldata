@@ -7,6 +7,10 @@ export const MJ_ARENA_IJIRI_REPORT = {
 
 
   rivalLevel: "medium",
+
+
+
+  minrepoAvailable: true,
   statusBadge: "専用方式反映済み",
   statusTone: "good",
   verdictBadge: "1・5特定日超強＆主力AT毎日最強格",

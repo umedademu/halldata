@@ -30,11 +30,13 @@ export function StoreReportsDirectory({
   rankCounts = [],
   rivalCounts = [],
   jugglerHotBadge = null,
+  minrepoBadge = null,
 }) {
   const [selectedStatus, setSelectedStatus] = useState(STATUS_FILTER_ALL);
   const [selectedRank, setSelectedRank] = useState(RANK_FILTER_ALL);
   const [selectedRival, setSelectedRival] = useState(RIVAL_FILTER_ALL);
   const [jugglerHotOnly, setJugglerHotOnly] = useState(false);
+  const [minrepoOnly, setMinrepoOnly] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
 
   const hotEmoji = jugglerHotBadge?.emoji || "🤡";
@@ -42,6 +44,12 @@ export function StoreReportsDirectory({
   const hotDescription =
     jugglerHotBadge?.description || "ジャグラー分野の成績・配分が特に強い店舗";
   const jugglerHotCount = Number(jugglerHotBadge?.count ?? 0);
+
+  const minrepoEmoji = minrepoBadge?.emoji || "Ⓜ️";
+  const minrepoLabel = minrepoBadge?.label || "みんレポ取得可";
+  const minrepoDescription =
+    minrepoBadge?.description || "みんレポで最新データを継続取得できる店舗";
+  const minrepoAvailableCount = Number(minrepoBadge?.count ?? 0);
 
   const filteredItems = useMemo(() => {
     const query = normalizeQuery(searchQuery);
@@ -58,6 +66,9 @@ export function StoreReportsDirectory({
       if (jugglerHotOnly && !item.jugglerHot) {
         return false;
       }
+      if (minrepoOnly && !item.minrepoAvailable) {
+        return false;
+      }
       if (!query) {
         return true;
       }
@@ -69,6 +80,7 @@ export function StoreReportsDirectory({
           item.overallRankLabel,
           item.overallRankShortLabel,
           item.jugglerHot ? `${hotEmoji} ${hotLabel}` : "",
+          item.minrepoAvailable ? `${minrepoEmoji} ${minrepoLabel} みんレポ` : "",
           item.rivalLevelEmoji,
           item.rivalLevelLabel,
           item.areaLabel,
@@ -84,6 +96,9 @@ export function StoreReportsDirectory({
     hotLabel,
     items,
     jugglerHotOnly,
+    minrepoEmoji,
+    minrepoLabel,
+    minrepoOnly,
     searchQuery,
     selectedRank,
     selectedRival,
@@ -149,6 +164,17 @@ export function StoreReportsDirectory({
               onClick={() => setJugglerHotOnly((prev) => !prev)}
             >
               {hotEmoji} {hotLabel}（{jugglerHotCount}）
+            </button>
+          ) : null}
+          {minrepoAvailableCount > 0 ? (
+            <button
+              type="button"
+              aria-pressed={minrepoOnly}
+              title={minrepoDescription}
+              className={`storeReportTabButton ${minrepoOnly ? "storeReportTabButtonActive" : ""}`}
+              onClick={() => setMinrepoOnly((prev) => !prev)}
+            >
+              {minrepoEmoji} {minrepoLabel}（{minrepoAvailableCount}）
             </button>
           ) : null}
         </div>
@@ -240,6 +266,16 @@ export function StoreReportsDirectory({
                           {item.displayEmoji || item.overallRankEmoji}
                         </span>
                       ) : null}
+                      {item.minrepoAvailable ? (
+                        <span
+                          className="storeMinrepoEmoji"
+                          role="img"
+                          aria-label={`${minrepoEmoji} ${minrepoLabel}`}
+                          title={`${minrepoEmoji} ${minrepoLabel}（${minrepoDescription}）`}
+                        >
+                          {minrepoEmoji}
+                        </span>
+                      ) : null}
                     </span>
                     {item.distanceLabel ? (
                       <span className="reportsDirectoryDistance">{item.distanceLabel}</span>
@@ -271,6 +307,11 @@ export function StoreReportsDirectory({
                       title={item.rivalLevelDescription}
                     >
                       {item.rivalLevelEmoji} {item.rivalLevelLabel}
+                    </span>
+                  ) : null}
+                  {item.minrepoAvailable ? (
+                    <span className="storeReportPill storeReportPillGood" title={minrepoDescription}>
+                      {minrepoEmoji} {minrepoLabel}
                     </span>
                   ) : null}
                   <span

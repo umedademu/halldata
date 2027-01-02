@@ -1,6 +1,9 @@
 import { StoreDirectory } from "../components/store-directory";
 import { getStoreList } from "../lib/data";
-import { getStoreInvestigationReportBadges } from "../lib/store-reports";
+import {
+  getStoreInvestigationReportBadges,
+  resolveStoreMinrepoAvailability,
+} from "../lib/store-reports";
 
 export const dynamic = "force-dynamic";
 export const metadata = {
@@ -29,10 +32,19 @@ export default async function StoresPage({ searchParams }) {
     const resolvedSearchParams = searchParams ? await searchParams : {};
     const registrationNotice = buildRegistrationNotice(resolvedSearchParams);
     const stores = await getStoreList();
+    const referenceLatestDate = stores.reduce((latest, store) => {
+      const candidate = String(store?.latestDate ?? "").trim();
+      return candidate > latest ? candidate : latest;
+    }, "");
     const completeStores = stores
       .filter((store) => !store.isPendingRegistration)
       .map((store) => {
         const reportBadges = getStoreInvestigationReportBadges(store);
+        const minrepoAvailable = resolveStoreMinrepoAvailability(
+          store,
+          reportBadges,
+          referenceLatestDate,
+        );
         return {
           ...store,
           hasInvestigationReport: Boolean(reportBadges),
@@ -43,6 +55,7 @@ export default async function StoresPage({ searchParams }) {
           reportJugglerHot: Boolean(reportBadges?.jugglerHot),
           reportRivalLevelEmoji: reportBadges?.rivalLevelEmoji ?? "",
           reportRivalLevelLabel: reportBadges?.rivalLevelLabel ?? "",
+          minrepoAvailable,
         };
       });
     const pendingStores = stores.filter((store) => store.isPendingRegistration);

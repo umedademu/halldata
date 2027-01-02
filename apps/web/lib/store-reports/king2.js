@@ -7,6 +7,10 @@ export const KING2_REPORT = {
 
 
   rivalLevel: "low",
+
+
+
+  minrepoAvailable: false,
   statusBadge: "見送り推奨",
   statusTone: "caution",
   verdictBadge: "9か月空白・実差枚0日・通常日全回収",

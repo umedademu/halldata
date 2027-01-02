@@ -7,6 +7,10 @@ export const APARK_YAKATABARU_REPORT = {
 
 
   rivalLevel: "low",
+
+
+
+  minrepoAvailable: true,
   statusBadge: "専用方式反映済み",
   statusTone: "good",
   verdictBadge: "毎日ベース100%超・3分野で毎日戦える",

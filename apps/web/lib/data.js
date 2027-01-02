@@ -2278,6 +2278,7 @@ export const getStoreList = cache(async function getStoreList() {
           store.prefectureName ?? store.site7Prefecture ?? store.site7_prefecture ?? "",
         ).trim(),
         areaName: String(store.areaName ?? store.site7Area ?? store.site7_area ?? "").trim(),
+        latestDate: normalizeDateInput(store.latestDate) ?? "",
         dataSource: "json",
         isPendingRegistration: !String(store.storeName ?? "").trim(),
       }))
