@@ -18,7 +18,7 @@ import {
 } from "./machine-difference.js";
 import { normalizeSettingEstimateMode } from "./setting-estimates.js";
 
-export const HUNT_SCORE_CACHE_VERSION = 24;
+export const HUNT_SCORE_CACHE_VERSION = 25;
 export const PRECOMPUTED_BACKTEST_SNAPSHOT_VERSION = 1;
 export const DEFAULT_PRECOMPUTED_BACKTEST_DAYS = 90;
 export const PRECOMPUTED_BACKTEST_MAX_ROWS = 250000;

@@ -410,6 +410,15 @@ import {
   buildWonderland1188TachiaraiScoreByDate,
   calculateWonderland1188TachiaraiHuntScore,
 } from "./store-common-logics/wonderland-1188-tachiarai.js";
+import {
+  ESPACE_SASAGURI_GAP_RESET_DAYS,
+  ESPACE_SASAGURI_HISTORY_WINDOW_DAYS,
+  ESPACE_SASAGURI_LOGIC_KEY,
+  ESPACE_SASAGURI_LOGIC_NAME,
+  ESPACE_SASAGURI_WINDOW_DAYS,
+  buildEspaceSasaguriScoreByDate,
+  calculateEspaceSasaguriHuntScore,
+} from "./store-common-logics/espace-sasaguri.js";
 
 const HUNT_SCORE_EPSILON = 0.000000001;
 const DEFAULT_HUNT_SCORE_WINDOW_DAYS = 7;
@@ -841,6 +850,68 @@ const WONDERLAND_1188_TACHIARAI_TARGET_MACHINES = [
   {
     name: "マジカルハロウィン ボーナストリガー",
     aliases: ["マジカルハロウィンボーナストリガー"],
+  },
+];
+
+const ESPACE_SASAGURI_TARGET_MACHINES = [
+  ...APARK_KASUGA_TARGET_MACHINES,
+  {
+    name: "ファミスタ回胴版！！",
+    aliases: ["ファミスタ回胴版!!"],
+  },
+  {
+    name: "パチスロハイパーラッシュ",
+    aliases: ["パチスロ ハイパーラッシュ"],
+  },
+  {
+    name: "もっと！クレアの秘宝伝　女神の歌声と太陽の子供達",
+    aliases: [
+      "もっと!クレアの秘宝伝 女神の歌声と太陽の子供達",
+      "もっと！クレアの秘宝伝 女神の歌声と太陽の子供達",
+    ],
+  },
+  {
+    name: "桃太郎電鉄～パチスロも定番！～",
+    aliases: ["桃太郎電鉄~パチスロも定番!~"],
+  },
+  {
+    name: "L聖闘士星矢 海皇覚醒 CUSTOM EDITION",
+    aliases: [
+      "Ｌ聖闘士星矢 海皇覚醒 CUSTOM EDITION",
+      "L 聖闘士星矢 海皇覚醒 CUSTOM EDITION",
+    ],
+  },
+  {
+    name: "L主役は銭形４",
+    aliases: ["L主役は銭形4", "Ｌ主役は銭形４", "L 主役は銭形4"],
+  },
+  {
+    name: "てぃだどんどん",
+    aliases: [],
+  },
+  {
+    name: "S台数あわせ",
+    aliases: ["Ｓ台数あわせ"],
+  },
+  {
+    name: "スマート沖スロ 超華祭",
+    aliases: ["スマート沖スロ超華祭"],
+  },
+  {
+    name: "L緑ドンVIVA南米情熱編",
+    aliases: ["Ｌ緑ドンVIVA南米情熱編", "L 緑ドンVIVA南米情熱編"],
+  },
+  {
+    name: "L ToLOVEるダークネスS 6",
+    aliases: [
+      "L ToLOVEるダークネスS6",
+      "Ｌ ToLOVEるダークネスS 6",
+      "L ToLOVEるダークネスS ６",
+    ],
+  },
+  {
+    name: "L南国育ち",
+    aliases: ["Ｌ南国育ち", "L 南国育ち"],
   },
 ];
 
@@ -1924,6 +1995,13 @@ const HUNT_SCORE_LOGIC_DEFINITIONS = [
     windowDays: WONDERLAND_1188_TACHIARAI_WINDOW_DAYS,
     historyWindowDays: WONDERLAND_1188_TACHIARAI_HISTORY_WINDOW_DAYS,
     scoreCalculator: calculateWonderland1188TachiaraiHuntScore,
+  },
+  {
+    key: ESPACE_SASAGURI_LOGIC_KEY,
+    name: ESPACE_SASAGURI_LOGIC_NAME,
+    windowDays: ESPACE_SASAGURI_WINDOW_DAYS,
+    historyWindowDays: ESPACE_SASAGURI_HISTORY_WINDOW_DAYS,
+    scoreCalculator: calculateEspaceSasaguriHuntScore,
   },
   {
     key: "slot-marumitsu-ohashi-a",
@@ -3512,6 +3590,18 @@ const HUNT_SCORE_STORE_CONFIGS = [
     targetMachines: APARK_KASUGA_TARGET_MACHINES,
     defaultLogicKey: ESPACE_600_KUKO_LOGIC_KEY,
     resetHistoryGapDays: 14,
+  },
+  {
+    key: "espace-sasaguri",
+    storeNames: [
+      "Eスペース篠栗店",
+      "Eスペース篠栗",
+      "Ｅスペース篠栗店",
+      "Ｅスペース篠栗",
+    ],
+    targetMachines: ESPACE_SASAGURI_TARGET_MACHINES,
+    defaultLogicKey: ESPACE_SASAGURI_LOGIC_KEY,
+    resetHistoryGapDays: ESPACE_SASAGURI_GAP_RESET_DAYS,
   },
   {
     key: "plaza-hakata",
@@ -17303,6 +17393,8 @@ function buildSnapshotRowsForDate(
       snapshotOptions?.belairMaxHonjoScoreByDate?.get(baseDate) ?? null,
     wonderland1188TachiaraiScoreByCandidateKey:
       snapshotOptions?.wonderland1188TachiaraiScoreByDate?.get(baseDate) ?? null,
+    espaceSasaguriScoreByCandidateKey:
+      snapshotOptions?.espaceSasaguriScoreByDate?.get(baseDate) ?? null,
     get machineActiveSlotCountByName() {
       if (machineActiveSlotCountByName === null) {
         machineActiveSlotCountByName = buildMachineActiveSlotCountMap(dateRows, config);
@@ -17370,7 +17462,8 @@ function buildSnapshotRowsForDate(
             config.logicKey === MJ_ARENA_KURUME_LOGIC_KEY ||
             config.logicKey === CAROL96_TSUBUKU_LOGIC_KEY ||
             config.logicKey === BELAIR_MAX_HONJO_LOGIC_KEY ||
-            config.logicKey === WONDERLAND_1188_TACHIARAI_LOGIC_KEY) &&
+            config.logicKey === WONDERLAND_1188_TACHIARAI_LOGIC_KEY ||
+            config.logicKey === ESPACE_SASAGURI_LOGIC_KEY) &&
           Number.isFinite(rawHuntScore)
             ? rawHuntScore
             : huntScore,
@@ -17989,6 +18082,15 @@ export function buildHuntScoreSnapshots(
           hasMeaningfulResult,
         })
       : null;
+  const espaceSasaguriScoreByDate =
+    config.logicKey === ESPACE_SASAGURI_LOGIC_KEY
+      ? buildEspaceSasaguriScoreByDate(businessDates, dateIndexes, rowsByDate, config, {
+          normalizeMachineName: (machineName) => normalizeHuntScoreMachineName(machineName, config),
+          readSelectedDifferenceValue: (row, machineName) =>
+            selectDifferenceValue(row, config.differenceMode, machineName),
+          hasMeaningfulResult,
+        })
+      : null;
 
   return dateIndexes
     .map((dateIndex) =>
@@ -18042,6 +18144,7 @@ export function buildHuntScoreSnapshots(
           carol96TsubukuScoreByDate,
           belairMaxHonjoScoreByDate,
           wonderland1188TachiaraiScoreByDate,
+          espaceSasaguriScoreByDate,
         },
       ),
     )

@@ -84,6 +84,7 @@ const EXPECTED_STORES = [
   { storeId: "store-1c88c3f8594d", storeName: "キャロル96津福本店" },
   { storeId: "store-04bd5fb6c633", storeName: "ベルエアMAX本城店" },
   { storeId: "store-0026a641ead1", storeName: "ワンダーランド1188大刀洗店" },
+  { storeId: "store-75ed16b7ffe9", storeName: "Eスペース篠栗店" },
 ];
 
 const NUMERIC_PAYOUT_PATTERN = /^-?\d+(?:\.\d+)?%$/;
@@ -108,9 +109,9 @@ function collectReportDaySections(report) {
   return sections;
 }
 
-test("調査完了済みの全38店舗の調査レポートが重複なく登録され、ID・店舗名のどちらでも取得できる", () => {
+test("調査完了済みの全39店舗の調査レポートが重複なく登録され、ID・店舗名のどちらでも取得できる", () => {
   const reports = listStoreInvestigationReports();
-  assert.equal(reports.length, 38);
+  assert.equal(reports.length, 39);
 
   const ids = reports.map((report) => report.storeId);
   const names = reports.map((report) => report.storeName);
@@ -138,14 +139,14 @@ test("調査完了済みの全38店舗の調査レポートが重複なく登録
   assert.equal(getStoreInvestigationReport(null), null);
 });
 
-test("各店舗のステータス区分（専用方式反映済み30・反映済み更新停止4・更新待ち2・見送り推奨2）が正しく反映されている", () => {
+test("各店舗のステータス区分（専用方式反映済み31・反映済み更新停止4・更新待ち2・見送り推奨2）が正しく反映されている", () => {
   const reports = listStoreInvestigationReports();
   const countByBadge = new Map();
   for (const report of reports) {
     countByBadge.set(report.statusBadge, (countByBadge.get(report.statusBadge) ?? 0) + 1);
   }
 
-  assert.equal(countByBadge.get("専用方式反映済み"), 30);
+  assert.equal(countByBadge.get("専用方式反映済み"), 31);
   assert.equal(countByBadge.get("反映済み・更新停止中"), 4);
   assert.equal(countByBadge.get("条件付き有望・更新待ち"), 2);
   assert.equal(countByBadge.get("見送り推奨"), 2);
@@ -163,6 +164,7 @@ test("各店舗のステータス区分（専用方式反映済み30・反映済
   assert.equal(getStoreInvestigationReport("store-1c88c3f8594d")?.statusBadge, "専用方式反映済み");
   assert.equal(getStoreInvestigationReport("store-04bd5fb6c633")?.statusBadge, "専用方式反映済み");
   assert.equal(getStoreInvestigationReport("store-0026a641ead1")?.statusBadge, "専用方式反映済み");
+  assert.equal(getStoreInvestigationReport("store-75ed16b7ffe9")?.statusBadge, "専用方式反映済み");
 
   assert.equal(getStoreInvestigationReport("store-319288762256")?.statusBadge, "反映済み・更新停止中");
   assert.equal(getStoreInvestigationReport("store-d7d4f813ea38")?.statusBadge, "反映済み・更新停止中");
@@ -178,12 +180,12 @@ test("各店舗のステータス区分（専用方式反映済み30・反映済
   assert.equal(getStoreInvestigationReport("store-88004ce89cd0")?.verdictTone, "caution");
 });
 
-test("全38店舗レポートの表見出し・本文から旧切替前提・未反映表現・内部ロジック名が排除されている", () => {
+test("全39店舗レポートの表見出し・本文から旧切替前提・未反映表現・内部ロジック名が排除されている", () => {
   const forbiddenPatterns = [
     /現行専用式|現行式[A-Z0-9]|次期新方式|次期式|検証候補式|既定ロジック|既定の汎用|店舗既定|現行既定|反映予定|本実装候補/,
     /比較・併用|切り替え可能/,
     /\b(?:apark|apark-v\d+|wonderland-[a-z0-9-]+|hinode-[a-z-]+|beam-hikari[a-z0-9-]*|tamaya-[a-z0-9-]+|mj-[a-z0-9-]+|plaza[a-z0-9-]*|slot-[a-z0-9-]+|super-hollywood[a-z0-9-]*|nakagawa-[a-z0-9-]+|king2-[a-z0-9-]+|espace-[a-z0-9-]+|mega-beam[a-z0-9-]*|123-hakata(?:-[a-z0-9]+)?|gion-1-1(?:-[a-z0-9]+)?|boom-tenjin(?:-[a-z0-9]+)?|gogo-v\d+|gogo-tenjin(?:-[a-z0-9]+)?|carol96-tsubuku(?:-[a-z0-9]+)?|belair-max-honjo(?:-[a-z0-9]+)?|CHIKU_JUG_v\d+|SH1120式|O-Interior|S-Rebound|WebME|BH_JUG|BH_AT)\b/,
-    /Aパーク春日式|南ヶ丘式|HINODE大野城式|玉屋雑餉隈式|MJアリーナ井尻式|MJアリーナ板付式|MJアリーナ志免式|MJアリーナ空港式|MJアリーナ久留米式|キャロル96津福式|ベルエアMAX本城式|ワンダーランド須恵式|ワンダーランド百年橋式|ワンダーランド小郡三沢式|ワンダーランド1188福岡東式|ワンダーランド1188大刀洗式|プラザ本店式|プラザ本店II式|プラザ3式|プラザ博多式|プラザ天神式|玉屋555大橋店式|スロットまるみつ大橋式|Aパーク屋形原式|SLOT玉屋222中尾式|メガビーム朝倉式|HINODE志免式|Eスペース600空港式|那珂川キング本店式|那珂川ゴールデンラッキー式|ビームヒカリ式|スーパーハリウッド1120式|123博多式|GION\s*1・1式|BOOM天神式|GOGO式/,
+    /Aパーク春日式|南ヶ丘式|HINODE大野城式|玉屋雑餉隈式|MJアリーナ井尻式|MJアリーナ板付式|MJアリーナ志免式|MJアリーナ空港式|MJアリーナ久留米式|キャロル96津福式|ベルエアMAX本城式|ワンダーランド須恵式|ワンダーランド百年橋式|ワンダーランド小郡三沢式|ワンダーランド1188福岡東式|ワンダーランド1188大刀洗式|プラザ本店式|プラザ本店II式|プラザ3式|プラザ博多式|プラザ天神式|玉屋555大橋店式|スロットまるみつ大橋式|Aパーク屋形原式|SLOT玉屋222中尾式|メガビーム朝倉式|HINODE志免式|Eスペース600空港式|Eスペース篠栗式|那珂川キング本店式|那珂川ゴールデンラッキー式|ビームヒカリ式|スーパーハリウッド1120式|123博多式|GION\s*1・1式|BOOM天神式|GOGO式/,
   ];
 
   for (const report of listStoreInvestigationReports()) {
@@ -1074,6 +1076,103 @@ test("ワンダーランド1188大刀洗店レポートは実態特定日（1・
   assert.match(morningCard.highlight, /888人打切/);
 });
 
+test("Eスペース篠栗店レポートは特定日（6のつく日）・毎月6日（AT特化）タブ・通常日とも主力18機種・RB確率・2位成績・ぼちぼち総評ランク・差枚勝率ゼロを網羅している", () => {
+  const report = getStoreInvestigationReport("store-75ed16b7ffe9");
+  assert.ok(report);
+  assert.equal(report.storeName, "Eスペース篠栗店");
+  assert.equal(report.overallRank, "moderate");
+  assert.equal(report.jugglerHot, false);
+  assert.equal(report.statusBadge, "専用方式反映済み");
+  assert.equal(getStoreInvestigationReportBadges("store-75ed16b7ffe9").displayEmoji, "🍀");
+  assert.match(report.logicStatusNotice, /6のつく日.*実態と一致/);
+  assert.doesNotMatch(report.eventDaySection.machineRecentColumnLabel, /全日/);
+  assert.doesNotMatch(report.normalDaySection.machineRecentColumnLabel, /全日/);
+  assert.match(report.eventDaySection.baseColumnLabel, /25\/07\/06〜26\/12\/26/);
+  assert.match(report.eventDaySection.machineRecentColumnLabel, /26\/09\/26〜26\/12\/26/);
+  assert.match(report.normalDaySection.baseColumnLabel, /25\/07\/01〜26\/12\/31/);
+  assert.match(report.normalDaySection.machineRecentColumnLabel, /26\/09\/22〜26\/12\/31/);
+
+  const serialized = JSON.stringify(report);
+  assert.doesNotMatch(serialized, /差枚/);
+  assert.doesNotMatch(serialized, /勝率/);
+
+  for (const section of [report.eventDaySection, report.normalDaySection]) {
+    for (const row of section.categoryRows) {
+      assert.ok(row.nextRank2?.payout, `${row.category}: nextRank2`);
+      assert.ok(row.recentRank2?.payout, `${row.category}: recentRank2`);
+    }
+
+    const allMachines = section.machineGroups.flatMap((group) => group.machines);
+    assert.equal(allMachines.length, 18);
+
+    const rbRequiredGroups = section.machineGroups.filter(
+      (group) => !group.groupTitle.includes("スマスロ・AT"),
+    );
+    assert.equal(rbRequiredGroups.length, 3);
+    for (const group of rbRequiredGroups) {
+      for (const machine of group.machines) {
+        assert.match(machine.baseDetail, /RB 1\//);
+        assert.match(machine.nextDetail, /RB 1\//);
+        assert.match(machine.recentDetail, /RB 1\//);
+        assert.match(machine.nextRank2.detail, /RB 1\//);
+        assert.match(machine.recentRank2.detail, /RB 1\//);
+      }
+    }
+    for (const machine of allMachines) {
+      assert.ok(machine.nextRank2?.payout, `${machine.name}: nextRank2`);
+      assert.ok(machine.recentRank2?.payout, `${machine.name}: recentRank2`);
+    }
+  }
+
+  // 案Aパターン1：毎月6日（AT特化）独立タブ
+  assert.ok(Array.isArray(report.specialDaySections));
+  assert.equal(report.specialDaySections.length, 1);
+  const day6At = report.specialDaySections[0];
+  assert.equal(day6At.key, "day-6-at");
+  assert.equal(day6At.tabLabel, "毎月6日（AT特化）");
+  assert.match(day6At.baseColumnLabel, /25\/07\/06〜26\/12\/06/);
+  assert.match(day6At.machineRecentColumnLabel, /26\/10\/06〜26\/12\/06/);
+  assert.equal(day6At.categoryRows.length, 1);
+  assert.equal(day6At.categoryRows[0].basePayout, "102.83%");
+  assert.equal(day6At.categoryRows[0].nextPayout, "111.07%");
+  assert.equal(day6At.categoryRows[0].nextRank2.payout, "100.08%");
+  assert.equal(day6At.categoryRows[0].recentRank2.smallSample, true);
+  assert.equal(day6At.machineGroups.length, 1);
+  assert.equal(day6At.machineGroups[0].machines.length, 7);
+  for (const m of day6At.machineGroups[0].machines) {
+    assert.ok(m.nextRank2?.payout, `毎月6日 ${m.name}: nextRank2`);
+    assert.ok(m.recentRank2?.payout, `毎月6日 ${m.name}: recentRank2`);
+    assert.equal(m.recentRank2.smallSample, true, `毎月6日直近3日 ${m.name}: smallSample`);
+  }
+
+  const monkeyDay6 = day6At.machineGroups[0].machines.find((m) => m.name === "スマスロモンキーターンV");
+  assert.equal(monkeyDay6?.nextPayout, "114.18%");
+  const ghoulDay6 = day6At.machineGroups[0].machines.find((m) => m.name === "L東京喰種");
+  assert.equal(ghoulDay6?.nextPayout, "111.86%");
+  const otomeDay6 = day6At.machineGroups[0].machines.find(
+    (m) => m.name === "L戦国乙女5 業火を穿つ宿焔の双刃",
+  );
+  assert.equal(otomeDay6?.hasSmallSampleWarning, true);
+  assert.equal(otomeDay6?.nextRank2?.smallSample, true);
+
+  const eventMachines = report.eventDaySection.machineGroups.flatMap((group) => group.machines);
+  const monkeyEvent = eventMachines.find((m) => m.name === "スマスロモンキーターンV");
+  assert.equal(monkeyEvent?.nextPayout, "107.18%");
+  const myVEvent = eventMachines.find((m) => m.name === "マイジャグラーV");
+  assert.equal(myVEvent?.basePayout, "101.46%");
+  assert.equal(myVEvent?.nextPayout, "101.01%");
+  assert.equal(myVEvent?.nextRank2?.payout, "101.64%");
+  const kabaneriEvent = eventMachines.find((m) => m.name === "スマスロ 甲鉄城のカバネリ 海門決戦");
+  assert.equal(kabaneriEvent?.recentRank2?.smallSample, true);
+
+  const normalMachines = report.normalDaySection.machineGroups.flatMap((group) => group.machines);
+  const duoNormal = normalMachines.find((m) => m.name === "スマスロ 沖ドキ!DUO アンコール");
+  assert.equal(duoNormal?.nextPayout, "110.32%");
+
+  const morningCard = report.quickCards.find((card) => card.id === "morning-lineup");
+  assert.match(morningCard.headline, /09:45抽選開始.*会員カード不要/);
+});
+
 test("全33店舗レポートの表見出しに具体的な日付期間が入り、セル内の重複する期間括弧が除去されている", () => {
   const DATE_RANGE_PATTERN = /\d{2}\/\d{2}\/\d{2}〜\d{2}\/\d{2}\/\d{2}/;
   const VAGUE_HEADER_PATTERN = /(全期間|直近新規|直近後半|新規期|既存期|期間別)/;
@@ -1581,7 +1680,7 @@ test("狙い台1位の列がある全33店舗の調査レポートに2位の台�
     coveredStoreCount++;
   }
 
-  assert.equal(coveredStoreCount, 36);
+  assert.equal(coveredStoreCount, 37);
   assert.ok(totalCategoryNextRank2 >= 240);
   assert.ok(totalMachineNextRank2 >= 1000);
   assert.ok(totalMachineRecentRank2 >= 900);
@@ -1802,7 +1901,7 @@ test("全33店舗レポートの「朝の抽選・並び人数目安」等に未
   assert.match(morningCard.highlight, /最大約700人前後/);
 });
 
-test("全38店舗レポートに5種の総評ランク絵文字（🌈🔥🍀💀⏳）とジャグラー熱い店舗の🤡マークが正しく設定され、各画面で表示される", () => {
+test("全39店舗レポートに5種の総評ランク絵文字（🌈🔥🍀💀⏳）とジャグラー熱い店舗の🤡マークが正しく設定され、各画面で表示される", () => {
   assert.deepEqual(
     STORE_REPORT_OVERALL_RANK_OPTIONS.map((option) => [option.key, option.emoji]),
     [
@@ -1876,7 +1975,7 @@ test("全38店舗レポートに5種の総評ランク絵文字（🌈🔥🍀�
 
   assert.equal(countByRank.get("top"), 12);
   assert.equal(countByRank.get("strong"), 13);
-  assert.equal(countByRank.get("moderate"), 5);
+  assert.equal(countByRank.get("moderate"), 6);
   assert.equal(countByRank.get("avoid"), 2);
   assert.equal(countByRank.get("paused"), 6);
   assert.equal(jugglerHotCount, 18);
@@ -1885,11 +1984,12 @@ test("全38店舗レポートに5種の総評ランク絵文字（🌈🔥🍀�
   assert.equal(getStoreInvestigationReportRank({ id: "store-unregistered" }), null);
   assert.equal(getStoreInvestigationReportBadges({ id: "store-unregistered" }), null);
 
-  // 代表店舗の絵文字組み合わせ確認（🌈🤡・🔥🤡 vs AT/沖スロ主戦の🌈・🔥）
+  // 代表店舗の絵文字組み合わせ確認（🌈🤡・🔥🤡 vs AT/沖スロ主戦の🌈・🔥・🍀）
   assert.equal(getStoreInvestigationReportBadges("store-04bd5fb6c633").displayEmoji, "🌈🤡");
   assert.equal(getStoreInvestigationReportBadges("store-dcf4251c5115").displayEmoji, "🔥🤡");
   assert.equal(getStoreInvestigationReportBadges("store-0026a641ead1").displayEmoji, "🌈");
   assert.equal(getStoreInvestigationReportBadges("store-065aa3087019").displayEmoji, "🔥");
+  assert.equal(getStoreInvestigationReportBadges("store-75ed16b7ffe9").displayEmoji, "🍀");
   // 見送り・更新停止は jugglerHot が立っていても🤡を出さない防御確認
   assert.equal(isStoreReportJugglerHot({ overallRank: "avoid", jugglerHot: true }), false);
   assert.equal(isStoreReportJugglerHot({ overallRank: "paused", jugglerHot: true }), false);

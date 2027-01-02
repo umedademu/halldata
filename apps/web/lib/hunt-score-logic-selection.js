@@ -44,6 +44,7 @@ export const MIGRATED_STORE_DEFAULT_LOGIC_KEYS = new Set([
   "super-hollywood-1120",
   "mzas-ozasa",
   "espace-600-kuko",
+  "espace-sasaguri",
   "gion-1-1-v1",
   "boom-tenjin-v2",
 ]);
