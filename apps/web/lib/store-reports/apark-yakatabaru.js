@@ -4,6 +4,9 @@ export const APARK_YAKATABARU_REPORT = {
   overallRank: "top",
 
   jugglerHot: true,
+
+
+  rivalLevel: "low",
   statusBadge: "専用方式反映済み",
   statusTone: "good",
   verdictBadge: "毎日ベース100%超・3分野で毎日戦える",

@@ -4,6 +4,9 @@ export const MJ_ARENA_KUKO_REPORT = {
   overallRank: "top",
 
   jugglerHot: true,
+
+
+  rivalLevel: "low",
   statusBadge: "専用方式反映済み",
   statusTone: "good",
   verdictBadge: "超S級・5/9役割分担＆通常日も毎日戦える",

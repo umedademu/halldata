@@ -4,6 +4,9 @@ export const PLAZA_HONTEN_2_REPORT = {
   overallRank: "strong",
 
   jugglerHot: false,
+
+
+  rivalLevel: "high",
   statusBadge: "専用方式反映済み",
   statusTone: "good",
   verdictBadge: "4分野大型優良・登録特定日21か月全勝",

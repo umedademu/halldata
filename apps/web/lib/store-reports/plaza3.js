@@ -4,6 +4,9 @@ export const PLAZA3_REPORT = {
   overallRank: "top",
 
   jugglerHot: true,
+
+
+  rivalLevel: "high",
   statusBadge: "専用方式反映済み",
   statusTone: "good",
   verdictBadge: "4分野すべて超強・毎日戦える万能優良店",

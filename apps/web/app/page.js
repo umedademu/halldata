@@ -41,6 +41,8 @@ export default async function StoresPage({ searchParams }) {
           reportRankLabel: reportBadges?.label ?? "",
           reportRankDescription: reportBadges?.description ?? "",
           reportJugglerHot: Boolean(reportBadges?.jugglerHot),
+          reportRivalLevelEmoji: reportBadges?.rivalLevelEmoji ?? "",
+          reportRivalLevelLabel: reportBadges?.rivalLevelLabel ?? "",
         };
       });
     const pendingStores = stores.filter((store) => store.isPendingRegistration);

@@ -4,6 +4,9 @@ export const MJ_ARENA_SHIME_REPORT = {
   overallRank: "strong",
 
   jugglerHot: true,
+
+
+  rivalLevel: "medium",
   statusBadge: "専用方式反映済み",
   statusTone: "good",
   verdictBadge: "5の日超強・全4分野が狙える",

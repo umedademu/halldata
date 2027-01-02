@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 
 const STATUS_FILTER_ALL = "all";
 const RANK_FILTER_ALL = "all";
+const RIVAL_FILTER_ALL = "all";
 
 function getPillToneClass(tone) {
   if (tone === "strong") {
@@ -27,10 +28,12 @@ export function StoreReportsDirectory({
   items,
   statusCounts,
   rankCounts = [],
+  rivalCounts = [],
   jugglerHotBadge = null,
 }) {
   const [selectedStatus, setSelectedStatus] = useState(STATUS_FILTER_ALL);
   const [selectedRank, setSelectedRank] = useState(RANK_FILTER_ALL);
+  const [selectedRival, setSelectedRival] = useState(RIVAL_FILTER_ALL);
   const [jugglerHotOnly, setJugglerHotOnly] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -49,6 +52,9 @@ export function StoreReportsDirectory({
       if (selectedRank !== RANK_FILTER_ALL && item.overallRankKey !== selectedRank) {
         return false;
       }
+      if (selectedRival !== RIVAL_FILTER_ALL && item.rivalLevelKey !== selectedRival) {
+        return false;
+      }
       if (jugglerHotOnly && !item.jugglerHot) {
         return false;
       }
@@ -63,6 +69,8 @@ export function StoreReportsDirectory({
           item.overallRankLabel,
           item.overallRankShortLabel,
           item.jugglerHot ? `${hotEmoji} ${hotLabel}` : "",
+          item.rivalLevelEmoji,
+          item.rivalLevelLabel,
           item.areaLabel,
           item.eventDayLabel,
           item.verdictBadge,
@@ -71,7 +79,16 @@ export function StoreReportsDirectory({
       );
       return haystack.includes(query);
     });
-  }, [hotEmoji, hotLabel, items, jugglerHotOnly, searchQuery, selectedRank, selectedStatus]);
+  }, [
+    hotEmoji,
+    hotLabel,
+    items,
+    jugglerHotOnly,
+    searchQuery,
+    selectedRank,
+    selectedRival,
+    selectedStatus,
+  ]);
 
   return (
     <section className="tablePanel reportsDirectoryPanel">
@@ -137,6 +154,37 @@ export function StoreReportsDirectory({
         </div>
       ) : null}
 
+      {rivalCounts.length > 0 ? (
+        <div
+          className="reportsDirectoryFilterBar"
+          role="tablist"
+          aria-label="ライバルの多さで絞り込み"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={selectedRival === RIVAL_FILTER_ALL}
+            className={`storeReportTabButton ${selectedRival === RIVAL_FILTER_ALL ? "storeReportTabButtonActive" : ""}`}
+            onClick={() => setSelectedRival(RIVAL_FILTER_ALL)}
+          >
+            並びすべて（{items.length}）
+          </button>
+          {rivalCounts.map((entry) => (
+            <button
+              key={entry.key}
+              type="button"
+              role="tab"
+              aria-selected={selectedRival === entry.key}
+              title={entry.description}
+              className={`storeReportTabButton ${selectedRival === entry.key ? "storeReportTabButtonActive" : ""}`}
+              onClick={() => setSelectedRival(entry.key)}
+            >
+              {entry.emoji} {entry.label}（{entry.count}）
+            </button>
+          ))}
+        </div>
+      ) : null}
+
       <div className="reportsDirectoryFilterBar" role="tablist" aria-label="掲載区分で絞り込み">
         <button
           type="button"
@@ -176,9 +224,17 @@ export function StoreReportsDirectory({
                           role="img"
                           aria-label={`総評：${item.displayEmoji || item.overallRankEmoji} ${item.overallRankLabel}${
                             item.jugglerHot ? `・${hotEmoji} ${hotLabel}` : ""
+                          }${
+                            item.rivalLevelEmoji && item.rivalLevelLabel
+                              ? `・${item.rivalLevelEmoji} ${item.rivalLevelLabel}`
+                              : ""
                           }`}
                           title={`総評：${item.displayEmoji || item.overallRankEmoji} ${item.overallRankLabel}${
                             item.jugglerHot ? `・${hotEmoji} ${hotLabel}` : ""
+                          }${
+                            item.rivalLevelEmoji && item.rivalLevelLabel
+                              ? `・${item.rivalLevelEmoji} ${item.rivalLevelLabel}`
+                              : ""
                           }（${item.overallRankDescription}）`}
                         >
                           {item.displayEmoji || item.overallRankEmoji}
@@ -207,6 +263,14 @@ export function StoreReportsDirectory({
                       title={hotDescription}
                     >
                       {hotEmoji} {hotLabel}
+                    </span>
+                  ) : null}
+                  {item.rivalLevelEmoji && item.rivalLevelLabel ? (
+                    <span
+                      className={`storeReportPill ${getPillToneClass(item.rivalLevelTone)}`}
+                      title={item.rivalLevelDescription}
+                    >
+                      {item.rivalLevelEmoji} {item.rivalLevelLabel}
                     </span>
                   ) : null}
                   <span

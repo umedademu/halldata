@@ -4,6 +4,9 @@ export const GOGO_ARENA_TENJIN_REPORT = {
   overallRank: "top",
 
   jugglerHot: true,
+
+
+  rivalLevel: "medium",
   statusBadge: "専用方式反映済み",
   statusTone: "good",
   verdictBadge: "超SS級・特定日3区分（0・5・ゾロ目）＋通常日も毎日狙える天神屈指の超優良店",

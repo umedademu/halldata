@@ -4,6 +4,9 @@ export const SLOT_MARUMITSU_OHASHI_REPORT = {
   overallRank: "paused",
 
   jugglerHot: false,
+
+
+  rivalLevel: "medium",
   statusBadge: "反映済み・更新停止中",
   statusTone: "caution",
   verdictBadge: "特定日AT超強・全日ジャグ優秀（更新停止注意）",

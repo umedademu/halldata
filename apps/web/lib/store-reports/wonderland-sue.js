@@ -4,6 +4,9 @@ export const WONDERLAND_SUE_REPORT = {
   overallRank: "strong",
 
   jugglerHot: true,
+
+
+  rivalLevel: "low",
   statusBadge: "専用方式反映済み",
   statusTone: "good",
   verdictBadge: "1・8の日超強・隠れ5の日ジャグ最強",

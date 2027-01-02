@@ -4,6 +4,9 @@ export const BELAIR_MAX_HONJO_REPORT = {
   overallRank: "top",
 
   jugglerHot: true,
+
+
+  rivalLevel: "low",
   statusBadge: "専用方式反映済み",
   statusTone: "good",
   verdictBadge: "超SS級・ジャグラー365日最強＋3・9のつく日ATも強い北九州屈指の超優良マイホール",

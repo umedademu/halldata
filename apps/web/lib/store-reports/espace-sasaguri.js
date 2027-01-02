@@ -4,6 +4,9 @@ export const ESPACE_SASAGURI_REPORT = {
   overallRank: "moderate",
 
   jugglerHot: false,
+
+
+  rivalLevel: "low",
   statusBadge: "専用方式反映済み",
   statusTone: "good",
   verdictBadge: "条件付き有望・毎月6日の主力AT凹み上げが別格（6のつく日特化・通常日は見送り必須）",

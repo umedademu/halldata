@@ -4,6 +4,9 @@ export const WONDERLAND_OGORI_MISAWA_REPORT = {
   overallRank: "moderate",
 
   jugglerHot: false,
+
+
+  rivalLevel: "low",
   statusBadge: "専用方式反映済み",
   statusTone: "good",
   verdictBadge: "超穴場・ジャグ＆5・1末尾一致が強力",

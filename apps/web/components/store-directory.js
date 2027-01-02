@@ -31,6 +31,7 @@ import {
 import {
   STORE_REPORT_JUGGLER_HOT_BADGE,
   STORE_REPORT_OVERALL_RANK_OPTIONS,
+  STORE_REPORT_RIVAL_LEVEL_OPTIONS,
 } from "../lib/store-reports/format-helpers";
 
 const REGION_ORDER_MODE_STORAGE_KEY = "halldata-store-region-order-mode";
@@ -295,14 +296,22 @@ function StoreListItem({
   const reportRankLabel = String(store?.reportRankLabel ?? "").trim();
   const reportRankDescription = String(store?.reportRankDescription ?? "").trim();
   const reportJugglerHot = Boolean(store?.reportJugglerHot);
+  const reportRivalLevelEmoji = String(store?.reportRivalLevelEmoji ?? "").trim();
+  const reportRivalLevelLabel = String(store?.reportRivalLevelLabel ?? "").trim();
   const hasReportMark = Boolean(reportRankEmoji || store?.hasInvestigationReport);
-  const jugglerHotSuffix = reportJugglerHot
-    ? `・${STORE_REPORT_JUGGLER_HOT_BADGE.emoji} ${STORE_REPORT_JUGGLER_HOT_BADGE.label}`
-    : "";
+  const extraMarkLabels = [
+    reportJugglerHot
+      ? `${STORE_REPORT_JUGGLER_HOT_BADGE.emoji} ${STORE_REPORT_JUGGLER_HOT_BADGE.label}`
+      : "",
+    reportRivalLevelEmoji && reportRivalLevelLabel
+      ? `${reportRivalLevelEmoji} ${reportRivalLevelLabel}`
+      : "",
+  ].filter(Boolean);
+  const extraMarkSuffix = extraMarkLabels.length > 0 ? `・${extraMarkLabels.join("・")}` : "";
   const reportMarkTitle = reportRankLabel
     ? reportRankDescription
-      ? `調査レポート総評：${reportRankEmoji} ${reportRankLabel}${jugglerHotSuffix}（${reportRankDescription}）`
-      : `調査レポート総評：${reportRankEmoji} ${reportRankLabel}${jugglerHotSuffix}`
+      ? `調査レポート総評：${reportRankEmoji} ${reportRankLabel}${extraMarkSuffix}（${reportRankDescription}）`
+      : `調査レポート総評：${reportRankEmoji} ${reportRankLabel}${extraMarkSuffix}`
     : "調査レポートあり";
   const linkClassName = [
     "plainStoreLink",
@@ -789,6 +798,17 @@ export function StoreDirectory({ completeStores, pendingStores }) {
               <span aria-hidden="true">{STORE_REPORT_JUGGLER_HOT_BADGE.emoji}</span>
               <span>{STORE_REPORT_JUGGLER_HOT_BADGE.label}</span>
             </span>
+            <span className="storeReportRankLegendHeading">並び</span>
+            {STORE_REPORT_RIVAL_LEVEL_OPTIONS.map((option) => (
+              <span
+                key={option.key}
+                className="storeReportRankLegendItem"
+                title={option.description}
+              >
+                <span aria-hidden="true">{option.emoji}</span>
+                <span>{option.label}</span>
+              </span>
+            ))}
           </p>
           <div className="storeDirectoryControlRow">
             <label className="storeRegionControlField storeDirectoryRegionOrderField">

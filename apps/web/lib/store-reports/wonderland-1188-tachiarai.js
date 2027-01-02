@@ -4,6 +4,9 @@ export const WONDERLAND_1188_TACHIARAI_REPORT = {
   overallRank: "top",
 
   jugglerHot: false,
+
+
+  rivalLevel: "high",
   statusBadge: "専用方式反映済み",
   statusTone: "good",
   verdictBadge: "超SS級・主力AT＆沖スロ＆マイVが特定日も通常日も365日強い九州屈指の超優良ホール",

@@ -10,6 +10,7 @@ import {
   getStoreInvestigationReport,
   isStoreReportJugglerHot,
   resolveStoreReportOverallRank,
+  resolveStoreReportRivalLevel,
   STORE_REPORT_JUGGLER_HOT_BADGE,
 } from "../../../../lib/store-reports";
 
@@ -68,6 +69,7 @@ export default async function StoreReportPage({ params }) {
   const report = getStoreInvestigationReport(store);
   const overallRank = resolveStoreReportOverallRank(report);
   const jugglerHot = isStoreReportJugglerHot(report);
+  const rivalLevel = resolveStoreReportRivalLevel(report);
   const hasHuntScoreAnalysis = isHuntScoreTargetStore(store.storeName);
 
   return (
@@ -98,6 +100,14 @@ export default async function StoreReportPage({ params }) {
                 title={STORE_REPORT_JUGGLER_HOT_BADGE.description}
               >
                 {STORE_REPORT_JUGGLER_HOT_BADGE.emoji} {STORE_REPORT_JUGGLER_HOT_BADGE.label}
+              </span>
+            ) : null}
+            {rivalLevel ? (
+              <span
+                className={`storeReportPill ${getVerdictPillClass(rivalLevel.tone)}`}
+                title={rivalLevel.description}
+              >
+                {rivalLevel.emoji} {rivalLevel.label}
               </span>
             ) : null}
             {report?.statusBadge ? (

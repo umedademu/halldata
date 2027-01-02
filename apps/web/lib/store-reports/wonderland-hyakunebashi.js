@@ -4,6 +4,9 @@ export const WONDERLAND_HYAKUNEBASHI_REPORT = {
   overallRank: "strong",
 
   jugglerHot: true,
+
+
+  rivalLevel: "medium",
   statusBadge: "専用方式反映済み",
   statusTone: "good",
   verdictBadge: "特定日超強・通常日も戦える",

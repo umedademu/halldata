@@ -4,6 +4,9 @@ export const MJ_ARENA_KURUME_REPORT = {
   overallRank: "strong",
 
   jugglerHot: true,
+
+
+  rivalLevel: "low",
   statusBadge: "専用方式反映済み",
   statusTone: "good",
   verdictBadge: "SS級・0・5・8のつく日＆店休明けが強い超穴場マイホール（直近は0・5の日最優先）",

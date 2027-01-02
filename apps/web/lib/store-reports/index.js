@@ -43,6 +43,7 @@ import {
   isStoreReportJugglerHot,
   resolveStoreReportDisplayEmoji,
   resolveStoreReportOverallRank,
+  resolveStoreReportRivalLevel,
   STORE_REPORT_JUGGLER_HOT_BADGE,
 } from "./format-helpers.js";
 
@@ -57,9 +58,12 @@ export {
   resolveMachineReportGrade,
   resolveStoreReportDisplayEmoji,
   resolveStoreReportOverallRank,
+  resolveStoreReportRivalLevel,
   STORE_REPORT_JUGGLER_HOT_BADGE,
   STORE_REPORT_OVERALL_RANK_BY_KEY,
   STORE_REPORT_OVERALL_RANK_OPTIONS,
+  STORE_REPORT_RIVAL_LEVEL_BY_KEY,
+  STORE_REPORT_RIVAL_LEVEL_OPTIONS,
   stripDiffAndWinRateFromTableText,
 } from "./format-helpers.js";
 
@@ -236,12 +240,18 @@ export function getStoreInvestigationReportBadges(storeOrIdentity) {
     return null;
   }
   const jugglerHot = isStoreReportJugglerHot(report);
+  const rivalLevel = resolveStoreReportRivalLevel(report);
   return {
     ...rank,
     jugglerHot,
     jugglerHotEmoji: jugglerHot ? STORE_REPORT_JUGGLER_HOT_BADGE.emoji : "",
     jugglerHotLabel: jugglerHot ? STORE_REPORT_JUGGLER_HOT_BADGE.label : "",
     jugglerHotDescription: jugglerHot ? STORE_REPORT_JUGGLER_HOT_BADGE.description : "",
+    rivalLevelKey: rivalLevel?.key ?? "",
+    rivalLevelEmoji: rivalLevel?.emoji ?? "",
+    rivalLevelLabel: rivalLevel?.label ?? "",
+    rivalLevelDescription: rivalLevel?.description ?? "",
+    rivalLevelTone: rivalLevel?.tone ?? "neutral",
     displayEmoji: resolveStoreReportDisplayEmoji(report),
   };
 }

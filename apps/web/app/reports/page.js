@@ -6,8 +6,10 @@ import {
   listStoreInvestigationReports,
   resolveStoreReportDisplayEmoji,
   resolveStoreReportOverallRank,
+  resolveStoreReportRivalLevel,
   STORE_REPORT_JUGGLER_HOT_BADGE,
   STORE_REPORT_OVERALL_RANK_OPTIONS,
+  STORE_REPORT_RIVAL_LEVEL_OPTIONS,
 } from "../../lib/store-reports";
 
 export const metadata = {
@@ -47,6 +49,7 @@ export default function ReportsIndexPage() {
   const items = reports.map((report) => {
     const overallRank = resolveStoreReportOverallRank(report);
     const jugglerHot = isStoreReportJugglerHot(report);
+    const rivalLevel = resolveStoreReportRivalLevel(report);
     return {
       storeId: report.storeId,
       storeName: report.storeName,
@@ -54,6 +57,11 @@ export default function ReportsIndexPage() {
       overallRankEmoji: overallRank?.emoji ?? "",
       displayEmoji: resolveStoreReportDisplayEmoji(report),
       jugglerHot,
+      rivalLevelKey: rivalLevel?.key ?? "",
+      rivalLevelEmoji: rivalLevel?.emoji ?? "",
+      rivalLevelLabel: rivalLevel?.label ?? "",
+      rivalLevelDescription: rivalLevel?.description ?? "",
+      rivalLevelTone: rivalLevel?.tone ?? "neutral",
       overallRankLabel: overallRank?.label ?? "",
       overallRankShortLabel: overallRank?.shortLabel ?? "",
       overallRankDescription: overallRank?.description ?? "",
@@ -71,11 +79,15 @@ export default function ReportsIndexPage() {
 
   const countMap = new Map();
   const rankCountMap = new Map();
+  const rivalCountMap = new Map();
   let jugglerHotCount = 0;
   for (const item of items) {
     countMap.set(item.statusBadge, (countMap.get(item.statusBadge) ?? 0) + 1);
     if (item.overallRankKey) {
       rankCountMap.set(item.overallRankKey, (rankCountMap.get(item.overallRankKey) ?? 0) + 1);
+    }
+    if (item.rivalLevelKey) {
+      rivalCountMap.set(item.rivalLevelKey, (rivalCountMap.get(item.rivalLevelKey) ?? 0) + 1);
     }
     if (item.jugglerHot) {
       jugglerHotCount += 1;
@@ -93,6 +105,10 @@ export default function ReportsIndexPage() {
   const rankCounts = STORE_REPORT_OVERALL_RANK_OPTIONS.map((option) => ({
     ...option,
     count: rankCountMap.get(option.key) ?? 0,
+  }));
+  const rivalCounts = STORE_REPORT_RIVAL_LEVEL_OPTIONS.map((option) => ({
+    ...option,
+    count: rivalCountMap.get(option.key) ?? 0,
   }));
 
   return (
@@ -116,6 +132,7 @@ export default function ReportsIndexPage() {
         items={items}
         statusCounts={statusCounts}
         rankCounts={rankCounts}
+        rivalCounts={rivalCounts}
         jugglerHotBadge={{
           ...STORE_REPORT_JUGGLER_HOT_BADGE,
           count: jugglerHotCount,

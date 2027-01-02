@@ -4,6 +4,9 @@ export const ESPACE_KUKO_REPORT = {
   overallRank: "paused",
 
   jugglerHot: false,
+
+
+  rivalLevel: "low",
   statusBadge: "反映済み・更新停止中",
   statusTone: "caution",
   verdictBadge: "6の日特化強（※2026/11低貸専門化・更新停止中）",

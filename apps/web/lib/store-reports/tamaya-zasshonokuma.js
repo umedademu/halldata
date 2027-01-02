@@ -4,6 +4,9 @@ export const TAMAYA_ZASSHONOKUMA_REPORT = {
   overallRank: "strong",
 
   jugglerHot: true,
+
+
+  rivalLevel: "high",
   statusBadge: "専用方式反映済み",
   statusTone: "good",
   verdictBadge: "4・9特定日強＆ジャグ・AT両刀優良",

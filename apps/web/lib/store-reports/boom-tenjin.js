@@ -4,6 +4,9 @@ export const BOOM_TENJIN_REPORT = {
   overallRank: "moderate",
 
   jugglerHot: false,
+
+
+  rivalLevel: "high",
   statusBadge: "専用方式反映済み",
   statusTone: "good",
   verdictBadge: "3・8のつく日特化（マイジャグV＋8の日主力ATが超強力）",

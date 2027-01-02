@@ -4,6 +4,9 @@ export const HAKATA_123_REPORT = {
   overallRank: "top",
 
   jugglerHot: true,
+
+
+  rivalLevel: "high",
   statusBadge: "専用方式反映済み",
   statusTone: "good",
   verdictBadge: "超SS級・毎日日付末尾＆3のつく日AT増強の二枚看板",

@@ -4,6 +4,9 @@ export const GION_1_1_REPORT = {
   overallRank: "paused",
 
   jugglerHot: false,
+
+
+  rivalLevel: "high",
   statusBadge: "反映済み・更新停止中",
   statusTone: "caution",
   verdictBadge: "1のつく日×末尾1が22/22全勝・4分野超強（更新停止中・再開待ち）",

@@ -4,6 +4,9 @@ export const PLAZA_HAKATA_REPORT = {
   overallRank: "top",
 
   jugglerHot: true,
+
+
+  rivalLevel: "high",
   statusBadge: "専用方式反映済み",
   statusTone: "good",
   verdictBadge: "超SS級・4層特定日＆毎日戦える博多駅前看板店",

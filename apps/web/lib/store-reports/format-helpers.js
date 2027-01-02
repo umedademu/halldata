@@ -466,6 +466,37 @@ export const STORE_REPORT_JUGGLER_HOT_BADGE = Object.freeze({
   description: "ジャグラー分野の成績・配分が特に強い店舗（🌈・🔥の後に追加表示）",
 });
 
+export const STORE_REPORT_RIVAL_LEVEL_OPTIONS = Object.freeze([
+  Object.freeze({
+    key: "low",
+    emoji: "🐢",
+    label: "ライバル少",
+    shortLabel: "少なめ",
+    description: "通常の特定日でも並びが少なく狙い台を取りやすい穴場環境",
+    tone: "strong",
+  }),
+  Object.freeze({
+    key: "medium",
+    emoji: "🐇",
+    label: "ライバル普通",
+    shortLabel: "普通",
+    description: "通常の特定日でほどほどに並ぶ標準的な競争環境",
+    tone: "neutral",
+  }),
+  Object.freeze({
+    key: "high",
+    emoji: "🦁",
+    label: "ライバル多",
+    shortLabel: "激戦",
+    description: "特定日や土日・取材日に大行列や打ち切りが起きやすい激戦環境",
+    tone: "caution",
+  }),
+]);
+
+export const STORE_REPORT_RIVAL_LEVEL_BY_KEY = Object.freeze(
+  Object.fromEntries(STORE_REPORT_RIVAL_LEVEL_OPTIONS.map((option) => [option.key, option])),
+);
+
 export function resolveStoreReportOverallRank(report) {
   if (!report || typeof report !== "object") {
     return null;
@@ -508,12 +539,25 @@ export function isStoreReportJugglerHot(report) {
   return true;
 }
 
+export function resolveStoreReportRivalLevel(report) {
+  if (!report || typeof report !== "object") {
+    return null;
+  }
+  const explicitKey = String(report.rivalLevel ?? "").trim();
+  if (explicitKey && STORE_REPORT_RIVAL_LEVEL_BY_KEY[explicitKey]) {
+    return STORE_REPORT_RIVAL_LEVEL_BY_KEY[explicitKey];
+  }
+  return null;
+}
+
 export function resolveStoreReportDisplayEmoji(report) {
   const rank = resolveStoreReportOverallRank(report);
   if (!rank) {
     return "";
   }
-  return isStoreReportJugglerHot(report)
-    ? `${rank.emoji}${STORE_REPORT_JUGGLER_HOT_BADGE.emoji}`
-    : rank.emoji;
+  const jugglerEmoji = isStoreReportJugglerHot(report)
+    ? STORE_REPORT_JUGGLER_HOT_BADGE.emoji
+    : "";
+  const rivalEmoji = resolveStoreReportRivalLevel(report)?.emoji ?? "";
+  return `${rank.emoji}${jugglerEmoji}${rivalEmoji}`;
 }

@@ -4,6 +4,9 @@ export const NAKAGAWA_KING_REPORT = {
   overallRank: "avoid",
 
   jugglerHot: false,
+
+
+  rivalLevel: "high",
   statusBadge: "見送り推奨",
   statusTone: "caution",
   verdictBadge: "9か月空白・実差枚0日・旧2方式解除済み",
