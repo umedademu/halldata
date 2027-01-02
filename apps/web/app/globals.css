@@ -4731,9 +4731,21 @@ a {
 .scheduledFetchSectionHeader {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 8px 16px;
+}
+
+.scheduledFetchSectionHeaderRight {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.scheduledFetchInlineSaveButton {
+  padding: 6px 13px;
+  font-size: 0.8rem;
 }
 
 .scheduledFetchSectionHint {
@@ -4759,16 +4771,67 @@ a {
   border: 1px solid var(--line);
   border-radius: var(--radius-lg, 14px);
   background: #fbfcfd;
+  transition: border-color 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease, opacity 0.14s ease, transform 0.14s ease;
 }
 
 .scheduledFetchStoreCardActive {
   border-color: rgba(37, 99, 165, 0.24);
 }
 
+.scheduledFetchStoreCardDraggable {
+  cursor: grab;
+  user-select: none;
+}
+
+.scheduledFetchStoreCardDraggable:hover {
+  border-color: rgba(37, 99, 165, 0.45);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+}
+
+.scheduledFetchStoreCardDraggable:active {
+  cursor: grabbing;
+}
+
+.scheduledFetchStoreCardDragging {
+  border-style: dashed;
+  border-color: var(--accent);
+  background: rgba(37, 99, 165, 0.08);
+  opacity: 0.65;
+  box-shadow: 0 8px 20px rgba(37, 99, 165, 0.16);
+  transform: scale(0.99);
+}
+
 .scheduledFetchStoreCardTop {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
+  gap: 8px;
+}
+
+.scheduledFetchDragHandle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 24px;
+  border-radius: 6px;
+  color: var(--muted);
+  font-size: 0.95rem;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.08em;
+  cursor: grab;
+  touch-action: none;
+  flex-shrink: 0;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.scheduledFetchDragHandle:hover {
+  background: rgba(37, 99, 165, 0.1);
+  color: var(--accent-strong);
+}
+
+.scheduledFetchDragHandle:active {
+  cursor: grabbing;
 }
 
 .scheduledFetchOrderBadge {
@@ -4814,6 +4877,41 @@ a {
   font-size: 0.78rem;
   font-weight: 700;
   line-height: 1.4;
+}
+
+.scheduledFetchCardControls {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.scheduledFetchOrderMoveButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #ffffff;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.scheduledFetchOrderMoveButton:hover:not(:disabled) {
+  border-color: rgba(37, 99, 165, 0.36);
+  background: rgba(37, 99, 165, 0.07);
+  color: var(--accent-strong);
+}
+
+.scheduledFetchOrderMoveButton:disabled {
+  opacity: 0.32;
+  cursor: not-allowed;
 }
 
 .scheduledFetchRemoveButton {

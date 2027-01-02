@@ -19,6 +19,40 @@ export function normalizeScheduledFetchStoreIds(values) {
   );
 }
 
+export function reorderScheduledFetchStoreIds(storeIds, fromIndex, toIndex) {
+  const list = normalizeScheduledFetchStoreIds(storeIds);
+  if (
+    !Number.isInteger(fromIndex) ||
+    !Number.isInteger(toIndex) ||
+    fromIndex < 0 ||
+    toIndex < 0 ||
+    fromIndex >= list.length ||
+    toIndex >= list.length ||
+    fromIndex === toIndex
+  ) {
+    return list;
+  }
+  const next = [...list];
+  const [moved] = next.splice(fromIndex, 1);
+  next.splice(toIndex, 0, moved);
+  return next;
+}
+
+export function moveScheduledFetchStoreId(storeIds, draggedStoreId, targetStoreId) {
+  const list = normalizeScheduledFetchStoreIds(storeIds);
+  const normalizedDraggedId = normalizeScheduledFetchStoreId(draggedStoreId);
+  const normalizedTargetId = normalizeScheduledFetchStoreId(targetStoreId);
+  if (!normalizedDraggedId || !normalizedTargetId || normalizedDraggedId === normalizedTargetId) {
+    return list;
+  }
+  const fromIndex = list.indexOf(normalizedDraggedId);
+  const toIndex = list.indexOf(normalizedTargetId);
+  if (fromIndex < 0 || toIndex < 0) {
+    return list;
+  }
+  return reorderScheduledFetchStoreIds(list, fromIndex, toIndex);
+}
+
 export function normalizeScheduledFetchTime(value) {
   const text = String(value ?? "").trim();
   if (/^(?:[01]\d|2[0-3]):[0-5]\d$/u.test(text)) {

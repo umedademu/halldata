@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import {
   DEFAULT_SCHEDULED_FETCH_TIME,
   MAX_SCHEDULED_FETCH_STORES,
+  moveScheduledFetchStoreId,
   normalizeScheduledFetchStoreIds,
+  reorderScheduledFetchStoreIds,
 } from "../lib/scheduled-fetch";
 import {
   STORE_REPORT_MINREPO_AVAILABLE_BADGE,
@@ -116,6 +118,9 @@ export function ScheduledFetchManager({
   const [catalogFilter, setCatalogFilter] = useState("all");
   const [isSaving, setIsSaving] = useState(false);
   const [feedback, setFeedback] = useState(null);
+  const [draggedStoreId, setDraggedStoreId] = useState("");
+  const draggedStoreIdRef = useRef("");
+  const activeTouchPointerIdRef = useRef(null);
 
   useEffect(() => {
     const syncMyHall = () => {
@@ -236,6 +241,112 @@ export function ScheduledFetchManager({
       tone: "info",
       text: "保存済みの設定に戻しました。",
     });
+  };
+
+  const clearDragState = () => {
+    draggedStoreIdRef.current = "";
+    activeTouchPointerIdRef.current = null;
+    setDraggedStoreId("");
+  };
+
+  const handleReorderByOffset = (storeId, offset) => {
+    if (isSaving) {
+      return;
+    }
+    setFeedback(null);
+    setDraftStoreIds((current) => {
+      const fromIndex = current.indexOf(storeId);
+      if (fromIndex < 0) {
+        return current;
+      }
+      return reorderScheduledFetchStoreIds(current, fromIndex, fromIndex + offset);
+    });
+  };
+
+  const handleCardDragStart = (event, storeId) => {
+    if (isSaving) {
+      event.preventDefault();
+      return;
+    }
+    draggedStoreIdRef.current = storeId;
+    setDraggedStoreId(storeId);
+    setFeedback(null);
+    if (event.dataTransfer) {
+      event.dataTransfer.effectAllowed = "move";
+      event.dataTransfer.setData("text/plain", storeId);
+    }
+  };
+
+  const handleCardDragEnter = (event, targetStoreId) => {
+    event.preventDefault();
+    const activeId = draggedStoreIdRef.current;
+    if (!activeId || activeId === targetStoreId) {
+      return;
+    }
+    setDraftStoreIds((current) => moveScheduledFetchStoreId(current, activeId, targetStoreId));
+  };
+
+  const handleCardDragOver = (event) => {
+    event.preventDefault();
+    if (event.dataTransfer) {
+      event.dataTransfer.dropEffect = "move";
+    }
+  };
+
+  const handleCardDrop = (event, targetStoreId) => {
+    event.preventDefault();
+    const activeId =
+      draggedStoreIdRef.current || event.dataTransfer?.getData("text/plain") || "";
+    if (activeId && activeId !== targetStoreId) {
+      setDraftStoreIds((current) => moveScheduledFetchStoreId(current, activeId, targetStoreId));
+    }
+    clearDragState();
+  };
+
+  const handleTouchHandlePointerDown = (event, storeId) => {
+    if (isSaving || event.pointerType === "mouse") {
+      return;
+    }
+    event.preventDefault();
+    activeTouchPointerIdRef.current = event.pointerId;
+    draggedStoreIdRef.current = storeId;
+    setDraggedStoreId(storeId);
+    setFeedback(null);
+    if (typeof event.currentTarget.setPointerCapture === "function") {
+      try {
+        event.currentTarget.setPointerCapture(event.pointerId);
+      } catch {
+        // ポインタ捕捉できない環境でもドラッグ移動自体は継続します。
+      }
+    }
+  };
+
+  const handleTouchHandlePointerMove = (event) => {
+    if (
+      activeTouchPointerIdRef.current === null ||
+      event.pointerId !== activeTouchPointerIdRef.current
+    ) {
+      return;
+    }
+    const activeId = draggedStoreIdRef.current;
+    if (!activeId || typeof document === "undefined") {
+      return;
+    }
+    const elementUnderPointer = document.elementFromPoint(event.clientX, event.clientY);
+    const targetCard = elementUnderPointer?.closest?.("[data-scheduled-store-id]");
+    const targetStoreId = targetCard?.getAttribute?.("data-scheduled-store-id") || "";
+    if (targetStoreId && targetStoreId !== activeId) {
+      setDraftStoreIds((current) => moveScheduledFetchStoreId(current, activeId, targetStoreId));
+    }
+  };
+
+  const handleTouchHandlePointerUp = (event) => {
+    if (
+      activeTouchPointerIdRef.current !== null &&
+      event.pointerId === activeTouchPointerIdRef.current
+    ) {
+      clearDragState();
+    }
   };
 
   const handleSave = async () => {
@@ -410,14 +521,26 @@ export function ScheduledFetchManager({
       <section className="tablePanel scheduledFetchSectionPanel">
         <div className="scheduledFetchSectionHeader">
           <div>
-            <p className="sectionLabel">自動取得の対象リスト</p>
+            <p className="sectionLabel">自動取得の対象リスト（優先順位順）</p>
             <h2 className="tablePanelTitle">
               登録中の店舗（{registeredStores.length}店舗）
             </h2>
           </div>
-          <p className="scheduledFetchSectionHint">
-            上から順番に1店舗ずつ、負荷を避けて休止時間を挟みながら取得します。
-          </p>
+          <div className="scheduledFetchSectionHeaderRight">
+            <p className="scheduledFetchSectionHint">
+              カードをドラッグして取得する優先順位を並び替えられます。番号の若い店舗から順番に1店舗ずつ取得します。
+            </p>
+            {hasUnsavedChanges ? (
+              <button
+                type="button"
+                className="primaryButton scheduledFetchInlineSaveButton"
+                disabled={isSaving}
+                onClick={handleSave}
+              >
+                {isSaving ? "保存中..." : "変更を保存する"}
+              </button>
+            ) : null}
+          </div>
         </div>
 
         {registeredStores.length === 0 ? (
@@ -434,14 +557,41 @@ export function ScheduledFetchManager({
                     tone: "neutral",
                   }
                 : null;
+              const isDragging = draggedStoreId === store.id;
 
               return (
-                <li key={store.id} className="scheduledFetchStoreCard scheduledFetchStoreCardActive">
+                <li
+                  key={store.id}
+                  data-scheduled-store-id={store.id}
+                  draggable={!isSaving}
+                  onDragStart={(event) => handleCardDragStart(event, store.id)}
+                  onDragEnter={(event) => handleCardDragEnter(event, store.id)}
+                  onDragOver={handleCardDragOver}
+                  onDrop={(event) => handleCardDrop(event, store.id)}
+                  onDragEnd={clearDragState}
+                  className={`scheduledFetchStoreCard scheduledFetchStoreCardActive scheduledFetchStoreCardDraggable ${
+                    isDragging ? "scheduledFetchStoreCardDragging" : ""
+                  }`}
+                >
                   <div className="scheduledFetchStoreCardTop">
-                    <span className="scheduledFetchOrderBadge">{index + 1}</span>
+                    <span
+                      className="scheduledFetchDragHandle"
+                      title="ドラッグして優先順位を並び替え"
+                      aria-label={`${store.storeName} をドラッグして優先順位を並び替え`}
+                      onPointerDown={(event) => handleTouchHandlePointerDown(event, store.id)}
+                      onPointerMove={handleTouchHandlePointerMove}
+                      onPointerUp={handleTouchHandlePointerUp}
+                      onPointerCancel={handleTouchHandlePointerUp}
+                    >
+                      ⋮⋮
+                    </span>
+                    <span className="scheduledFetchOrderBadge" title={`優先順位 ${index + 1}番目`}>
+                      {index + 1}
+                    </span>
                     <div className="scheduledFetchStoreHeading">
                       <Link
                         href={`/stores/${store.id}`}
+                        draggable={false}
                         className="scheduledFetchStoreNameLink"
                       >
                         <span>{store.storeName}</span>
@@ -465,23 +615,53 @@ export function ScheduledFetchManager({
                         {store.latestDate ? ` ・ 最新日 ${store.latestDate}` : ""}
                       </span>
                     </div>
-                    <button
-                      type="button"
-                      className="scheduledFetchRemoveButton"
-                      onClick={() => handleToggleStore(store.id)}
-                    >
-                      解除
-                    </button>
+                    <div className="scheduledFetchCardControls">
+                      <button
+                        type="button"
+                        draggable={false}
+                        className="scheduledFetchOrderMoveButton"
+                        disabled={isSaving || index === 0}
+                        aria-label={`${store.storeName} の優先順位を1つ上げる`}
+                        title="優先順位を1つ上げる"
+                        onClick={() => handleReorderByOffset(store.id, -1)}
+                      >
+                        ↑
+                      </button>
+                      <button
+                        type="button"
+                        draggable={false}
+                        className="scheduledFetchOrderMoveButton"
+                        disabled={isSaving || index === registeredStores.length - 1}
+                        aria-label={`${store.storeName} の優先順位を1つ下げる`}
+                        title="優先順位を1つ下げる"
+                        onClick={() => handleReorderByOffset(store.id, 1)}
+                      >
+                        ↓
+                      </button>
+                      <button
+                        type="button"
+                        draggable={false}
+                        className="scheduledFetchRemoveButton"
+                        onClick={() => handleToggleStore(store.id)}
+                      >
+                        解除
+                      </button>
+                    </div>
                   </div>
 
                   <div className="scheduledFetchStoreCardFooter">
                     <div className="scheduledFetchStoreLinks">
-                      <Link href={`/stores/${store.id}`} className="scheduledFetchInlineLink">
+                      <Link
+                        href={`/stores/${store.id}`}
+                        draggable={false}
+                        className="scheduledFetchInlineLink"
+                      >
                         店舗ページ
                       </Link>
                       {store.hasInvestigationReport ? (
                         <Link
                           href={`/stores/${store.id}/report`}
+                          draggable={false}
                           className="scheduledFetchInlineLink"
                         >
                           調査レポート

@@ -11,10 +11,12 @@ import {
   SCHEDULED_FETCH_CONFIG_PATH,
   SCHEDULED_FETCH_STATUS_PATH,
   isStoreEligibleForScheduledFetch,
+  moveScheduledFetchStoreId,
   normalizeScheduledFetchConfig,
   normalizeScheduledFetchStatus,
   normalizeScheduledFetchStoreIds,
   normalizeScheduledFetchTime,
+  reorderScheduledFetchStoreIds,
 } from "../lib/scheduled-fetch.js";
 
 const WEB_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -176,6 +178,12 @@ test("定期取得画面・API・上部メニュー・自動実行スクリプ�
     "utf8",
   );
   assert.match(clientSource, /\/api\/scheduled-fetch/);
+  assert.match(clientSource, /moveScheduledFetchStoreId/);
+  assert.match(clientSource, /reorderScheduledFetchStoreIds/);
+  assert.match(clientSource, /onDragStart=/);
+  assert.match(clientSource, /onDragEnter=/);
+  assert.match(clientSource, /onDrop=/);
+  assert.match(clientSource, /data-scheduled-store-id=/);
   assert.doesNotMatch(clientSource, /from\s+["']\.\.\/lib\/store-reports["']/);
 
   const apiSource = fs.readFileSync(
@@ -194,4 +202,43 @@ test("定期取得画面・API・上部メニュー・自動実行スクリプ�
   assert.match(runnerSource, /random\.uniform/);
   assert.match(runnerSource, /scheduled-fetch\/config\.json/);
   assert.match(runnerSource, /scheduled-fetch\/status\.json/);
+});
+
+test("定期取得の優先順位並び替え関数が元の配列を壊さず安全に順序変更できる", () => {
+  const original = ["store-1", "store-2", "store-3", "store-4"];
+
+  // 後ろから先頭へドラッグ移動
+  assert.deepEqual(reorderScheduledFetchStoreIds(original, 3, 0), [
+    "store-4",
+    "store-1",
+    "store-2",
+    "store-3",
+  ]);
+  // 先頭から途中へ移動
+  assert.deepEqual(reorderScheduledFetchStoreIds(original, 0, 2), [
+    "store-2",
+    "store-3",
+    "store-1",
+    "store-4",
+  ]);
+  // ID指定でドラッグ先へ移動
+  assert.deepEqual(moveScheduledFetchStoreId(original, "store-3", "store-1"), [
+    "store-3",
+    "store-1",
+    "store-2",
+    "store-4",
+  ]);
+  assert.deepEqual(moveScheduledFetchStoreId(original, "store-1", "store-4"), [
+    "store-2",
+    "store-3",
+    "store-4",
+    "store-1",
+  ]);
+  // 範囲外や存在しないID指定でも安全に元の順序を維持
+  assert.deepEqual(reorderScheduledFetchStoreIds(original, -1, 2), original);
+  assert.deepEqual(reorderScheduledFetchStoreIds(original, 1, 99), original);
+  assert.deepEqual(moveScheduledFetchStoreId(original, "store-x", "store-1"), original);
+  assert.deepEqual(moveScheduledFetchStoreId(original, "store-1", "store-1"), original);
+  // 元の配列が変更されていないこと
+  assert.deepEqual(original, ["store-1", "store-2", "store-3", "store-4"]);
 });
