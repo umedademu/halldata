@@ -136,13 +136,22 @@ class R2JsonStorage:
             raise R2StorageError(f"R2上のJson形式が不正です。{key}")
         return payload
 
-    def write_json(self, key: str, payload: dict[str, Any]) -> str:
+    def write_json(
+        self,
+        key: str,
+        payload: dict[str, Any],
+        *,
+        cache_control: str | None = None,
+    ) -> str:
         body = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        headers = {"content-type": "application/json; charset=utf-8"}
+        if cache_control and str(cache_control).strip():
+            headers["cache-control"] = str(cache_control).strip()
         response = self._request(
             "PUT",
             key,
             body=body,
-            extra_headers={"content-type": "application/json; charset=utf-8"},
+            extra_headers=headers,
         )
         if not response.ok:
             raise R2StorageError(f"R2への保存に失敗しました。({response.status_code}) {key}")

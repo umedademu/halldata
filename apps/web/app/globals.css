@@ -4550,3 +4550,558 @@ a {
     padding: 13px 14px;
   }
 }
+
+.scheduledFetchStack {
+  display: grid;
+  gap: 18px;
+}
+
+.scheduledFetchHeroPanel,
+.scheduledFetchSectionPanel {
+  display: grid;
+  gap: 16px;
+}
+
+.scheduledFetchHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px 20px;
+}
+
+.scheduledFetchTitle {
+  margin: 4px 0 6px;
+  font-size: 1.45rem;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+
+.scheduledFetchLead {
+  margin: 0;
+  max-width: 68ch;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.65;
+}
+
+.scheduledFetchModeControl {
+  display: grid;
+  justify-items: end;
+  gap: 6px;
+}
+
+.scheduledFetchToggleButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 15px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 850;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.scheduledFetchToggleButtonOn {
+  border-color: rgba(16, 130, 74, 0.35);
+  background: rgba(16, 130, 74, 0.1);
+  color: #0e683b;
+}
+
+.scheduledFetchToggleButtonOff {
+  border-color: rgba(180, 83, 9, 0.32);
+  background: rgba(245, 158, 11, 0.12);
+  color: #92400e;
+}
+
+.scheduledFetchToggleDot {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: currentColor;
+}
+
+.scheduledFetchModeCaption {
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 750;
+}
+
+.scheduledFetchSummaryStrip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.scheduledFetchStatCard {
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md, 12px);
+  background: #fbfcfd;
+}
+
+.scheduledFetchStatLabel {
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+.scheduledFetchStatValue {
+  color: var(--text);
+  font-size: 1.08rem;
+  font-weight: 900;
+  line-height: 1.35;
+}
+
+.scheduledFetchStatValueSmall {
+  font-size: 0.88rem;
+}
+
+.scheduledFetchActionBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  padding-top: 4px;
+  border-top: 1px solid var(--line);
+}
+
+.scheduledFetchActionButtons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.scheduledFetchSaveButton:disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
+}
+
+.scheduledFetchDirtyBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.16);
+  color: #92400e;
+  font-size: 0.78rem;
+  font-weight: 850;
+}
+
+.scheduledFetchSyncedNote {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 750;
+}
+
+.scheduledFetchFeedback {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 0.86rem;
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+.scheduledFetchFeedback-success {
+  border: 1px solid rgba(16, 130, 74, 0.28);
+  background: rgba(16, 130, 74, 0.08);
+  color: #0e683b;
+}
+
+.scheduledFetchFeedback-info {
+  border: 1px solid rgba(37, 99, 165, 0.26);
+  background: rgba(37, 99, 165, 0.07);
+  color: var(--accent-strong);
+}
+
+.scheduledFetchFeedback-error {
+  border: 1px solid rgba(185, 28, 28, 0.28);
+  background: rgba(220, 38, 38, 0.08);
+  color: #991b1b;
+}
+
+.scheduledFetchSectionHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.scheduledFetchSectionHint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.scheduledFetchRegisteredGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.scheduledFetchStoreCard {
+  display: grid;
+  gap: 10px;
+  padding: 13px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg, 14px);
+  background: #fbfcfd;
+}
+
+.scheduledFetchStoreCardActive {
+  border-color: rgba(37, 99, 165, 0.24);
+}
+
+.scheduledFetchStoreCardTop {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.scheduledFetchOrderBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgba(37, 99, 165, 0.12);
+  color: var(--accent-strong);
+  font-size: 0.76rem;
+  font-weight: 900;
+  flex-shrink: 0;
+}
+
+.scheduledFetchStoreHeading {
+  display: grid;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+}
+
+.scheduledFetchStoreNameLink {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  color: var(--text);
+  font-size: 0.95rem;
+  font-weight: 900;
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+.scheduledFetchStoreNameLink:hover {
+  color: var(--accent-strong);
+  text-decoration: underline;
+}
+
+.scheduledFetchStoreMeta {
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.scheduledFetchRemoveButton {
+  padding: 5px 10px;
+  border: 1px solid rgba(185, 28, 28, 0.26);
+  border-radius: 8px;
+  background: #ffffff;
+  color: #b91c1c;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.scheduledFetchRemoveButton:hover {
+  background: rgba(220, 38, 38, 0.08);
+}
+
+.scheduledFetchStoreCardFooter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--line);
+}
+
+.scheduledFetchStoreLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.scheduledFetchInlineLink {
+  color: var(--accent-strong);
+  font-size: 0.78rem;
+  font-weight: 850;
+  text-decoration: none;
+}
+
+.scheduledFetchInlineLink:hover {
+  text-decoration: underline;
+}
+
+.scheduledFetchStatusPill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 850;
+  white-space: nowrap;
+}
+
+.scheduledFetchStatusPill-ok {
+  background: rgba(16, 130, 74, 0.12);
+  color: #0e683b;
+}
+
+.scheduledFetchStatusPill-warn {
+  background: rgba(245, 158, 11, 0.16);
+  color: #92400e;
+}
+
+.scheduledFetchStatusPill-danger {
+  background: rgba(220, 38, 38, 0.12);
+  color: #991b1b;
+}
+
+.scheduledFetchStatusPill-neutral {
+  background: rgba(100, 116, 139, 0.13);
+  color: #334155;
+}
+
+.scheduledFetchCatalogControls {
+  display: grid;
+  gap: 10px;
+}
+
+.scheduledFetchCatalogGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.scheduledFetchCatalogCard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 13px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.scheduledFetchCatalogCardSelected {
+  border-color: rgba(37, 99, 165, 0.34);
+  background: rgba(37, 99, 165, 0.04);
+}
+
+.scheduledFetchCatalogBody {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.scheduledFetchCatalogNameRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px;
+}
+
+.scheduledFetchCatalogName {
+  color: var(--text);
+  font-size: 0.9rem;
+  font-weight: 850;
+  line-height: 1.38;
+}
+
+.scheduledFetchFavoriteTag {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.16);
+  color: #92400e;
+  font-size: 0.7rem;
+  font-weight: 850;
+}
+
+.scheduledFetchCatalogToggle {
+  padding: 6px 12px;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 850;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.scheduledFetchCatalogToggleAdd {
+  border: 1px solid rgba(37, 99, 165, 0.32);
+  background: #ffffff;
+  color: var(--accent-strong);
+}
+
+.scheduledFetchCatalogToggleAdd:hover {
+  background: rgba(37, 99, 165, 0.08);
+}
+
+.scheduledFetchCatalogToggleRegistered {
+  border: 1px solid rgba(16, 130, 74, 0.32);
+  background: rgba(16, 130, 74, 0.12);
+  color: #0e683b;
+}
+
+.scheduledFetchCatalogToggleRegistered:hover {
+  background: rgba(16, 130, 74, 0.18);
+}
+
+.scheduledFetchEmpty {
+  margin: 0;
+  padding: 20px 12px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.88rem;
+  font-weight: 750;
+}
+
+.scheduledFetchRunMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  color: var(--muted);
+  font-size: 0.84rem;
+  font-weight: 750;
+}
+
+.scheduledFetchRunMessage {
+  margin: 0;
+  color: var(--text);
+  font-size: 0.86rem;
+  line-height: 1.55;
+}
+
+.scheduledFetchDetails {
+  display: grid;
+  gap: 12px;
+}
+
+.scheduledFetchDetailsSummary {
+  cursor: pointer;
+  color: var(--accent-strong);
+  font-size: 0.88rem;
+  font-weight: 850;
+}
+
+.scheduledFetchRunTableWrap {
+  overflow-x: auto;
+}
+
+.scheduledFetchRunTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
+
+.scheduledFetchRunTable th,
+.scheduledFetchRunTable td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.scheduledFetchRunTable th {
+  color: var(--muted);
+  font-weight: 850;
+  white-space: nowrap;
+}
+
+.scheduledFetchExcludedLead {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.84rem;
+  line-height: 1.6;
+}
+
+.scheduledFetchExcludedGroup {
+  display: grid;
+  gap: 8px;
+}
+
+.scheduledFetchExcludedHeading {
+  margin: 0;
+  font-size: 0.86rem;
+  font-weight: 850;
+}
+
+.scheduledFetchExcludedList {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.scheduledFetchExcludedItem {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 10px;
+  padding: 8px 11px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fbfcfd;
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+@media (max-width: 900px) {
+  .scheduledFetchSummaryStrip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .scheduledFetchRegisteredGrid,
+  .scheduledFetchCatalogGrid,
+  .scheduledFetchExcludedList {
+    grid-template-columns: 1fr;
+  }
+
+  .scheduledFetchModeControl {
+    justify-items: start;
+  }
+}
+
+@media (max-width: 640px) {
+  .scheduledFetchSummaryStrip {
+    grid-template-columns: 1fr;
+  }
+}

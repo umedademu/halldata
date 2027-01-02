@@ -88,6 +88,17 @@ import {
   normalizeMyHallStoreIds,
 } from "./my-hall";
 import {
+  DEFAULT_SCHEDULED_FETCH_TIMEZONE,
+  SCHEDULED_FETCH_CONFIG_PATH,
+  SCHEDULED_FETCH_STATUS_PATH,
+  SCHEDULED_FETCH_VERSION,
+  normalizeScheduledFetchConfig,
+  normalizeScheduledFetchStatus,
+  normalizeScheduledFetchStoreIds,
+  normalizeScheduledFetchTime,
+  normalizeScheduledFetchTimestamp,
+} from "./scheduled-fetch";
+import {
   canonicalMachineName,
   normalizeDifferenceMode,
   listEquivalentMachineNames,
@@ -939,6 +950,38 @@ export async function updateCloudMyHallClient(clientId, storeIds, updatedAt) {
     throw new Error("マイホールの保存先が設定されていません。");
   }
   return nextIndex;
+}
+
+export async function getCloudScheduledFetchConfig() {
+  const payload = await readStaticWebDataPayload(SCHEDULED_FETCH_CONFIG_PATH);
+  return normalizeScheduledFetchConfig(payload);
+}
+
+export async function getCloudScheduledFetchStatus() {
+  const payload = await readStaticWebDataPayload(SCHEDULED_FETCH_STATUS_PATH);
+  return normalizeScheduledFetchStatus(payload);
+}
+
+export async function updateCloudScheduledFetchConfig(input = {}) {
+  const current = await getCloudScheduledFetchConfig();
+  const nextConfig = {
+    version: SCHEDULED_FETCH_VERSION,
+    enabled: typeof input.enabled === "boolean" ? input.enabled : current.enabled,
+    scheduleTime: normalizeScheduledFetchTime(input.scheduleTime ?? current.scheduleTime),
+    timezone: DEFAULT_SCHEDULED_FETCH_TIMEZONE,
+    storeIds: normalizeScheduledFetchStoreIds(
+      Array.isArray(input.storeIds) ? input.storeIds : current.storeIds,
+    ),
+    updatedAt: normalizeScheduledFetchTimestamp(input.updatedAt, new Date().toISOString()),
+  };
+
+  const saved = await writeJsonToR2(SCHEDULED_FETCH_CONFIG_PATH, nextConfig, {
+    cacheControl: "no-store",
+  });
+  if (!saved) {
+    throw new Error("定期取得設定の保存先が設定されていません。");
+  }
+  return nextConfig;
 }
 
 function staticStoreMatchesId(storeEntry, storeId) {

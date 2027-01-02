@@ -30,6 +30,12 @@ const NAV_ITEMS = [
       pathname.startsWith("/reports/") ||
       /^\/stores\/[^/]+\/report(?:\/|$)/.test(pathname),
   },
+  {
+    href: "/scheduled-fetch",
+    label: "定期取得",
+    match: (pathname) =>
+      pathname === "/scheduled-fetch" || pathname.startsWith("/scheduled-fetch/"),
+  },
 ];
 
 export function TopNavigation() {

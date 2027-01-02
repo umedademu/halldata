@@ -1550,8 +1550,10 @@ test("上部メニューの5つ目に「調査レポート」が追加され、�
     "店舗横断狙い度",
     "更新情報",
     "調査レポート",
+    "定期取得",
   ]);
   assert.match(topNavSource, /href:\s*"\/reports"/);
+  assert.match(topNavSource, /href:\s*"\/scheduled-fetch"/);
 
   const reportsPageSource = fs.readFileSync(
     path.join(WEB_ROOT, "app", "reports", "page.js"),
