@@ -2301,7 +2301,7 @@ test("特定日の特性別専用タブ（案A・specialDaySections）がUI・�
   const kurume = getStoreInvestigationReport("store-c2d69a036259");
   assert.ok(kurume);
   assert.ok(Array.isArray(kurume.specialDaySections));
-  assert.equal(kurume.specialDaySections.length, 1);
+  assert.equal(kurume.specialDaySections.length, 7);
   const day8 = kurume.specialDaySections[0];
   assert.equal(day8.key, "day-8");
   assert.equal(day8.tabLabel, "8のつく日（直近推移・機種厳選）");
@@ -2425,4 +2425,135 @@ test("MJアリーナ井尻店レポートに公式X煽り4系統（サミー・�
   const evaBt = sankyoMachines.find((m) => m.name === "LBパチスロ ヱヴァンゲリヲン～約束の扉～");
   assert.match(evaBt?.baseDetail ?? "", /RB 1\/544\.4/);
   assert.equal(evaBt?.nextRank2?.smallSample, true);
+});
+
+test("MJアリーナ久留米店レポートに公式X煽り6系統（でちゃう・リバイバルD＆独自ポップ・サミー・沖ドキ・ジャグラー・三共）の新規専用タブが白黒判定・1位2位実測値・RB確率・少数参考・差枚勝率ゼロで実装されている", () => {
+  const kurume = getStoreInvestigationReport("store-c2d69a036259");
+  assert.ok(kurume);
+  assert.equal(kurume.storeName, "MJアリーナ久留米店");
+  assert.ok(Array.isArray(kurume.specialDaySections));
+  assert.equal(kurume.specialDaySections.length, 7);
+
+  assert.deepEqual(
+    kurume.specialDaySections.map((section) => [section.key, section.tabLabel]),
+    [
+      ["day-8", "8のつく日（直近推移・機種厳選）"],
+      ["x-pop-dechau", "X煽り：でちゃう取材（超本物）"],
+      ["x-pop-revival-pop", "X煽り：リバイバルD＆独自ポップ"],
+      ["x-pop-sammy", "X煽り：サミー系（前半本物・直近注意）"],
+      ["x-pop-okidoki", "X煽り：沖ドキ系（回収ガセ）"],
+      ["x-pop-juggler", "X煽り：ジャグ系（通常ガセ）"],
+      ["x-pop-sankyo", "X煽り：三共系（回収ガセ）"],
+    ],
+  );
+
+  // 新設6タブすべてで差枚・勝率・内部ロジック名が完全に排除されていること
+  const xPopSections = kurume.specialDaySections.slice(1);
+  const xPopSerialized = JSON.stringify(xPopSections);
+  assert.doesNotMatch(xPopSerialized, /差枚|勝率|[+＋\-−±]?\d[\d,]*(?:\.\d+)?枚/);
+  assert.doesNotMatch(xPopSerialized, /久留米式|mj-arena-kurume/);
+
+  // ① でちゃう取材（超本物）
+  const dechau = kurume.specialDaySections[1];
+  assert.match(dechau.baseColumnLabel, /25\/08\/18〜26\/12\/30/);
+  assert.match(dechau.machineRecentColumnLabel, /26\/03\/16〜26\/11\/16/);
+  assert.equal(dechau.categoryRows.length, 6);
+  const dechauTotal = dechau.categoryRows.find((r) => r.isTotal);
+  assert.equal(dechauTotal?.basePayout, "101.91%");
+  assert.equal(dechauTotal?.nextPayout, "106.38%");
+  assert.equal(dechauTotal?.nextRank2?.payout, "104.04%");
+  assert.equal(dechauTotal?.recentRank2?.payout, "102.16%");
+  const dechauMachines = dechau.machineGroups.flatMap((g) => g.machines);
+  assert.equal(dechauMachines.length, 17);
+  const kabaneriDechau = dechauMachines.find((m) => m.name === "スマスロ 甲鉄城のカバネリ 海門決戦");
+  assert.equal(kabaneriDechau?.basePayout, "105.12%");
+  assert.equal(kabaneriDechau?.nextPayout, "115.65%");
+  assert.equal(kabaneriDechau?.recentPayout, "120.85%");
+  assert.equal(kabaneriDechau?.recentRank2?.smallSample, true);
+
+  // ② リバイバルD＆独自ポップ
+  const revivalPop = kurume.specialDaySections[2];
+  assert.match(revivalPop.baseColumnLabel, /26\/03\/16〜26\/12\/29/);
+  assert.match(revivalPop.machineBaseColumnLabel, /26\/05\/12〜26\/12\/22/);
+  assert.equal(revivalPop.categoryRows.length, 6);
+  assert.equal(revivalPop.categoryRows[0].nextPayout, "107.48%");
+  assert.equal(revivalPop.categoryRows[1].basePayout, "100.88%");
+  assert.equal(revivalPop.categoryRows[1].nextPayout, "103.66%");
+  assert.equal(revivalPop.categoryRows[3].basePayout, "99.31%");
+  assert.equal(revivalPop.categoryRows[4].basePayout, "99.34%");
+  const revivalMachines = revivalPop.machineGroups.flatMap((g) => g.machines);
+  assert.equal(revivalMachines.length, 17);
+  const monkeyRevival = revivalMachines.find((m) => m.name === "スマスロモンキーターンV");
+  assert.equal(monkeyRevival?.basePayout, "104.94%");
+  assert.equal(monkeyRevival?.nextPayout, "109.90%");
+  assert.equal(monkeyRevival?.recentPayout, "113.64%");
+
+  // ③ サミー系（前半本物・直近注意）
+  const sammy = kurume.specialDaySections[3];
+  assert.match(sammy.baseColumnLabel, /26\/04\/17〜26\/12\/27/);
+  assert.match(sammy.machineRecentColumnLabel, /26\/10\/07〜26\/12\/27/);
+  assert.equal(sammy.categoryRows.length, 4);
+  const sammyTotal = sammy.categoryRows.find((r) => r.isTotal);
+  assert.equal(sammyTotal?.basePayout, "101.43%");
+  assert.equal(sammyTotal?.nextPayout, "106.12%");
+  assert.equal(sammyTotal?.nextRank2?.payout, "97.04%");
+  const sammyMachines = sammy.machineGroups.flatMap((g) => g.machines);
+  assert.equal(sammyMachines.length, 8);
+  const kabaneriSammy = sammyMachines.find((m) => m.name === "スマスロ 甲鉄城のカバネリ 海門決戦");
+  assert.equal(kabaneriSammy?.basePayout, "103.55%");
+  assert.equal(kabaneriSammy?.recentPayout, "117.39%");
+  assert.equal(kabaneriSammy?.recentRank2?.smallSample, true);
+  const bakeSammy = sammyMachines.find((m) => m.name === "スマスロ化物語");
+  assert.equal(bakeSammy?.recentPayout, "—");
+  assert.equal(bakeSammy?.nextRank2?.smallSample, true);
+
+  // ④ 沖ドキ系（回収ガセ）
+  const okidoki = kurume.specialDaySections[4];
+  assert.match(okidoki.baseColumnLabel, /26\/03\/22〜26\/12\/03/);
+  assert.match(okidoki.machineRecentColumnLabel, /26\/09\/27〜26\/12\/03/);
+  assert.equal(okidoki.categoryRows.length, 4);
+  assert.equal(okidoki.categoryRows[0].basePayout, "97.53%");
+  assert.equal(okidoki.categoryRows[0].nextPayout, "99.44%");
+  assert.equal(okidoki.categoryRows[0].nextRank2.payout, "93.06%");
+  const okiMachines = okidoki.machineGroups.flatMap((g) => g.machines);
+  assert.equal(okiMachines.length, 2);
+  for (const m of okiMachines) {
+    assert.match(m.baseDetail, /^RB 1\//);
+    assert.match(m.nextDetail, /^RB 1\//);
+    assert.match(m.recentDetail, /^RB 1\//);
+    assert.equal(m.nextRank2.smallSample, true);
+    assert.equal(m.recentRank2.smallSample, true);
+  }
+
+  // ⑤ ジャグラー系（通常ガセ）
+  const juggler = kurume.specialDaySections[5];
+  assert.match(juggler.baseColumnLabel, /26\/03\/13〜26\/12\/27/);
+  assert.match(juggler.machineRecentColumnLabel, /26\/09\/27〜26\/12\/27/);
+  assert.equal(juggler.categoryRows.length, 4);
+  assert.equal(juggler.categoryRows[0].basePayout, "100.12%");
+  assert.equal(juggler.categoryRows[0].nextPayout, "101.37%");
+  const jugMachines = juggler.machineGroups.flatMap((g) => g.machines);
+  assert.equal(jugMachines.length, 7);
+  const ultraJug = jugMachines.find((m) => m.name === "ウルトラミラクルジャグラー");
+  assert.equal(ultraJug?.basePayout, "102.61%");
+  assert.equal(ultraJug?.nextPayout, "108.27%");
+  assert.equal(ultraJug?.nextRank2?.smallSample, true);
+  const oldAimJug = jugMachines.find((m) => m.name === "SアイムジャグラーＥＸ");
+  assert.equal(oldAimJug?.recentPayout, "—");
+
+  // ⑥ 三共系（回収ガセ）
+  const sankyo = kurume.specialDaySections[6];
+  assert.match(sankyo.baseColumnLabel, /26\/02\/16〜26\/12\/17/);
+  assert.match(sankyo.machineRecentColumnLabel, /26\/02\/16〜26\/12\/30/);
+  assert.equal(sankyo.categoryRows.length, 4);
+  const sankyoTotal = sankyo.categoryRows.find((r) => r.isTotal);
+  assert.equal(sankyoTotal?.basePayout, "98.77%");
+  assert.equal(sankyoTotal?.nextPayout, "96.47%");
+  assert.equal(sankyoTotal?.nextRank2?.payout, "99.03%");
+  const sankyoMachines = sankyo.machineGroups.flatMap((g) => g.machines);
+  assert.equal(sankyoMachines.length, 6);
+  const vvv2 = sankyoMachines.find((m) => m.name === "Lパチスロ革命機ヴァルヴレイヴ2");
+  assert.equal(vvv2?.nextPayout, "94.59%");
+  assert.equal(vvv2?.nextRank2?.smallSample, true);
+  assert.equal(vvv2?.recentPayout, "105.42%");
 });
